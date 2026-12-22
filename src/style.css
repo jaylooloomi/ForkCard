@@ -41,10 +41,11 @@ h1,h2,p{margin:0}
 .back-copy{position:absolute;top:15%;left:8.5%;max-width:70%;pointer-events:none}
 .back-copy h2{font-size:7.6cqw;font-weight:600;letter-spacing:-.02em;line-height:1.15}
 .back-copy .foil-divider{margin:3cqw 0 0;width:9.5cqw}
-.qr-link{display:flex;flex-direction:column;align-items:center;gap:.65cqw;text-decoration:none;color:#493021;position:absolute;top:10%;right:7%;width:17cqw;padding:1.05cqw .8cqw .8cqw;border:1px solid #e9d4b8;border-radius:1.3cqw;background:#fff9f0;box-shadow:0 2px 6px #5f412d24}
+.qr-link{display:flex;flex-direction:column;align-items:center;gap:.65cqw;text-decoration:none;color:#493021;position:absolute;top:6.5%;right:7%;width:19%;max-width:164px;padding:.85cqw .8cqw .8cqw;border:1px solid #e9d4b8;border-radius:1.3cqw;background:#fff9f0;box-shadow:0 2px 6px #5f412d24}
 .qr-link[hidden]{display:none}
-#qr-code{width:100%;height:auto;display:block;image-rendering:pixelated}
-#qr-caption{font:600 1.1cqw/1.1 system-ui,sans-serif;letter-spacing:.02em;text-align:center}
+/* qrcode writes a fixed inline width/height; constrain its display, not its bitmap. */
+#qr-code{width:100%!important;height:auto!important;max-width:100%;min-width:0;aspect-ratio:1;display:block;image-rendering:pixelated}
+#qr-caption{font:600 1.1cqw/1.1 system-ui,sans-serif;letter-spacing:.02em;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .qr-missing{position:absolute;right:7%;top:13%;max-width:19cqw;font-size:1.8cqw}
 #profile-links{display:flex;flex-wrap:wrap;gap:1cqw;position:absolute;left:9%;top:33%;max-width:67%;font:600 1.8cqw/1 system-ui,sans-serif}
 #profile-links a{color:#62472d;text-decoration:none;border-bottom:1px solid #b38a5d;padding-bottom:.2cqw}

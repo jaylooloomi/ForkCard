@@ -14,3 +14,13 @@ test('all eight locales include all visible copy with no accidental placeholders
 test('registry promises only actually implemented pairing',()=>{assert.deepEqual(Object.keys(materialRegistry),['paper-studio']);assert.deepEqual(Object.keys(themeRegistry),['ai-robots'])})
 
 test("optional effects are separate and use safe fallback",()=>{assert.deepEqual(Object.keys(effectRegistry),["none","fire","rain","particles","sakura"]);assert.equal(validateEffect("sakura"),"sakura");assert.equal(validateEffect("constructor"),"none");assert.equal(validateEffect(undefined),"none")})
+
+// A mobile card still displays the complete QR bitmap, including the 4-module quiet zone.
+test('default QR remains decodable at small mobile and desktop display sizes',async()=>{
+ const url=qrDestination({},context)!; const source=pngjs.PNG.sync.read(await QRCode.toBuffer(url,{width:208,margin:4,errorCorrectionLevel:'M'}));
+ for(const size of [60,70,148]){
+  const area=new Uint8ClampedArray(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const idx=(Math.floor((y+.5)*source.height/size)*source.width+Math.floor((x+.5)*source.width/size))*4;area.set(source.data.subarray(idx,idx+4),(y*size+x)*4)}
+  assert.equal(jsQR(area,size,size)?.data,url,`QR at ${size}px`);
+ }
+})
