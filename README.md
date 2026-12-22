@@ -4,7 +4,7 @@ A tactile digital business card with a paper relief, miniature animated AI agent
 
 ![Paper Studio concept: front and back](DOC/02-paper-studio.png)
 
-*The image above is the approved design concept, not a runtime screenshot.* V0.1 implements Paper Studio + AI robots. [50 materials](DOC/50-materials.png) and [50 themes](DOC/50-themes.png) are concept boards, not a claim that all 2,500 combinations are implemented.
+*The image above is the approved design concept, not a runtime screenshot.* V0.1 implements Paper Studio + AI robots. [50 materials](DOC/50-materials.png), [50 themes](DOC/50-themes.png), and [50 optional animated elements](DOC/50-animated-elements.png) are independent concept boards (125,000 theoretical combinations, **not** implemented combinations).
 
 ## 1. Let your coding agent do the setup
 
@@ -47,5 +47,6 @@ npm run dev
 - [Specification](DOC/SPEC.md)
 - [Material board](DOC/50-materials.png)
 - [Theme board](DOC/50-themes.png)
+- [Animated elements board](DOC/50-animated-elements.png)
 - Vite, TypeScript, Three.js, qrcode. No backend/API key. UI uses local assets and relative deployment paths. The original design concept is retained under DOC, separate from the runtime.
 - See [verification record](DOC/VERIFICATION.md) for actual evidence and limitations.

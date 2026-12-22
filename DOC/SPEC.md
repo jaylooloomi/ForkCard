@@ -24,3 +24,9 @@ Fork this repository, replace one profile/configuration file, enable GitHub Page
 
 ## Acceptance
 Build and unit tests. Real browser tests: swipe, keyboard flip, language switch in all eight locales, actual QR decode for default and custom URLs, mobile layout, reduced-motion, unsupported WebGL fallback, configuration of a different fictitious fork owner, asset paths under /fork-name/. Real WebGL screenshots must distinguish an actual render from fallback. The original cloud browser currently lacked WebGL; do not claim visual Three.js acceptance unless rendered in a supported browser. Verify Pages deployment if available and link it. No secrets or local-only files in the public repository.
+
+## Third independent axis: motion elements
+- [50 animated element concepts](50-animated-elements.png), including None, Fire, Snow, Rain, Sakura, Maple leaves, Particles, Underwater bubbles, Smoke and Volcanic eruption. Material × Theme × Effect = 50 × 50 × 50 = 125,000 theoretical pairings, not implemented pairings.
+- V0.1: independently configure none (default), fire (decorative embers), rain, particles, sakura. Others are future resource concepts, not yet active. Respect reduced motion, limit particle count and never obscure text or QR.
+- Agent quickstart: fork upstream into own account, clone, prefill only supported public facts, choose a random implemented material/theme if no preference, preview all public data, YES/NO/OTHER, publish own fork only. Use repo-local edit-business-card skill to revise later.
+- Product/repository name: ForkCard.
