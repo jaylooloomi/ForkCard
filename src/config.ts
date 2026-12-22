@@ -1,5 +1,6 @@
 export const locales = ['zh-TW', 'en', 'ja', 'ko', 'de', 'fr', 'es', 'pt'] as const
 export type Locale = typeof locales[number]
+export type LocalizedFields = {name:string;alternateName:string;title:string;company:string;headline?:string;tagline?:string}
 export type Profile = {
   name: string
   alternateName: string
@@ -12,6 +13,9 @@ export type Profile = {
   theme: string
   effect?: string
   locale: Locale
+  headline?:string
+  tagline?:string
+  localized?:Partial<Record<Locale,Partial<LocalizedFields>>>
 }
 export type OwnerContext = { hostname?: string; buildOwner?: string; localDemoOwner?: string }
 export function safeHttpsUrl(value: unknown): string | null {
@@ -45,3 +49,8 @@ export const themeRegistry = { 'ai-robots': { id: 'ai-robots', title:'AI Agents 
 export const effectRegistry = { none:{id:"none",title:"None"}, fire:{id:"fire",title:"Embers"}, rain:{id:"rain",title:"Rain"}, particles:{id:"particles",title:"Gold dust"}, sakura:{id:"sakura",title:"Sakura petals"} } as const
 export type EffectId = keyof typeof effectRegistry
 export function validateEffect(value: unknown): EffectId { return typeof value === "string" && Object.prototype.hasOwnProperty.call(effectRegistry,value) ? value as EffectId : "none" }
+
+export function profileForLocale(profile:Profile,locale:Locale):LocalizedFields {
+ const base:LocalizedFields={name:locale==='zh-TW'?profile.alternateName||profile.name:profile.name,alternateName:locale==='zh-TW'?profile.name:profile.alternateName,title:profile.title,company:profile.company,headline:profile.headline,tagline:profile.tagline}
+ return {...base,...profile.localized?.[locale]}
+}

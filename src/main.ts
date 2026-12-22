@@ -2,9 +2,10 @@ import './style.css'
 import QRCode from 'qrcode'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
-import { locales, isLocale, faceAfterSwipe, qrDestination, safeHttpsUrl, type Locale, type Profile, materialRegistry, themeRegistry, validateEffect } from './config'
+import { locales, isLocale, faceAfterSwipe, qrDestination, safeHttpsUrl, type Locale, type Profile, materialRegistry, themeRegistry, validateEffect, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
 import type { PaperScene } from './scene'
+import type { PageCurl } from './page-curl'
 declare const __GITHUB_OWNER__:string
 const p=profileData as Profile
 const mount=document.getElementById('app')!
@@ -34,12 +35,13 @@ mount.innerHTML=`
         </section>
         <section class="face back" id="back" aria-label="Back" aria-hidden="true" inert>
           <div class="art" aria-hidden="true">${fallbackArt('back')}<canvas class="real-scene" id="back-canvas"></canvas></div>
-          <div class="back-copy"><h2 id="agents"></h2><div class="foil-divider" aria-hidden="true"></div></div>
+          <div class="back-copy"><h2 id="agents"></h2><div class="foil-divider" aria-hidden="true"></div><p id="tagline"></p></div>
           <a class="qr-link" id="qr-link"><canvas id="qr-code" width="208" height="208"></canvas><span id="qr-caption"></span></a>
           <p class="qr-missing" id="qr-missing" hidden></p>
           <div id="profile-links"></div>
         </section>
       </div>
+      <canvas id="curl-canvas" class="curl-canvas" hidden aria-hidden="true"></canvas>
     </div>
     <nav class="flip-controls" aria-label="Flip card">
       <button class="arrow" id="prev" type="button" aria-label="Show front"><span aria-hidden="true">‹</span></button>
@@ -55,16 +57,22 @@ mount.innerHTML=`
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
+let curl:PageCurl|undefined
+let snapshot:((face:HTMLElement,source:HTMLCanvasElement)=>HTMLCanvasElement)|undefined
 const nativeReduced=matchMedia('(prefers-reduced-motion: reduce)')
 let fallback=false
 const syncText=()=>{
   const t=copy[locale];root.lang=locale
-  id('name').textContent=locale==='zh-TW'?p.alternateName||p.name:p.name
-  id('alternate').textContent=locale==='zh-TW'?p.name:p.alternateName
+  const info=profileForLocale(p,locale)
+  id('name').textContent=info.name
+  id('alternate').textContent=info.alternateName
   id('alternate').hidden=!id('alternate').textContent
-  id('title').textContent=p.title
-  id('company').textContent=p.company
-  id('agents').textContent=t.agents
+  id('title').textContent=info.title
+  id('company').textContent=info.company
+  id('agents').textContent=info.headline||t.profile
+  id('tagline').textContent=info.tagline||''
+  id('tagline').hidden=!info.tagline
+  for(const key of ['name','alternate','title','company','agents','tagline'])id(key).dataset.long=String((id(key).textContent?.length||0)>(key==='name'?16:key==='alternate'?12:key==='title'?12:key==='company'?16:key==='agents'?20:45))
   id('qr-caption').textContent=t.qr
   id('qr-link').setAttribute('aria-label',t.visit)
   id('qr-missing').textContent=t.noQr
@@ -82,7 +90,7 @@ const syncText=()=>{
   id('locale-toggle').setAttribute('aria-label',t.settings)
   id('locale-toggle').innerHTML=(locale==='zh-TW'?'中 / EN':t.label==='EN'?'中 / EN':t.label+' / EN')+' <span class="chevron">⌄</span>'
   for(const el of menu.querySelectorAll<HTMLButtonElement>('button'))el.setAttribute('aria-pressed',String(el.dataset.locale===locale))
-  document.title=p.name+' · '+p.title+' | ForkCard'
+  document.title=info.name+' · '+info.title+' | ForkCard'
 }
 for(const l of locales){
   const b=document.createElement('button');b.type='button';b.dataset.locale=l;b.lang=l;b.textContent=copy[l].label
@@ -103,16 +111,65 @@ for(const link of p.links||[]){
     const a=document.createElement('a');a.href=url;a.textContent=link.label;a.target='_blank';a.rel='noopener noreferrer';id('profile-links').appendChild(a)
   }
 }
-function changeFace(which:0|1) {
-  if(face===which)return
+function commitFace(which:0|1) {
   face=which;card.dataset.face=String(face);front.inert=face!==0;back.inert=face!==1
   front.setAttribute('aria-hidden',String(face!==0));back.setAttribute('aria-hidden',String(face!==1))
   for(const [i,key] of ['front-dot','back-dot'].entries()){id(key).classList.toggle('selected',i===face);id(key).setAttribute('aria-pressed',String(i===face))}
-  for(const s of scenes)s.setActive(true)
-  const selected=face
-  setTimeout(()=>{if(selected===face)for(const [i,s] of scenes.entries())s.setActive(i===face)},820)
+  for(const [i,scene] of scenes.entries())scene.setActive(i===face)
 }
-card.dataset.face='0'
+let turning:{from:0|1,to:0|1,dir:1|-1,p:number,real:boolean}|null=null
+let finishing=false
+const getFace=(i:0|1)=>i===0?front:back
+function beginTurn(which:0|1){
+  if(turning||which===face)return false
+  const from=face,dir=which===1?1:-1
+  let real=false
+  if(curl&&snapshot&&scenes.length===2&&motions){
+    try {
+      curl.start(snapshot(getFace(from),scenes[from].capture()),snapshot(getFace(which),scenes[which].capture()),dir)
+      real=true
+    }catch(err){curl.clear();console.warn('Using accessible paper-turn fallback.',err)}
+  }
+  turning={from,to:which,dir,p:0,real}
+  card.dataset.face=String(which)
+  if(!real)getFace(from).classList.add('curl-fallback')
+  return true
+}
+function drawTurn(p:number){
+  if(!turning)return
+  turning.p=Math.max(0,Math.min(1,p))
+  if(turning.real){curl?.show(turning.p);return}
+  const cut=Math.min(100,turning.p*108),curve=Math.sin(Math.PI*turning.p)*10
+  const shape=turning.dir===1
+    ? `polygon(0 0,${100-cut}% 0,${Math.min(100,100-cut+curve)}% 50%,${100-cut}% 100%,0 100%)`
+    : `polygon(${cut}% 0,100% 0,100% 100%,${cut}% 100%,${Math.max(0,cut-curve)}% 50%)`
+  getFace(turning.from).style.clipPath=shape
+}
+function completeTurn(commit:boolean){
+  if(!turning)return
+  const current=turning
+  getFace(current.from).classList.remove('curl-fallback')
+  getFace(current.from).style.clipPath=''
+  curl?.clear();turning=null;finishing=false
+  commitFace(commit?current.to:current.from)
+}
+function animateTurn(commit:boolean) {
+  if(!turning||finishing)return
+  finishing=true
+  if(!motions){completeTurn(commit);return}
+  const begin=turning.p,end=commit?1:0,duration=170+420*Math.abs(end-begin),start=performance.now()
+  const frame=(time:number)=>{
+    const t=Math.min(1,(time-start)/duration),ease=1-Math.pow(1-t,3)
+    drawTurn(begin+(end-begin)*ease)
+    if(t<1&&turning)requestAnimationFrame(frame);else completeTurn(commit)
+  }
+  requestAnimationFrame(frame)
+}
+function changeFace(which:0|1) {
+  if(!motions){if(!turning&&which!==face)commitFace(which);return}
+  if(beginTurn(which))animateTurn(true)
+}
+commitFace(0)
 id('prev').addEventListener('click',()=>changeFace(0))
 id('next').addEventListener('click',()=>changeFace(1))
 id('front-dot').addEventListener('click',()=>changeFace(0))
@@ -124,9 +181,20 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();changeFace(0)}
 })
 let dragStart:{id:number,x:number,y:number}|null=null
-card.addEventListener('pointerdown',e=>{if(e.button!==0||(e.target as Element).closest('a,button'))return;dragStart={id:e.pointerId,x:e.clientX,y:e.clientY};card.setPointerCapture(e.pointerId)})
-card.addEventListener('pointerup',e=>{if(!dragStart||dragStart.id!==e.pointerId)return;const d=dragStart;dragStart=null;if(Math.abs(e.clientY-d.y)<Math.abs(e.clientX-d.x)*.75)changeFace(faceAfterSwipe(d.x,e.clientX,face))})
-card.addEventListener('pointercancel',()=>{dragStart=null})
+card.addEventListener('pointerdown',e=>{if(e.button!==0||finishing||(e.target as Element).closest('a,button'))return;dragStart={id:e.pointerId,x:e.clientX,y:e.clientY};card.setPointerCapture(e.pointerId)})
+card.addEventListener('pointermove',e=>{
+  if(!dragStart||dragStart.id!==e.pointerId||finishing||!motions)return
+  const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y
+  if(!turning&&Math.abs(dx)>14&&Math.abs(dy)<Math.abs(dx)*.75){const to=dx<0?1:0;if(to!==face)beginTurn(to)}
+  if(turning)drawTurn((-dx*turning.dir)/Math.max(80,card.clientWidth*.70))
+})
+card.addEventListener('pointerup',e=>{
+  if(!dragStart||dragStart.id!==e.pointerId)return
+  const d=dragStart;dragStart=null
+  if(turning){animateTurn(turning.p>.22||Math.abs(e.clientX-d.x)>52);return}
+  if(Math.abs(e.clientY-d.y)<Math.abs(e.clientX-d.x)*.75)changeFace(faceAfterSwipe(d.x,e.clientX,face))
+})
+card.addEventListener('pointercancel',()=>{dragStart=null;if(turning&&!finishing)animateTurn(false)})
 function setMotion(v:boolean){motions=v;root.dataset.motion=motions?'on':'off';for(const s of scenes)s.setMotion(motions);syncText()}
 id('motion').addEventListener('click',()=>setMotion(!motions))
 nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches))
@@ -138,10 +206,12 @@ async function boot3d(){
     if(!test)throw Error('WebGL2 unavailable')
     test.getExtension('WEBGL_lose_context')?.loseContext()
     const {createPaperScene}=await import('./scene')
+    const page=await import('./page-curl');snapshot=page.snapshotFace
     scenes.push(createPaperScene(id<HTMLCanvasElement>('front-canvas'),'front',validateEffect(p.effect)))
     scenes.push(createPaperScene(id<HTMLCanvasElement>('back-canvas'),'back',validateEffect(p.effect)))
     for(const [i,s] of scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
     root.dataset.renderer='three'
+    try{curl=page.createPageCurl(id<HTMLCanvasElement>('curl-canvas'))}catch(err){console.warn('Paper mesh unavailable; using accessible page reveal.',err)}
   }catch(err){
     for(const s of scenes)s.dispose();scenes.length=0
     fallback=true;root.dataset.renderer='fallback';syncText()
@@ -149,4 +219,4 @@ async function boot3d(){
   }
 }
 boot3d()
-window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted)for(const s of scenes)s.dispose()})
+window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){for(const s of scenes)s.dispose();curl?.dispose()}})

@@ -24,3 +24,23 @@ test('default QR remains decodable at small mobile and desktop display sizes',as
   assert.equal(jsQR(area,size,size)?.data,url,`QR at ${size}px`);
  }
 })
+
+import { curlPoint } from '../src/curl-math.ts'
+test('paper curl keeps anchored edge stationary and bends lifted edge in depth',()=>{
+ const width=1.6,height=1
+ assert.deepEqual(curlPoint(-.8,0,width,height,0,1),{x:-.8,y:0,z:0})
+ assert.deepEqual(curlPoint(-.8,0,width,height,.25,1),{x:-.8,y:0,z:0})
+ assert.ok(curlPoint(.8,0,width,height,.25,1).z>.05)
+ const a=curlPoint(.8,.2,width,height,.25,1),b=curlPoint(-.8,.2,width,height,.25,-1)
+ assert.equal(a.x,-b.x);assert.equal(a.z,b.z)
+ assert.ok(curlPoint(.8,0,width,height,1,1).x<-.8)
+})
+
+import { profileForLocale, type Profile } from '../src/config.ts'
+test('localized profile resolves explicit translations without changing unrelated fork identity',()=>{
+ const sample:Profile={name:'Alice Example',alternateName:'',title:'Engineer',company:'Example',locale:'en',material:'paper-studio',theme:'ai-robots',localized:{ja:{name:'アリス',headline:'技術'},ko:{name:'앨리스',title:'엔지니어'}}}
+ assert.equal(profileForLocale(sample,'ja').name,'アリス')
+ assert.equal(profileForLocale(sample,'ko').title,'엔지니어')
+ assert.equal(profileForLocale(sample,'de').name,'Alice Example')
+ assert.equal(profileForLocale(sample,'de').headline,undefined)
+})

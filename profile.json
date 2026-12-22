@@ -9,5 +9,73 @@
   "material": "paper-studio",
   "theme": "ai-robots",
   "effect": "none",
-  "locale": "en"
+  "locale": "en",
+  "headline": "AI Agent Engineering",
+  "tagline": "Human–AI Collaboration · Intelligent Automation",
+  "localized": {
+    "zh-TW": {
+      "name": "王鼎傑",
+      "alternateName": "Arthur Wang",
+      "title": "技術長（CTO）",
+      "company": "宏思科技",
+      "headline": "AI 智慧系統",
+      "tagline": "人機協作 · 智慧自動化"
+    },
+    "en": {
+      "name": "Arthur Wang",
+      "alternateName": "王鼎傑",
+      "title": "Chief Technology Officer",
+      "company": "Think4U Tech · 宏思科技",
+      "headline": "AI Agent Engineering",
+      "tagline": "Human–AI Collaboration · Intelligent Automation"
+    },
+    "ja": {
+      "name": "アーサー・ワン",
+      "alternateName": "王鼎傑（ワン・ディンジエ）",
+      "title": "最高技術責任者（CTO）",
+      "company": "宏思科技",
+      "headline": "AIエージェント技術",
+      "tagline": "人とAIの協働 · 知的自動化"
+    },
+    "ko": {
+      "name": "아서 왕",
+      "alternateName": "왕딩제",
+      "title": "최고기술책임자 (CTO)",
+      "company": "宏思科技",
+      "headline": "AI 에이전트 엔지니어링",
+      "tagline": "인간–AI 협업 · 지능형 자동화"
+    },
+    "de": {
+      "name": "Arthur Wang",
+      "alternateName": "王鼎傑",
+      "title": "Technischer Geschäftsführer (CTO)",
+      "company": "Think4U Tech · 宏思科技",
+      "headline": "KI-Agenten-Engineering",
+      "tagline": "Mensch-KI-Zusammenarbeit · Intelligente Automatisierung"
+    },
+    "fr": {
+      "name": "Arthur Wang",
+      "alternateName": "王鼎傑",
+      "title": "Directeur technique (CTO)",
+      "company": "Think4U Tech · 宏思科技",
+      "headline": "Ingénierie des agents IA",
+      "tagline": "Collaboration humain–IA · Automatisation intelligente"
+    },
+    "es": {
+      "name": "Arthur Wang",
+      "alternateName": "王鼎傑",
+      "title": "Director de tecnología (CTO)",
+      "company": "Think4U Tech · 宏思科技",
+      "headline": "Ingeniería de agentes de IA",
+      "tagline": "Colaboración humano–IA · Automatización inteligente"
+    },
+    "pt": {
+      "name": "Arthur Wang",
+      "alternateName": "王鼎傑",
+      "title": "Diretor de tecnologia (CTO)",
+      "company": "Think4U Tech · 宏思科技",
+      "headline": "Engenharia de agentes de IA",
+      "tagline": "Colaboração humano–IA · Automação inteligente"
+    }
+  }
 }
