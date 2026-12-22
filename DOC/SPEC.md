@@ -1,0 +1,26 @@
+# Vibe Business Cards — 首版規格
+
+## Goal
+Fork this repository, replace one profile/configuration file, enable GitHub Pages, and publish a personal creative business card in minutes; no back end or API keys.
+
+## V0.1 — Paper Studio (selected design 02)
+- Actual Three.js physically-based rendering: textured cotton/letterpress, raised layered paper contours, warm champagne foil; realistic edge thickness, light and shadows. Front: Arthur Wang / 王鼎傑, CTO, 宏思科技. No invented contact details. Back: AI Agents miniature workers, QR Code, configurable links. Miniature robots walk and perform useful-looking tasks; decorative animation must not obscure card info or pretend to represent live AI operations.
+- Swipe left/right flips the physical card front/back. Accessible alternate button and keyboard controls; touch, pointer, reduced motion, responsive portrait layout without horizontal overflow. Use a real 2D accessible fallback if WebGL is unavailable, not a blank page.
+- Locale picker, with independent locale files: zh-TW, en, ja, ko, de, fr, es, pt. Preserve owner-entered names/organization; UI strings translated; no fabricated foreign company names.
+- QR must encode a valid HTTPS URL, defaulting to https://github.com/<fork-owner> (not the upstream repo nor fork repo). An explicit configured URL overrides the default. Generate QR locally, no URL sent to external QR service. Also provide an accessible link. Detect fork owner robustly from the build/deploy context or an explicit profile override; do not hard-code the upstream owner for forks.
+- The personal name, alternate name, title, company, optional links/QR override, selected material/theme, default locale are data fields, not hard-coded in the renderer. Add a friendly online edit/preview workflow or clear edit-in-GitHub JSON steps; publish after configuring Pages with GitHub Actions. Relative asset URLs work under /repository/.
+
+## Architecture / assets
+- TypeScript + Vite + Three.js; material registry and theme registry independently loaded; profile schema and locales separate.
+- 50 material concepts × 50 theme concepts = 2500 theoretical combinations. Not 2500 copies. First three material concepts retained: brushed titanium / cotton paper / smoky teal glass. One actual material/theme pairing (Paper Studio + AI robots) for first version. Catalog images are design reference only; do not imply all 100 assets or 2500 combinations function before implementation and testing.
+- Use procedural meshes/textures or original/appropriately licensed assets. Keep asset sizes reasonable, dispose scene resources, no remote user data, no credentials. Template example profile should be clearly editable.
+
+## Design references
+- [01 titanium](01-titanium.png)
+- [02 Paper Studio — selected](02-paper-studio.png)
+- [03 crystal circuit](03-crystal-circuit.png)
+- [50 materials](50-materials.png)
+- [50 themes](50-themes.png)
+
+## Acceptance
+Build and unit tests. Real browser tests: swipe, keyboard flip, language switch in all eight locales, actual QR decode for default and custom URLs, mobile layout, reduced-motion, unsupported WebGL fallback, configuration of a different fictitious fork owner, asset paths under /fork-name/. Real WebGL screenshots must distinguish an actual render from fallback. The original cloud browser currently lacked WebGL; do not claim visual Three.js acceptance unless rendered in a supported browser. Verify Pages deployment if available and link it. No secrets or local-only files in the public repository.
