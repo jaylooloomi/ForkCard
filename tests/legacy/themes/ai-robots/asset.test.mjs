@@ -1,0 +1,124 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import {createRequire} from 'node:module'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import path from 'node:path'
+function locateRoot(){
+ if(process.env.FORKCARD_TEST_ROOT)return path.resolve(process.env.FORKCARD_TEST_ROOT)
+ let d=path.dirname(fileURLToPath(import.meta.url))
+ while(d!==path.dirname(d)){
+  if(existsSync(path.join(d,'src/scene.ts'))&&existsSync(path.join(d,'package.json')))return d
+  d=path.dirname(d)
+ }
+ throw new Error('Cannot locate ForkCard root')
+}
+const root=locateRoot(), require=createRequire(path.join(root,'package.json'))
+const ts=require('typescript'),THREE=require('three')
+const {RoundedBoxGeometry}=await import(pathToFileURL(path.join(root,'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js')))
+const {disposeArt}=await import(pathToFileURL(path.join(root,'src/assets/runtime.ts')))
+const src=readFileSync(process.env.FORKCARD_ROBOT_SOURCE??path.join(root,'src/scene.ts'),'utf8')
+const css=readFileSync(path.join(root,'src/style.css'),'utf8')
+const catalog=readFileSync(path.join(root,'src/assets/catalog.ts'),'utf8')
+const ast=ts.createSourceFile('scene.ts',src,ts.ScriptTarget.Latest,true)
+const fn=name=>{const n=ast.statements.find(x=>ts.isFunctionDeclaration(x)&&x.name?.text===name);assert.ok(n,'missing original '+name);return n.getText(ast)}
+const transpile=code=>ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText
+function varInit(n){
+ let result
+ function scan(x){if(ts.isVariableDeclaration(x)&&x.name.getText(ast)===n&&x.initializer)result=x.initializer.getText(ast);ts.forEachChild(x,scan)}
+ scan(ast);assert.ok(result,'missing original '+n);return result
+}
+const makeRobot=new Function('THREE','RoundedBoxGeometry',transpile(['rounded','oval','mesh','cylinder','curveLine','eyes','makeRobot'].map(fn).join('\n')+'\nreturn makeRobot'))(THREE,RoundedBoxGeometry)
+const buildMats=new Function('THREE','tex','bump',transpile('const color='+varInit('color')+'; const paper='+varInit('paper')+';return '+varInit('mats')))
+let loop; const calls=[]
+function walk(n){
+ if(ts.isForOfStatement(n)&&n.expression.getText(ast)==='robots')loop=n.getText(ast)
+ if(ts.isCallExpression(n)&&n.expression.getText(ast)==='makeRobot'){
+   assert.equal(n.arguments[7]?.getText(ast)??n.arguments[6]?.getText(ast),'mobile','actual host must pass mobile mode')
+   const args=n.arguments.slice(2,7).map(x=>x.getText(ast))
+   calls.push(new Function('return ['+args.join(',')+']')())
+ }
+ ts.forEachChild(n,walk)
+}
+walk(ast);assert.ok(loop);assert.equal(calls.length,5)
+const update=new Function('robots','time','motion',transpile(loop))
+function fixture(mode,mobile){
+ const tex=new THREE.Texture(),bump=new THREE.Texture(),mats=buildMats(THREE,tex,bump),stage=new THREE.Group()
+ const args=mode==='front'?calls.slice(0,2):calls.slice(2)
+ const robots=args.map(a=>makeRobot(stage,mats,...a,mobile))
+ return {stage,robots,mats,tex,bump}
+}
+function info(group){
+ let meshes=0,triangles=0,indices=0,lines=0
+ group.traverse(o=>{
+  if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;indices+=o.geometry.attributes.position.count}
+  if(o.isLineSegments)lines++
+ })
+ return {meshes,triangles,vertices:indices,lines}
+}
+function cleanup(f){disposeArt(f.stage,Object.values(f.mats))}
+test('legacy ai-robots retains real original articulated group nodes, work props and physical detail materials',()=>{
+ assert.match(catalog,/number:1,id:"ai-robots"[^}]*legacy:"ai-robots"/)
+ for(const [mode,expectedCount] of [['front',2],['back',3]]){
+   const f=fixture(mode,false)
+   try{
+     assert.equal(f.robots.length,expectedCount)
+     assert.ok(f.mats.robot instanceof THREE.MeshPhysicalMaterial)
+     assert.ok(f.mats.robot.clearcoat>0&&f.mats.robot.bumpMap===f.bump)
+     assert.ok(f.mats.graphite.metalness>.5);assert.ok(f.mats.visor instanceof THREE.MeshPhysicalMaterial)
+     assert.ok(f.mats.glow.emissiveIntensity>0);assert.ok(f.mats.glass.transparent)
+     for(const r of f.robots){
+       assert.equal(r.legs.length,2);assert.equal(r.arms.length,2);assert.ok(r.head.children.length>=16)
+       assert.ok(r.legs.every(x=>x.children.length===6));assert.ok(r.arms.every(x=>x.children.length===5))
+       assert.ok(info(r.group).meshes>=55)
+       r.group.traverse(o=>{if(o.isMesh){assert.ok(o.geometry.attributes.position.count>0);assert.ok(o.castShadow&&o.receiveShadow)}})
+     }
+     // Data box, seated computer, and file folder are all real additional geometry.
+     if(mode==='back'){assert.equal(info(f.stage).lines,1);assert.deepEqual(f.robots.map(r=>r.travel),[.13,0,.13]);assert.ok(f.robots.every(r=>r.work))}
+   }finally{cleanup(f)}
+ }
+})
+test('adaptive mobile tessellation preserves mesh/line counts and desktop geometry, reduces actual robot triangles below 30k per face',()=>{
+ for(const [mode,desktopExpected,mobileExpected] of [['front',85144,15816],['back',141168,27816]]){
+   const desktop=fixture(mode,false),mobile=fixture(mode,true)
+   try{
+     const d=info(desktop.stage),m=info(mobile.stage)
+     assert.equal(d.triangles,desktopExpected);assert.equal(m.triangles,mobileExpected)
+     assert.equal(d.meshes,m.meshes);assert.equal(d.lines,m.lines)
+     assert.ok(m.triangles<=30000 && m.triangles<d.triangles*.25)
+     const a=new THREE.Box3().setFromObject(desktop.stage,true),b=new THREE.Box3().setFromObject(mobile.stage,true)
+     assert.ok(a.min.distanceTo(b.min)<.012);assert.ok(a.max.distanceTo(b.max)<.012)
+   }finally{cleanup(desktop);cleanup(mobile)}
+ }
+})
+test('actual animation keeps both legacy robot faces inside original stage envelope and reduced motion freezes joints and positions',()=>{
+ for(const mobile of [true,false])for(const mode of ['front','back']){
+  const f=fixture(mode,mobile),box=new THREE.Box3()
+  try{
+   for(let i=0;i<60;i++){
+    update(f.robots,i*.2,true);f.stage.updateMatrixWorld(true)
+    box.setFromObject(f.stage,true)
+    assert.ok(box.min.x>=-5&&box.max.x<=5&&box.min.y>=-3.125&&box.max.y<=3.125,mode+' art exceeds original card bounds')
+    if(mode==='back')assert.ok(box.max.y<.0,'back robot artwork must stay below upper QR')
+   }
+   update(f.robots,1,true);const pose=f.robots.map(r=>[r.group.position.x,r.head.rotation.y,r.arms[0].rotation.x])
+   update(f.robots,2,true);assert.notDeepEqual(f.robots.map(r=>[r.group.position.x,r.head.rotation.y,r.arms[0].rotation.x]),pose)
+   update(f.robots,41,false);const stopped=f.robots.map(r=>[r.group.position.x,r.group.position.y,r.head.rotation.y,r.legs[0].rotation.x,r.arms[0].rotation.x])
+   update(f.robots,55,false);assert.deepEqual(f.robots.map(r=>[r.group.position.x,r.group.position.y,r.head.rotation.y,r.legs[0].rotation.x,r.arms[0].rotation.x]),stopped)
+   for(const r of f.robots){assert.equal(r.group.position.x,r.baseX);assert.equal(r.head.rotation.y,0)}
+  }finally{cleanup(f)}
+ }
+ // Phone art and QR remain separate vertical regions in the actual stylesheet.
+ assert.match(css,/\.fallback-art,\.real-scene\{height:62\.5cqw;top:auto;bottom:0;/)
+ assert.match(css,/\.qr-link\{top:35%;right:9%;width:26%/)
+})
+test('legacy robot group disposal releases every reachable geometry/material/texture exactly once',()=>{
+ for(const mobile of [true,false]){
+  const f=fixture('back',mobile),items=new Set(Object.values(f.mats))
+  f.stage.traverse(o=>{if(o.isMesh||o.isLineSegments){items.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])items.add(m)}})
+  for(const m of [...items])if(m instanceof THREE.Material){for(const v of Object.values(m))if(v instanceof THREE.Texture)items.add(v)}
+  const counts=new Map([...items].map(x=>[x,0]));for(const x of items)x.addEventListener('dispose',()=>counts.set(x,counts.get(x)+1))
+  cleanup(f)
+  for(const [resource,count] of counts)assert.equal(count,1,resource.type+' disposed '+count+' times')
+ }
+})

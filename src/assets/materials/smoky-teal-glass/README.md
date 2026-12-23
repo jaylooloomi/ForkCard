@@ -1,0 +1,7 @@
+# Smoky teal glass (#03)
+
+Original procedural Three.js substrate based on the smoky teal optical glass concept. Its dyed dielectric (IOR 1.49, zero metalness) has real transmission, body absorption, weak manufacturing haze and a polished edge. A small authored softbox environment provides a broad neutral reflection, cold rim and dark field. Mobile uses 64² roughness and reduced transmission with an opaque, polished edge; desktop 128² roughness. The reflection texture is 128×64 and shared across both materials. No network textures or outside assets.
+
+Factory returns readable ivory/cyan ink/accent against dark teal background. The core must ensure text and QR remain outside bright specular highlights at every selected aspect ratio, and keep the QR quiet zone. Core owns the two materials and unique maps, disposing each once. No custom disposal callback.
+
+Verification: strict TypeScript against the provisional MaterialAsset contract and actual Three.js 0.188.0, renderer-free Node tests 2/2 (determinism, bounded maps, dielectric params, texture allocation/cap, palette/background contrast, disposal). The physical shader/appearance, phone performance, actual text contrast against rendered reflections, QR readability and cross-theme composition **not GPU verified**.

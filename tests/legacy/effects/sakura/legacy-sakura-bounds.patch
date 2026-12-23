@@ -1,0 +1,13 @@
+--- a/src/scene.ts
++++ b/src/scene.ts
+@@ -167,3 +167,9 @@
+       p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+((effect==='fire'?phase:1-phase)*1.27): -2.88+((effect==='fire'?phase:1-phase)*.62),.48)
+-      if(effect==='sakura')p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
++      if(effect==='sakura'){
++        // Sakura's flattened, tumbling petals have a maximum .061-unit radius.
++        // Reserve this margin inside the shared artwork strip on both faces.
++        p.obj.position.set(4.25+.34*p.seed+Math.sin(t*.9+p.seed*9)*.065,
++          mode==='front'?-1.585+(1-phase)*1.20:-2.685+(1-phase)*.50,.48)
++        p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
++      }
+       if(effect==='fire'||effect==='particles')p.obj.scale.setScalar(.58+.65*Math.sin(phase*Math.PI))

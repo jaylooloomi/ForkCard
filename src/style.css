@@ -86,7 +86,7 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:14p
  .stage{flex:1;justify-content:center;padding:4px 0 0}
  .card-shell{height:min(76svh,calc(100svh - 145px));width:94vw;min-width:0;aspect-ratio:auto}
  .face{border-radius:4.6cqw;background:radial-gradient(ellipse at 20% 6%,#fff5e5,#f0ddc1 70%,#e7c9a6);box-shadow:inset 0 1px 0 #fff8ef,0 8px 14px #765c3f45,0 16px 28px #5d3e292b}
- .face:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.38;background-image:repeating-linear-gradient(97deg,#9474510c 0 1px,transparent 1px 4px),repeating-linear-gradient(13deg,#fff6e533 0 1px,transparent 1px 5px)}
+ .face:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.76;background-image:url("./assets/legacy/materials/paper-studio/portrait-fibres.png");background-size:100% 100%;background-repeat:no-repeat}
  .art{z-index:-1}
  .fallback-art,.real-scene{height:62.5cqw;top:auto;bottom:0;mask-image:linear-gradient(transparent,black 23%);-webkit-mask-image:linear-gradient(transparent,black 23%)}
  .front-copy{top:10%;left:9%;right:9%;max-width:83%}
@@ -117,3 +117,14 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:14p
  .fallback-label{margin-top:3px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition-duration:1ms}}
+
+/* Shared full-card substrate for non-paper PBR finishes. The artwork is kept
+   in the lower world by the renderer; QR ink/quiet zone always stays light. */
+:root[data-custom-material=true] .face{background:var(--asset-background,#303b43)}
+:root[data-custom-material=true] .face:before{display:none}
+:root[data-custom-material=true] .front-copy,:root[data-custom-material=true] .back-copy{color:var(--asset-ink,#fff);text-shadow:0 1px 2px var(--asset-background,#303b43)}
+:root[data-custom-material=true] .foil-divider{background:var(--asset-accent,#cda766);box-shadow:none}
+:root[data-custom-material=true] #profile-links a,:root[data-custom-material=true] .qr-missing{color:var(--asset-ink,#fff);border-color:var(--asset-accent,#cda766)}
+@media(max-width:600px) and (orientation:portrait){
+ :root[data-custom-material=true] .real-scene {height:100%;top:0;bottom:0;mask-image:none;-webkit-mask-image:none}
+}

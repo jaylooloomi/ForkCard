@@ -2,8 +2,9 @@ import './style.css'
 import QRCode from 'qrcode'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
-import { locales, isLocale, faceAfterSwipe, qrDestination, safeHttpsUrl, type Locale, type Profile, materialRegistry, themeRegistry, validateEffect, profileForLocale } from './config'
+import { locales, isLocale, faceAfterSwipe, qrDestination, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
+import { loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
 import type { PageCurl } from './page-curl'
 declare const __GITHUB_OWNER__:string
@@ -14,7 +15,8 @@ let locale:Locale=isLocale(p.locale)?p.locale:'en'
 try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))locale=prev}catch{}
 let face:0|1=0, motions=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const qr=qrDestination(p,{hostname:location.hostname, buildOwner:__GITHUB_OWNER__, localDemoOwner:'jaylooloomi'})
-const cardMode=materialRegistry[p.material as keyof typeof materialRegistry] && themeRegistry[p.theme as keyof typeof themeRegistry]
+const query=new URLSearchParams(location.search)
+const selected=query.get('preview')==='1'?{material:query.get('material')??p.material,theme:query.get('theme')??p.theme,effect:query.get('effect')??p.effect}:p
 mount.innerHTML=`
   <div class="atmosphere" aria-hidden="true"></div>
   <header class="toolbar">
@@ -52,7 +54,7 @@ mount.innerHTML=`
     <p id="hint" class="hint"></p>
     <p id="fallback-label" class="fallback-label" hidden></p>
   </section>
-  <footer><span class="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><button id="motion" type="button"></button></footer>
+  <footer><span class="edition" id="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><button id="motion" type="button"></button></footer>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
@@ -199,21 +201,29 @@ function setMotion(v:boolean){motions=v;root.dataset.motion=motions?'on':'off';f
 id('motion').addEventListener('click',()=>setMotion(!motions))
 nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches))
 setMotion(motions)
-if(!cardMode){console.warn('The selected material/theme is not implemented yet; displaying Paper Studio + AI robots.')}
 async function boot3d(){
   try{
     const test=document.createElement('canvas').getContext('webgl2')
     if(!test)throw Error('WebGL2 unavailable')
     test.getExtension('WEBGL_lose_context')?.loseContext()
+    const assets=await loadAssets(selected)
+    if(assets.material)root.dataset.customMaterial='true'
     const {createPaperScene}=await import('./scene')
     const page=await import('./page-curl');snapshot=page.snapshotFace
-    scenes.push(createPaperScene(id<HTMLCanvasElement>('front-canvas'),'front',validateEffect(p.effect)))
-    scenes.push(createPaperScene(id<HTMLCanvasElement>('back-canvas'),'back',validateEffect(p.effect)))
+    scenes.push(createPaperScene(id<HTMLCanvasElement>('front-canvas'),'front',assets))
+    scenes.push(createPaperScene(id<HTMLCanvasElement>('back-canvas'),'back',assets))
+    if((assets.material&&!scenes.every(s=>s.renderedMaterial))||(assets.theme&&!scenes.every(s=>s.renderedTheme))||(assets.effect&&!scenes.every(s=>s.renderedEffect)))throw Error('Selected asset failed to create on both faces')
+    const palette=scenes[0].palette
+    if(palette){root.style.setProperty('--asset-ink',palette.ink);root.style.setProperty('--asset-accent',palette.accent);root.style.setProperty('--asset-background',palette.background)}
+    root.dataset.material=assets.materialId;root.dataset.theme=assets.themeId;root.dataset.effect=assets.effectId
+    id('edition').textContent=[assets.materialTitle,assets.themeTitle,assets.effectId==='none'?'':assets.effectTitle].filter(Boolean).join(' · ')
     for(const [i,s] of scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
     root.dataset.renderer='three'
     try{curl=page.createPageCurl(id<HTMLCanvasElement>('curl-canvas'))}catch(err){console.warn('Paper mesh unavailable; using accessible page reveal.',err)}
   }catch(err){
     for(const s of scenes)s.dispose();scenes.length=0
+    delete root.dataset.customMaterial
+    for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
     fallback=true;root.dataset.renderer='fallback';syncText()
     console.info('ForkCard is using its accessible 2D preview.',err)
   }

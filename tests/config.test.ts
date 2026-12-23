@@ -7,6 +7,19 @@ import { qrDestination, githubUsername, safeHttpsUrl, faceAfterSwipe, locales, i
 import { copy } from '../src/locales/strings.ts'
 const context={hostname:'fork-owner.github.io',buildOwner:'fork-owner',localDemoOwner:'jaylooloomi'}
 test('QR points to owner profile, never repository or upstream',()=>{assert.equal(qrDestination({},context),'https://github.com/fork-owner');assert.equal(qrDestination({},{hostname:'hello-world.github.io'}),'https://github.com/hello-world');assert.equal(qrDestination({githubOwner:'custom-owner'},context),'https://github.com/custom-owner');assert.equal(qrDestination({},{hostname:'unknown.example'}),null)})
+test('verified fork owner wins over the localhost demo and host in QR preview',async()=>{
+ const preview={hostname:'localhost',buildOwner:'fork-owner',localDemoOwner:'jaylooloomi'};
+ const expected='https://github.com/fork-owner';
+ assert.equal(qrDestination({},preview),expected);
+ assert.equal(qrDestination({githubOwner:'fork-owner'},{hostname:'localhost',localDemoOwner:'jaylooloomi'}),expected);
+ assert.equal(qrDestination({},{...preview,hostname:'upstream.github.io'}),expected);
+ assert.equal(qrDestination({},{hostname:'unknown.example',localDemoOwner:'jaylooloomi'}),null);
+ assert.equal(qrDestination({},{hostname:'localhost'}),null);
+ for(const url of [expected,qrDestination({qrUrl:'https://example.com/card'},preview)]){
+  const png=pngjs.PNG.sync.read(await QRCode.toBuffer(url!,{width:208,margin:4,errorCorrectionLevel:'M'}));
+  assert.equal(jsQR(Uint8ClampedArray.from(png.data),png.width,png.height)?.data,url);
+ }
+})
 test('HTTPS override wins and malicious/non-HTTPS values are rejected',()=>{assert.equal(qrDestination({qrUrl:'https://example.com/card'},context),'https://example.com/card');for(const bad of ['javascript:alert(1)','http://example.com','https://example.com@evil.com','https://user:pass@example.com','//example.com','file:///etc/passwd'])assert.equal(safeHttpsUrl(bad),null);assert.equal(qrDestination({qrUrl:'http://example.com'},context),null);assert.equal(githubUsername('../john'),null);assert.equal(githubUsername('john--doe'),null);assert.equal(githubUsername('john-'),null)})
 test('actual QR encoding decodes default fork owner and custom URL',async()=>{for(const url of [qrDestination({},context),qrDestination({qrUrl:'https://example.com/a?x=2'},context)]){assert.ok(url);const bytes=await QRCode.toBuffer(url!,{width:208,margin:4,errorCorrectionLevel:'M',color:{dark:'#392b1f',light:'#fff9f0'}});const png=pngjs.PNG.sync.read(bytes);assert.equal(jsQR(Uint8ClampedArray.from(png.data),png.width,png.height)?.data,url)}})
 test('horizontal gestures preserve face on a short swipe',()=>{assert.equal(faceAfterSwipe(210,100,0),1);assert.equal(faceAfterSwipe(100,220,1),0);assert.equal(faceAfterSwipe(100,120,1),1);assert.equal(faceAfterSwipe(100,125,0),0)})

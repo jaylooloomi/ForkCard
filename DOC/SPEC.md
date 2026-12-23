@@ -10,7 +10,7 @@ Fork this repository, replace one profile/configuration file, enable GitHub Page
 - QR must encode a valid HTTPS URL, defaulting to https://github.com/<fork-owner> (not the upstream repo nor fork repo). An explicit configured URL overrides the default. Generate QR locally, no URL sent to external QR service. Also provide an accessible link. Detect fork owner robustly from the build/deploy context or an explicit profile override; do not hard-code the upstream owner for forks.
 - The personal name, alternate name, title, company, optional links/QR override, selected material/theme, default locale are data fields, not hard-coded in the renderer. Add a friendly online edit/preview workflow or clear edit-in-GitHub JSON steps; publish after configuring Pages with GitHub Actions. Relative asset URLs work under /repository/.
 
-## Architecture / assets
+## Architecture / assets (initial milestone)
 - TypeScript + Vite + Three.js; material registry and theme registry independently loaded; profile schema and locales separate.
 - 50 material concepts × 50 theme concepts = 2500 theoretical combinations. Not 2500 copies. First three material concepts retained: brushed titanium / cotton paper / smoky teal glass. One actual material/theme pairing (Paper Studio + AI robots) for first version. Catalog images are design reference only; do not imply all 100 assets or 2500 combinations function before implementation and testing.
 - Use procedural meshes/textures or original/appropriately licensed assets. Keep asset sizes reasonable, dispose scene resources, no remote user data, no credentials. Template example profile should be clearly editable.
@@ -30,3 +30,6 @@ Build and unit tests. Real browser tests: swipe, keyboard flip, language switch 
 - V0.1: independently configure none (default), fire (decorative embers), rain, particles, sakura. Others are future resource concepts, not yet active. Respect reduced motion, limit particle count and never obscure text or QR.
 - Agent quickstart: fork upstream into own account, clone, prefill only supported public facts, choose a random implemented material/theme if no preference, preview all public data, YES/NO/OTHER, publish own fork only. Use repo-local edit-business-card skill to revise later.
 - Product/repository name: ForkCard.
+
+## Asset factory extension
+Current catalog: 150 locally tested selections (143 dynamic modules plus seven independently verified legacy selections). See [CATALOG-VERIFICATION.md](CATALOG-VERIFICATION.md) and [ASSET-FACTORY.md](ASSET-FACTORY.md) and `src/assets/catalog.ts` for the exact 150 slots and isolated module contracts. `npm run assets:list` derives installed modules from actual folders; catalog entries without implementations remain planned. Separate typed factories make material/theme/effect independent; no profile edits by asset workers.

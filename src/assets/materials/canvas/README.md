@@ -1,0 +1,5 @@
+# Canvas (#28)
+Original undyed coarse natural canvas simulated as a 16 × 16 plain weave of rounded, twisted staple yarns, with irregular slubs, fibre tone and relief, genuine warp/weft alternating occlusion, recessed opaque backing and separate fuzzy compressed cut-edge grain. The surface is a non-metal Three.js MeshPhysicalMaterial, matte through correlated roughness/normal maps and subtle fibre sheen. Unlike broad cane rattan, its crossings are close-packed rounded textile yarns; unlike denim, the over-under pattern is not a twill. No external image assets. Mobile: 128² face colour, normal and roughness maps, 64² edge colour/height; desktop doubles dimensions. All textures and materials are core-owned and discoverable by the shared disposal traversal. Deterministic seed.
+
+Focused tests check all 256 centre crossings, relief of yarn versus recess, normal variation, seed, runtime materials/texture modes, mobile dimensions and map/layer disposal. WCAG contrast calculated from fallback and generated source-map colours, not rendered pixels or camera QR scanning. No GPU appearance/runtime performance certification.
+

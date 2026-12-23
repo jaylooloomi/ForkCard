@@ -1,0 +1,14 @@
+--- a/src/scene.ts
++++ b/src/scene.ts
+@@ -165,6 +165,11 @@
+     for(const p of particles){
+       const phase=(p.seed+t*p.speed*.19)%1
+       p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+((effect==='fire'?phase:1-phase)*1.27): -2.88+((effect==='fire'?phase:1-phase)*.62),.48)
++      // Golden dust keeps its descending path and pulse; reserve space for the largest sphere.
++      if(effect==='particles'){
++        p.obj.position.x=Math.min(4.68,p.obj.position.x)
++        p.obj.position.y+=.17
++      }
+       if(effect==='sakura')p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
+       if(effect==='fire'||effect==='particles')p.obj.scale.setScalar(.58+.65*Math.sin(phase*Math.PI))
+     }

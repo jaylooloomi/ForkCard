@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 import { curlPoint } from './curl-math'
+import portraitFibresUrl from './assets/legacy/materials/paper-studio/portrait-fibres.png'
+const portraitFibresImage=typeof Image==='undefined'?null:new Image()
+if(portraitFibresImage)portraitFibresImage.src=portraitFibresUrl
 
 // A separate transient paper mesh is drawn only during a turn. It captures live
 // card art and printed fields, including the real QR bitmap, rather than using
@@ -10,7 +13,17 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
   canvas.width=Math.max(1,Math.round(box.width*scale));canvas.height=Math.max(1,Math.round(box.height*scale))
   const ctx=canvas.getContext('2d')!
   ctx.scale(scale,scale)
-  const paper=ctx.createLinearGradient(0,0,box.width,box.height);paper.addColorStop(0,'#fff3e1');paper.addColorStop(1,'#eddbc1');ctx.fillStyle=paper;ctx.fillRect(0,0,box.width,box.height)
+  const customMaterial=document.documentElement.dataset.customMaterial==='true'
+  const paper=ctx.createLinearGradient(0,0,box.width,box.height);paper.addColorStop(0,'#fff3e1');paper.addColorStop(1,'#eddbc1')
+  ctx.fillStyle=customMaterial?getComputedStyle(face).backgroundColor:paper;ctx.fillRect(0,0,box.width,box.height)
+  // Match the default portrait's genuine seeded fibre layer during the turn.
+  if(!customMaterial&&portraitFibresImage?.complete&&portraitFibresImage.naturalWidth){
+    const layer=getComputedStyle(face,'::before')
+    if(layer.display!=='none'&&layer.backgroundImage.includes('portrait-fibres')){
+      const opacity=Math.max(0,Math.min(1,Number(layer.opacity)||0))
+      ctx.globalAlpha=opacity;ctx.drawImage(portraitFibresImage,0,0,box.width,box.height);ctx.globalAlpha=1
+    }
+  }
   const scene=face.querySelector<HTMLCanvasElement>('canvas.real-scene')!
   const rect=scene.getBoundingClientRect()
   if(rect.width&&rect.height&&source.width){
@@ -22,7 +35,7 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
   for(const el of face.querySelectorAll<HTMLElement>('.foil-divider,h1,h2,p,#qr-caption,#profile-links a')){
     if(el.hidden||!el.getClientRects().length)continue
     const r=el.getBoundingClientRect(),s=getComputedStyle(el)
-    if(el.classList.contains('foil-divider')){ctx.fillStyle='#b68d57';ctx.fillRect(r.left-box.left,r.top-box.top,r.width,r.height);continue}
+    if(el.classList.contains('foil-divider')){ctx.fillStyle=customMaterial?s.backgroundColor:'#b68d57';ctx.fillRect(r.left-box.left,r.top-box.top,r.width,r.height);continue}
     if(el.id==='qr-caption')continue
     const text=el.textContent?.trim()||'';if(!text)continue
     ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textBaseline='top'

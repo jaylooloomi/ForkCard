@@ -1,0 +1,16 @@
+# Catalog verification — 2026-12-23
+
+**Local source acceptance only; deployment and real-device render acceptance are separate.**
+
+| Axis | Dynamic modules | Independently verified legacy | Total selectable | Planned |
+|---|---:|---:|---:|---:|
+| Materials | 49 | 1 | 50 | 0 |
+| Themes | 49 | 1 | 50 | 0 |
+| Effects | 45 | 5 | 50 | 0 |
+| Total | 143 | 7 | 150 | 0 |
+
+Commands observed locally: `npm test` **463 passed, 0 failed, 0 skipped** (34.10 s); `npm run build` passed strict TypeScript and Vite production build (Vite 4.24 s); `npm run assets:list` reported the table above. Each dynamic module includes actual Three.js geometry/material/effect code, its individual tests and a provenance README. Legacy proof files are in `src/assets/legacy/materials/paper-studio` and `tests/legacy`. Catalog and actual Vite-transformed loader tests cover every ID, aliases and fallback, separate instances and cleanup; actual CPU-side Three.js object tests cover geometry, animation, reduced motion, layout bounds, materials and resource disposal.
+
+Narrow defects found and corrected during aggregate QA: underwater bubble rotated-quad clearance; selected material palette during paper curl; strict TypeScript soft-bokeh parameter type; original paper full portrait seeded fibre texture and snapshot continuity; adaptive mobile robot tessellation (front 85,144 to 15,816 triangles, back 141,168 to 27,816, desktop unchanged); reserved-bound clearances for legacy embers, rain, sakura and golden dust. The no-effect route was independently verified with no added effect meshes. Original profile, card identity and DOC concept images are unchanged.
+
+**Not verified:** GPU shader compilation/rendering across devices, visual 1:1 design correspondence, AAA-quality subjective appearance, physical phone performance and camera QR scanning; the 125,000 possible combinations have not been individually rendered or sampled. Existing concept boards remain design references, not screenshots. Re-run automated checks for each change and verify real GPU phone/desktop screenshots before visual acceptance.

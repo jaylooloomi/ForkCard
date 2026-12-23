@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { EffectId } from './config'
+import type { AssetSelection } from './assets/contract'
+import { createSurface, createArt, disposeArt, ART_WIDTH, ART_HEIGHT } from './assets/runtime'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 type Robot = { group: THREE.Group; legs: THREE.Group[]; arms: THREE.Group[]; head:THREE.Group; work: boolean; baseX:number; baseY:number; phase:number; travel: number}
 type Mode = 'front' | 'back'
@@ -32,11 +35,11 @@ function paperTexture() {
   const bump=tex.clone();bump.colorSpace=THREE.NoColorSpace;bump.needsUpdate=true
   return {tex,bump}
 }
-function rounded(w:number,h:number,d:number,r:number,mat:THREE.Material){
-  const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),mat);m.castShadow=true;m.receiveShadow=true;return m
+function rounded(w:number,h:number,d:number,r:number,mat:THREE.Material,detail=4){
+  const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,detail,r),mat);m.castShadow=true;m.receiveShadow=true;return m
 }
-function oval(x:number,y:number,z:number,mat:THREE.Material) {
-  const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat)
+function oval(x:number,y:number,z:number,mat:THREE.Material,ws=24,hs=18) {
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,ws,hs),mat)
   m.scale.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m
 }
 function mesh(geo:THREE.BufferGeometry,mat:THREE.Material,x=0,y=0,z=0) {
@@ -61,27 +64,31 @@ function eyes(x:number,y:number,z:number,mat:THREE.Material) {
   return curveLine([new THREE.Vector3(x-.075,y,z),new THREE.Vector3(x-.05,y+.065,z),new THREE.Vector3(x,y+.085,z),new THREE.Vector3(x+.055,y+.06,z),new THREE.Vector3(x+.075,y,z)],.013,mat)
 }
 function makeRobot(
-  scene:THREE.Group, mats:Record<string,THREE.Material>, x:number,y:number,scale:number,phase:number, kind:'walker'|'box'|'computer'|'folder'
+  scene:THREE.Group, mats:Record<string,THREE.Material>, x:number,y:number,scale:number,phase:number, kind:'walker'|'box'|'computer'|'folder',mobile=false
 ):Robot {
+  // Keep the original geometry sizes, detail parts and materials. Mobile reduces only tessellation.
+  // The head, visor, torso and workstation props retain extra subdivisions at readable scales.
+  const rbox=(w:number,h:number,d:number,r:number,mat:THREE.Material)=>rounded(w,h,d,r,mat,mobile?(Math.max(w,h,d)*scale>=.45?2:1):4)
+  const roval=(w:number,h:number,d:number,mat:THREE.Material)=>oval(w,h,d,mat,mobile?(Math.max(w,h,d)*scale>=.28?14:10):24,mobile?(Math.max(w,h,d)*scale>=.28?10:6):18)
   const group=new THREE.Group();group.position.set(x,y,.37);group.scale.setScalar(scale);scene.add(group)
   const isComputer=kind==='computer'
-  const torso=oval(.3,.31,.23,mats.robot);torso.position.set(0,.66,0);group.add(torso)
-  const chest=rounded(.38,.29,.10,.065,mats.shell);chest.position.set(0,.72,.22);group.add(chest)
-  const badge=rounded(.13,.055,.025,.012,mats.glow);badge.position.set(0,.76,.28);group.add(badge)
+  const torso=roval(.3,.31,.23,mats.robot);torso.position.set(0,.66,0);group.add(torso)
+  const chest=rbox(.38,.29,.10,.065,mats.shell);chest.position.set(0,.72,.22);group.add(chest)
+  const badge=rbox(.13,.055,.025,.012,mats.glow);badge.position.set(0,.76,.28);group.add(badge)
   for(const side of [-1,1]) {
-    const rail=rounded(.045,.18,.035,.01,mats.copper);rail.position.set(side*.115,.66,.278);group.add(rail)
-    for(let i=0;i<3;i++){const vent=rounded(.07,.018,.016,.006,mats.graphite);vent.position.set(side*.21,.57+i*.038,.18);group.add(vent)}
+    const rail=rbox(.045,.18,.035,.01,mats.copper);rail.position.set(side*.115,.66,.278);group.add(rail)
+    for(let i=0;i<3;i++){const vent=rbox(.07,.018,.016,.006,mats.graphite);vent.position.set(side*.21,.57+i*.038,.18);group.add(vent)}
   }
-  const belt=rounded(.37,.13,.4,.045,mats.copper);belt.position.set(0,.43,0);group.add(belt)
-  const backpack=rounded(.40,.49,.18,.055,mats.copper);backpack.position.set(0,.7,-.24);group.add(backpack)
-  const seam=rounded(.29,.08,.16,.02,mats.gold);seam.position.set(0,.78,-.335);group.add(seam)
+  const belt=rbox(.37,.13,.4,.045,mats.copper);belt.position.set(0,.43,0);group.add(belt)
+  const backpack=rbox(.40,.49,.18,.055,mats.copper);backpack.position.set(0,.7,-.24);group.add(backpack)
+  const seam=rbox(.29,.08,.16,.02,mats.gold);seam.position.set(0,.78,-.335);group.add(seam)
   const head=new THREE.Group();head.position.set(0,1.16,.005);group.add(head)
-  head.add(rounded(.88,.65,.69,.23,mats.robot))
-  const jaw=rounded(.61,.12,.46,.05,mats.shell);jaw.position.set(0,-.29,.015);head.add(jaw)
-  const brow=rounded(.59,.045,.055,.012,mats.copper);brow.position.set(0,.235,.28);head.add(brow)
-  for(const side of [-1,1]) {const cheek=rounded(.085,.16,.048,.025,mats.shell);cheek.position.set(side*.36,-.14,.20);head.add(cheek)}
-  const bezel=rounded(.64,.43,.11,.15,mats.gold);bezel.position.set(0,.015,.345);head.add(bezel)
-  const visor=rounded(.60,.39,.12,.14,mats.visor);visor.position.set(0,.02,.405);head.add(visor)
+  head.add(rbox(.88,.65,.69,.23,mats.robot))
+  const jaw=rbox(.61,.12,.46,.05,mats.shell);jaw.position.set(0,-.29,.015);head.add(jaw)
+  const brow=rbox(.59,.045,.055,.012,mats.copper);brow.position.set(0,.235,.28);head.add(brow)
+  for(const side of [-1,1]) {const cheek=rbox(.085,.16,.048,.025,mats.shell);cheek.position.set(side*.36,-.14,.20);head.add(cheek)}
+  const bezel=rbox(.64,.43,.11,.15,mats.gold);bezel.position.set(0,.015,.345);head.add(bezel)
+  const visor=rbox(.60,.39,.12,.14,mats.visor);visor.position.set(0,.02,.405);head.add(visor)
   head.add(eyes(-.155,.035,.476,mats.glow),eyes(.155,.035,.476,mats.glow))
   head.add(curveLine([new THREE.Vector3(-.06,-.05,.476),new THREE.Vector3(0,-.075,.476),new THREE.Vector3(.06,-.05,.476)],.010,mats.glow))
   for(const side of [-1,1]){
@@ -90,35 +97,35 @@ function makeRobot(
     const rim=mesh(new THREE.TorusGeometry(.108,.014,8,28),mats.gold,.55*side,-.025,-.01);rim.rotation.y=Math.PI/2;head.add(rim)
     const hub=cylinder(.033,.014,mats.graphite,.56*side,-.025,-.01);hub.rotation.z=Math.PI/2;head.add(hub)
   }
-  const cap=rounded(.19,.026,.15,.009,mats.copper);cap.position.set(0,.32,-.05);head.add(cap)
+  const cap=rbox(.19,.026,.15,.009,mats.copper);cap.position.set(0,.32,-.05);head.add(cap)
   const legs:THREE.Group[]=[],arms:THREE.Group[]=[]
   for(const side of [-1,1]){
     const leg=new THREE.Group();leg.position.set(side*.18,.43,0);group.add(leg);legs.push(leg)
-    const thigh=oval(.125,.20,.125,mats.robot);thigh.position.y=-.14;leg.add(thigh)
-    const knee=oval(.115,.10,.104,mats.graphite);knee.position.set(0,-.23,.03);leg.add(knee)
-    const kneePlate=rounded(.15,.11,.035,.025,mats.copper);kneePlate.position.set(0,-.23,.12);leg.add(kneePlate)
-    const shin=oval(.115,.105,.12,mats.robot);shin.position.set(0,-.31,.035);leg.add(shin)
-    const shoe=rounded(.26,.11,.31,.045,mats.copper);shoe.position.set(0,-.40,.07);leg.add(shoe)
-    const sole=rounded(.255,.032,.30,.012,mats.graphite);sole.position.set(0,-.455,.07);leg.add(sole)
+    const thigh=roval(.125,.20,.125,mats.robot);thigh.position.y=-.14;leg.add(thigh)
+    const knee=roval(.115,.10,.104,mats.graphite);knee.position.set(0,-.23,.03);leg.add(knee)
+    const kneePlate=rbox(.15,.11,.035,.025,mats.copper);kneePlate.position.set(0,-.23,.12);leg.add(kneePlate)
+    const shin=roval(.115,.105,.12,mats.robot);shin.position.set(0,-.31,.035);leg.add(shin)
+    const shoe=rbox(.26,.11,.31,.045,mats.copper);shoe.position.set(0,-.40,.07);leg.add(shoe)
+    const sole=rbox(.255,.032,.30,.012,mats.graphite);sole.position.set(0,-.455,.07);leg.add(sole)
     const arm=new THREE.Group();arm.position.set(side*.31,.81,0);group.add(arm);arms.push(arm)
-    const shoulder=oval(.095,.105,.105,mats.copper);arm.add(shoulder)
-    const upper=oval(.105,.125,.105,mats.robot);upper.position.y=-.10;arm.add(upper)
-    const elbow=oval(.085,.077,.082,mats.graphite);elbow.position.y=-.19;arm.add(elbow)
-    const fore=rounded(.16,.15,.18,.06,mats.shell);fore.position.set(0,-.25,.02);arm.add(fore)
-    const hand=oval(.10,.105,.095,mats.robot);hand.position.set(0,-.28,.08);arm.add(hand)
+    const shoulder=roval(.095,.105,.105,mats.copper);arm.add(shoulder)
+    const upper=roval(.105,.125,.105,mats.robot);upper.position.y=-.10;arm.add(upper)
+    const elbow=roval(.085,.077,.082,mats.graphite);elbow.position.y=-.19;arm.add(elbow)
+    const fore=rbox(.16,.15,.18,.06,mats.shell);fore.position.set(0,-.25,.02);arm.add(fore)
+    const hand=roval(.10,.105,.095,mats.robot);hand.position.set(0,-.28,.08);arm.add(hand)
     arm.rotation.z=side*.23
   }
   if(kind==='box'){
     const box=new THREE.Group();box.position.set(.28,.67,.51)
-    const glass=rounded(.55,.55,.43,.025,mats.glass);box.add(glass)
+    const glass=rbox(.55,.55,.43,.025,mats.glass);box.add(glass)
     const lines=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.55,.55,.43)),new THREE.LineBasicMaterial({color:0xffe3a8,transparent:true,opacity:.85}));box.add(lines)
-    for(let i=0;i<3;i++){const b=rounded(.085,.12+(.12*i),.04,.005,mats.glow);b.position.set(-.15+i*.15,-.20+( .12+.12*i)/2,.23);box.add(b)}
+    for(let i=0;i<3;i++){const b=rbox(.085,.12+(.12*i),.04,.005,mats.glow);b.position.set(-.15+i*.15,-.20+( .12+.12*i)/2,.23);box.add(b)}
     group.add(box)
   }
   if(kind==='folder'){
-    const folder=rounded(.71,.49,.06,.025,mats.folder);folder.position.set(.20,.65,.48);folder.rotation.z=-.12
-    const tab=rounded(.25,.08,.06,.01,mats.folder);tab.position.set(-.16,.26,0);folder.add(tab)
-    const page=rounded(.60,.46,.035,.015,mats.robot);page.position.set(.01,.045,-.035);folder.add(page)
+    const folder=rbox(.71,.49,.06,.025,mats.folder);folder.position.set(.20,.65,.48);folder.rotation.z=-.12
+    const tab=rbox(.25,.08,.06,.01,mats.folder);tab.position.set(-.16,.26,0);folder.add(tab)
+    const page=rbox(.60,.46,.035,.015,mats.robot);page.position.set(.01,.045,-.035);folder.add(page)
     group.add(folder)
   }
   if(isComputer){
@@ -126,11 +133,11 @@ function makeRobot(
     group.position.z=.47
     for(const leg of legs)leg.rotation.x=-Math.PI*.4
     const desk=new THREE.Group();desk.position.set(.15,.16,.62)
-    const table=oval(.84,.085,.34,mats.gold);table.position.y=.08;desk.add(table)
-    const base=rounded(.78,.049,.42,.024,mats.laptop);base.position.set(.12,.2,0);desk.add(base)
-    const laptop=rounded(.76,.48,.035,.025,mats.laptop);laptop.position.set(.12,.395,-.18);laptop.rotation.x=-.15;desk.add(laptop)
-    const screen=rounded(.67,.39,.015,.018,mats.visor);screen.position.set(0,0,.024);laptop.add(screen)
-    for(let i=0;i<3;i++){const bar=rounded(.4-i*.065,.028,.008,.006,mats.glow);bar.position.set(-.055,(i-1)*.075,.013);screen.add(bar)}
+    const table=roval(.84,.085,.34,mats.gold);table.position.y=.08;desk.add(table)
+    const base=rbox(.78,.049,.42,.024,mats.laptop);base.position.set(.12,.2,0);desk.add(base)
+    const laptop=rbox(.76,.48,.035,.025,mats.laptop);laptop.position.set(.12,.395,-.18);laptop.rotation.x=-.15;desk.add(laptop)
+    const screen=rbox(.67,.39,.015,.018,mats.visor);screen.position.set(0,0,.024);laptop.add(screen)
+    for(let i=0;i<3;i++){const bar=rbox(.4-i*.065,.028,.008,.006,mats.glow);bar.position.set(-.055,(i-1)*.075,.013);screen.add(bar)}
     group.add(desk)
   }
   const robot={group,legs,arms,head,work:kind!=='walker',baseX:x,baseY:y,phase,travel:kind==='walker'?.24:kind==='box'||kind==='folder'?.13:0}
@@ -157,13 +164,32 @@ function buildEffect(stage:THREE.Group,mode:Mode,effect:EffectId){
     if(!motion)return
     for(const p of particles){
       const phase=(p.seed+t*p.speed*.19)%1
-      p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+((effect==='fire'?phase:1-phase)*1.27): -2.88+((effect==='fire'?phase:1-phase)*.62),.48)
-      if(effect==='sakura')p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
+      // Embers fit shared reserved bounds including their largest sphere radius.
+      if(effect==='fire'){
+        p.obj.position.set(4.21+.37*p.seed+Math.sin(t*.9+p.seed*9)*.10,
+          mode==='front'?-1.61+phase*1.10:-2.71+phase*.58,.48)
+      }else p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+(1-phase)*1.27: -2.88+(1-phase)*.62,.48)
+      // Full tilted rain drop remains inside the reserved strip.
+      if(effect==='rain'){
+        p.obj.position.x=clamp(p.obj.position.x,3.49,4.68)
+        p.obj.position.y+=.24
+      }
+      // Golden dust preserves its descending path and pulse.
+      if(effect==='particles'){
+        p.obj.position.x=Math.min(4.68,p.obj.position.x)
+        p.obj.position.y+=.17
+      }
+      // Sakura's tumbling flattened petals require a .061-unit margin.
+      if(effect==='sakura'){
+        p.obj.position.set(4.25+.34*p.seed+Math.sin(t*.9+p.seed*9)*.065,
+          mode==='front'?-1.585+(1-phase)*1.20:-2.685+(1-phase)*.50,.48)
+        p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
+      }
       if(effect==='fire'||effect==='particles')p.obj.scale.setScalar(.58+.65*Math.sin(phase*Math.PI))
     }
   }}
 }
-export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, effect:EffectId='none') {
+export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:AssetSelection={legacyEffect:'none'}) {
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
   renderer.outputColorSpace=THREE.SRGBColorSpace
@@ -171,7 +197,20 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, effect:Eff
   renderer.setClearColor(0,0)
   const scene=new THREE.Scene()
   const camera=new THREE.OrthographicCamera(-5,5,3.125,-3.125,.1,40);camera.position.set(0,.08,14);camera.lookAt(0,0,0)
-  const stage=new THREE.Group();scene.add(stage)
+  const substrate=new THREE.Group(),stage=new THREE.Group();scene.add(substrate,stage)
+  const mobile=window.matchMedia('(max-width:600px) and (orientation:portrait)').matches
+  const ctx={mode,width:ART_WIDTH,height:ART_HEIGHT,mobile,seed:mode==='front'?813:919}
+  let surface:ReturnType<typeof createSurface>,customTheme:ReturnType<typeof createArt>,customEffect:ReturnType<typeof createArt>
+  try{surface=createSurface(assets.material,ctx)}catch(e){console.warn('Material factory failed; using paper',e)}
+  try{customTheme=createArt(assets.theme,ctx,'theme')}catch(e){console.warn('Theme factory failed; using robots',e)}
+  try{customEffect=createArt(assets.effect,ctx,'effect')}catch(e){console.warn('Effect factory failed; using none',e)}
+  let environmentTarget:THREE.WebGLRenderTarget|undefined
+  if(surface){
+    // Metal/glass need a studio reflection environment, not just direct lights.
+    const generator=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment()
+    environmentTarget=generator.fromScene(room,.04);scene.environment=environmentTarget.texture
+    room.dispose();generator.dispose()
+  }
   const light=new THREE.DirectionalLight(0xffebcd,3.05);light.position.set(-5,7,9);light.castShadow=true
   light.shadow.mapSize.set(1536,1536);light.shadow.camera.left=-8;light.shadow.camera.right=8;light.shadow.camera.top=7;light.shadow.camera.bottom=-7
   light.shadow.camera.near=.5;light.shadow.camera.far=25;light.shadow.normalBias=.025;light.shadow.bias=-.0001;light.shadow.radius=3
@@ -191,18 +230,18 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, effect:Eff
     glass:new THREE.MeshPhysicalMaterial({color:0xffd891,roughness:.18,metalness:0,transparent:true,opacity:.28,clearcoat:1}),
     folder:paper(0xc3a16e),laptop:new THREE.MeshStandardMaterial({color:0xc6ad90,roughness:.5,metalness:.35})
   }
-  stage.add(rounded(9.99,6.24,.24,.14,mats.base))
+  substrate.add(rounded(9.99,6.24,.24,.14,surface?.surface??mats.base))
   // Stacked cardstock laminations, the edges protrude by a fraction of a millimetre.
-  stage.add(rounded(9.985,6.23,.022,.13,mats.dune))
-  const rim=rounded(9.96,6.21,.08,.14,mats.base);rim.position.z=.105;stage.add(rim)
+  substrate.add(rounded(9.985,6.23,.022,.13,surface?.edge??surface?.surface??mats.dune))
+  const rim=rounded(9.96,6.21,.08,.14,surface?.surface??mats.base);rim.position.z=.105;substrate.add(rim)
   const robots: Robot[]=[]
-  if(mode==='front'){
+  if(customTheme){stage.add(customTheme.group)}else if(mode==='front'){
     stage.add(cutout(path(s=>{s.moveTo(2.36,.1);s.bezierCurveTo(2.45,2.02,3.65,2.48,4.94,2.43);s.lineTo(4.94,-.3);s.lineTo(2.36,-.3)}),mats.gold,.13))
     stage.add(cutout(path(s=>{s.moveTo(-2.45,-3.05);s.bezierCurveTo(-.5,-2.65,.5,-2.72,1.75,-1.16);s.bezierCurveTo(2.44,-.35,3.12,1.25,4.95,1.08);s.lineTo(4.95,-3.05)}),mats.layer,.19))
     stage.add(cutout(path(s=>{s.moveTo(.35,-3.05);s.bezierCurveTo(1.5,-2.61,2.45,-2.19,2.96,-1.15);s.bezierCurveTo(3.62,.13,4.49,.49,4.96,.51);s.lineTo(4.96,-3.05)}),mats.dune,.25))
     stage.add(cutout(path(s=>{s.moveTo(1.25,-3.05);s.bezierCurveTo(2.55,-2.67,3.83,-1.51,4.96,-1.4);s.lineTo(4.96,-3.05)}),mats.clay,.30))
     stage.add(cutout(path(s=>{s.moveTo(-4.96,-3.055);s.bezierCurveTo(-2.7,-3.03,-1.2,-2.99,.68,-2.37);s.bezierCurveTo(2.22,-1.85,3.9,-1.98,4.96,-1.91);s.lineTo(4.96,-2.20);s.bezierCurveTo(2.24,-2.09,1.95,-3.04,1.15,-3.06)}),mats.layer,.37,.09))
-    robots.push(makeRobot(stage,mats,.68,-2.44,.80,.2,'walker'),makeRobot(stage,mats,2.66,-1.99,1.01,1.6,'walker'))
+    robots.push(makeRobot(stage,mats,.68,-2.44,.80,.2,'walker',mobile),makeRobot(stage,mats,2.66,-1.99,1.01,1.6,'walker',mobile))
   } else {
     stage.add(cutout(path(s=>{s.moveTo(.78,-.38);s.lineTo(.78,1.0);s.bezierCurveTo(.78,2.0,1.56,2.6,2.32,2.55);s.bezierCurveTo(3.10,2.49,3.75,1.4,3.75,.49);s.lineTo(3.75,-.38)}),mats.gold,.14))
     for(let i=0;i<3;i++){const b=rounded(.35,.53+(.53*i),.075,.025,mats.layer);b.position.set(1.37+i*.59,-.03+(.53+.53*i)/2,.25);stage.add(b)}
@@ -213,18 +252,28 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, effect:Eff
     const top=oval(4.02,.29,.07,mats.layer);top.position.set(.25,-2.01,.445);stage.add(top)
     const chair=oval(.51,.15,.08,mats.clay);chair.position.set(.2,-1.7,.54);stage.add(chair)
     // QR is a live HTML overlay, placed above the left-side working vignette.
-    robots.push(makeRobot(stage,mats,-2.48,-2.02,1.23,.7,'box'),makeRobot(stage,mats,.26,-2.10,1.06,2.2,'computer'),makeRobot(stage,mats,3.32,-1.94,1.22,3.6,'folder'))
+    robots.push(makeRobot(stage,mats,-2.48,-2.02,1.23,.7,'box',mobile),makeRobot(stage,mats,.26,-2.10,1.06,2.2,'computer',mobile),makeRobot(stage,mats,3.32,-1.94,1.22,3.6,'folder',mobile))
   }
-  const decoration=buildEffect(stage,mode,effect)
+  if(customEffect)stage.add(customEffect.group)
+  const decoration=buildEffect(stage,mode,customEffect?'none':assets.legacyEffect as EffectId)
   let frame=0,active=true,motion=true,disposed=false
   const clock=new THREE.Clock()
   function resize(){
     const ratio=clamp(window.devicePixelRatio||1,1,1.8), w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
+    // Custom finishes fill portrait card; all decorative modules keep the same
+    // centered 10 x 6.25 artwork world at its lower edge, never stretched.
+    const height=surface?Math.max(ART_HEIGHT,ART_WIDTH*h/w):ART_HEIGHT
+    camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix()
+    substrate.scale.y=height/ART_HEIGHT;stage.position.y=-(height-ART_HEIGHT)/2
     renderer.render(scene,camera)
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize()
+  let lastFrame=0
   const update=(time:number)=>{
+    const delta=Math.max(0,Math.min(.1,time-lastFrame));lastFrame=time
+    const frame={time,delta,motion}
+    customTheme?.update(frame);customEffect?.update(frame)
     decoration.update(time,motion)
     for(const r of robots){
       const t=time*2.2+r.phase
@@ -248,14 +297,15 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, effect:Eff
   }
   tick()
   return {
+    palette:surface?{ink:surface.ink,accent:surface.accent,background:surface.background}:undefined,
+    renderedMaterial:!!surface,renderedTheme:!!customTheme,renderedEffect:!!customEffect,
     capture(){renderer.render(scene,camera);const snap=document.createElement('canvas');snap.width=canvas.width;snap.height=canvas.height;snap.getContext('2d')!.drawImage(canvas,0,0);return snap},
     setActive(v:boolean){active=v;if(v){update(clock.getElapsedTime());renderer.render(scene,camera)}},
     setMotion(v:boolean){motion=v;if(active){update(clock.getElapsedTime());renderer.render(scene,camera)}},
     dispose(){
       disposed=true;cancelAnimationFrame(frame);observer.disconnect()
-      const allMats=new Set<THREE.Material>(),geos=new Set<THREE.BufferGeometry>()
-      scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.LineSegments){geos.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])allMats.add(m)}})
-      geos.forEach(g=>g.dispose());allMats.forEach(m=>m.dispose());tex.dispose();bump.dispose();renderer.dispose()
+      customTheme?.dispose?.();customEffect?.dispose?.();surface?.dispose?.()
+      disposeArt(scene,Object.values(mats));environmentTarget?.dispose();renderer.dispose()
     }
   }
 }

@@ -1,0 +1,6 @@
+# Amber resin (#15)
+
+Original cast amber epoxy dielectric (IOR 1.52), glazed polished surface with paired clearcoat and transmission, warm honey color and absorption, broad intertwining resin currents and 48 seeded trapped inclusions (offset glint / dark bubble rims and sparse organic flecks). Two correlated 128² mobile or 256² desktop maps represent the body and optical thickness. These details suggest suspended interior structure while leaving the surface smooth, rather than exterior scratches. The existing bevel uses richer translucent glossy amber; the mobile material avoids the second transmission pass. Dark high-contrast ink and trim on a honey-gold fallback preserve legibility. The scene owns all reachable resources. All texture generation is original and local; no external image or network dependency.
+
+Verification: strict TypeScript against the integration contract and actual Three.js 0.188.0; focused Node tests verify seeded flow and sparse inclusions, warm body palette, map size and optical-depth correlation, material and mobile parameters, dark ink contrast, and disposal events. Actual GPU rendering, mobile FPS, QR scanning and precise rendered contrast remain unverified.
+

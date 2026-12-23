@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --experimental-strip-types --test tests/*.test.ts"
+    "test": "node scripts/test-all.mjs",
+    "assets:list": "node --experimental-strip-types scripts/assets-status.mjs"
   },
   "dependencies": {
     "three": "0.188.0",

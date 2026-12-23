@@ -1,0 +1,16 @@
+--- a/src/scene.ts
++++ b/src/scene.ts
+@@ -164,7 +164,12 @@
+     if(!motion)return
+     for(const p of particles){
+       const phase=(p.seed+t*p.speed*.19)%1
+-      p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+((effect==='fire'?phase:1-phase)*1.27): -2.88+((effect==='fire'?phase:1-phase)*.62),.48)
++      // Embers fit the shared effect artwork bounds with at least .034 units
++      // of clearance for their largest (.027 × 1.23) sphere radius.
++      if(effect==='fire'){
++        p.obj.position.set(4.21+.37*p.seed+Math.sin(t*.9+p.seed*9)*.10,
++          mode==='front'?-1.61+phase*1.10:-2.71+phase*.58,.48)
++      }else p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+(1-phase)*1.27: -2.88+(1-phase)*.62,.48)
+       if(effect==='sakura')p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
+       if(effect==='fire'||effect==='particles')p.obj.scale.setScalar(.58+.65*Math.sin(phase*Math.PI))
+     }

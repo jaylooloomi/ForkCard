@@ -1,0 +1,5 @@
+# Origami — theme 50
+
+An original miniature origami folding tray, built with actual triangular paper geometry. A cream crane has folded diamond body, reverse-folded neck and head, tapered tail, creased wings hinged at their roots; a two-ring coral lotus, unfinished green diagonal fold, and small colorful paper stack complete the scene. A seeded procedural fine-fibre texture and per-facet material shading retain paper texture. Wing and diagonal fold pivots articulate genuine geometry rather than a flat illustration. A reduced-motion frame freezes at the seeded starting pose.
+
+The module owns only its returned scene objects. All texture, geometry and material resources are reachable from the group for host cleanup. Assets are original procedural code, no external imagery or logos. The reserved bounds are tested at 240 frames on each of five desktop/mobile portrait/landscape layout combinations; tests also cover deterministic textures/motion, facet normals, actual hinged hierarchy and exactly-once disposal. Real GPU appearance, physical mobile timing, QR scanning, and deployment still need independent verification.

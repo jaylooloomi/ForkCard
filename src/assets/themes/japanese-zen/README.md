@@ -1,0 +1,6 @@
+# 48 Japanese Zen — 日式禪意庭園
+Original, quiet Three.js miniature of raked sand around asymmetrically balanced natural stone, moss cushions, timber shelter, and gently swaying segmented bamboo. Procedural sand pigment, actual indexed curved relief ridges, independently irregular stone profiles, plank deck, tapered curved roof and narrow bamboo leaf geometry. No external textures, brand or cultural claims.
+
+The ThemeAsset contract supplies the reserved artwork bounds; entire scene is fitted with an animation margin on both face types. A seeded generator determines texture and geometry, reduced motion returns to a fixed rest pose, and the host disposes all reachable resources. Mobile uses lower tessellation and a bounded grain texture. Tests exercise actual Three.js geometry, safe layouts, seed and exact-once resource disposal. No actual GPU rendering/phone visual, FPS, or camera-QR verification is claimed.
+
+Verification: strict TypeScript against the actual shared contract passed. Both real Three.js Node tests passed; 27 draw calls and 8,992 mobile triangles, 17,420 desktop triangles; 5 layouts × 240 sampled frames and deterministic motion/texture, low motion, bounds and disposal tested.
