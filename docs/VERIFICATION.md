@@ -13,3 +13,13 @@
 - WebGL turn: transient 54×12 subdivided Three.js plane, moving diagonal cylindrical fold, recalculated normals, captured live card faces. Horizontal drag controls deformation; incomplete gestures return to the anchored face. Reduced-motion switches immediately. WebGL-disabled preview uses a CSS curved-edge reveal rather than rigid rotation.
 - Added original joint plates, chest inset, ear rings, layered edge, multiscale cotton fibers. Eight explicitly localized personal profiles (names, company, position, headline and tagline).
 - Automated tests and production build pass. Browser/GPU visual fidelity and live physical-device QA still required; this is not 1:1 visual acceptance.
+
+## Redesign of the works, the page and the gallery (2026-12-24)
+
+- **What changed:** all 50 materials, 50 themes and 50 effects were made anew, the page around the card was redesigned, every work has a title in eight languages, and [templates/](../templates/README.md) holds 60 ready-made looks.
+- **Automatic checks:** strict type check, the whole test suite and the production build pass. The suite also passes in a copy outside this repository with a different, minimal profile, so a fork is not tied to the demo identity.
+- **Looked at:** every work on contact sheets of the running renderer, both faces; all 60 template pictures one by one; the page in Chrome from 320 to 2560 px wide and in all eight languages.
+- **QR codes:** all 60 template pictures were decoded and each leads to its own look.
+- **Page text:** 3,600 samples over all 50 rooms reach at least 5.7:1 contrast for small text. The text on the card is checked separately for every finish on every stock.
+- **Not verified:** physical phones and tablets (everything ran in Chrome's device emulation), Safari and Firefox, a real screen reader, printing. The 125,000 combinations were not each looked at.
+- **Known limits:** choosing a new look can hold the page for a moment while its two faces are built, most of all on a weak graphics chip. The picture quality steps down by itself when frames become slow. On dark stock the QR code is light on dark, which a few old scanner apps cannot read. Some effects pass in front of the scene on the back.

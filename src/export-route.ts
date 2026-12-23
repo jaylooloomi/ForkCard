@@ -27,6 +27,12 @@ export function cardDownloadUrl(href:string,selection:Selections,profile:RoutePr
 export function cardQrTarget(href:string,selection:Selections,profile:RouteProfile,locale:Locale,finish:TextFinish=normalizeFinish(profile.textFinish)){
  return profile.qrUrl?.trim()?safeHttpsUrl(profile.qrUrl):cardDownloadUrl(href,selection,profile,locale,finish)
 }
+/** The way back from the save and showcase pages to the same card in the same language. */
+export function cardPageUrl(href:string,selection:Selections,locale:Locale,finish:TextFinish){
+ const u=new URL(href);u.search='';u.hash=''
+ for(const [key,value] of [['preview','1'],['material',selection.material],['theme',selection.theme],['effect',selection.effect],['l',locale],['finish',finish]] as const)u.searchParams.set(key,value)
+ return u.href
+}
 export function readExportOptions(profile:RouteProfile,query:URLSearchParams){
  const selection=normalizeSelection(profile)
  for(const [key,field,axis] of keys){

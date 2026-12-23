@@ -21,17 +21,46 @@ export function strip(count:number,at:number,tile:number,width:number):Frame[]{
   return {x:stripX(k,at,count,tile,width),y:0,s:1+(FOCAL-1)*Math.exp(-((k-at)**2)*.8)}
  })
 }
-/** On a phone the open frame stays in the middle and the strip runs under the thumb. */
-export function reel(count:number,at:number,tile:number,width:number):Frame[]{
- const spread=count<4?tile*.5:tile*.52
- return Array.from({length:count},(_,k)=>{const d=k-at;return {x:width/2+tile*.16*d+spread*Math.tanh(d/1.15),y:0,s:1+.18*Math.exp(-d*d*1.1)}})
+/** How far one frame of the reel is from the next, as a part of its width. */
+export const PITCH=.62
+/** On an upright page the open frame stays in the middle and the strip runs
+ * under the thumb, evenly, so that it can follow a finger exactly. `pos` may
+ * stand between two frames. */
+export function reel(count:number,pos:number,tile:number,width:number):Frame[]{
+ return Array.from({length:count},(_,k)=>{const d=k-pos;return {x:width/2+tile*PITCH*d,y:0,s:1+.18*Math.exp(-d*d*1.1)}})
 }
+/** Where a reel let go at `speed` (frames per ms) comes to rest, always on a
+ * frame, and how softly: it leaves the hand with the speed the hand had. */
+export function coast(pos:number,speed:number,count:number){
+ const to=Math.max(0,Math.min(count-1,Math.round(pos+speed*340)))
+ return {to,tau:Math.abs(speed)>.0004?Math.max(80,Math.min(420,(to-pos)/speed)):90}
+}
+/** Turns a wheel or a trackpad into single frames: one per 50 px of travel and
+ * at most one per event, so a notch is one frame and a light stroke is a few. */
+export function createNotches(){
+ let sum=0,last=-Infinity
+ return (delta:number,time:number)=>{
+  if(time-last>150||sum*delta<0)sum=0
+  last=time;sum+=delta
+  if(Math.abs(sum)<50)return 0
+  const by=Math.sign(sum);sum=Math.abs(delta)>=50?0:sum-by*50;return by
+ }
+}
+/** Space above and below a wall that scrolls: its edges are faded. */
+export const LIP=16
 /** All of them laid out, none hidden, as large as they go. On a phone the wall
- * is taller than the page and scrolls. `head` is room for a name above each. */
-export function wall(count:number,tile:number,width:number,height:number,compact:boolean,head=0):Wall{
- const gap=compact?8:12,side=compact?20:0,room=width-side*2,high=tile*7/9
+ * is taller than the page and scrolls. `head` is room for a name with each,
+ * `side` the margin of the page inside the film. */
+export function wall(count:number,tile:number,width:number,height:number,rolls:boolean,head=0,side=rolls?20:0):Wall{
+ const gap=rolls?10:12,room=width-side*2,high=tile*7/9
+ const fit=(n:number)=>Math.min(1,((room+gap)/n-gap)/tile)
  let columns=1,s=0
- if(compact){columns=Math.min(count,Math.max(head?3:4,Math.floor(room/(head?150:112))));s=Math.min(1,((room+gap)/columns-gap)/tile)}
+ if(rolls&&head){
+  // As few in a row as still show all of them at once; else as many as can be read.
+  const most=Math.min(count,Math.max(count>8?3:4,Math.floor(room/110)));columns=Math.min(2,most)
+  while(columns<most&&Math.ceil(count/columns)*(high*fit(columns)+gap+head)>height)columns++
+  s=fit(columns)
+ }else if(rolls){columns=Math.min(count,Math.max(4,Math.floor(room/104)));s=fit(columns)}
  else for(let n=1;n<=count;n++){
   const size=Math.min(1,((room+gap)/n-gap)/tile,((height+gap)/Math.ceil(count/n)-gap-head)/high)
   if(size>=s){s=size;columns=n}
@@ -39,7 +68,8 @@ export function wall(count:number,tile:number,width:number,height:number,compact
  const rows=Math.ceil(count/columns),cell=rows>1?(room-tile*s)/(columns-1||1):tile*s+gap
  return {columns,rows,cell,row:high*s+gap+head,first:side+tile*s/2,head,s}
 }
-/** `base` is where the bottom edge of an unmoved frame stands. */
-export function wallFrames(count:number,grid:Wall,tile:number,base:number):Frame[]{
- return Array.from({length:count},(_,k)=>({x:grid.first+grid.cell*(k%grid.columns),y:grid.row*Math.floor(k/grid.columns)+grid.head+tile*7/9*grid.s-base,s:grid.s}))
+/** `base` is where the bottom edge of an unmoved frame stands; the names are
+ * written above the frames, or below them. */
+export function wallFrames(count:number,grid:Wall,tile:number,base:number,above=true):Frame[]{
+ return Array.from({length:count},(_,k)=>({x:grid.first+grid.cell*(k%grid.columns),y:grid.row*Math.floor(k/grid.columns)+(above?grid.head:0)+tile*7/9*grid.s-base,s:grid.s}))
 }

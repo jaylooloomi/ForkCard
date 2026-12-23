@@ -18,10 +18,13 @@ import {seal,sealPress} from './site/seal'
 import {runsDown,setTitle,watchTitleFonts} from './site/title'
 import {cardTransform,createLean,fitCard} from './site/camera'
 import { cardSides } from './site/slab'
+import { openLostPage } from './site/lost'
+import { announce } from './site/announce'
 import {archedThemes} from './site/arched'
 import type { Selections } from './settings-state'
-import { initialSelection, installSettings } from './settings'
+import { compactPage, initialSelection, installSettings } from './settings'
 import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
+import {finishVariables} from './card-finish'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { githubRepositoryUrl, githubRepoLabels, githubMark } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
@@ -40,12 +43,14 @@ const mount=document.getElementById('app')!
 const root=document.documentElement
 const query=new URLSearchParams(location.search)
 if(query.get('view')==='download'||query.get('view')==='showcase'){
- void import('./download').then(({mountDownload})=>mountDownload(mount,p,location.href,{hostname:location.hostname,buildOwner:__GITHUB_OWNER__,localDemoOwner:'jaylooloomi'}))
+ void import('./download').then(({mountDownload})=>mountDownload(mount,p,location.href,{hostname:location.hostname,buildOwner:__GITHUB_OWNER__,localDemoOwner:'jaylooloomi'})).catch(error=>{console.error(error);openLostPage(mount,p,location.href)})
 }else{
 let locale:Locale=isLocale(p.locale)?p.locale:'en'
 try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))locale=prev}catch{}
 const routeLocale=query.get('l')||'';if(query.get('preview')==='1'&&isLocale(routeLocale))locale=routeLocale
-let face:0|1=0, motions=!matchMedia('(prefers-reduced-motion: reduce)').matches
+// Movement that was stopped stays stopped after a visit to the save page.
+const paused=()=>{try{return localStorage.getItem('vibe-motion')==='off'}catch{return false}}
+let face:0|1=0, motions=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!paused()
 const portraitPhone=matchMedia('(max-width:600px) and (orientation:portrait)')
 root.dataset.cardOrientation=portraitPhone.matches?'rotated':'normal'
 const preferenceKey='forkcard:preferences:v1:'+location.pathname
@@ -127,20 +132,22 @@ let base=0
 /** Finds the place the stylesheet reserves for the card in this view and moves
  * the card there. Its layout size only changes with the window. */
 function frameCard(settle=false){
-  const fits=Object.fromEntries([...mount.querySelectorAll<HTMLElement>('.spot')].map(spot=>{const at=spot.dataset.for as View;return [at,fitCard(spot.getBoundingClientRect(),isRotated(at))]})) as Record<View,ReturnType<typeof fitCard>>
+  // Beside the words the card keeps to the right margin, where the bar and the film end too.
+  const side=matchMedia(compactPage).matches?.5:1,scrolled=mount.querySelector('.stage')!.scrollTop
+  const fits=Object.fromEntries([...mount.querySelectorAll<HTMLElement>('.spot')].map(spot=>{const at=spot.dataset.for as View;const {left,top,width,height}=spot.getBoundingClientRect();return [at,fitCard({left,top:top+scrolled,width,height},isRotated(at),side)]})) as Record<View,ReturnType<typeof fitCard>>
   const largest=Math.round(Math.max(...Object.values(fits).map(fit=>fit.width))),fit=fits[view]
   const resized=settle&&largest!==base||!base
   if(resized){base=largest;viewport.style.width=base+'px';root.style.setProperty('--cw',base+'px')}
   viewport.classList.toggle('snap',resized||settle)
-  viewport.style.transform=cardTransform(fit,base)
+  // At rest the slab is turned a little and looks shifted to the right by as much.
+  viewport.style.transform=cardTransform(side===1?{...fit,x:fit.x-fit.width*.0065}:fit,base)
   const w=fit.rotated?fit.width*.6:fit.width,h=fit.rotated?fit.width:fit.width*.6
   for(const [name,value] of [['--card-left',fit.x-w/2],['--card-top',fit.y-h/2],['--card-w',w],['--card-h',h]] as const)root.style.setProperty(name,value.toFixed(1)+'px')
   if(viewport.classList.contains('snap')){void viewport.offsetWidth;requestAnimationFrame(()=>viewport.classList.remove('snap'))}
 }
 function setView(next:View){
   if(view===next)return
-  dragStart=null
-  if(turning)completeTurn(finishing?finishingCommit:turning.p>.22)
+  letGo()
   view=next;root.dataset.view=next
   root.dataset.cardOrientation=isRotated()?'rotated':'normal'
   frameCard();lean.to(...rest[view])
@@ -155,7 +162,7 @@ const settings=installSettings(mount.querySelector('.bar-end')!,mount.querySelec
 })
 function lightWorld(theme?:string){
   const look=previewPhase==='loading'?selected:applied
-  world.show(theme??look.theme,look.material)
+  return world.show(theme??look.theme,look.material)
 }
 const nativeReduced=matchMedia('(prefers-reduced-motion: reduce)')
 let dragStart:{id:number,x:number,y:number,rotated:boolean,axis:SwipeAxis|null}|null=null
@@ -188,8 +195,12 @@ function showPreviewPhase(phase:PreviewPhase){
  syncPreviewText()
  frameCard() // on a phone a remark that stays takes its place from the card
 }
+/** Foil and relief are mixed for the stock they are pressed into. */
+function pressFinish(){
+ for(const [name,value] of Object.entries(finishVariables(textFinish,scenes[0]?.palette??{accent:'#a77a49',...PAPER_QR_PALETTE})))root.style.setProperty(name,value)
+}
 function setTextFinish(finish:TextFinish,reset:boolean){
- textFinish=finish;root.dataset.textFinish=finish;persistFinish(finish,reset,storage,finishKey);
+ textFinish=finish;root.dataset.textFinish=finish;pressFinish();persistFinish(finish,reset,storage,finishKey);
  // Preserve explicit 3D preview params but update its independent print finish.
  const u=new URL(location.href);if(u.searchParams.get('preview')==='1'){u.searchParams.set('finish',finish);history.replaceState(history.state,'',u)}
  syncText()
@@ -198,7 +209,7 @@ const label=(key:string,text:string)=>{const el=id(key);el.querySelector('span')
 /** Title and credits, set beside the card like the inscription on a painting. */
 function syncLook(){
   const look=bootUnrevealed?selected:applied,words=siteCopy[locale],theme=workName('themes',look.theme,locale)
-  setTitle(id('work-title'),theme.title,locale,motions&&root.dataset.names==='ready')
+  setTitle(id('work-title'),theme.marked,locale,motions&&root.dataset.names==='ready')
   const rows:[string,string,string][]=[[words.theme,'',theme.plain]]
   for(const [axis,key] of [['materials','material'],['effects','effect']] as const)if(look[key]!=='none'){const work=workName(axis,look[key],locale);rows.push([words[key],work.title,work.plain])}
   id('credits').replaceChildren(...rows.map(([term,title,plain])=>{
@@ -213,7 +224,7 @@ const syncText=()=>{
   const t=copy[locale],words=siteCopy[locale];root.lang=locale;root.dataset.title=runsDown(locale)?'down':'across';settings.setLocale(locale);syncLook()
   repoLink.setAttribute('aria-label',githubRepoLabels[locale]);repoLink.title=githubRepoLabels[locale]
   const info=profileForLocale(p,locale)
-  id('name').textContent=info.name
+  id('name').textContent=id('name').dataset.text=info.name
   id('alternate').textContent=info.alternateName
   id('alternate').hidden=!id('alternate').textContent
   id('title').textContent=info.title
@@ -232,7 +243,7 @@ const syncText=()=>{
     item.append(icon,value);contact.append(item)
   }
 
-  id('agents').textContent=info.headline||t.profile
+  id('agents').textContent=id('agents').dataset.text=info.headline||t.profile
   id('tagline').textContent=info.tagline||''
   id('tagline').hidden=!info.tagline
   const expertise=id('expertise')
@@ -249,7 +260,6 @@ const syncText=()=>{
   card.setAttribute('aria-label',isRotated()?t.swipeRotated:t.swipe)
   syncPreviewText()
   label('motion',motions?t.motion:t.resume)
-  id('motion').setAttribute('aria-pressed',String(!motions))
   label('turn',face===0?words.seeBack:words.seeFront)
   label('save-link',words.save);label('showcase-link',words.showcase)
   front.setAttribute('aria-label',t.front)
@@ -258,7 +268,7 @@ const syncText=()=>{
   mount.querySelector('.locale-current')!.textContent=languageNames[locale]
   menu.setAttribute('aria-label',t.settings)
   for(const el of menu.querySelectorAll<HTMLButtonElement>('button')){const checked=el.dataset.locale===locale;el.setAttribute('aria-selected',String(checked));el.tabIndex=checked?0:-1}
-  document.title=info.name+' · '+info.title+' | ForkCard'
+  document.title=[info.name,info.title].filter(Boolean).join(' · ')+' | ForkCard'
 }
 for(const l of locales){
   const b=document.createElement('button');b.type='button';b.dataset.locale=l;b.lang=l;b.setAttribute('role','option');b.setAttribute('aria-selected',String(l===locale));b.tabIndex=l===locale?0:-1
@@ -268,6 +278,8 @@ for(const l of locales){
 }
 async function speak(next:Locale){
   locale=next;try{localStorage.setItem('vibe-locale',locale)}catch{}
+  // A preview link names its language, and a reload would bring that one back.
+  const u=new URL(location.href);if(u.searchParams.get('preview')==='1'){u.searchParams.set('l',locale);history.replaceState(history.state,'',u)}
   await loadWorkNames(next).catch(()=>{})
   if(locale===next)syncText()
 }
@@ -304,7 +316,8 @@ menu.addEventListener('keydown',event=>{
  else return // Native button Enter/Space invokes the selection click.
  event.preventDefault();event.stopPropagation();focusLanguageOption(options[next])
 })
-document.addEventListener('click',e=>{if(!(e.target as Element).closest('#locale-menu,#locale-toggle'))closeMenu()})
+// Heard on #app: iOS does not bring a tap on something that is not a button as far as the document.
+mount.addEventListener('click',e=>{if(!(e.target as Element).closest('#locale-menu,#locale-toggle'))closeMenu()})
 const anchor=id<HTMLAnchorElement>('qr-link')
 let previousQr:string|null|undefined
 let previousQrPigments=''
@@ -332,7 +345,10 @@ for(const link of p.links||[]){
     const a=document.createElement('a');a.href=url;a.textContent=link.label;a.target='_blank';a.rel='noopener noreferrer';id('profile-links').appendChild(a)
   }
 }
+/** What turns away may hold the focus, the QR code for one. The turn button takes it over. */
+function keepFocus(leaving:HTMLElement){if(leaving.contains(document.activeElement))id('turn').focus({preventScroll:true})}
 function commitFace(which:0|1) {
+  keepFocus(which===0?back:front)
   face=which;card.dataset.face=String(face);angle=face*180;pose();front.inert=face!==0;back.inert=face!==1
   front.setAttribute('aria-hidden',String(face!==0));back.setAttribute('aria-hidden',String(face!==1))
   label('turn',face===0?siteCopy[locale].seeBack:siteCopy[locale].seeFront)
@@ -347,6 +363,7 @@ function beginTurn(which:0|1){
   card.dataset.turning='true'
   // Make both live surfaces available; the rigid slab's backface culling
   // chooses which is visible. No stale bitmap of text, QR, or 3D scene.
+  keepFocus(from===0?front:back)
   front.inert=true;back.inert=true
   scenes[which]?.setActive(true)
   drawTurn(0)
@@ -378,6 +395,9 @@ function animateTurn(commit:boolean) {
   }
   requestAnimationFrame(frame)
 }
+/** Place and turn are separate movements. When the page rearranges itself a turn
+ * on its way runs on, and one that was held in the hand is let go. */
+function letGo(){dragStart=null;if(turning&&!finishing)animateTurn(turning.p>.22)}
 function changeFace(which:0|1) {
   if(bootUnrevealed)return
   dragStart=null
@@ -386,9 +406,11 @@ function changeFace(which:0|1) {
   if(beginTurn(which))animateTurn(true)
 }
 commitFace(0)
-id('turn').addEventListener('click',()=>changeFace(turning?turning.from:face===0?1:0))
+// Pressed again on the way, the card goes back; pressed once more, it goes on.
+id('turn').addEventListener('click',()=>changeFace(turning?finishing&&!finishingCommit?turning.to:turning.from:face===0?1:0))
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeMenu();return}
+  // Focus may be on the card, in the toolbar or nowhere: Escape goes one step back all the same.
+  if(e.key==='Escape'){if(menu.hidden)settings.back();else closeMenu();return}
   if(settings.isOpen()||!menu.hidden||e.target instanceof HTMLInputElement||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.key==='ArrowRight'){e.preventDefault();changeFace(1)}
   if(e.key==='ArrowLeft'){e.preventDefault();changeFace(0)}
@@ -414,8 +436,8 @@ card.addEventListener('pointerup',e=>{
   const distance=axis?swipeDistance(dx,dy,axis):0
   if(turning){animateTurn(turning.p>.22||(-distance*turning.dir)>52);return}
   if(axis)changeFace(faceAfterSwipe(0,distance,face))
-  // A tap turns the card over, as a hand would.
-  else if(Math.abs(dx)+Math.abs(dy)<7)changeFace(face===0?1:0)
+  // A tap turns the card over, as a hand would. While the languages are open it only puts them away.
+  else if(Math.abs(dx)+Math.abs(dy)<7&&menu.hidden)changeFace(face===0?1:0)
 })
 /** How long the card is on screen now, whichever way it stands. */
 function viewWidth(){return Math.max(parseFloat(root.style.getPropertyValue('--card-w')),parseFloat(root.style.getPropertyValue('--card-h')))}
@@ -424,20 +446,19 @@ card.addEventListener('pointercancel',cancelDrag)
 card.addEventListener('lostpointercapture',cancelDrag)
 let resizing=0
 window.addEventListener('resize',()=>{
-  if(dragStart||turning){dragStart=null;completeTurn(false)}
+  letGo()
   // Follow the window at once by moving; draw at the new size when it rests.
   frameCard();window.clearTimeout(resizing);resizing=window.setTimeout(()=>frameCard(true),140)
 })
 portraitPhone.addEventListener('change',()=>{
-  // Never retain a captured turn or a gesture from the wrong orientation.
-  dragStart=null
-  if(turning)completeTurn(false)
+  // Never retain a gesture from the wrong orientation.
+  letGo()
   root.dataset.cardOrientation=isRotated()?'rotated':'normal'
   frameCard(true);syncText()
 })
 function setMotion(v:boolean){if(!v&&turning)completeTurn(finishing?finishingCommit:turning.p>.22);motions=v;root.dataset.motion=motions?'on':'off';for(const s of scenes)s.setMotion(motions);if(!motions){lean.set(...rest[view]);world.drift(0,0)}syncText()}
-id('motion').addEventListener('click',()=>setMotion(!motions))
-nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches))
+id('motion').addEventListener('click',()=>{setMotion(!motions);try{if(motions)localStorage.removeItem('vibe-motion');else localStorage.setItem('vibe-motion','off')}catch{}})
+nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches&&!paused()))
 // The slab leans toward the hand; the room, being far away, moves the other way.
 window.addEventListener('pointermove',e=>{
   if(!motions||!finePointer.matches||e.pointerType==='touch')return
@@ -447,21 +468,29 @@ window.addEventListener('pointermove',e=>{
 },{passive:true})
 document.documentElement.addEventListener('pointerleave',()=>{if(motions){lean.to(...rest[view]);world.drift(0,0)}})
 lean.set(...rest.viewer)
-lightWorld();openGhost()
+const room=lightWorld(),pane=openGhost()
 frameCard(true)
 setMotion(motions)
 watchTitleFonts(()=>mount.querySelectorAll<HTMLElement>('.title'))
 // The title is hidden until it can be written in its own words, then comes into focus.
-void loadWorkNames(locale).catch(()=>{}).then(()=>{
+const names=loadWorkNames(locale).catch(()=>{}).then(()=>{
  syncText();const title=id('work-title')
  title.classList.add('out');root.dataset.names='ready';void title.offsetWidth;title.classList.remove('out')
 })
+/** Building a card holds the page still. Before that the opening is on screen
+ * with its title, window and room, unless one of them is very late. */
+const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+const opening=Promise.all([room,pane,names]).then(frames)
+const opened=()=>Promise.race([opening,new Promise(resolve=>setTimeout(resolve,500))])
+/** Nor does it begin while the card is turning or in the hand. */
+async function still(){while(turning||dragStart)await new Promise(resolve=>setTimeout(resolve,40))}
 /** While the card is being made its window is already open, out of focus. The
  * picture sharpens and the seal takes ink with each finished step. */
 function openGhost(){
  const {soft,sharp}=windowImages(selected.theme),ghost=id('ghost')
  ghost.classList.toggle('arch',archedThemes.has(selected.theme))
  ghost.querySelector<HTMLImageElement>('.soft')!.src=soft;ghost.querySelector<HTMLImageElement>('.sharp')!.src=sharp
+ return ghost.querySelector<HTMLImageElement>('.soft')!.decode().catch(()=>{})
 }
 function progress(done:number){if(bootUnrevealed)root.style.setProperty('--made',String(done))}
 /** A finished look is signed. */
@@ -491,6 +520,7 @@ async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boole
    // Locale can change during loading. Wait for the latest actual glyph set.
    let fontLocale:Locale
    do{fontLocale=locale;await prepareCardFonts(p,fontLocale);if(!isCurrent())return null}while(fontLocale!==locale)
+   await opened()
    progress(.34)
  }
  if(!isCurrent())return null
@@ -501,6 +531,7 @@ async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boole
  const next:PreviewCandidate={assets,canvases:[],scenes:[]}
  try{
    for(const side of ['front','back'] as const){
+     await still()
      if(!isCurrent()){retirePreview(next);return null}
      const canvas=document.createElement('canvas')
      canvas.className='real-scene preview-candidate';canvas.setAttribute('aria-hidden','true')
@@ -516,6 +547,7 @@ async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boole
    // The driver compiles the shaders of both faces side by side.
    if(!isCurrent()){retirePreview(next);return null}
    await Promise.all(next.scenes.map(scene=>scene.prepare(isCurrent).then(()=>progress(.8))))
+   await still()
    if(!isCurrent()){retirePreview(next);return null}
    for(const [i,scene] of next.scenes.entries()){
      const canvas=next.canvases[i]!
@@ -542,6 +574,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  if(assets.material)root.dataset.customMaterial='true';else delete root.dataset.customMaterial
  for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
  if(palette){root.style.setProperty('--asset-ink',palette.ink);root.style.setProperty('--asset-accent',palette.accent);root.style.setProperty('--asset-background',palette.background)}
+ pressFinish()
  root.dataset.material=assets.materialId;root.dataset.theme=assets.themeId;root.dataset.effect=assets.effectId
  // The selected IDs, both canvases, and the palette switch in one JS turn.
  oldCanvases.forEach(canvas=>canvas.removeAttribute('id'))
@@ -556,7 +589,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
 
  applied={...job.selection};settings.commit(applied)
  bootUnrevealed=false;root.dataset.boot='ready'
- showPreviewPhase('three');syncText();lightWorld();sign();if(motions)lean.nudge(-60,120)
+ showPreviewPhase('three');syncText();announce(locale,'shows',[...id('credits').querySelectorAll('dd>span')].map(el=>el.textContent!));lightWorld();sign();if(motions)lean.nudge(-60,120)
 }
 const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
  loading:job=>{

@@ -26,7 +26,8 @@ test('one menu of eight languages, each in its own name, for every screen; choos
  assert.match(main,/toggleLocaleMenu\(menu,id\('locale-toggle'\),\(\)=>settings\.close\(false\)\)/)
  assert.match(main,/for\(const l of locales\)/)
  assert.match(main,/b\.lang=l;b\.setAttribute\('role','option'\)/,'a screen reader speaks each name in its language')
- assert.match(main,/if\(e\.key==='Escape'\)\{closeMenu\(\);return\}/)
+ // Wherever the focus is, Escape closes the languages first and steps back in the tools next.
+ assert.match(main,/if\(e\.key==='Escape'\)\{if\(menu\.hidden\)settings\.back\(\);else closeMenu\(\);return\}/)
  assert.match(main,/if\(!\(e\.target as Element\)\.closest\('#locale-menu,#locale-toggle'\)\)closeMenu\(\)/)
  // Leaving the menu brings the card back to its first place.
  assert.match(main,/function closeMenu\(\)\{if\(menu\.hidden\)return;.*if\(view==='language'\)setView\('viewer'\)\}/)

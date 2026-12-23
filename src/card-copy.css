@@ -132,11 +132,15 @@
  --finish-gradient:linear-gradient(120deg,color-mix(in srgb,var(--finish-ink) 50%,var(--finish-base)) 0%,color-mix(in srgb,var(--finish-ink) 20%,var(--finish-base)) 29%,color-mix(in srgb,#fff 72%,var(--finish-base)) 43%,color-mix(in srgb,var(--finish-ink) 44%,var(--finish-base)) 57%,color-mix(in srgb,var(--finish-ink) 52%,var(--finish-base)) 100%)
 }
 :root:is([data-text-finish="gold-foil"],[data-text-finish="silver-foil"],[data-text-finish="copper-foil"],[data-text-finish="rose-gold"],[data-text-finish="spot-uv"]) :is(#name,#agents){
- color:var(--finish-ink);
+ position:relative;color:var(--finish-outline);-webkit-text-stroke:.022em var(--finish-outline)
+}
+/* The metal lies on top of its own outline, as in the exported picture: drawn
+   as one layer, the outline would cut through letters whose strokes overlap. */
+:root:is([data-text-finish="gold-foil"],[data-text-finish="silver-foil"],[data-text-finish="copper-foil"],[data-text-finish="rose-gold"],[data-text-finish="spot-uv"]) :is(#name,#agents)::after{
+ content:attr(data-text);content:attr(data-text) / "";position:absolute;inset:0;
  background-image:var(--finish-gradient);background-size:165% 135%;background-position:40% 50%;
- -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
- -webkit-text-stroke:.022em var(--finish-outline);
- animation:foil-sheen 12s ease-in-out infinite alternate;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;
+ animation:foil-sheen 12s ease-in-out infinite alternate
 }
 :root:is([data-text-finish="gold-foil"],[data-text-finish="silver-foil"],[data-text-finish="copper-foil"],[data-text-finish="rose-gold"],[data-text-finish="spot-uv"]) .foil-divider{
  background:var(--finish-gradient);background-size:165% 135%;background-position:40% 50%;
@@ -155,9 +159,9 @@
 :root[data-text-finish="deboss"] .foil-divider{
  background:var(--finish-relief-fill);box-shadow:-.08cqw -.08cqw .07cqw var(--finish-relief-dark),.08cqw .08cqw 0 var(--finish-relief-light)
 }
-:root[data-motion="off"] :is(#name,#agents,.foil-divider){animation:none!important}
-@media(prefers-reduced-motion:reduce){:root :is(#name,#agents,.foil-divider){animation:none!important}}
-@media(forced-colors:active){:root :is(#name,#agents){-webkit-text-fill-color:CanvasText!important;color:CanvasText!important;-webkit-text-stroke:0!important;text-shadow:none!important;background:none!important;animation:none!important}}
+:root[data-motion="off"] #name::after,:root[data-motion="off"] #agents::after,:root[data-motion="off"] .foil-divider{animation:none!important}
+@media(prefers-reduced-motion:reduce){:root #name::after,:root #agents::after,:root .foil-divider{animation:none!important}}
+@media(forced-colors:active){:root :is(#name,#agents)::after{content:none!important}:root :is(#name,#agents){-webkit-text-fill-color:CanvasText!important;color:CanvasText!important;-webkit-text-stroke:0!important;text-shadow:none!important;background:none!important;animation:none!important}}
 
 /* The shipped nine-glyph Japanese name fits one generous printed line. */
 :root[lang="ja"] #name{font-size:6cqw}

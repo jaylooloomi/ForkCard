@@ -9,6 +9,7 @@ import { showcaseCopy } from './showcase-copy'
 import { siteCopy } from './site-copy'
 import { openPage, solidLink } from './site/page'
 import { icons } from './site/shell'
+import { announce } from './site/announce'
 import { renderShowcase, showcasePresets, SHOWCASE_WIDTH, SHOWCASE_HEIGHT, type ShowcasePreset } from './showcase-render'
 export type ShowcaseFaces={front:HTMLCanvasElement;rear:HTMLCanvasElement;fallback:boolean}
 export async function mountShowcase(mount:HTMLElement,{locale,selection,back,save}:{locale:Locale;selection:Selections;back:string;save:string},makeFaces:(step:(done:number)=>void)=>Promise<ShowcaseFaces>){
@@ -60,7 +61,7 @@ export async function mountShowcase(mount:HTMLElement,{locale,selection,back,sav
    image.src=url;image.alt=names[preset];await image.decode().catch(()=>{})
    if(token!==version)return
    download.href=url;download.download='forkcard-showcase-'+preset+'.png';if(!download.parentNode)page.acts.append(download)
-   page.progress(1);page.show(image);page.say('')
+   page.progress(1);page.show(image);page.say('');announce(locale,'ready')
   }catch(error){if(token===version){page.say(words.failed,true);console.error(error)}}
  }
  try{

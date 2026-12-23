@@ -8,7 +8,7 @@ const labels:Record<Locale,[string,string,string,string]>={
  de:['Telefon','E-Mail','Adresse','BEISPIELKONTAKT'],
  fr:['Téléphone','E-mail','Adresse','CONTACT FICTIF'],
  es:['Teléfono','Correo electrónico','Dirección','CONTACTO DE EJEMPLO'],
- pt:['Telefone','E-mail','Endereço','CONTATO DE EXEMPLO']
+ pt:['Telefone','E-mail','Morada','CONTACTO DE EXEMPLO']
 }
 export const contactIcons:Record<ContactId,string>={
  telephone:'M3 3h4l2 5-2 2c1.5 3 4 5.5 7 7l2-2 5 2v4c-10 0-18-8-18-18Z',

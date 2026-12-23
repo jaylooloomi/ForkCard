@@ -1,11 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync,statSync} from 'node:fs'
+import {brotliDecompressSync} from 'node:zlib'
 import {catalog} from '../src/assets/catalog.ts'
 import {locales} from '../src/config.ts'
 import {siteCopy} from '../src/site-copy.ts'
 import {archedThemes} from '../src/site/arched.ts'
-import {breakTitle,runsDown} from '../src/site/title.ts'
+import {runsDown,titleOf} from '../src/site/title.ts'
+import {finishLabels} from '../src/text-finish.ts'
+import {previewMessage} from '../src/preview-copy.ts'
+import {showcaseCopy} from '../src/showcase-copy.ts'
 import {FOCAL,strip,reel,wall,wallFrames} from '../src/site/film-layout.ts'
 const at=(path:string)=>new URL('../src/'+path,import.meta.url)
 const text=(path:string)=>readFileSync(at(path),'utf8')
@@ -19,34 +23,78 @@ test('the page speaks all eight languages, with nothing missing and nothing left
   if(locale!=='en')for(const key of ['customise','save','seeBack','saveTitle','saveText','showText','failed'])assert.notEqual(words[key],(siteCopy.en as unknown as Record<string,string>)[key],locale+' '+key)
  }
 })
-test('a title breaks like a typesetter would break it, and never loses a word',()=>{
- assert.deepEqual(breakTitle('The Late Pour'),['The Late','Pour'])
- assert.deepEqual(breakTitle('Pearl'),['Pearl'])
- assert.deepEqual(breakTitle('An Unhurried Turtle'),['An Unhurried','Turtle'])
+const works=(locale:string,axis?:string)=>(Object.entries(json(`locales/works/${locale}.json`)) as [string,Record<string,string[]>][]).filter(([name])=>!axis||name===axis).flatMap(([,book])=>Object.values(book).map(pair=>pair[0]!))
+test('a size is never torn apart, and French signs keep the space before them',()=>{
  for(const locale of locales){
+  const said=[...Object.values(siteCopy[locale]),...finishLabels(locale).options,...Object.values(showcaseCopy[locale].presets),...(['loading','fallback','failed'] as const).map(phase=>previewMessage(locale,phase,true))]
+  for(const line of said){assert.doesNotMatch(line,/ ×|× /,line);if(locale==='fr')assert.doesNotMatch(line,/ [:;!?»]|« /,line)}
+  assert.equal(said.filter(line=>/\d\u00a0×\u00a0\d/.test(line)).length,2,locale)
+ }
+})
+/** Words that lean on what follows them. A line that ends on one reads as a mistake. */
+const leaning={
+ en:'a an the of on in at to by for from with under past through into and or behind',
+ de:'der die das den dem des ein eine einen einem einer im in ins am an auf aus bis zum zur beim vom von mit nach vor unter unterm hinter und durchs ohne',
+ fr:'le la les un une des du de au aux en dans sur sous par pour et à sans avec après avant',
+ es:'el la los las un una de del al en con sin por para y bajo tras entre sobre hasta a se su',
+ pt:'o a os as um uma de do da dos das ao aos à às no na nos nas num numa em com sem por para e sob sobre entre até'
+}
+test('titles are broken where a reader would pause, and no line is left alone',()=>{
+ assert.deepEqual(titleOf('Two|at the Window'),{lines:['Two','at the Window'],title:'Two at the Window'})
+ assert.deepEqual(titleOf('ひと筆|アンパサンド'),{lines:['ひと筆','アンパサンド'],title:'ひと筆アンパサンド'})
+ assert.deepEqual(titleOf('쓸고 나면|또 단풍').title,'쓸고 나면 또 단풍')
+ const width=(line:string)=>[...line].reduce((sum,char)=>sum+(char.codePointAt(0)!>0x2e00?1:.5),0)
+ for(const locale of locales){
+  const headings=[siteCopy[locale].saveTitle,siteCopy[locale].showTitle]
+  for(const marked of [...works(locale),...headings]){
+   const {lines}=titleOf(marked)
+   for(const line of lines)assert.ok(line&&line===line.trim(),marked)
+   // "Und" is the noun here: the sign itself.
+   if(marked!=='Ein Und|in einem Schwung')for(const line of lines.slice(0,-1))assert.ok(!(leaning[locale as keyof typeof leaning]??'').split(' ').includes(line.split(' ').at(-1)!.toLowerCase()),marked)
+  }
   if(runsDown(locale))continue
-  for(const works of Object.values(json(`locales/works/${locale}.json`)) as Record<string,string[]>[])for(const [title] of Object.values(works)){
-   const lines=breakTitle(title!),longest=Math.max(11,...title!.split(' ').map(word=>word.length))
-   assert.equal(lines.join(' '),title);assert.ok(lines.length<=5,title)
-   for(const line of lines)assert.ok(line.length<=longest+4,line)
+  // Beside the card the longest line sets the size, so a long title must not stay on one.
+  for(const marked of [...works(locale,'themes'),...headings]){
+   const lines=titleOf(marked).lines.map(width)
+   assert.ok(lines.length<=3&&(lines.length>1||lines[0]!<=7.5),marked+' is one long line')
+   assert.ok(lines.at(-1)!>=.28*Math.max(...lines),marked+' ends on a scrap')
   }
  }
 })
-test('every title character is in the title fonts, so no name falls back to another face',()=>{
- const css=text('site-fonts.css')
- const covered=(family:string)=>{
-  const set=new Set<number>()
-  for(const [,name,range] of css.matchAll(/font-family:'([^']+)'[^}]*?unicode-range:([^;}]+)/g))if(name===family)for(const part of range!.split(',')){
-   const [from,to]=part.trim().slice(2).split('-').map(hex=>parseInt(hex,16));for(let n=from!;n<=(to??from!);n++)set.add(n)
-  }
-  return set
+/** The characters a WOFF2 file can draw, read from its own table. */
+function drawable(file:string){
+ const data=readFileSync(at('assets/site/fonts/'+file)),tables=data.readUInt16BE(12);let p=48,offset=0,start=-1
+ const number=()=>{let value=0;for(;;){const byte=data[p++]!;value=value*128+(byte&127);if(!(byte&128))return value}}
+ for(let i=0;i<tables;i++){
+  const flags=data[p++]!,tag=flags&63,version=flags>>6;if(tag===63)p+=4
+  let size=number();if(tag===10||tag===11?version!==3:version!==0)size=number()
+  if(tag===0)start=offset
+  offset+=size
  }
- for(const [locale,family] of [['zh-TW','Title Han'],['ja','Title Kana']] as const){
-  const set=covered(family),missing=new Set<string>()
-  assert.ok(set.size>200)
-  const words=[siteCopy[locale].saveTitle,siteCopy[locale].showTitle,...(Object.values(json(`locales/works/${locale}.json`)) as Record<string,string[]>[]).flatMap(works=>Object.values(works).map(pair=>pair[0]!))]
-  for(const char of words.join(''))if(char.codePointAt(0)!>0x2fff&&!set.has(char.codePointAt(0)!))missing.add(char)
-  assert.deepEqual([...missing],[],locale)
+ const cmap=brotliDecompressSync(data.subarray(p,p+data.readUInt32BE(20))).subarray(start),found=new Set<number>()
+ for(let i=0;i<cmap.readUInt16BE(2);i++){
+  const at=cmap.readUInt32BE(8+i*8),format=cmap.readUInt16BE(at)
+  if(format===12)for(let k=0;k<cmap.readUInt32BE(at+12);k++)for(let c=cmap.readUInt32BE(at+16+k*12);c<=cmap.readUInt32BE(at+20+k*12);c++)found.add(c)
+  if(format===4){const n=cmap.readUInt16BE(at+6);for(let k=0;k<n;k+=2)for(let c=cmap.readUInt16BE(at+16+n+k);c<=cmap.readUInt16BE(at+14+k)&&c<0xffff;c++)found.add(c)}
+ }
+ return found
+}
+test('a title, a language name and a sample of print are each drawn in one face',()=>{
+ const css=text('site-fonts.css'),faces=new Map<string,Set<number>>()
+ for(const [,family,file,range] of css.matchAll(/font-family:'([^']+)';src:url\('[^']*\/([^']+)'\)[^}]*?(?:unicode-range:([^;}]+))?\}/g)){
+  const glyphs=drawable(file!),set=faces.get(family!)??new Set<number>()
+  // A range that promises more than its file holds would call the file for nothing.
+  if(range)for(const part of range.split(',')){const c=parseInt(part.slice(2),16);assert.ok(glyphs.has(c),file+' lacks '+String.fromCodePoint(c));set.add(c)}
+  else for(const c of glyphs)set.add(c)
+  faces.set(family!,set)
+ }
+ const latin=faces.get('Title Latin')!,own={'zh-TW':'Title Han',ja:'Title Kana',ko:'Title Hangul'} as Partial<Record<string,string>>
+ const samples={'zh-TW':['方寸','繁體中文'],ja:['方寸','日本語'],ko:['명함','한국어'],de:['Deutsch','Aa'],fr:['Français'],es:['Español'],pt:['Português']} as Partial<Record<string,string[]>>
+ for(const locale of locales){
+  const face=own[locale]?faces.get(own[locale]!)!:latin
+  for(const marked of [...works(locale),siteCopy[locale].saveTitle,siteCopy[locale].showTitle,...finishLabels(locale).options,...samples[locale]??[]])for(const char of titleOf(marked).title.replaceAll('\u00ad','')){
+   const c=char.codePointAt(0)!;assert.ok((c>0x2e00?face:latin).has(c),`${locale} ${marked}: ${char}`)
+  }
  }
 })
 test('all fifty frames can be reached on the strip, the reel and the wall, and none leaves the page',()=>{

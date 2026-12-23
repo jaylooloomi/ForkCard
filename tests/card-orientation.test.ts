@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {swipeAxis,swipeDistance,cardLocalRect} from '../src/card-orientation.ts'
+import {swipeAxis,swipeDistance} from '../src/card-orientation.ts'
 import {faceAfterSwipe} from '../src/config.ts'
 import {fitCard,cardTransform,createLean} from '../src/site/camera.ts'
 test('the largest whole 5:3 card fits the place reserved for it, lying or upright, and is moved instead of resized',()=>{
@@ -54,23 +54,7 @@ test('portrait natural vertical swipe plus legacy horizontal swipe, with axis lo
  assert.equal(faceAfterSwipe(0,swipeDistance(-90,5,'x'),0),1)
  assert.equal(faceAfterSwipe(0,swipeDistance(90,5,'x'),1),0)
 })
-test('rotated screen rectangles invert to physical landscape capture coordinates',()=>{
- const box={left:20,top:40,width:300,height:500}
- const rotate=(x:number,y:number,w:number,h:number)=>({left:box.left+box.width-y-h,top:box.top+x,width:h,height:w})
- assert.deepEqual(cardLocalRect(box,box,true),{left:20,top:40,width:500,height:300})
- for(const [x,y,w,h] of [[0,0,500,300],[20,80,34,2],[350,40,80,80],[10,10,120,30]]){
-  assert.deepEqual(cardLocalRect(rotate(x,y,w,h),box,true),{left:box.left+x,top:box.top+y,width:w,height:h})
- }
- const normal={left:10,top:20,width:500,height:300}
- assert.deepEqual(cardLocalRect(normal,normal,false),normal)
- const curl=readFileSync(new URL('../src/page-curl.ts',import.meta.url),'utf8')
- assert.match(curl,/const box=localRect\(face\)/)
- assert.match(curl,/const rect=localRect\(scene\)/)
- assert.match(curl,/const b=localRect\(qr\)/)
- assert.doesNotMatch(curl,/drawQrTileFrame/)
- assert.match(curl,/const c=localRect\(caption\)/)
-})
-test('only the card turns with the phone; its tools stay outside the moving part and a turn in progress is dropped',()=>{
+test('only the card turns with the phone; its tools stay outside the moving part and a gesture in progress is let go',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
  const from=main.indexOf('<div class="card-viewport"'),to=main.indexOf('<section class="caption"'),hand=main.indexOf('<div class="hand"')
  assert.ok(from>0&&to>from&&hand>to)
@@ -78,7 +62,7 @@ test('only the card turns with the phone; its tools stay outside the moving part
  assert.match(moving,/<div class="card-shell" role="group">\s*<div class="card" id="card"><div class="card-body" id="card-body">/)
  assert.doesNotMatch(moving,/<button|id="save-link"|role="status"/)
  assert.doesNotMatch(main,/curl-canvas|createPageCurl|class="hint"/)
- const change=main.slice(main.indexOf("portraitPhone.addEventListener('change'"));assert.match(change.slice(0,300),/dragStart=null\s*if\(turning\)completeTurn\(false\)/)
+ const change=main.slice(main.indexOf("portraitPhone.addEventListener('change'"));assert.match(change.slice(0,300),/letGo\(\)/)
  assert.match(main,/if\(turning!==current\|\|version!==animationVersion\)return/)
  assert.match(main,/if\(settings\.isOpen\(\)\|\|!menu\.hidden/)
  const exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')

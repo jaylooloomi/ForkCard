@@ -2,20 +2,14 @@ import type { Locale } from '../config.ts'
 /** Chinese and Japanese titles run down the page beside the card. All other
  * languages are set in a few short lines. */
 export const runsDown=(locale:Locale)=>locale==='zh-TW'||locale==='ja'
-/** Short words lean on the word after them, as a typesetter would break a
- * title: "The Late / Pour", "Der Nachmittag / nimmt Platz". */
-export function breakTitle(text:string){
- const words=text.split(' ').filter(Boolean),longest=Math.max(11,...words.map(word=>word.length)),lines:string[]=[]
- let held=''
- words.forEach((word,i)=>{
-  const joined=held?held+' '+word:word
-  if(word.length<=3&&i<words.length-1&&joined.length<9){held=joined;return}
-  if(joined.length<=longest+(held?3:0))lines.push(joined);else lines.push(held,word)
-  held=''
- })
- for(let i=0;i<lines.length-1;i++)if((lines[i]+lines[i+1]).length<=7)lines.splice(i,2,lines[i]+' '+lines[i+1])
- return lines
+/** Titles are broken by hand, as a typesetter would: "|" stands where a line
+ * may end, for a space in most languages and for nothing between two kana or
+ * ideographs. This is the only place that knows the mark. */
+export function titleOf(marked:string){
+ const lines=marked.split('|')
+ return {lines,title:lines.reduce((title,line)=>title+joint(title)+line)}
 }
+const joint=(before:string)=>/[\u3000-\u9fff]$/.test(before)?'':' '
 const faces='"Title Latin","Title Han","Title Kana","Title Hangul",serif'
 let pen:CanvasRenderingContext2D|null=null
 function ems(text:string){
@@ -27,17 +21,27 @@ function ems(text:string){
 type Setting={text:string;locale:Locale}
 const settings=new WeakMap<HTMLElement,Setting>()
 const pending=new WeakMap<HTMLElement,number>()
-function write(el:HTMLElement,{text,locale}:Setting){
- const lines=runsDown(locale)?[text]:breakTitle(text)
+/** 一 is one flat stroke in the middle of an empty square. In a column it is
+ * moved up to its neighbours, by as much as write() takes off the length. */
+function spaced(text:string){
+ return text.split(/(一)/).filter(Boolean).map((piece,i)=>{
+  if(piece!=='一')return piece
+  const flat=document.createElement('span');flat.className=i?'flat':'flat lead';flat.textContent=piece;return flat
+ })
+}
+function write(el:HTMLElement,{text:marked,locale}:Setting){
+ const {title:text,lines:parts}=titleOf(marked),down=runsDown(locale),lines=down?[text]:parts
  const layer=(name:string)=>{
   const span=document.createElement('span');span.className=name
-  lines.forEach((line,i)=>{const part=document.createElement('span');part.textContent=line;if(i)span.append(' ');span.append(part)})
+  lines.forEach((line,i)=>{const part=document.createElement('span');part.append(...down?spaced(line):[line]);if(i)span.append(' ');span.append(part)})
   return span
  }
  const soft=layer('soft');soft.setAttribute('aria-hidden','true')
  el.replaceChildren(layer('sharp'),soft)
- // The stylesheet sizes the title from these four numbers alone.
- el.style.setProperty('--n',String([...text].length))
+ // The stylesheet sizes the title from these five numbers alone.
+ const count=[...text].length,flats=text.split('一').length-1
+ el.style.setProperty('--n',String(count-flats*.4-(text.startsWith('一')?.16:0)))
+ el.style.setProperty('--gaps',String(count-.92))
  el.style.setProperty('--lines',String(lines.length))
  el.style.setProperty('--w',Math.max(...lines.map(ems)).toFixed(2))
  el.style.setProperty('--wide',(ems(text)*1.05).toFixed(2))
@@ -57,4 +61,11 @@ export function setTitle(el:HTMLElement,text:string,locale:Locale,animate=true){
 export function watchTitleFonts(titles:()=>Iterable<HTMLElement>){
  const again=()=>{for(const el of titles()){const now=settings.get(el);if(now&&!el.classList.contains('out'))write(el,now)}}
  document.fonts?.addEventListener('loadingdone',again)
+}
+/** In a narrow column the lines of a title share a row when they fit, and part
+ * only where the title may: the longest of them sets the largest size. */
+export function writePhrases(el:HTMLElement,marked:string){
+ const {lines}=titleOf(marked)
+ el.replaceChildren(...lines.flatMap((line,i)=>{const part=document.createElement('span');part.textContent=line;return i&&joint(lines[i-1]!)?[' ',part]:[part]}))
+ el.style.setProperty('--w',Math.max(...lines.map(ems)).toFixed(2))
 }

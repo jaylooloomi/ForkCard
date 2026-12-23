@@ -10,13 +10,3 @@ export function swipeAxis(dx:number,dy:number,rotated:boolean):SwipeAxis|null{
 export function swipeDistance(dx:number,dy:number,axis:SwipeAxis):number{
  return axis==='y'?dy:dx
 }
-export type RectLike={left:number;top:number;width:number;height:number}
-/** Undo the CSS rotate(90deg) of a face and its children for a landscape
- * texture snapshot. Coordinates retain the face box's top/left anchor;
- * the capture code can continue subtracting that anchor in both modes. */
-export function cardLocalRect(r:RectLike,screenBox:RectLike,rotated:boolean):RectLike{
- if(!rotated)return r
- return {left:screenBox.left+(r.top-screenBox.top),
-   top:screenBox.top+screenBox.width-(r.left-screenBox.left+r.width),
-   width:r.height,height:r.width}
-}

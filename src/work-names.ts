@@ -1,10 +1,12 @@
 import type { Locale } from './config.ts'
 import { catalog, type Axis } from './assets/catalog.ts'
+import { titleOf } from './site/title.ts'
 
 /** Every option has a title, as a curator would label a small painting, and
  * the ordinary word for what it is. The title leads on screen; the plain word
- * sits beside it, drives search and is what a screen reader hears second. */
-export type WorkName={title:string;plain:string}
+ * sits beside it, drives search and is what a screen reader hears second.
+ * `marked` is the title with its line ends, for whoever sets it in large type. */
+export type WorkName={title:string;plain:string;marked:string}
 export type WorkBook=Record<Axis,Record<string,readonly [string,string]|string[]>>
 const sources:Record<Locale,()=>Promise<{default:WorkBook}>>={
  'zh-TW':()=>import('./locales/works/zh-TW.json'),
@@ -26,13 +28,13 @@ export async function loadWorkNames(locale:Locale){
 /** Until the file arrives, or if it cannot, the catalogue's English word. */
 export function nameFrom(book:WorkBook|undefined,axis:Axis,id:string):WorkName{
  const entry=book?.[axis]?.[id]
- if(entry)return {title:entry[0],plain:entry[1]}
+ if(entry)return {title:titleOf(entry[0]).title,plain:entry[1],marked:entry[0]}
  const plain=catalog[axis].find(work=>work.id===id)?.title??id
- return {title:plain,plain}
+ return {title:plain,plain,marked:plain}
 }
 export const workName=(axis:Axis,id:string,locale:Locale)=>nameFrom(books.get(locale),axis,id)
 /** Search answers to the title, the plain word, the English word and the number. */
-export function matchesWork(name:WorkName,entry:{id:string;number:number;title:string},query:string){
+export function matchesWork(name:Pick<WorkName,'title'|'plain'>,entry:{id:string;number:number;title:string},query:string){
  const fold=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase()
  const words=fold(query).split(/\s+/).filter(Boolean)
  if(!words.length)return true

@@ -13,7 +13,8 @@ test('all 150 works carry a title and a plain name in all eight languages, in ca
    assert.deepEqual(Object.keys(names[axis]),catalog[axis].map(entry=>entry.id),locale+' '+axis)
    for(const [id,pair] of Object.entries(names[axis])){
     assert.equal(pair.length,2,locale+' '+id)
-    for(const text of pair){assert.equal(text,text.trim());assert.ok(text.length>0&&text.length<=26,locale+' '+id+' '+text)}
+    const {title,plain}=nameFrom(names,axis,id)
+    for(const text of [title,plain]){assert.equal(text,text.trim());assert.ok(text.length>0&&text.length<=26,locale+' '+id+' '+text);assert.doesNotMatch(text,/\||  /,'marks for the typesetter are not shown')}
    }
    // Two works with one title could not be told apart in the picker.
    for(const column of [0,1])assert.equal(new Set(Object.values(names[axis]).map(pair=>pair[column])).size,50,locale+' '+axis)
@@ -29,8 +30,8 @@ test('titles are written for each language rather than copied from English',()=>
  }
 })
 test('an unloaded language falls back to the catalogue word instead of an empty label',()=>{
- assert.deepEqual(nameFrom(undefined,'materials','walnut'),{title:'Walnut',plain:'Walnut'})
- assert.deepEqual(nameFrom(book('zh-TW'),'themes','coffee'),{title:'夜半手沖',plain:'咖啡'})
+ assert.deepEqual(nameFrom(undefined,'materials','walnut'),{title:'Walnut',plain:'Walnut',marked:'Walnut'})
+ assert.deepEqual(nameFrom(book('zh-TW'),'themes','coffee'),{title:'夜半手沖',plain:'咖啡',marked:'夜半手沖'})
 })
 test('search answers to title, plain name, English name and number, ignoring accents and case',()=>{
  const find=(locale:string,axis:Axis,query:string)=>{
@@ -43,6 +44,9 @@ test('search answers to title, plain name, English name and number, ignoring acc
  assert.deepEqual(find('fr','materials','CHENE'),['oak'])
  assert.deepEqual(find('en','themes','07'),['industrial-pc'])
  assert.deepEqual(find('en','themes','late pour'),['coffee'])
+ // Where a title breaks makes no difference to who looks for it.
+ assert.deepEqual(find('en','themes','jug of peonies'),['florist'])
+ assert.deepEqual(find('ja','themes','ひと筆アンパサンド'),['graphic-design'])
  assert.equal(find('en','effects','  ').length,50)
  assert.deepEqual(find('en','effects','zzzz'),[])
 })

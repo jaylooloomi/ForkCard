@@ -86,5 +86,5 @@ test('eight localized controls and one shared plain PNG face renderer preserve e
  assert.match(main,/cardDownloadUrl\(location.href,applied,p,locale,textFinish\)/)
  assert.match(main,/query.get\('view'\)==='showcase'/)
  assert.match(download,/renderCardFaces\(profile,href,page\.progress\)/);assert.match(download,/stackCardFaces\(front,rear\)/)
- assert.match(download,/mountShowcase\(mount,\{locale,selection,back:u\.href,save:other\.href\},step=>renderCardFaces\(profile,href,step\)\)/)
+ assert.match(download,/mountShowcase\(mount,\{locale,selection,back,save:other\.href\},step=>renderCardFaces\(profile,href,step\)\)/)
 })

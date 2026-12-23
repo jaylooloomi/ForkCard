@@ -63,16 +63,12 @@ test('landscape business-card layout explicitly disables flex shrinking and pres
  assert.match(main,/installSettings\(/);assert.match(main,/forkcard:preferences:v1:/);assert.match(main,/showPreviewPhase\('fallback'\)/);assert.match(main,/settings\.setRenderer\(phase,scenes\.length===2\)/)
 })
 
-test('all eight demo profile translations fit reserved horizontal print columns under a conservative source-level text estimate',t=>{
+test('all eight demo profile translations fit reserved horizontal print columns under a conservative source-level text estimate',()=>{
  // Git may check text out with CRLF on Windows; the proof covers the text.
  const text=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\n/g,'\n')
- const raw=text('../profile.json')
- // Demo-specific metrics are not a mandatory length limit for somebody else's
- // intentionally customized fork. Generic column/QR geometry is always tested.
- if(createHash('sha256').update(raw).digest('hex')!=='8a6fed2dce97bb16a4ed4dc69a1fd8f52b4fea0fd6574e7e4ece5c47f6f281aa'){
-   t.skip('personalized profile; manually verify its localized text fit')
-   return
- }
+ // Measured on the demo identity. It is no length limit for the profile.json
+ // of somebody else's fork; generic column/QR geometry is always tested.
+ const raw=text('./fixtures/demo-profile.json')
  const profile=JSON.parse(raw) as Profile
  assert.equal(profile.name,'Linden Wren')
  assert.equal(profile.alternateName,'葉知微')

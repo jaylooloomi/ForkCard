@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {contactRows,contactDemoLabel,contactIcons,CONTACT_LAYOUT,wrapContactText,drawContactBlock} from '../src/contact-card.ts'
 import {profileForLocale,locales,type Profile} from '../src/config.ts'
-const profile=JSON.parse(readFileSync(new URL('../profile.json',import.meta.url),'utf8')) as Profile
+const profile=JSON.parse(readFileSync(new URL('./fixtures/demo-profile.json',import.meta.url),'utf8')) as Profile
 test('all eight locales have intentionally fictional inert contact rows and localized brand/address',()=>{
  for(const locale of locales){
   const info=profileForLocale(profile,locale), rows=contactRows(info,locale)
@@ -69,4 +69,21 @@ test('actual Canvas compositor retains every row at 47.25px with uniform icon gu
    assert.equal(paints.map(p=>p.text).join('').replace(/\s/g,''),contactRows(info,locale).map(r=>r.value).join('').replace(/\s/g,''))
   }
  }finally{global.Path2D=old}
+})
+
+test('front typography establishes print groups and matching Canvas rule',()=>{
+ const css=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8'),exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
+ assert.match(css,/\.front-copy #company\{order:4\}/);assert.match(css,/\.front-copy \.foil-divider\{order:5\}/)
+ assert.match(css,/\.front-copy \.contact-card\{order:6\}/);assert.match(css,/width:17cqw;height:\.16cqw/)
+ assert.match(exp,/paintFinishedRule\(ctx,x,y,255,2.4/)
+ assert.ok(exp.indexOf('y+=6.75+fitLine(ctx,info.company')<exp.indexOf('y+=24;paintFinishedRule(ctx,x,y,255'))
+})
+
+test('back tagline and expertise are contact-sized, wrapped rather than shrunk',()=>{
+ const css=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8'),exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
+ assert.match(css,/#tagline\[data-long=true\]\{font-size:3\.15cqw\}/)
+ assert.match(css,/\.expertise p\{\s*font-family:var\(--card-sans\);font-size:3\.15cqw/)
+ assert.match(exp,/ctx.font='400 '\+CONTACT_LAYOUT.fontSize/)
+ assert.match(exp,/printBody\(ctx,info.tagline/)
+ assert.match(exp,/printBody\(ctx,area/)
 })

@@ -6,6 +6,8 @@
       (both come from the shipping scenes: node scripts/qa/plates.mjs <out>)
   python scripts/prepare-site-assets.py fonts   <fontsource dir>
       the unpacked npm packages @fontsource/{marcellus,cactus-classical-serif,shippori-mincho,gowun-batang}
+  python scripts/prepare-site-assets.py grain
+      the film grain over the rooms, one small tile that repeats without a seam
 
 Needs numpy, opencv-python, fonttools and brotli. Output: src/assets/site/ and src/site-fonts.css"""
 import glob, json, os, re, sys
@@ -151,14 +153,15 @@ def fonts(src):
     # The names of the print finishes are titles too, on the customise page.
     finishes = open(f'{ROOT}/src/text-finish.ts', encoding='utf-8').read()
     for l in ui:
-        ui[l] += ''.join(re.search(r"^ '?" + l + r"'?:\[(.*)\]", finishes, re.M).group(1)) + ('명함' if l == 'ko' else '')
+        ui[l] += ''.join(re.search(r"^ '?" + l + r"'?:\[(.*)\]", finishes, re.M).group(1))
     profile = json.load(open(f'{ROOT}/profile.json', encoding='utf-8'))
     names = {l: (profile.get('localized', {}).get(l, {}) or {}).get('name', '') for l in book}
     names['en'] += profile.get('name', '')
     wide = lambda text: {ord(c) for c in text if ord(c) > 0x2e00}
     titles = lambda l, *axes: ''.join(v[0] for a in axes for v in book[l][a].values())
     # Headings of the save, showcase and customise pages use the same face, so their words count too.
-    own = {'zh-TW': '方寸繁體中文', 'ja': '日本語', 'ko': '한국어'}
+    # So are the names of the languages and the samples of print, each in the face of its own language.
+    own = {'zh-TW': '方寸繁體中文', 'ja': '方寸日本語', 'ko': '한국어명함'}
     first = wide(titles('zh-TW', 'themes') + ui['zh-TW'] + names['zh-TW'] + own['zh-TW'])
     first_ja = wide(titles('ja', 'themes') + ui['ja'] + names['ja'] + own['ja'])
     sets = {
@@ -178,10 +181,13 @@ def fonts(src):
             for u in ranges.split(','):
                 a, *b = u.strip()[2:].split('-')
                 have |= set(range(int(a, 16), int(b[0] if b else a, 16) + 1))
-            glyphs = left & have
-            if not glyphs:
+            if not left & have:
                 continue
             f = TTFont(f'{folder}/files/{file}')
+            # The ranges promise more than some files hold (œ is in one file and in the range of two).
+            glyphs = left & have & set(f.getBestCmap())
+            if not glyphs:
+                continue
             s = subset.Subsetter(subset.Options(layout_features=layout, notdef_outline=True, hinting=False))
             s.populate(unicodes=glyphs)
             s.subset(f)
@@ -190,12 +196,13 @@ def fonts(src):
             f.save(part)
             parts.append(part)
             left -= glyphs
+        assert not left, name + ' lacks ' + ''.join(map(chr, sorted(left)))
         merged = Merger().merge(parts) if len(parts) > 1 else TTFont(parts[0])
         merged.flavor = 'woff2'
         merged.save(f'{OUT}/fonts/{name}.woff2')
         for part in parts:
             os.remove(part)
-        print(name, len(need), 'characters', os.path.getsize(f'{OUT}/fonts/{name}.woff2') // 1024, 'KB', 'missing ' + ''.join(map(chr, sorted(left))) if left else '')
+        print(name, len(need), 'characters', os.path.getsize(f'{OUT}/fonts/{name}.woff2') // 1024, 'KB')
 
     build('title-latin', 'marcellus', '400', latin, ['kern', 'liga'])
     for name, package, weight in (('zh', 'cactus-classical-serif', '400'), ('zh-more', 'cactus-classical-serif', '400'), ('ja', 'shippori-mincho', '500'), ('ja-more', 'shippori-mincho', '500'), ('ko', 'gowun-batang', '400')):
@@ -208,5 +215,25 @@ def fonts(src):
           + face % ('Title Kana', 'title-ja', ';unicode-range:' + spans(sets['ja'])) + face % ('Title Kana', 'title-ja-more', ';unicode-range:' + spans(sets['ja-more'])) + face % ('Title Hangul', 'title-ko', ''))
 
 
+def grain():
+    """Black and white specks of two strengths each: four colours are all this needs, so 160 x 160 take 6 KB."""
+    import struct, zlib
+    import numpy as np
+    n = 160
+    noise = np.random.default_rng(7).normal(size=(n, n))
+    for axis in (0, 1):  # a grain is a little wider than a pixel; rolling keeps the edges seamless
+        noise = noise + .11 * (np.roll(noise, 1, axis) + np.roll(noise, -1, axis))
+    noise = (noise - noise.mean()) / noise.std()
+    # The best four steps for noise, a touch strong because fine screens stretch the tile and soften it.
+    tone = (noise > -.98).astype(np.uint8) + (noise > 0) + (noise > .98)
+    alpha = [round(5.4 * a) for a in (1.51, .47, .47, 1.51)]
+    rows = b''.join(b'\0' + bytes(row[0::4] << 6 | row[1::4] << 4 | row[2::4] << 2 | row[3::4]) for row in tone)
+    chunk = lambda name, data: struct.pack('>I', len(data)) + name + data + struct.pack('>I', zlib.crc32(name + data))
+    with open(f'{OUT}/grain.png', 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', n, n, 2, 3, 0, 0, 0)) + chunk(b'PLTE', bytes([0] * 6 + [255] * 6))
+                + chunk(b'tRNS', bytes(alpha)) + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b''))
+    print('grain', os.path.getsize(f'{OUT}/grain.png'), 'bytes')
+
+
 if __name__ == '__main__':
-    {'rooms': rooms, 'fonts': fonts}[sys.argv[1]](*sys.argv[2:])
+    {'rooms': rooms, 'fonts': fonts, 'grain': grain}[sys.argv[1]](*sys.argv[2:])

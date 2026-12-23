@@ -10,9 +10,9 @@ import { thumbnailPosition } from './assets/swatches/position'
 import { initialSelection, createAppearanceDraft, type InputSelection, type Selections } from './settings-state'
 import { siteCopy } from './site-copy'
 import { workName, matchesWork } from './work-names'
-import { createFilm, type FilmEntry } from './site/film'
+import { createFilm } from './site/film'
 import { icons } from './site/shell'
-import { setTitle } from './site/title'
+import { setTitle, writePhrases } from './site/title'
 import { archedThemes } from './site/arched'
 import { stock, windowImages } from './site/world'
 export { initialSelection }
@@ -22,13 +22,16 @@ const fields = {materials:'material',themes:'theme',effects:'effect'} as const
 type Slot=typeof axes[number]|'finish'
 const slots:readonly Slot[]=[...axes,'finish']
 const words = {materials:'material',themes:'theme',effects:'effect',finish:'finish'} as const
-/** Pages higher than wide, and small windows that are not a phone on its side. */
-export const compactPage='(max-aspect-ratio:1/1),(max-width:760px) and (min-height:521px)'
+/** Pages higher than wide, and small windows that are not a phone on its side.
+ * A keyboard may leave an upright phone wider than high; it is upright still. */
+export const compactPage='(max-aspect-ratio:1/1),(max-width:500px),(max-width:760px) and (min-height:521px)'
+/** A phone on its side. */
+export const lyingPage='(min-width:501px) and (max-height:520px) and (min-aspect-ratio:1001/1000)'
 /** Changing the look: the card keeps its place, its four parts stand beside it
  * as slots, and the choices for the open slot run along the page as a film. */
 export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selections,profile:InputSelection,key:string,onChange:(s:Selections)=>void,initialTextFinish:TextFinish,onFinish:(finish:TextFinish,reset:boolean)=>void,resetTextFinish:TextFinish,view:{opened:()=>void;closed:()=>void;peek:(theme?:string)=>void;spread:(on:boolean)=>void}){
  const draft=createAppearanceDraft(initial,profile)
- let selection=draft.requested(),locale:Locale='en',state:PreviewPhase='loading',hasPrevious=false,activeFinish=initialTextFinish,open:Slot='themes',spread=false
+ let selection=draft.requested(),locale:Locale='en',state:PreviewPhase='loading',hasPrevious=false,activeFinish=initialTextFinish,open:Slot='themes',spread=false,seek=false,browsed='',roll='',peeking=0,leaving=0
  const button=document.createElement('button')
  button.type='button';button.id='appearance-toggle';button.className='btn';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','appearance-panel')
  bar.prepend(button)
@@ -36,16 +39,16 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
  const done=document.createElement('button');done.type='button';done.id='appearance-close';done.className='btn solid'
  bar.append(reset,done)
  const panel=document.createElement('section');panel.className='customise';panel.id='appearance-panel';panel.hidden=true
- panel.innerHTML='<h2 class="sr-only" id="appearance-title"></h2><div class="slots" role="tablist" aria-labelledby="appearance-title">'+slots.map(slot=>`<button type="button" role="tab" class="slot" id="slot-${slot}" data-slot="${slot}" aria-controls="film"><span class="slot-thumb" aria-hidden="true"></span><span class="slot-title" aria-hidden="true"></span><span class="slot-plain" aria-hidden="true"></span></button>`).join('')+`</div><div class="slot-now" aria-hidden="true"><p class="title slot-now-title"></p><p class="slot-now-plain"></p></div><p id="appearance-status" role="status" hidden></p><div class="tools"><label class="find">${icons.find}<input type="search" id="film-search" autocomplete="off" spellcheck="false"></label><button type="button" class="btn" id="film-spread" aria-pressed="false"></button></div><div class="film" id="film"></div><p class="film-none" role="status" hidden></p>`
+ panel.innerHTML='<h2 class="sr-only" id="appearance-title"></h2><div class="slots" role="tablist" aria-labelledby="appearance-title">'+slots.map(slot=>`<button type="button" role="tab" class="slot" id="slot-${slot}" data-slot="${slot}" aria-controls="film"><span class="slot-thumb" aria-hidden="true"></span><span class="slot-title" aria-hidden="true"></span><span class="slot-plain" aria-hidden="true"></span><span class="slot-word" aria-hidden="true"></span></button>`).join('')+`</div><div class="slot-now" aria-hidden="true"><p class="title slot-now-title"></p><p class="slot-now-plain"></p></div><p id="appearance-status" role="status" hidden></p><div class="tools"><label class="find">${icons.find}<input type="search" id="film-search" autocomplete="off" spellcheck="false"></label><button type="button" class="btn" id="film-spread"></button></div><div class="film" id="film"></div><p class="film-none" role="status" hidden></p><p class="sr-only" id="film-found" role="status"></p>`
  panel.setAttribute('aria-labelledby','appearance-title');host.append(panel)
  const el=<T extends HTMLElement=HTMLElement>(selector:string)=>panel.querySelector<T>(selector)!
  const search=el<HTMLInputElement>('#film-search'),spreadButton=el('#film-spread'),none=el('.film-none')
- const compact=matchMedia(compactPage)
+ const compact=matchMedia(compactPage),lying=matchMedia(lyingPage)
  const calm=()=>document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches
  const choices=Object.fromEntries(axes.map(axis=>[axis,assetChoices(axis).filter(entry=>entry.available)])) as Record<typeof axes[number],ReturnType<typeof assetChoices>>
  const current=(slot:Slot)=>slot==='finish'?activeFinish:selection[fields[slot]]
- function entries(slot:Slot):FilmEntry[]{
-  if(slot==='finish'){const {options}=finishLabels(locale);return TEXT_FINISHES.map((id,i)=>({id,number:i+1,title:options[i]!,plain:options[i]!}))}
+ function entries(slot:Slot){
+  if(slot==='finish'){const {options}=finishLabels(locale);return TEXT_FINISHES.map((id,i)=>({id:id as string,number:i+1,title:options[i]!,plain:options[i]!,marked:options[i]!}))}
   return choices[slot].map(entry=>({id:entry.id,number:entry.number,...workName(slot,entry.id,locale)}))
  }
  function swatch(target:HTMLElement,slot:Exclude<Slot,'finish'>,id:string){
@@ -60,39 +63,62 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
  }
  const sample=()=>locale==='zh-TW'||locale==='ja'?'方寸':locale==='ko'?'명함':'Aa'
  const film=createFilm(el('#film'),{
-  compact:()=>compact.matches,calm,
-  paint:(tile,entry)=>{if(open==='finish'){print(tile,entry.id,sample());const name=document.createElement('span');name.className='tile-name';name.textContent=entry.title;tile.append(name)}else swatch(tile,open,entry.id)},
-  look:entry=>{say(open,entry?.id);if(open==='themes')view.peek(entry?.id)},
+  compact:()=>compact.matches,rolls:()=>compact.matches||lying.matches,calm,
+  paint:(tile,entry)=>{
+   if(open==='finish')print(tile,entry.id,sample());else{swatch(tile,open,entry.id);tile.replaceChildren()}
+   const name=document.createElement('span');name.className='tile-name';name.textContent=open==='finish'?entry.title:entry.plain;tile.append(name)
+  },
+  look:(entry,passing)=>{
+   browsed=entry?.id??'';say(open);window.clearTimeout(peeking)
+   if(open!=='themes'||passing)return
+   // The room follows when the hand rests, not for every frame it crosses.
+   if(entry)peeking=window.setTimeout(()=>view.peek(entry.id),120);else view.peek()
+  },
   wear:entry=>choose(open,entry.id)
  })
  /** Writes one slot: what is chosen, or for a moment what the hand rests on. */
- function say(slot:Slot,id=current(slot)){
+ function say(slot:Slot,id=slot===open&&browsed||current(slot)){
   const box=el(`[data-slot=${slot}]`),entry=entries(slot).find(entry=>entry.id===id),thumb=box.querySelector<HTMLElement>('.slot-thumb')!
   if(!entry)return
-  if(slot==='finish')print(thumb,id,locale==='zh-TW'||locale==='ja'?'方':locale==='ko'?'명':'A')
-  else{swatch(thumb,slot,id);if(slot==='themes'){thumb.style.backgroundImage=`url("${windowImages(id).sharp}"),${thumb.style.backgroundImage}`;thumb.classList.toggle('arch',archedThemes.has(id))}}
-  const waiting=state==='loading'&&hasPrevious&&slot===open&&slot!=='finish'&&id===current(slot)
+  const chosen=id===current(slot),waiting=state==='loading'&&hasPrevious&&slot===open&&slot!=='finish'&&chosen
   const plain=waiting?`${siteCopy[locale].changing} ${entry.plain}`:slot==='finish'||entry.title===entry.plain?siteCopy[locale][words[slot]]:entry.plain
-  box.querySelector('.slot-title')!.textContent=entry.title;box.querySelector('.slot-plain')!.textContent=plain
-  box.setAttribute('aria-label',`${siteCopy[locale][words[slot]]}: ${entry.title}${entry.title===entry.plain?'':', '+entry.plain}`)
-  box.classList.toggle('busy',waiting)
+  // On a small screen the slots keep what is chosen; the name of a frame the
+  // reel passes stands on its own line above the reel.
+  if(chosen||!(compact.matches||lying.matches)){
+   if(slot==='finish')print(thumb,id,locale==='zh-TW'||locale==='ja'?'方':locale==='ko'?'명':'A')
+   else{
+    swatch(thumb,slot,id);thumb.classList.toggle('none',slot==='effects'&&id==='none')
+    // The sharp picture is only fetched for a theme that was chosen.
+    if(slot==='themes'){thumb.style.backgroundImage=`${chosen?`url("${windowImages(id).sharp}")`:'none'},${thumb.style.backgroundImage}`;thumb.classList.toggle('arch',archedThemes.has(id))}
+   }
+   writePhrases(box.querySelector('.slot-title')!,entry.marked);box.querySelector('.slot-plain')!.textContent=plain
+   box.querySelector('.slot-word')!.textContent=siteCopy[locale][words[slot]]
+   box.setAttribute('aria-label',`${siteCopy[locale][words[slot]]}: ${entry.title}${entry.title===entry.plain?'':', '+entry.plain}`)
+   box.classList.toggle('busy',waiting)
+  }
   if(slot!==open)return
-  setTitle(el('.slot-now-title'),entry.title,locale,false)
+  setTitle(el('.slot-now-title'),entry.marked,locale,false)
   const count=slot==='finish'?TEXT_FINISHES.length:choices[slot].length
   el('.slot-now-plain').textContent=`${plain}  ${entry.number} / ${count}`
  }
+ const written=(slot:Slot)=>JSON.stringify(entries(slot))
+ function thread(){
+  roll=written(open);browsed='';film.load(entries(open),current(open),open);for(const each of slots)say(each)
+  el('#film').setAttribute('aria-label',siteCopy[locale][words[open]])
+ }
  function pull(slot:Slot,focus=false){
-  open=slot;panel.dataset.open=slot;search.value='';none.hidden=true;view.peek()
+  if(seek)setSeek(false)
+  open=slot;panel.dataset.open=slot;search.value='';none.hidden=true;window.clearTimeout(peeking);view.peek()
   for(const tab of panel.querySelectorAll<HTMLElement>('[role=tab]')){const mine=tab.dataset.slot===slot;tab.setAttribute('aria-selected',String(mine));tab.tabIndex=mine?0:-1;if(mine&&focus)tab.focus({preventScroll:true})}
-  film.load(entries(slot),current(slot),slot);for(const each of slots)say(each)
-  el('#film').setAttribute('aria-label',siteCopy[locale][words[slot]])
+  thread()
  }
  function choose(slot:Slot,id:string){
+  browsed=''
   if(slot==='finish'){activeFinish=id as TextFinish;film.setWorn(id);say(slot);onFinish(activeFinish,false);return}
-  if(id===current(slot)){if(state==='failed'||state==='fallback')onChange({...selection});return}
+  if(id===current(slot)){if(seek)setSeek(false);say(slot);if(state==='failed'||state==='fallback')onChange({...selection});return}
   const next=draft.choose(fields[slot],id);if(!next)return
   fly(slot,id)
-  selection=next;film.setWorn(id);onChange({...selection});say(slot);if(slot==='materials')say('finish')
+  selection=next;film.setWorn(id);if(seek)setSeek(false);onChange({...selection});say(slot);if(slot==='materials')say('finish')
  }
  /** The chosen frame leaves the film and lands in its slot. */
  function fly(slot:Slot,id:string){
@@ -108,7 +134,9 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
  function cleanPreviewUrl(){
    const u=new URL(location.href)
    if(u.searchParams.get('preview')==='1'){
-     for(const k of ['preview','material','theme','effect','finish'])u.searchParams.delete(k)
+     // The language came with the link too. It is kept like the look, not left behind in the address.
+     if(u.searchParams.has('l'))try{localStorage.setItem('vibe-locale',locale)}catch{}
+     for(const k of ['preview','material','theme','effect','finish','l'])u.searchParams.delete(k)
      history.replaceState(history.state,'',u)
    }
  }
@@ -119,10 +147,10 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
    if(write==='save'&&new URL(location.href).searchParams.get('preview')==='1')onFinish(activeFinish,false)
    cleanPreviewUrl()
  }
- function close(restoreFocus=true){if(panel.hidden)return;if(spread)setSpread(false);panel.hidden=true;button.setAttribute('aria-expanded','false');view.peek();view.closed();if(restoreFocus)button.focus()}
+ function close(restoreFocus=true){if(panel.hidden)return;if(seek)setSeek(false);if(spread)setSpread(false);window.clearTimeout(peeking);browsed='';panel.hidden=true;button.setAttribute('aria-expanded','false');view.peek();view.closed();if(restoreFocus)button.focus()}
  function show(){view.opened();panel.hidden=false;button.setAttribute('aria-expanded','true');pull(open);el('[aria-selected=true]').focus({preventScroll:true})}
  button.addEventListener('click',()=>panel.hidden?show():close())
- done.addEventListener('click',()=>close())
+ done.addEventListener('click',()=>{film.take();close()})
  for(const tab of panel.querySelectorAll<HTMLElement>('[role=tab]'))tab.addEventListener('click',()=>{if(tab.dataset.slot===open)el('#film').focus({preventScroll:true});else pull(tab.dataset.slot as Slot,true)})
  el('.slots').addEventListener('keydown',event=>{
   const by=({ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1} as Record<string,number>)[event.key],at=slots.indexOf(open)
@@ -130,28 +158,57 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
   if(next<0)return
   event.preventDefault();pull(slots[next]!,true)
  })
- panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(e.target===search&&search.value){search.value='';sift()}else if(spread)setSpread(false);else close()}})
+ /** One step back: the search, the wall of fifty, the tools. The page asks for
+  * it too, because focus may be on the card or in the toolbar. */
+ function back(){
+  if(panel.hidden)return false
+  if(search.value){search.value='';sift()}else if(seek)setSeek(false);else if(spread)setSpread(false);else close()
+  return true
+ }
+ panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();back()}})
  function sift(){
   const q=search.value,byId=new Map((open==='finish'?[]:choices[open]).map(entry=>[entry.id,entry]))
   const left=film.sift(entry=>{const work=byId.get(entry.id);return work?matchesWork(entry,work,q):true})
-  none.hidden=left>0
+  none.hidden=left>0;el('#film-found').textContent=q&&left?`${left} / ${film.count}${left===1?': '+film.open!.plain:''}`:''
  }
  search.addEventListener('input',sift)
- function setSpread(value:boolean){
-  spread=value;view.spread(spread);spreadButton.setAttribute('aria-pressed',String(spread));spreadButton.textContent=spread?siteCopy[locale].gather:siteCopy[locale].spread;film.setSpread(spread)
+ // What was found can be taken from the field: Enter takes the open frame, the arrow goes to the film.
+ search.addEventListener('keydown',event=>{
+  if(event.isComposing)return
+  if(event.key==='Enter'&&search.value&&film.open){event.preventDefault();film.wear()}
+  else if(event.key==='ArrowDown'){event.preventDefault();el('#film').focus({preventScroll:true})}
+ })
+ // Under a keyboard an upright page has room for the field and what it finds,
+ // and a phone on its side for the wall.
+ search.addEventListener('focus',()=>{window.clearTimeout(leaving);if(compact.matches){if(!seek)setSeek(true)}else if(lying.matches&&!spread)setSpread(true)})
+ // Later than a tap on the button beside the field, or that would move away under the finger.
+ search.addEventListener('blur',()=>{window.clearTimeout(leaving);leaving=window.setTimeout(()=>{if(seek&&!search.value&&document.activeElement!==search)setSeek(false)},250)})
+ function setSeek(value:boolean){
+  seek=value;window.clearTimeout(leaving);document.documentElement.toggleAttribute('data-seek',seek);spreadButton.textContent=seek||spread?siteCopy[locale].gather:siteCopy[locale].spread
+  if(!seek)search.blur()
+  film.setSeek(seek)
  }
- spreadButton.addEventListener('click',()=>setSpread(!spread))
- compact.addEventListener('change',()=>film.refresh())
- reset.addEventListener('click',()=>{activeFinish=resetTextFinish;onFinish(resetTextFinish,true);selection=draft.reset();pull(open);onChange({...selection})})
+ function setSpread(value:boolean){
+  spread=value;view.spread(spread);spreadButton.textContent=spread?siteCopy[locale].gather:siteCopy[locale].spread;film.setSpread(spread)
+ }
+ spreadButton.addEventListener('click',()=>{if(seek){setSeek(false);if(spread)setSpread(false)}else setSpread(!spread)})
+ compact.addEventListener('change',()=>{if(seek)setSeek(false);film.refresh();for(const slot of slots)say(slot)})
+ reset.addEventListener('click',()=>{activeFinish=resetTextFinish;onFinish(resetTextFinish,true);selection=draft.reset();browsed='';film.setWorn(current(open));if(open==='finish')film.repaint();for(const slot of slots)say(slot);onChange({...selection})})
  function renderText(){
    const t=siteCopy[locale]
    button.textContent=t.customise;done.textContent=t.done;reset.querySelector('span')!.textContent=t.reset;reset.title=t.reset;reset.setAttribute('aria-label',t.reset)
    el('#appearance-title').textContent=t.customise;search.placeholder=t.search;search.setAttribute('aria-label',t.search);none.textContent=t.none
-   spreadButton.textContent=spread?t.gather:t.spread
+   spreadButton.textContent=seek||spread?t.gather:t.spread
    const failed=state==='failed'||state==='fallback';el('#appearance-status').hidden=!failed;el('#appearance-status').textContent=failed?previewMessage(locale,state,hasPrevious):''
  }
- return {commit,close,
-  setLocale(v:Locale){locale=v;renderText();if(panel.hidden)for(const slot of slots)say(slot);else pull(open)},
+ return {commit,close,back,
+  /** Asked for after every change of the page. A new film is only threaded when
+   * what stands on it is really new, or a search and the place on it would be lost. */
+  setLocale(v:Locale){
+   locale=v;renderText()
+   if(panel.hidden||written(open)===roll)for(const slot of slots)say(slot)
+   else{thread();if(search.value)sift()}
+  },
   setRenderer(v:PreviewPhase,previous=false){state=v;hasPrevious=previous;renderText();for(const slot of slots)say(slot)},
   isOpen(){return !panel.hidden}}
 }

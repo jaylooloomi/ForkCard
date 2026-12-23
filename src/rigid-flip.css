@@ -12,6 +12,8 @@
 .card-body .front{transform:translateZ(var(--stock-half))}
 .card-body .back{transform:rotateY(180deg) translateZ(var(--stock-half))}
 .card[data-turning=true] .face{visibility:visible!important;pointer-events:none}
+/* The ring of the page is pale; on paper it takes the ink of the stock. */
+.face a:focus-visible{outline-color:var(--asset-ink,#392b1f)}
 .card-side{
  position:absolute;pointer-events:none;
  left:calc(var(--x) - var(--stock-half));top:calc(var(--y) - var(--len) / 2);

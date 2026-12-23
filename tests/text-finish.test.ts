@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {TEXT_FINISHES,normalizeFinish,initialFinish,persistFinish,finishLabels} from '../src/text-finish.ts'
 import {locales} from '../src/config.ts'
-import {cardDownloadUrl,cardQrTarget,readExportFinish} from '../src/export-route.ts'
-import {normalizeSelection} from '../src/settings-state.ts'
+import {cardDownloadUrl,cardPageUrl,cardQrTarget,readExportFinish} from '../src/export-route.ts'
+import {initialSelection,normalizeSelection} from '../src/settings-state.ts'
 import {readFileSync} from 'node:fs'
 import {drawCardQr} from '../src/card-qr.ts'
 import jsQR from 'jsqr'
@@ -52,7 +52,11 @@ test('picker remains separate from async 3D choices, export and interactive rout
  const main=readFileSync('src/main.ts','utf8'),settings=readFileSync('src/settings.ts','utf8'),download=readFileSync('src/download.ts','utf8')
  assert.match(main,/root\.dataset\.textFinish=textFinish/);assert.match(main,/cardQrTarget\(location.href,applied,p,locale,textFinish\)/)
  assert.match(settings,/if\(slot==='finish'\)\{activeFinish=id as TextFinish;[^}]*onFinish\(activeFinish,false\);return\}/);assert.match(settings,/activeFinish=resetTextFinish/)
- assert.match(download,/dataset\.textFinish=finish/);assert.match(download,/set\('finish',finish\)/)
+ assert.match(download,/dataset\.textFinish=finish/)
+ const back=new URL(cardPageUrl('https://fork-owner.github.io/card/?view=download&f=2#x',{material:'walnut',theme:'coffee',effect:'rain'},'ja','gold-foil'))
+ assert.equal(back.origin+back.pathname+back.hash,'https://fork-owner.github.io/card/');assert.equal(back.searchParams.get('view'),null);assert.equal(back.searchParams.get('l'),'ja')
+ assert.equal(initialFinish('ink',back.searchParams),'gold-foil')
+ assert.deepEqual(initialSelection({},back.searchParams),{material:'walnut',theme:'coffee',effect:'rain'})
  const change=main.slice(main.indexOf('function setTextFinish('),main.indexOf('const label='))
  assert.doesNotMatch(change,/requestPreview\(/)
 })
