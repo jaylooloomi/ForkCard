@@ -6,9 +6,9 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 
 [Interactive demo](https://jaylooloomi.github.io/fork-card/) · [Save both sides](https://jaylooloomi.github.io/fork-card/?view=download) · [Fork this project](https://github.com/jaylooloomi/fork-card/fork)
 
-![Independent material design concepts](docs/50-materials.png)
+![Paper Studio concept — Aster Forge / 星鑄](docs/02-paper-studio.webp)
 
-*Original material concept board; not a runtime screenshot.*
+*Anonymous Paper Studio design concept, not a runtime Three.js screenshot.*
 
 ## Highlights
 
@@ -53,7 +53,13 @@ npm run dev
 
 ## Design library
 
-The original concept artwork is retained in [docs](docs/). These are the source design studies, not browser screenshots:
+The design studies are retained in [docs](docs/). The three card concepts have been reworked with the public Aster Forge / 星鑄 sample identity; these are concept images, not runtime screenshots.
+
+| [Brushed titanium](docs/01-titanium.webp) | [Paper Studio](docs/02-paper-studio.webp) | [Crystal circuit](docs/03-crystal-circuit.webp) |
+| --- | --- | --- |
+| ![Titanium concept](docs/01-titanium.webp) | ![Paper concept](docs/02-paper-studio.webp) | ![Crystal concept](docs/03-crystal-circuit.webp) |
+
+The original numbered design boards remain unchanged:
 
 | Material concepts | Theme concepts | Motion concepts |
 | --- | --- | --- |
