@@ -28,10 +28,22 @@ test('invalid, malformed or blocked preference storage leaves verified profile d
  assert.deepEqual(initialSelection(base,qs(),get('{"material":"bogus","theme":"pets","effect":"invalid"}')),{...base,theme:'pets'})
  assert.deepEqual(initialSelection(base,qs(),{...get(''),getItem(){throw Error('blocked')}}),base)
 })
-test('portrait layout explicitly disables flex shrinking and constrains a true 9:16 rectangle',()=>{
+test('landscape business-card layout explicitly disables flex shrinking and preserves the 90:54 physical ratio',()=>{
  const css=readFileSync(new URL('../src/portrait.css',import.meta.url),'utf8')
- assert.match(css,/\.card-shell\s*\{[^}]*flex:\s*0 0 auto;[^}]*aspect-ratio:\s*9\s*\/\s*16;/s)
+ assert.match(css,/\.card-shell\s*\{[^}]*flex:\s*0 0 auto;[^}]*aspect-ratio:\s*5\s*\/\s*3;/s)
  assert.match(css,/safe-area-inset-top/);assert.match(css,/safe-area-inset-bottom/)
+ const scene=readFileSync(new URL('../src/scene.ts',import.meta.url),'utf8')
+ assert.match(scene,/height=Math\.max\(ART_HEIGHT,ART_WIDTH\*h\/w\),width=height\*w\/h/)
+ assert.match(scene,/camera\.left=-width\/2;camera\.right=width\/2/)
+ const copy=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8')
+ assert.match(copy,/\.back-copy\{top:8%;left:8\.5%;right:auto;width:60%;max-width:60%\}/)
+ assert.match(copy,/\.qr-link\{top:8%;right:7%;width:20%/)
+ for(const [w,h] of [[390,844],[360,780],[844,390],[1440,900]]) {
+   const reserve=h<=550&&w>h?118:w>600?220:185
+   const width=Math.min(w*.94,860,(h-reserve)*5/3),height=width*3/5
+   assert.ok(Math.abs(width/height-5/3)<1e-10)
+   assert.ok(width<=w&&height+reserve<=h+1e-6)
+ }
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
  assert.match(main,/installSettings\(/);assert.match(main,/forkcard:preferences:v1:/);assert.match(main,/settings\.setRenderer\('fallback'\)/)
 })

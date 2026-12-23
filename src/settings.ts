@@ -1,5 +1,10 @@
 import { assetChoices } from './assets/loader'
 import type { Locale } from './config'
+import materialsAtlas from './assets/swatches/materials.webp'
+import themesAtlas from './assets/swatches/themes.webp'
+import effectsAtlas from './assets/swatches/effects.webp'
+const atlases = {materials:materialsAtlas,themes:themesAtlas,effects:effectsAtlas} as const
+import { thumbnailPosition } from './assets/swatches/position'
 import { initialSelection, normalizeSelection, type InputSelection, type Selections } from './settings-state'
 export { initialSelection }
 export type { Selections }
@@ -27,21 +32,61 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
  const el=<T extends HTMLElement=HTMLElement>(id:string)=>panel.querySelector<T>('#'+id)!
  const lookup=axes.map((axis,i)=>{
   const box=document.createElement('section');box.className='appearance-field'
-  box.innerHTML='<label for="choice-'+axis+'"></label><input type="search" autocomplete="off" id="search-'+axis+'"><select id="choice-'+axis+'"></select>'
+  box.innerHTML='<div class="swatch-heading"><h3 id="choice-label-'+axis+'"></h3><span class="selected-title" aria-live="polite"></span></div><input type="search" autocomplete="off" id="search-'+axis+'"><div class="swatch-rail" role="radiogroup" id="choice-'+axis+'" aria-labelledby="choice-label-'+axis+'"></div>'
   el('appearance-fields').appendChild(box)
-  const label=box.querySelector('label')!,search=box.querySelector('input')!,select=box.querySelector('select')!,choices=assetChoices(axis).filter(e=>e.available)
-  function filter(){
-   const q=search.value.trim().toLocaleLowerCase();select.replaceChildren()
-   for(const entry of choices){
-    if(q&&!((entry.title+' '+entry.id+' '+entry.number).toLocaleLowerCase().includes(q))&&entry.id!==selection[fields[axis]])continue
-    const option=document.createElement('option');option.value=entry.id;option.textContent=String(entry.number).padStart(2,'0')+' · '+entry.title;select.appendChild(option)
-   }
-   select.value=selection[fields[axis]]
+  const label=box.querySelector('h3')!,search=box.querySelector('input')!,rail=box.querySelector<HTMLElement>('.swatch-rail')!,selectedTitle=box.querySelector<HTMLElement>('.selected-title')!,choices=assetChoices(axis).filter(e=>e.available)
+  const current=()=>selection[fields[axis]]
+  function center(button:HTMLButtonElement,animate=false){
+   const a=button.getBoundingClientRect(),b=rail.getBoundingClientRect()
+   rail.scrollTo({left:rail.scrollLeft+a.left-b.left-(b.width-a.width)/2,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})
   }
-  search.addEventListener('input',filter)
-  select.addEventListener('change',()=>{selection={...selection,[fields[axis]]:select.value};save();onChange(selection)})
+  function syncSelected(){
+    const chosen=choices.find(entry=>entry.id===current())
+    selectedTitle.textContent=chosen?String(chosen.number).padStart(2,'0')+' · '+chosen.title:''
+    for(const button of rail.querySelectorAll<HTMLButtonElement>('button')){
+      const checked=button.dataset.id===current()
+      button.setAttribute('aria-checked',String(checked));button.tabIndex=checked?0:-1
+    }
+  }
+  function choose(button:HTMLButtonElement,animate:boolean){
+    if(!button.dataset.id)return
+    selection={...selection,[fields[axis]]:button.dataset.id};syncSelected();center(button,animate);save();onChange(selection)
+  }
+  function filter(){
+   const q=search.value.trim().toLocaleLowerCase();rail.replaceChildren()
+   for(const entry of choices){
+    if(q&&!((entry.title+' '+entry.id+' '+entry.number).toLocaleLowerCase().includes(q))&&entry.id!==current())continue
+    const swatch=document.createElement('button')
+    swatch.type='button';swatch.className='swatch';swatch.dataset.id=entry.id;swatch.setAttribute('role','radio')
+    swatch.setAttribute('aria-label',String(entry.number).padStart(2,'0')+' · '+entry.title)
+    const thumb=document.createElement('span');thumb.className='swatch-image';thumb.setAttribute('aria-hidden','true')
+    const location=thumbnailPosition(entry.number)
+    thumb.style.backgroundImage=`url("${atlases[axis]}")`
+    thumb.style.backgroundPosition=`${location.x}% ${location.y}%`
+    const mark=document.createElement('span');mark.className='swatch-check';mark.textContent='✓';mark.setAttribute('aria-hidden','true')
+    thumb.append(mark)
+    const title=document.createElement('span');title.className='swatch-caption';title.textContent=String(entry.number).padStart(2,'0')+' · '+entry.title
+    swatch.append(thumb,title)
+    swatch.addEventListener('click',()=>choose(swatch,true));rail.append(swatch)
+   }
+   syncSelected()
+  }
+  function scrollToSelected(){const selected=rail.querySelector<HTMLButtonElement>('[aria-checked="true"]');if(selected)center(selected)}
+  rail.addEventListener('keydown',event=>{
+   const options=[...rail.querySelectorAll<HTMLButtonElement>('button')]
+   const at=options.indexOf(event.target as HTMLButtonElement)
+   if(at<0)return
+   let next=at
+   if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(at+1)%options.length
+   else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(at+options.length-1)%options.length
+   else if(event.key==='Home')next=0
+   else if(event.key==='End')next=options.length-1
+   else return
+   event.preventDefault();options[next].focus({preventScroll:true});choose(options[next],true)
+  })
+  search.addEventListener('input',()=>{filter();scrollToSelected()})
   filter()
-  return {label,search,select,choices,filter,i}
+  return {label,search,rail,choices,filter,scrollToSelected,i}
  })
  function cleanPreviewUrl(){
    const u=new URL(location.href)
@@ -52,11 +97,11 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
  }
  function save(){try{localStorage.setItem(key,JSON.stringify(selection))}catch{};cleanPreviewUrl()}
  function close(){panel.hidden=true;button.setAttribute('aria-expanded','false');button.focus()}
- function open(){panel.hidden=false;button.setAttribute('aria-expanded','true');el('appearance-close').focus()}
+ function open(){panel.hidden=false;button.setAttribute('aria-expanded','true');el('appearance-close').focus();requestAnimationFrame(()=>lookup.forEach(x=>x.scrollToSelected()))}
  button.addEventListener('click',()=>panel.hidden?open():close())
  el('appearance-close').addEventListener('click',close)
  panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}})
- el('appearance-reset').addEventListener('click',()=>{selection=normalizeSelection(profile);try{localStorage.removeItem(key)}catch{};cleanPreviewUrl();for(const x of lookup){x.search.value='';x.filter()}onChange(selection)})
+ el('appearance-reset').addEventListener('click',()=>{selection=normalizeSelection(profile);try{localStorage.removeItem(key)}catch{};cleanPreviewUrl();for(const x of lookup){x.search.value='';x.filter();x.scrollToSelected()}onChange(selection)})
  function renderText(){
    const t=labels[locale]
    button.textContent='⚙ '+t[0];el('appearance-title').textContent=t[1];el('appearance-count').textContent='50 × 50 × 50 · '+t[11];el('appearance-close').textContent=t[7];el('appearance-detail').textContent=t[8];el('appearance-reset').textContent=t[6]

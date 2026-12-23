@@ -209,7 +209,7 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   const scene=new THREE.Scene()
   const camera=new THREE.OrthographicCamera(-5,5,3.125,-3.125,.1,40);camera.position.set(0,.08,14);camera.lookAt(0,0,0)
   const substrate=new THREE.Group(),stage=new THREE.Group();scene.add(substrate,stage)
-  const mobile=window.matchMedia('(max-width:600px) and (orientation:portrait)').matches
+  const mobile=window.matchMedia('(pointer: coarse), (max-width:600px), (max-height:550px) and (orientation:landscape)').matches
   const ctx={mode,width:ART_WIDTH,height:ART_HEIGHT,mobile,seed:mode==='front'?813:919}
   let surface:ReturnType<typeof createSurface>,customTheme:ReturnType<typeof createArt>,customEffect:ReturnType<typeof createArt>
   try{surface=createSurface(assets.material,ctx)}catch(e){console.warn('Material factory failed; using paper',e)}
@@ -272,11 +272,12 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   function resize(){
     const ratio=clamp(window.devicePixelRatio||1,1,1.8), w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
-    // Custom finishes fill portrait card; all decorative modules keep the same
-    // centered 10 x 6.25 artwork world at its lower edge, never stretched.
-    const height=surface?Math.max(ART_HEIGHT,ART_WIDTH*h/w):ART_HEIGHT
-    camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix()
-    substrate.scale.y=height/ART_HEIGHT;stage.position.y=-(height-ART_HEIGHT)/2
+    // The 90:54 physical card is slightly wider than the authored artwork
+    // world; widen the orthographic frustum and substrate, not the characters.
+    // Every decorative module preserves its scale and original safe bounds.
+    const height=Math.max(ART_HEIGHT,ART_WIDTH*h/w),width=height*w/h
+    camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix()
+    substrate.scale.x=width/ART_WIDTH;substrate.scale.y=height/ART_HEIGHT;stage.position.y=-(height-ART_HEIGHT)/2
     renderer.render(scene,camera)
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize()

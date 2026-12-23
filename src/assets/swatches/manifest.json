@@ -1,0 +1,1700 @@
+{
+  "materials": {
+    "source": "50-materials.png",
+    "sourceSha256": "891606faf5cd9a0fe6cd60f9ea11aae67ed04c10b90b7b02ab244898a596a93e",
+    "atlas": "materials.webp",
+    "atlasSha256": "a86f300930f631582ce8163e3bc5e84287abcab5a69dc16f3c350cf652e2b1cc",
+    "tileSize": [
+      144,
+      112
+    ],
+    "grid": [
+      10,
+      5
+    ],
+    "cells": [
+      {
+        "number": 1,
+        "id": "brushed-titanium",
+        "title": "Brushed titanium",
+        "sourceCrop": [
+          11,
+          150,
+          165,
+          278
+        ]
+      },
+      {
+        "number": 2,
+        "id": "paper-studio",
+        "title": "Cotton letterpress",
+        "sourceCrop": [
+          171,
+          150,
+          316,
+          278
+        ]
+      },
+      {
+        "number": 3,
+        "id": "smoky-teal-glass",
+        "title": "Smoky teal glass",
+        "sourceCrop": [
+          322,
+          150,
+          467,
+          278
+        ]
+      },
+      {
+        "number": 4,
+        "id": "mirror-chrome",
+        "title": "Mirror chrome",
+        "sourceCrop": [
+          473,
+          150,
+          619,
+          278
+        ]
+      },
+      {
+        "number": 5,
+        "id": "anodized-aluminum",
+        "title": "Anodized aluminum",
+        "sourceCrop": [
+          625,
+          150,
+          770,
+          278
+        ]
+      },
+      {
+        "number": 6,
+        "id": "hammered-copper",
+        "title": "Hammered copper",
+        "sourceCrop": [
+          776,
+          150,
+          917,
+          278
+        ]
+      },
+      {
+        "number": 7,
+        "id": "brass",
+        "title": "Brass",
+        "sourceCrop": [
+          924,
+          150,
+          1064,
+          278
+        ]
+      },
+      {
+        "number": 8,
+        "id": "brushed-gold",
+        "title": "Brushed gold",
+        "sourceCrop": [
+          1070,
+          150,
+          1217,
+          278
+        ]
+      },
+      {
+        "number": 9,
+        "id": "blackened-steel",
+        "title": "Blackened steel",
+        "sourceCrop": [
+          1223,
+          150,
+          1369,
+          278
+        ]
+      },
+      {
+        "number": 10,
+        "id": "rose-gold",
+        "title": "Rose gold",
+        "sourceCrop": [
+          1375,
+          150,
+          1525,
+          278
+        ]
+      },
+      {
+        "number": 11,
+        "id": "frosted-glass",
+        "title": "Frosted glass",
+        "sourceCrop": [
+          11,
+          329,
+          165,
+          454
+        ]
+      },
+      {
+        "number": 12,
+        "id": "clear-acrylic",
+        "title": "Clear acrylic",
+        "sourceCrop": [
+          171,
+          329,
+          316,
+          454
+        ]
+      },
+      {
+        "number": 13,
+        "id": "opal-glass",
+        "title": "Opal glass",
+        "sourceCrop": [
+          322,
+          329,
+          467,
+          454
+        ]
+      },
+      {
+        "number": 14,
+        "id": "iridescent-glass",
+        "title": "Iridescent glass",
+        "sourceCrop": [
+          473,
+          329,
+          619,
+          454
+        ]
+      },
+      {
+        "number": 15,
+        "id": "amber-resin",
+        "title": "Amber resin",
+        "sourceCrop": [
+          625,
+          329,
+          770,
+          454
+        ]
+      },
+      {
+        "number": 16,
+        "id": "jade-resin",
+        "title": "Jade resin",
+        "sourceCrop": [
+          776,
+          329,
+          917,
+          454
+        ]
+      },
+      {
+        "number": 17,
+        "id": "mother-of-pearl",
+        "title": "Mother of pearl",
+        "sourceCrop": [
+          924,
+          329,
+          1064,
+          454
+        ]
+      },
+      {
+        "number": 18,
+        "id": "obsidian",
+        "title": "Obsidian",
+        "sourceCrop": [
+          1070,
+          329,
+          1217,
+          454
+        ]
+      },
+      {
+        "number": 19,
+        "id": "marble",
+        "title": "Marble",
+        "sourceCrop": [
+          1223,
+          329,
+          1369,
+          454
+        ]
+      },
+      {
+        "number": 20,
+        "id": "granite",
+        "title": "Granite",
+        "sourceCrop": [
+          1375,
+          329,
+          1525,
+          454
+        ]
+      },
+      {
+        "number": 21,
+        "id": "walnut",
+        "title": "Walnut",
+        "sourceCrop": [
+          11,
+          506,
+          165,
+          625
+        ]
+      },
+      {
+        "number": 22,
+        "id": "bamboo",
+        "title": "Bamboo",
+        "sourceCrop": [
+          171,
+          506,
+          316,
+          625
+        ]
+      },
+      {
+        "number": 23,
+        "id": "oak",
+        "title": "Oak",
+        "sourceCrop": [
+          322,
+          506,
+          467,
+          625
+        ]
+      },
+      {
+        "number": 24,
+        "id": "cork",
+        "title": "Cork",
+        "sourceCrop": [
+          473,
+          506,
+          619,
+          625
+        ]
+      },
+      {
+        "number": 25,
+        "id": "rattan",
+        "title": "Rattan",
+        "sourceCrop": [
+          625,
+          506,
+          770,
+          625
+        ]
+      },
+      {
+        "number": 26,
+        "id": "natural-leather",
+        "title": "Natural leather",
+        "sourceCrop": [
+          776,
+          506,
+          917,
+          625
+        ]
+      },
+      {
+        "number": 27,
+        "id": "suede",
+        "title": "Suede",
+        "sourceCrop": [
+          924,
+          506,
+          1064,
+          625
+        ]
+      },
+      {
+        "number": 28,
+        "id": "canvas",
+        "title": "Canvas",
+        "sourceCrop": [
+          1070,
+          506,
+          1217,
+          625
+        ]
+      },
+      {
+        "number": 29,
+        "id": "denim",
+        "title": "Denim",
+        "sourceCrop": [
+          1223,
+          506,
+          1369,
+          625
+        ]
+      },
+      {
+        "number": 30,
+        "id": "linen",
+        "title": "Linen",
+        "sourceCrop": [
+          1375,
+          506,
+          1525,
+          625
+        ]
+      },
+      {
+        "number": 31,
+        "id": "kraft-paper",
+        "title": "Kraft paper",
+        "sourceCrop": [
+          11,
+          673,
+          165,
+          785
+        ]
+      },
+      {
+        "number": 32,
+        "id": "recycled-paper",
+        "title": "Recycled paper",
+        "sourceCrop": [
+          171,
+          673,
+          316,
+          785
+        ]
+      },
+      {
+        "number": 33,
+        "id": "washi-paper",
+        "title": "Washi paper",
+        "sourceCrop": [
+          322,
+          673,
+          467,
+          785
+        ]
+      },
+      {
+        "number": 34,
+        "id": "embossed-paper",
+        "title": "Embossed paper",
+        "sourceCrop": [
+          473,
+          673,
+          619,
+          785
+        ]
+      },
+      {
+        "number": 35,
+        "id": "soft-touch-black",
+        "title": "Soft-touch black",
+        "sourceCrop": [
+          625,
+          673,
+          770,
+          785
+        ]
+      },
+      {
+        "number": 36,
+        "id": "velvet",
+        "title": "Velvet",
+        "sourceCrop": [
+          776,
+          673,
+          917,
+          785
+        ]
+      },
+      {
+        "number": 37,
+        "id": "silk",
+        "title": "Silk",
+        "sourceCrop": [
+          924,
+          673,
+          1064,
+          785
+        ]
+      },
+      {
+        "number": 38,
+        "id": "porcelain",
+        "title": "Porcelain",
+        "sourceCrop": [
+          1070,
+          673,
+          1217,
+          785
+        ]
+      },
+      {
+        "number": 39,
+        "id": "glazed-ceramic",
+        "title": "Glazed ceramic",
+        "sourceCrop": [
+          1223,
+          673,
+          1369,
+          785
+        ]
+      },
+      {
+        "number": 40,
+        "id": "terracotta",
+        "title": "Terracotta",
+        "sourceCrop": [
+          1375,
+          673,
+          1525,
+          785
+        ]
+      },
+      {
+        "number": 41,
+        "id": "carbon-fiber",
+        "title": "Carbon fiber",
+        "sourceCrop": [
+          11,
+          835,
+          165,
+          957
+        ]
+      },
+      {
+        "number": 42,
+        "id": "kevlar-weave",
+        "title": "Kevlar weave",
+        "sourceCrop": [
+          171,
+          835,
+          316,
+          957
+        ]
+      },
+      {
+        "number": 43,
+        "id": "rubber",
+        "title": "Rubber",
+        "sourceCrop": [
+          322,
+          835,
+          467,
+          957
+        ]
+      },
+      {
+        "number": 44,
+        "id": "silicone",
+        "title": "Silicone",
+        "sourceCrop": [
+          473,
+          835,
+          619,
+          957
+        ]
+      },
+      {
+        "number": 45,
+        "id": "matte-plastic",
+        "title": "Matte plastic",
+        "sourceCrop": [
+          625,
+          835,
+          770,
+          957
+        ]
+      },
+      {
+        "number": 46,
+        "id": "holographic-foil",
+        "title": "Holographic foil",
+        "sourceCrop": [
+          776,
+          835,
+          917,
+          957
+        ]
+      },
+      {
+        "number": 47,
+        "id": "glitter-lacquer",
+        "title": "Glitter lacquer",
+        "sourceCrop": [
+          924,
+          835,
+          1064,
+          957
+        ]
+      },
+      {
+        "number": 48,
+        "id": "concrete",
+        "title": "Concrete",
+        "sourceCrop": [
+          1070,
+          835,
+          1217,
+          957
+        ]
+      },
+      {
+        "number": 49,
+        "id": "sandstone",
+        "title": "Sandstone",
+        "sourceCrop": [
+          1223,
+          835,
+          1369,
+          957
+        ]
+      },
+      {
+        "number": 50,
+        "id": "ice-crystal",
+        "title": "Ice crystal",
+        "sourceCrop": [
+          1375,
+          835,
+          1525,
+          957
+        ]
+      }
+    ]
+  },
+  "themes": {
+    "source": "50-themes.png",
+    "sourceSha256": "9792bf015e5b1b17df6228b252a1d0b524301a1e1a3ac375ae1278f9627491ca",
+    "atlas": "themes.webp",
+    "atlasSha256": "7a3a1b5c2c40bff18ab55c6c323057467952935815f74122706e4ebd1a27cda3",
+    "tileSize": [
+      144,
+      112
+    ],
+    "grid": [
+      10,
+      5
+    ],
+    "cells": [
+      {
+        "number": 1,
+        "id": "ai-robots",
+        "title": "AI robots",
+        "sourceCrop": [
+          16,
+          143,
+          163,
+          279
+        ]
+      },
+      {
+        "number": 2,
+        "id": "pets",
+        "title": "Pets",
+        "sourceCrop": [
+          171,
+          143,
+          316,
+          279
+        ]
+      },
+      {
+        "number": 3,
+        "id": "accounting",
+        "title": "Accounting",
+        "sourceCrop": [
+          323,
+          143,
+          465,
+          279
+        ]
+      },
+      {
+        "number": 4,
+        "id": "science-lab",
+        "title": "Science lab",
+        "sourceCrop": [
+          472,
+          143,
+          616,
+          279
+        ]
+      },
+      {
+        "number": 5,
+        "id": "software",
+        "title": "Software",
+        "sourceCrop": [
+          622,
+          143,
+          766,
+          279
+        ]
+      },
+      {
+        "number": 6,
+        "id": "ic-design",
+        "title": "IC design",
+        "sourceCrop": [
+          774,
+          143,
+          917,
+          279
+        ]
+      },
+      {
+        "number": 7,
+        "id": "industrial-pc",
+        "title": "Industrial PC",
+        "sourceCrop": [
+          925,
+          143,
+          1070,
+          279
+        ]
+      },
+      {
+        "number": 8,
+        "id": "architecture",
+        "title": "Architecture",
+        "sourceCrop": [
+          1077,
+          143,
+          1220,
+          279
+        ]
+      },
+      {
+        "number": 9,
+        "id": "mechanical-cad",
+        "title": "Mechanical CAD",
+        "sourceCrop": [
+          1228,
+          143,
+          1371,
+          279
+        ]
+      },
+      {
+        "number": 10,
+        "id": "factory-automation",
+        "title": "Factory automation",
+        "sourceCrop": [
+          1380,
+          143,
+          1526,
+          279
+        ]
+      },
+      {
+        "number": 11,
+        "id": "medicine",
+        "title": "Medicine",
+        "sourceCrop": [
+          16,
+          328,
+          163,
+          463
+        ]
+      },
+      {
+        "number": 12,
+        "id": "dentistry",
+        "title": "Dentistry",
+        "sourceCrop": [
+          171,
+          328,
+          316,
+          463
+        ]
+      },
+      {
+        "number": 13,
+        "id": "pharmacy",
+        "title": "Pharmacy",
+        "sourceCrop": [
+          323,
+          328,
+          465,
+          463
+        ]
+      },
+      {
+        "number": 14,
+        "id": "law",
+        "title": "Law",
+        "sourceCrop": [
+          472,
+          328,
+          616,
+          463
+        ]
+      },
+      {
+        "number": 15,
+        "id": "finance",
+        "title": "Finance",
+        "sourceCrop": [
+          622,
+          328,
+          766,
+          463
+        ]
+      },
+      {
+        "number": 16,
+        "id": "investment",
+        "title": "Investment",
+        "sourceCrop": [
+          774,
+          328,
+          917,
+          463
+        ]
+      },
+      {
+        "number": 17,
+        "id": "education",
+        "title": "Education",
+        "sourceCrop": [
+          925,
+          328,
+          1070,
+          463
+        ]
+      },
+      {
+        "number": 18,
+        "id": "consulting",
+        "title": "Consulting",
+        "sourceCrop": [
+          1077,
+          328,
+          1220,
+          463
+        ]
+      },
+      {
+        "number": 19,
+        "id": "real-estate",
+        "title": "Real estate",
+        "sourceCrop": [
+          1228,
+          328,
+          1371,
+          463
+        ]
+      },
+      {
+        "number": 20,
+        "id": "insurance",
+        "title": "Insurance",
+        "sourceCrop": [
+          1380,
+          328,
+          1526,
+          463
+        ]
+      },
+      {
+        "number": 21,
+        "id": "photography",
+        "title": "Photography",
+        "sourceCrop": [
+          16,
+          515,
+          163,
+          646
+        ]
+      },
+      {
+        "number": 22,
+        "id": "filmmaking",
+        "title": "Filmmaking",
+        "sourceCrop": [
+          171,
+          515,
+          316,
+          646
+        ]
+      },
+      {
+        "number": 23,
+        "id": "music",
+        "title": "Music",
+        "sourceCrop": [
+          323,
+          515,
+          465,
+          646
+        ]
+      },
+      {
+        "number": 24,
+        "id": "illustration",
+        "title": "Illustration",
+        "sourceCrop": [
+          472,
+          515,
+          616,
+          646
+        ]
+      },
+      {
+        "number": 25,
+        "id": "graphic-design",
+        "title": "Graphic design",
+        "sourceCrop": [
+          622,
+          515,
+          766,
+          646
+        ]
+      },
+      {
+        "number": 26,
+        "id": "fashion",
+        "title": "Fashion",
+        "sourceCrop": [
+          774,
+          515,
+          917,
+          646
+        ]
+      },
+      {
+        "number": 27,
+        "id": "interior-design",
+        "title": "Interior design",
+        "sourceCrop": [
+          925,
+          515,
+          1070,
+          646
+        ]
+      },
+      {
+        "number": 28,
+        "id": "ceramics",
+        "title": "Ceramics",
+        "sourceCrop": [
+          1077,
+          515,
+          1220,
+          646
+        ]
+      },
+      {
+        "number": 29,
+        "id": "craft",
+        "title": "Craft",
+        "sourceCrop": [
+          1228,
+          515,
+          1371,
+          646
+        ]
+      },
+      {
+        "number": 30,
+        "id": "game-development",
+        "title": "Game development",
+        "sourceCrop": [
+          1380,
+          515,
+          1526,
+          646
+        ]
+      },
+      {
+        "number": 31,
+        "id": "coffee",
+        "title": "Coffee",
+        "sourceCrop": [
+          16,
+          696,
+          163,
+          821
+        ]
+      },
+      {
+        "number": 32,
+        "id": "bakery",
+        "title": "Bakery",
+        "sourceCrop": [
+          171,
+          696,
+          316,
+          821
+        ]
+      },
+      {
+        "number": 33,
+        "id": "chef",
+        "title": "Chef",
+        "sourceCrop": [
+          323,
+          696,
+          465,
+          821
+        ]
+      },
+      {
+        "number": 34,
+        "id": "florist",
+        "title": "Florist",
+        "sourceCrop": [
+          472,
+          696,
+          616,
+          821
+        ]
+      },
+      {
+        "number": 35,
+        "id": "gardening",
+        "title": "Gardening",
+        "sourceCrop": [
+          622,
+          696,
+          766,
+          821
+        ]
+      },
+      {
+        "number": 36,
+        "id": "travel",
+        "title": "Travel",
+        "sourceCrop": [
+          774,
+          696,
+          917,
+          821
+        ]
+      },
+      {
+        "number": 37,
+        "id": "aviation",
+        "title": "Aviation",
+        "sourceCrop": [
+          925,
+          696,
+          1070,
+          821
+        ]
+      },
+      {
+        "number": 38,
+        "id": "sailing",
+        "title": "Sailing",
+        "sourceCrop": [
+          1077,
+          696,
+          1220,
+          821
+        ]
+      },
+      {
+        "number": 39,
+        "id": "climbing",
+        "title": "Climbing",
+        "sourceCrop": [
+          1228,
+          696,
+          1371,
+          821
+        ]
+      },
+      {
+        "number": 40,
+        "id": "cycling",
+        "title": "Cycling",
+        "sourceCrop": [
+          1380,
+          696,
+          1526,
+          821
+        ]
+      },
+      {
+        "number": 41,
+        "id": "astronomy",
+        "title": "Astronomy",
+        "sourceCrop": [
+          16,
+          868,
+          163,
+          986
+        ]
+      },
+      {
+        "number": 42,
+        "id": "ocean",
+        "title": "Ocean",
+        "sourceCrop": [
+          171,
+          868,
+          316,
+          986
+        ]
+      },
+      {
+        "number": 43,
+        "id": "forest",
+        "title": "Forest",
+        "sourceCrop": [
+          323,
+          868,
+          465,
+          986
+        ]
+      },
+      {
+        "number": 44,
+        "id": "dinosaurs",
+        "title": "Dinosaurs",
+        "sourceCrop": [
+          472,
+          868,
+          616,
+          986
+        ]
+      },
+      {
+        "number": 45,
+        "id": "space-station",
+        "title": "Space station",
+        "sourceCrop": [
+          622,
+          868,
+          766,
+          986
+        ]
+      },
+      {
+        "number": 46,
+        "id": "cyberpunk",
+        "title": "Cyberpunk",
+        "sourceCrop": [
+          774,
+          868,
+          917,
+          986
+        ]
+      },
+      {
+        "number": 47,
+        "id": "retro-arcade",
+        "title": "Retro arcade",
+        "sourceCrop": [
+          925,
+          868,
+          1070,
+          986
+        ]
+      },
+      {
+        "number": 48,
+        "id": "japanese-zen",
+        "title": "Japanese zen",
+        "sourceCrop": [
+          1077,
+          868,
+          1220,
+          986
+        ]
+      },
+      {
+        "number": 49,
+        "id": "art-deco",
+        "title": "Art deco",
+        "sourceCrop": [
+          1228,
+          868,
+          1371,
+          986
+        ]
+      },
+      {
+        "number": 50,
+        "id": "origami",
+        "title": "Origami",
+        "sourceCrop": [
+          1380,
+          868,
+          1526,
+          986
+        ]
+      }
+    ]
+  },
+  "effects": {
+    "source": "50-animated-elements.png",
+    "sourceSha256": "a634fc3b2fdabb917b4947db1ae88b8c1d805d7696dbcbed9b771df7bec3d800",
+    "atlas": "effects.webp",
+    "atlasSha256": "cbfa618564cad9b5e216c20cad0d7e5acad808e359dad8e5c0b4983eda671320",
+    "tileSize": [
+      144,
+      112
+    ],
+    "grid": [
+      10,
+      5
+    ],
+    "cells": [
+      {
+        "number": 1,
+        "id": "none",
+        "title": "None",
+        "sourceCrop": [
+          16,
+          160,
+          160,
+          270
+        ]
+      },
+      {
+        "number": 2,
+        "id": "flame",
+        "title": "Flame",
+        "sourceCrop": [
+          172,
+          160,
+          311,
+          270
+        ]
+      },
+      {
+        "number": 3,
+        "id": "embers",
+        "title": "Embers",
+        "sourceCrop": [
+          322,
+          160,
+          462,
+          270
+        ]
+      },
+      {
+        "number": 4,
+        "id": "rain",
+        "title": "Rain",
+        "sourceCrop": [
+          474,
+          160,
+          613,
+          270
+        ]
+      },
+      {
+        "number": 5,
+        "id": "snow",
+        "title": "Snow",
+        "sourceCrop": [
+          624,
+          160,
+          762,
+          270
+        ]
+      },
+      {
+        "number": 6,
+        "id": "sakura",
+        "title": "Sakura",
+        "sourceCrop": [
+          775,
+          160,
+          913,
+          270
+        ]
+      },
+      {
+        "number": 7,
+        "id": "maple-leaves",
+        "title": "Maple leaves",
+        "sourceCrop": [
+          926,
+          160,
+          1067,
+          270
+        ]
+      },
+      {
+        "number": 8,
+        "id": "floating-particles",
+        "title": "Floating particles",
+        "sourceCrop": [
+          1078,
+          160,
+          1219,
+          270
+        ]
+      },
+      {
+        "number": 9,
+        "id": "fireflies",
+        "title": "Fireflies",
+        "sourceCrop": [
+          1231,
+          160,
+          1369,
+          270
+        ]
+      },
+      {
+        "number": 10,
+        "id": "falling-stars",
+        "title": "Falling stars",
+        "sourceCrop": [
+          1382,
+          160,
+          1525,
+          270
+        ]
+      },
+      {
+        "number": 11,
+        "id": "underwater-bubbles",
+        "title": "Underwater bubbles",
+        "sourceCrop": [
+          16,
+          341,
+          160,
+          451
+        ]
+      },
+      {
+        "number": 12,
+        "id": "mist",
+        "title": "Mist",
+        "sourceCrop": [
+          172,
+          341,
+          311,
+          451
+        ]
+      },
+      {
+        "number": 13,
+        "id": "cloud-drift",
+        "title": "Cloud drift",
+        "sourceCrop": [
+          322,
+          341,
+          462,
+          451
+        ]
+      },
+      {
+        "number": 14,
+        "id": "smoke",
+        "title": "Smoke",
+        "sourceCrop": [
+          474,
+          341,
+          613,
+          451
+        ]
+      },
+      {
+        "number": 15,
+        "id": "ocean-ripples",
+        "title": "Ocean ripples",
+        "sourceCrop": [
+          624,
+          341,
+          762,
+          451
+        ]
+      },
+      {
+        "number": 16,
+        "id": "water-droplets",
+        "title": "Water droplets",
+        "sourceCrop": [
+          775,
+          341,
+          913,
+          451
+        ]
+      },
+      {
+        "number": 17,
+        "id": "waterfall-mist",
+        "title": "Waterfall mist",
+        "sourceCrop": [
+          926,
+          341,
+          1067,
+          451
+        ]
+      },
+      {
+        "number": 18,
+        "id": "lightning-glow",
+        "title": "Lightning glow",
+        "sourceCrop": [
+          1078,
+          341,
+          1219,
+          451
+        ]
+      },
+      {
+        "number": 19,
+        "id": "aurora",
+        "title": "Aurora",
+        "sourceCrop": [
+          1231,
+          341,
+          1369,
+          451
+        ]
+      },
+      {
+        "number": 20,
+        "id": "rainbow-prism",
+        "title": "Rainbow prism",
+        "sourceCrop": [
+          1382,
+          341,
+          1525,
+          451
+        ]
+      },
+      {
+        "number": 21,
+        "id": "golden-dust",
+        "title": "Golden dust",
+        "sourceCrop": [
+          16,
+          519,
+          160,
+          619
+        ]
+      },
+      {
+        "number": 22,
+        "id": "silver-shimmer",
+        "title": "Silver shimmer",
+        "sourceCrop": [
+          172,
+          519,
+          311,
+          619
+        ]
+      },
+      {
+        "number": 23,
+        "id": "confetti",
+        "title": "Confetti",
+        "sourceCrop": [
+          322,
+          519,
+          462,
+          619
+        ]
+      },
+      {
+        "number": 24,
+        "id": "glitter",
+        "title": "Glitter",
+        "sourceCrop": [
+          474,
+          519,
+          613,
+          619
+        ]
+      },
+      {
+        "number": 25,
+        "id": "holographic-sparks",
+        "title": "Holographic sparks",
+        "sourceCrop": [
+          624,
+          519,
+          762,
+          619
+        ]
+      },
+      {
+        "number": 26,
+        "id": "magic-motes",
+        "title": "Magic motes",
+        "sourceCrop": [
+          775,
+          519,
+          913,
+          619
+        ]
+      },
+      {
+        "number": 27,
+        "id": "neon-trails",
+        "title": "Neon trails",
+        "sourceCrop": [
+          926,
+          519,
+          1067,
+          619
+        ]
+      },
+      {
+        "number": 28,
+        "id": "laser-sweep",
+        "title": "Laser sweep",
+        "sourceCrop": [
+          1078,
+          519,
+          1219,
+          619
+        ]
+      },
+      {
+        "number": 29,
+        "id": "digital-rain",
+        "title": "Digital rain",
+        "sourceCrop": [
+          1231,
+          519,
+          1369,
+          619
+        ]
+      },
+      {
+        "number": 30,
+        "id": "pixel-particles",
+        "title": "Pixel particles",
+        "sourceCrop": [
+          1382,
+          519,
+          1525,
+          619
+        ]
+      },
+      {
+        "number": 31,
+        "id": "butterflies",
+        "title": "Butterflies",
+        "sourceCrop": [
+          16,
+          684,
+          160,
+          781
+        ]
+      },
+      {
+        "number": 32,
+        "id": "floating-feathers",
+        "title": "Floating feathers",
+        "sourceCrop": [
+          172,
+          684,
+          311,
+          781
+        ]
+      },
+      {
+        "number": 33,
+        "id": "dandelion-seeds",
+        "title": "Dandelion seeds",
+        "sourceCrop": [
+          322,
+          684,
+          462,
+          781
+        ]
+      },
+      {
+        "number": 34,
+        "id": "pollen",
+        "title": "Pollen",
+        "sourceCrop": [
+          474,
+          684,
+          613,
+          781
+        ]
+      },
+      {
+        "number": 35,
+        "id": "autumn-leaves",
+        "title": "Autumn leaves",
+        "sourceCrop": [
+          624,
+          684,
+          762,
+          781
+        ]
+      },
+      {
+        "number": 36,
+        "id": "lotus-petals",
+        "title": "Lotus petals",
+        "sourceCrop": [
+          775,
+          684,
+          913,
+          781
+        ]
+      },
+      {
+        "number": 37,
+        "id": "rose-petals",
+        "title": "Rose petals",
+        "sourceCrop": [
+          926,
+          684,
+          1067,
+          781
+        ]
+      },
+      {
+        "number": 38,
+        "id": "floating-lanterns",
+        "title": "Floating lanterns",
+        "sourceCrop": [
+          1078,
+          684,
+          1219,
+          781
+        ]
+      },
+      {
+        "number": 39,
+        "id": "tiny-snow-crystals",
+        "title": "Tiny snow crystals",
+        "sourceCrop": [
+          1231,
+          684,
+          1369,
+          781
+        ]
+      },
+      {
+        "number": 40,
+        "id": "volcanic-eruption",
+        "title": "Volcanic eruption",
+        "sourceCrop": [
+          1382,
+          684,
+          1525,
+          781
+        ]
+      },
+      {
+        "number": 41,
+        "id": "orbital-rings",
+        "title": "Orbital rings",
+        "sourceCrop": [
+          16,
+          853,
+          160,
+          953
+        ]
+      },
+      {
+        "number": 42,
+        "id": "comet-trails",
+        "title": "Comet trails",
+        "sourceCrop": [
+          172,
+          853,
+          311,
+          953
+        ]
+      },
+      {
+        "number": 43,
+        "id": "galaxy-dust",
+        "title": "Galaxy dust",
+        "sourceCrop": [
+          322,
+          853,
+          462,
+          953
+        ]
+      },
+      {
+        "number": 44,
+        "id": "floating-cubes",
+        "title": "Floating cubes",
+        "sourceCrop": [
+          474,
+          853,
+          613,
+          953
+        ]
+      },
+      {
+        "number": 45,
+        "id": "circuit-pulses",
+        "title": "Circuit pulses",
+        "sourceCrop": [
+          624,
+          853,
+          762,
+          953
+        ]
+      },
+      {
+        "number": 46,
+        "id": "data-streams",
+        "title": "Data streams",
+        "sourceCrop": [
+          775,
+          853,
+          913,
+          953
+        ]
+      },
+      {
+        "number": 47,
+        "id": "scanlines",
+        "title": "Scanlines",
+        "sourceCrop": [
+          926,
+          853,
+          1067,
+          953
+        ]
+      },
+      {
+        "number": 48,
+        "id": "ink-swirls",
+        "title": "Ink swirls",
+        "sourceCrop": [
+          1078,
+          853,
+          1219,
+          953
+        ]
+      },
+      {
+        "number": 49,
+        "id": "soft-bokeh",
+        "title": "Soft bokeh",
+        "sourceCrop": [
+          1231,
+          853,
+          1369,
+          953
+        ]
+      },
+      {
+        "number": 50,
+        "id": "light-rays",
+        "title": "Light rays",
+        "sourceCrop": [
+          1382,
+          853,
+          1525,
+          953
+        ]
+      }
+    ]
+  }
+}
