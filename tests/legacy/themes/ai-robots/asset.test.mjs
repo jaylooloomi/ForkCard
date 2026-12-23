@@ -78,8 +78,8 @@ test('legacy ai-robots retains real original articulated group nodes, work props
    }finally{cleanup(f)}
  }
 })
-test('adaptive mobile tessellation preserves mesh/line counts and desktop geometry, reduces actual robot triangles below 30k per face',()=>{
- for(const [mode,desktopExpected,mobileExpected] of [['front',85144,15816],['back',141168,27816]]){
+test('adaptive mobile tessellation preserves mesh/line counts and characterized desktop/mobile geometry, keeps actual robot triangles below 30k per face',()=>{
+ for(const [mode,desktopExpected,mobileExpected] of [['front',89960,16844],['back',144900,28432]]){
    const desktop=fixture(mode,false),mobile=fixture(mode,true)
    try{
      const d=info(desktop.stage),m=info(mobile.stage)

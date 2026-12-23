@@ -1,4 +1,8 @@
 import './style.css'
+import './portrait.css'
+import './settings.css'
+import './card-copy.css'
+import { initialSelection, installSettings } from './settings'
 import QRCode from 'qrcode'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
@@ -16,7 +20,10 @@ try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))local
 let face:0|1=0, motions=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const qr=qrDestination(p,{hostname:location.hostname, buildOwner:__GITHUB_OWNER__, localDemoOwner:'jaylooloomi'})
 const query=new URLSearchParams(location.search)
-const selected=query.get('preview')==='1'?{material:query.get('material')??p.material,theme:query.get('theme')??p.theme,effect:query.get('effect')??p.effect}:p
+const preferenceKey='forkcard:preferences:v1:'+location.pathname
+let storage:Storage|undefined
+try{storage=localStorage}catch{}
+let selected=initialSelection(p,query,storage,preferenceKey)
 mount.innerHTML=`
   <div class="atmosphere" aria-hidden="true"></div>
   <header class="toolbar">
@@ -37,7 +44,7 @@ mount.innerHTML=`
         </section>
         <section class="face back" id="back" aria-label="Back" aria-hidden="true" inert>
           <div class="art" aria-hidden="true">${fallbackArt('back')}<canvas class="real-scene" id="back-canvas"></canvas></div>
-          <div class="back-copy"><h2 id="agents"></h2><div class="foil-divider" aria-hidden="true"></div><p id="tagline"></p></div>
+          <div class="back-copy"><h2 id="agents"></h2><div class="foil-divider" aria-hidden="true"></div><p id="tagline"></p><div id="expertise" class="expertise" aria-label="Professional focus" hidden></div></div>
           <a class="qr-link" id="qr-link"><canvas id="qr-code" width="208" height="208"></canvas><span id="qr-caption"></span></a>
           <p class="qr-missing" id="qr-missing" hidden></p>
           <div id="profile-links"></div>
@@ -59,12 +66,15 @@ mount.innerHTML=`
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
+const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;requestPreview()})
+// Keep appearance beside the language button.
+mount.querySelector('.toolbar')!.insertBefore(id('appearance-toggle'),mount.querySelector('.locale-picker'))
 let curl:PageCurl|undefined
 let snapshot:((face:HTMLElement,source:HTMLCanvasElement)=>HTMLCanvasElement)|undefined
 const nativeReduced=matchMedia('(prefers-reduced-motion: reduce)')
 let fallback=false
 const syncText=()=>{
-  const t=copy[locale];root.lang=locale
+  const t=copy[locale];root.lang=locale;settings.setLocale(locale)
   const info=profileForLocale(p,locale)
   id('name').textContent=info.name
   id('alternate').textContent=info.alternateName
@@ -74,6 +84,12 @@ const syncText=()=>{
   id('agents').textContent=info.headline||t.profile
   id('tagline').textContent=info.tagline||''
   id('tagline').hidden=!info.tagline
+  const expertise=id('expertise')
+  expertise.replaceChildren()
+  for(const area of (info.expertise||[]).filter(value=>typeof value==='string'&&value.trim()).slice(0,3)){
+    const text=document.createElement('p');text.textContent=area;expertise.appendChild(text)
+  }
+  expertise.hidden=!expertise.childElementCount
   for(const key of ['name','alternate','title','company','agents','tagline'])id(key).dataset.long=String((id(key).textContent?.length||0)>(key==='name'?16:key==='alternate'?12:key==='title'?12:key==='company'?16:key==='agents'?20:45))
   id('qr-caption').textContent=t.qr
   id('qr-link').setAttribute('aria-label',t.visit)
@@ -178,7 +194,7 @@ id('front-dot').addEventListener('click',()=>changeFace(0))
 id('back-dot').addEventListener('click',()=>changeFace(1))
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeMenu();return}
-  if(!menu.hidden||e.target instanceof HTMLInputElement||e.altKey||e.ctrlKey||e.metaKey)return
+  if(settings.isOpen()||!menu.hidden||e.target instanceof HTMLInputElement||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.key==='ArrowRight'){e.preventDefault();changeFace(1)}
   if(e.key==='ArrowLeft'){e.preventDefault();changeFace(0)}
 })
@@ -201,7 +217,20 @@ function setMotion(v:boolean){motions=v;root.dataset.motion=motions?'on':'off';f
 id('motion').addEventListener('click',()=>setMotion(!motions))
 nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches))
 setMotion(motions)
+let previewBusy=false,previewPending=false
+function requestPreview(){previewPending=true;settings.setRenderer('loading');if(!previewBusy)void runPreviews()}
+async function runPreviews(){
+  previewBusy=true
+  try{while(previewPending){previewPending=false;await boot3d()}}finally{previewBusy=false}
+}
 async function boot3d(){
+  // Reset the renderers safely before loading a new independent selection.
+  if(turning)completeTurn(false)
+  for(const s of scenes)s.dispose();scenes.length=0
+  curl?.dispose();curl=undefined;snapshot=undefined
+  delete root.dataset.renderer;delete root.dataset.customMaterial
+  delete root.dataset.material;delete root.dataset.theme;delete root.dataset.effect
+  for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
   try{
     const test=document.createElement('canvas').getContext('webgl2')
     if(!test)throw Error('WebGL2 unavailable')
@@ -218,15 +247,15 @@ async function boot3d(){
     root.dataset.material=assets.materialId;root.dataset.theme=assets.themeId;root.dataset.effect=assets.effectId
     id('edition').textContent=[assets.materialTitle,assets.themeTitle,assets.effectId==='none'?'':assets.effectTitle].filter(Boolean).join(' · ')
     for(const [i,s] of scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
-    root.dataset.renderer='three'
+    root.dataset.renderer='three';fallback=false;settings.setRenderer('three');syncText()
     try{curl=page.createPageCurl(id<HTMLCanvasElement>('curl-canvas'))}catch(err){console.warn('Paper mesh unavailable; using accessible page reveal.',err)}
   }catch(err){
     for(const s of scenes)s.dispose();scenes.length=0
     delete root.dataset.customMaterial
     for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
-    fallback=true;root.dataset.renderer='fallback';syncText()
+    fallback=true;root.dataset.renderer='fallback';id('edition').textContent='PAPER STUDIO · AI AGENTS';settings.setRenderer('fallback');syncText()
     console.info('ForkCard is using its accessible 2D preview.',err)
   }
 }
-boot3d()
+requestPreview()
 window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){for(const s of scenes)s.dispose();curl?.dispose()}})

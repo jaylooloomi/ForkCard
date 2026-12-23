@@ -11,15 +11,20 @@
   "effect": "none",
   "locale": "en",
   "headline": "AI Agent Engineering",
-  "tagline": "Human–AI Collaboration · Intelligent Automation",
+  "tagline": "Human–AI collaboration and intelligent automation",
   "localized": {
     "zh-TW": {
       "name": "王鼎傑",
       "alternateName": "Arthur Wang",
       "title": "技術長（CTO）",
       "company": "宏思科技",
-      "headline": "AI 智慧系統",
-      "tagline": "人機協作 · 智慧自動化"
+      "headline": "AI 代理工程",
+      "tagline": "人機協作與智慧自動化",
+      "expertise": [
+        "多代理協作流程",
+        "系統架構與整合",
+        "工作流程自動化"
+      ]
     },
     "en": {
       "name": "Arthur Wang",
@@ -27,23 +32,38 @@
       "title": "Chief Technology Officer",
       "company": "Think4U Tech · 宏思科技",
       "headline": "AI Agent Engineering",
-      "tagline": "Human–AI Collaboration · Intelligent Automation"
+      "tagline": "Human–AI collaboration and intelligent automation",
+      "expertise": [
+        "Multi-agent workflows",
+        "Systems architecture & integration",
+        "Workflow automation"
+      ]
     },
     "ja": {
       "name": "アーサー・ワン",
-      "alternateName": "王鼎傑（ワン・ディンジエ）",
+      "alternateName": "王鼎傑 · ワン・ディンジエ",
       "title": "最高技術責任者（CTO）",
       "company": "宏思科技",
-      "headline": "AIエージェント技術",
-      "tagline": "人とAIの協働 · 知的自動化"
+      "headline": "AIエージェント設計",
+      "tagline": "人とAIの協働・知的自動化",
+      "expertise": [
+        "マルチエージェント連携",
+        "システム設計・統合",
+        "業務プロセス自動化"
+      ]
     },
     "ko": {
       "name": "아서 왕",
-      "alternateName": "왕딩제",
+      "alternateName": "王鼎傑 · 왕딩제",
       "title": "최고기술책임자 (CTO)",
       "company": "宏思科技",
       "headline": "AI 에이전트 엔지니어링",
-      "tagline": "인간–AI 협업 · 지능형 자동화"
+      "tagline": "인간과 AI의 협업 및 지능형 자동화",
+      "expertise": [
+        "멀티 에이전트 워크플로",
+        "시스템 설계 및 통합",
+        "업무 프로세스 자동화"
+      ]
     },
     "de": {
       "name": "Arthur Wang",
@@ -51,7 +71,12 @@
       "title": "Technischer Geschäftsführer (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "KI-Agenten-Engineering",
-      "tagline": "Mensch-KI-Zusammenarbeit · Intelligente Automatisierung"
+      "tagline": "Mensch-KI-Zusammenarbeit und intelligente Automatisierung",
+      "expertise": [
+        "Multi-Agenten-Workflows",
+        "Systemarchitektur und Integration",
+        "Prozessautomatisierung"
+      ]
     },
     "fr": {
       "name": "Arthur Wang",
@@ -59,7 +84,12 @@
       "title": "Directeur technique (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Ingénierie des agents IA",
-      "tagline": "Collaboration humain–IA · Automatisation intelligente"
+      "tagline": "Collaboration humain–IA et automatisation intelligente",
+      "expertise": [
+        "Flux multi-agents",
+        "Architecture et intégration système",
+        "Automatisation des processus"
+      ]
     },
     "es": {
       "name": "Arthur Wang",
@@ -67,7 +97,12 @@
       "title": "Director de tecnología (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Ingeniería de agentes de IA",
-      "tagline": "Colaboración humano–IA · Automatización inteligente"
+      "tagline": "Colaboración entre personas e IA y automatización inteligente",
+      "expertise": [
+        "Flujos multiagente",
+        "Arquitectura e integración de sistemas",
+        "Automatización de procesos"
+      ]
     },
     "pt": {
       "name": "Arthur Wang",
@@ -75,7 +110,17 @@
       "title": "Diretor de tecnologia (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Engenharia de agentes de IA",
-      "tagline": "Colaboração humano–IA · Automação inteligente"
+      "tagline": "Colaboração humano–IA e automação inteligente",
+      "expertise": [
+        "Fluxos multiagente",
+        "Arquitetura e integração de sistemas",
+        "Automação de processos"
+      ]
     }
-  }
+  },
+  "expertise": [
+    "Multi-agent workflows",
+    "Systems architecture & integration",
+    "Workflow automation"
+  ]
 }

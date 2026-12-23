@@ -1,0 +1,23 @@
+.appearance-toggle{font:600 12px/1.2 system-ui,sans-serif;color:#4e3929;background:#f5e7d4;border:1px solid #d6bba0;border-radius:100px;padding:10px 12px;min-height:38px;white-space:nowrap;margin-left:auto}
+.appearance-toggle[aria-expanded=true]{background:#624934;color:#fff8ed}
+.toolbar .locale-picker{flex:0 0 auto}
+.appearance-panel{position:fixed;z-index:10;right:16px;top:64px;width:min(345px,calc(100vw - 32px));max-height:calc(100svh - 80px);overflow:auto;overscroll-behavior:contain;background:#fff8ecf5;color:#392a20;border:1px solid #d2b99b;border-radius:18px;box-shadow:0 12px 40px #392a2040;padding:16px;backdrop-filter:blur(16px);font:400 13px/1.4 system-ui,sans-serif}
+.appearance-panel[hidden]{display:none}
+.appearance-panel header{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.appearance-panel h2{font-size:19px;font-weight:650;line-height:1.2}
+.appearance-panel small{font-size:11px;color:#755e48}
+.appearance-close,.appearance-panel #appearance-reset{background:#e8d6bf;color:#493520;padding:9px 14px;border-radius:9px;min-height:40px}
+.appearance-panel #appearance-detail{margin:10px 0;color:#6c5540;font-size:12px}
+.appearance-field{display:grid;grid-template-columns:1fr;gap:5px;margin:10px 0}
+.appearance-field label{font-weight:650;font-size:12px}
+.appearance-field input,.appearance-field select{width:100%;min-height:40px;border:1px solid #d5bda2;border-radius:8px;background:#fffdf7;padding:8px;font:400 16px/1.25 system-ui,sans-serif;color:#37281d}
+.appearance-panel #appearance-status{color:#78491d;background:#f6e7d2;padding:8px;border-radius:9px;margin:8px 0}
+.appearance-panel #appearance-reset{width:100%;margin-top:4px}
+@media(max-width:600px){
+ .appearance-toggle{font-size:11px;padding:8px 9px;min-height:35px}
+ .toolbar{gap:6px}
+ .appearance-panel{top:auto;bottom:max(7px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:54svh;padding:13px}
+ .appearance-field{grid-template-columns:1fr 1.3fr;gap:6px;margin:9px 0}
+ .appearance-field label{grid-column:1/-1}
+ .appearance-field input,.appearance-field select{min-width:0}
+}

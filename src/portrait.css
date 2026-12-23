@@ -1,0 +1,41 @@
+/* The card itself owns its portrait aspect ratio. A flex container must never
+   squeeze it to a square just to fit the toolbar, controls or footer. */
+:root { --card-space: calc(100svh - 185px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.toolbar, footer, .flip-controls, .hint, .fallback-label { flex-shrink: 0; }
+.stage { width:100%; flex:1 0 auto; }
+.edition {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#motion {flex-shrink:0;}
+.card-shell {
+  flex: 0 0 auto;
+  width: min(94vw, 460px, calc(var(--card-space) * .5625));
+  height:auto;
+  min-width:0;
+  aspect-ratio: 9 / 16;
+}
+@media (min-width:601px) {
+  :root { --card-space: calc(100svh - 220px); }
+  .toolbar { padding-block:12px; }
+  footer { padding-block:8px; }
+  .stage { padding:4px 0; }
+  .flip-controls { margin-top:12px; }
+}
+@media (orientation:portrait) {
+  .card-shell { width:min(94vw,460px,calc(var(--card-space) * .5625)); height:auto; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .card-shell { width:min(94vw, 460px, max(150px,calc(var(--card-space) * .5625))); }
+}
+@media (max-width:600px) and (orientation:portrait) {
+  .toolbar { padding: max(9px,env(safe-area-inset-top)) 14px 7px; }
+  .stage { padding:0; }
+  .flip-controls { margin-top:4px; }
+  footer { padding-top:4px;padding-bottom:max(5px,env(safe-area-inset-bottom)); }
+}
+/* Desktop portrait uses the same undistorted bottom artwork as phone. */
+@media (min-width:601px), (orientation:landscape) {
+  :root:not([data-custom-material=true]) .fallback-art,
+  :root:not([data-custom-material=true]) .real-scene{
+    height:62.5cqw;top:auto;bottom:0;
+    mask-image:linear-gradient(transparent,black 23%);
+  }
+}

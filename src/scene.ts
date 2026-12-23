@@ -98,6 +98,17 @@ function makeRobot(
     const hub=cylinder(.033,.014,mats.graphite,.56*side,-.025,-.01);hub.rotation.z=Math.PI/2;head.add(hub)
   }
   const cap=rbox(.19,.026,.15,.009,mats.copper);cap.position.set(0,.32,-.05);head.add(cap)
+  if(kind==='walker'){
+    const mast=cylinder(.025,.19,mats.graphite,-.30,.37,-.06);mast.rotation.z=.20;head.add(mast)
+    const beacon=roval(.05,.05,.05,mats.glow);beacon.position.set(-.32,.47,-.06);head.add(beacon)
+  } else if(kind==='computer'){
+    const helmet=rbox(.78,.075,.61,.026,mats.shell);helmet.position.set(0,.29,.06);head.add(helmet)
+    const stripe=rbox(.18,.045,.21,.01,mats.copper);stripe.position.set(0,.34,.02);head.add(stripe)
+  } else if(kind==='box'){
+    const lens=roval(.07,.08,.045,mats.glow);lens.position.set(.34,.07,.40);head.add(lens)
+  } else {
+    const stripe=rbox(.056,.23,.025,.01,mats.gold);stripe.position.set(-.34,.03,.32);head.add(stripe)
+  }
   const legs:THREE.Group[]=[],arms:THREE.Group[]=[]
   for(const side of [-1,1]){
     const leg=new THREE.Group();leg.position.set(side*.18,.43,0);group.add(leg);legs.push(leg)
@@ -241,7 +252,7 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     stage.add(cutout(path(s=>{s.moveTo(.35,-3.05);s.bezierCurveTo(1.5,-2.61,2.45,-2.19,2.96,-1.15);s.bezierCurveTo(3.62,.13,4.49,.49,4.96,.51);s.lineTo(4.96,-3.05)}),mats.dune,.25))
     stage.add(cutout(path(s=>{s.moveTo(1.25,-3.05);s.bezierCurveTo(2.55,-2.67,3.83,-1.51,4.96,-1.4);s.lineTo(4.96,-3.05)}),mats.clay,.30))
     stage.add(cutout(path(s=>{s.moveTo(-4.96,-3.055);s.bezierCurveTo(-2.7,-3.03,-1.2,-2.99,.68,-2.37);s.bezierCurveTo(2.22,-1.85,3.9,-1.98,4.96,-1.91);s.lineTo(4.96,-2.20);s.bezierCurveTo(2.24,-2.09,1.95,-3.04,1.15,-3.06)}),mats.layer,.37,.09))
-    robots.push(makeRobot(stage,mats,.68,-2.44,.80,.2,'walker',mobile),makeRobot(stage,mats,2.66,-1.99,1.01,1.6,'walker',mobile))
+    robots.push(makeRobot(stage,mats,.68,-2.44,.80,.2,'walker',mobile),makeRobot(stage,mats,2.66,-1.99,1.01,1.6,'folder',mobile))
   } else {
     stage.add(cutout(path(s=>{s.moveTo(.78,-.38);s.lineTo(.78,1.0);s.bezierCurveTo(.78,2.0,1.56,2.6,2.32,2.55);s.bezierCurveTo(3.10,2.49,3.75,1.4,3.75,.49);s.lineTo(3.75,-.38)}),mats.gold,.14))
     for(let i=0;i<3;i++){const b=rounded(.35,.53+(.53*i),.075,.025,mats.layer);b.position.set(1.37+i*.59,-.03+(.53+.53*i)/2,.25);stage.add(b)}

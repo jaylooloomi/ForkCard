@@ -1,0 +1,47 @@
+/* Printed typography: preserve the same vertical slots in each language.
+   The portrait rules deliberately leave the art and QR zones to portrait.css. */
+.front-copy{max-width:none}
+#name,#alternate,#title,#company,#agents,#tagline,.expertise p{
+  overflow-wrap:break-word;hyphens:auto;text-wrap:initial;letter-spacing:-.018em
+}
+#name{line-height:1.12;font-size:clamp(19px,7.5cqw,66px)}
+#alternate{line-height:1.2;font-size:clamp(15px,4.3cqw,38px)}
+#title,#title[data-long=true]{font-size:clamp(12px,3.8cqw,34px);font-weight:600;line-height:1.2}
+#company,#company[data-long=true]{font-size:clamp(12px,3.1cqw,27px);max-width:100%;line-height:1.25}
+.back-copy{right:auto;width:65%;max-width:none}
+#agents,#agents[data-long=true]{font-size:clamp(14px,4cqw,36px);line-height:1.18;min-height:1.18em}
+#tagline,#tagline[data-long=true]{font-size:clamp(11px,2cqw,18px);line-height:1.35;max-width:100%;margin-top:.8cqw}
+.expertise{display:grid;gap:.6cqw;margin-top:1.65cqw}
+.expertise[hidden]{display:none}
+.expertise p{position:relative;padding-left:2cqw;font:600 clamp(10px,1.7cqw,16px)/1.22 system-ui,sans-serif;color:inherit}
+.expertise p::before{content:"";position:absolute;left:0;top:.42em;width:.62cqw;height:.62cqw;border-radius:2px;background:var(--asset-accent,#a77a49);transform:rotate(45deg)}
+:root[lang="ja"],:root[lang="ko"],:root[lang="zh-TW"]{font-family:Georgia,'Noto Serif CJK TC','Noto Serif TC','Noto Serif CJK JP','Noto Serif CJK KR',serif}
+@media (min-width:1px){
+ .front-copy{top:9%;left:9%;right:9%;max-width:100%;width:auto}
+ #name,#name[data-long=true]{font-size:clamp(22px,10cqw,54px);min-height:1.12em}
+ #alternate,#alternate[data-long=true]{font-size:clamp(15px,5.4cqw,28px);min-height:2.45em;line-height:1.2;padding-top:.8cqw}
+ .front-copy .foil-divider{margin:3.75cqw 0 2.9cqw}
+ #title,#title[data-long=true]{font-size:clamp(13px,4.8cqw,26px);min-height:2.4em}
+ #company,#company[data-long=true]{font-size:clamp(12px,4.2cqw,23px);margin-top:1cqw}
+ .back-copy{top:8%;left:9%;width:82%;max-width:82%}
+ .qr-link{top:34%;right:9%;width:25%;max-width:126px;padding:1.3cqw;border-radius:2cqw}
+ #qr-caption{font-size:clamp(8px,1.9cqw,11px)}
+ #profile-links{top:54%;left:9%;max-width:82%;font-size:3cqw}
+ .fallback-art,.real-scene{height:62.5cqw;top:auto;bottom:0;mask-image:linear-gradient(transparent,black 23%);-webkit-mask-image:linear-gradient(transparent,black 23%)}
+ :root[data-custom-material=true] .real-scene{height:100%;top:0;mask-image:none;-webkit-mask-image:none}
+ #agents,#agents[data-long=true]{font-size:clamp(19px,6.15cqw,34px);min-height:2.36em;line-height:1.18}
+ .back-copy .foil-divider{margin:.8cqw 0 1.3cqw}
+ #tagline,#tagline[data-long=true]{max-width:68%;font-size:clamp(12px,3.6cqw,19px);line-height:1.32;min-height:3.96em}
+ .expertise{width:65%;gap:1.2cqw;margin-top:1.8cqw}
+ .expertise p{padding-left:3.4cqw;font:600 clamp(11px,3.1cqw,16px)/1.25 system-ui,sans-serif}
+ .expertise p::before{width:1.2cqw;height:1.2cqw;top:.4em}
+}
+/* Better character acting, still subordinate to the printed contact details. */
+.robot-glow{animation:robot-status 3s ease-in-out infinite;animation-delay:var(--phase,0s)}
+.robot-scan{animation:robot-scan 4s ease-in-out infinite;animation-delay:var(--phase,0s)}
+.robot-courier{animation:robot-courier 5s ease-in-out infinite;animation-delay:var(--phase,0s)}
+@keyframes robot-status{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes robot-scan{0%,100%{opacity:.17;transform:translateX(-4px)}50%{opacity:.85;transform:translateX(5px)}}
+@keyframes robot-courier{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+:root[data-motion="off"] :is(.robot-glow,.robot-scan,.robot-courier){animation:none}
+@media (prefers-reduced-motion:reduce){.robot-glow,.robot-scan,.robot-courier{animation:none!important}}
