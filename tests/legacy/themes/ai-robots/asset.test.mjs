@@ -45,7 +45,7 @@ const update=new Function('robots','time','motion',transpile(loop))
 function fixture(mode,mobile){
  const tex=new THREE.Texture(),bump=new THREE.Texture(),mats=buildMats(THREE,tex,bump),stage=new THREE.Group()
  const args=mode==='front'?calls.slice(0,2):calls.slice(2)
- const robots=args.map(a=>makeRobot(stage,mats,...a,mobile))
+ const robots=args.map(a=>makeRobot(stage,mats,...a,mobile,.70))
  return {stage,robots,mats,tex,bump}
 }
 function info(group){
@@ -120,5 +120,49 @@ test('legacy robot group disposal releases every reachable geometry/material/tex
   const counts=new Map([...items].map(x=>[x,0]));for(const x of items)x.addEventListener('dispose',()=>counts.set(x,counts.get(x)+1))
   cleanup(f)
   for(const [resource,count] of counts)assert.equal(count,1,resource.type+' disposed '+count+' times')
+ }
+})
+
+test('sampled actual mobile/desktop joints stay in front of raised relief, shoes above ground, wrists and carried/sitting props disjoint',()=>{
+ // Production passes the highest real paper stage depth before adding any figure.
+ assert.match(src,/const reliefZ=new THREE\.Box3\(\)\.setFromObject\(stage,true\)\.max\.z/)
+ const relativeBounds=(object,robot)=>{
+   robot.updateWorldMatrix(true,true)
+   const inv=new THREE.Matrix4().copy(robot.matrixWorld).invert(),box=new THREE.Box3()
+   object.traverse(o=>{
+     if(!o.isMesh&&!o.isLineSegments)return
+     const position=o.geometry.attributes.position,xf=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),v=new THREE.Vector3()
+     for(let i=0;i<position.count;i++){v.fromBufferAttribute(position,i).applyMatrix4(xf);box.expandByPoint(v)}
+   })
+   return box
+ }
+ for(const mobile of [true,false])for(const mode of ['front','back']){
+   const f=fixture(mode,mobile)
+   try{
+    for(let i=0;i<24;i++){
+      update(f.robots,i*.23,true);f.stage.updateMatrixWorld(true)
+      for(const r of f.robots){
+       const meshBox=new THREE.Box3().setFromObject(r.group,true)
+       assert.ok(meshBox.min.z>=r.reliefZ+.025,r.group.name+' penetrates raised relief: '+meshBox.min.z)
+       const feet=[],hands=[]
+       r.group.traverse(o=>{if(o.name==='robot-shoe'||o.name==='robot-sole')feet.push(o);if(o.name==='robot-hand')hands.push(o)})
+       const reference=r.baseY+(r.group.position.x-r.baseX)*r.floorSlope
+       const lowest=Math.min(...feet.map(foot=>new THREE.Box3().setFromObject(foot,true).min.y))
+       assert.ok(lowest>=reference+.003,r.group.name+' foot sinks: '+(lowest-reference))
+       assert.ok(lowest-reference<.09,r.group.name+' feet float excessively: '+(lowest-reference))
+       for(const name of ['robot-held-box','robot-held-folder','robot-keyboard','robot-laptop-screen']){
+         const prop=r.group.getObjectByName(name)
+         if(!prop)continue
+         const propBox=relativeBounds(prop,r.group)
+         for(const hand of hands)assert.ok(!propBox.intersectsBox(relativeBounds(hand,r.group)),r.group.name+' hand clips '+name)
+       }
+       const tabletop=r.group.getObjectByName('robot-tabletop')
+       if(tabletop){
+        const tableBox=relativeBounds(tabletop,r.group)
+        for(const foot of feet)assert.ok(!tableBox.intersectsBox(relativeBounds(foot,r.group)),r.group.name+' foot clips desk')
+       }
+      }
+    }
+   }finally{cleanup(f)}
  }
 })

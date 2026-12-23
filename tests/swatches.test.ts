@@ -9,6 +9,8 @@ const manifest=JSON.parse(load('manifest.json').toString())
 test('150 exact numbered source crops match the supported catalogue order, IDs and titles',()=>{
  for(const axis of ['materials','themes','effects'] as const){
   const board=manifest[axis];assert.deepEqual(board.grid,[10,5]);assert.deepEqual(board.tileSize,[144,112]);assert.equal(board.cells.length,50)
+  assert.match(board.source,/^docs\/50-[a-z-]+\.png$/)
+  assert.equal(createHash('sha256').update(readFileSync(new URL('../'+board.source,import.meta.url))).digest('hex'),board.sourceSha256)
   assert.deepEqual(board.cells.map(({number,id,title}:{number:number,id:string,title:string})=>({number,id,title})),catalog[axis].map(({number,id,title})=>({number,id,title})))
   assert.equal(createHash('sha256').update(load(board.atlas)).digest('hex'),board.atlasSha256)
   assert.equal(new Set(board.cells.map((x:{sourceCrop:number[]})=>x.sourceCrop.join(','))).size,50)

@@ -16,9 +16,7 @@ Fork this repository, replace one profile/configuration file, enable GitHub Page
 - Use procedural meshes/textures or original/appropriately licensed assets. Keep asset sizes reasonable, dispose scene resources, no remote user data, no credentials. Template example profile should be clearly editable.
 
 ## Design references
-- [01 titanium](01-titanium.png)
-- [02 Paper Studio — selected](02-paper-studio.png)
-- [03 crystal circuit](03-crystal-circuit.png)
+- Three original named concept previews have been temporarily withdrawn from the current repository; anonymous replacements are pending. The source design boards below remain available.
 - [50 materials](50-materials.png)
 - [50 themes](50-themes.png)
 

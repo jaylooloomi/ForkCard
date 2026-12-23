@@ -6,7 +6,7 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 
 [Interactive demo](https://jaylooloomi.github.io/fork-card/) · [Save both sides](https://jaylooloomi.github.io/fork-card/?view=download) · [Fork this project](https://github.com/jaylooloomi/fork-card/fork)
 
-![Independent material design concepts](DOC/50-materials.png)
+![Independent material design concepts](docs/50-materials.png)
 
 *Original material concept board; not a runtime screenshot.*
 
@@ -20,7 +20,7 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 
 **繁體中文：** ForkCard 是可直接 Fork 的創意數位名片。手機和電腦皆維持橫式 90:54，50 種材質、50 種主題、50 種動態元素獨立搭配；用扇形縮圖滑動挑選。掃描 QR 可開啟正反面兩張 PNG，儲存到裝置。將下方提示詞交給你的 Agent，即可預填資料、預覽並確認後免費發布到自己的 GitHub Pages。
 
-The 150 selectable catalog slots are individually implemented; not all 125,000 combinations have been tested on physical devices. See [catalog verification](DOC/CATALOG-VERIFICATION.md) for the distinction between module verification and rendered acceptance.
+The 150 selectable catalog slots are individually implemented; not all 125,000 combinations have been tested on physical devices. See [catalog verification](docs/CATALOG-VERIFICATION.md) for the distinction between module verification and rendered acceptance.
 
 ## 1. Let your coding agent do the setup
 
@@ -53,11 +53,11 @@ npm run dev
 
 ## Design library
 
-The original concept artwork is retained in [DOC](DOC/). These are the source design studies, not browser screenshots:
+The original concept artwork is retained in [docs](docs/). These are the source design studies, not browser screenshots:
 
 | Material concepts | Theme concepts | Motion concepts |
 | --- | --- | --- |
-| [50 materials](DOC/50-materials.png) | [50 themes](DOC/50-themes.png) | [50 dynamic elements](DOC/50-animated-elements.png) |
+| [50 materials](docs/50-materials.png) | [50 themes](docs/50-themes.png) | [50 dynamic elements](docs/50-animated-elements.png) |
 
 The visual selector crops all 150 original tiles into three compact WebP atlases; numbered labels and IDs match the supported catalog. [Source crop manifest](src/assets/swatches/manifest.json).
 
@@ -72,7 +72,7 @@ npm run build
 ```
 
 - Runtime: TypeScript, Vite, Three.js, locally generated QR codes; relative asset paths work on forked GitHub Pages.
-- Add assets only in `src/assets/{materials,themes,effects}/<id>` using the shared [asset factory](DOC/ASSET-FACTORY.md). The original aliases (`fire`, `particles`, `rain`, `sakura`, `none`) remain supported.
+- Add assets only in `src/assets/{materials,themes,effects}/<id>` using the shared [asset factory](docs/ASSET-FACTORY.md). The original aliases (`fire`, `particles`, `rain`, `sakura`, `none`) remain supported.
 - Preview a combination without editing the profile: `?preview=1&material=brushed-titanium&theme=pets&effect=underwater-bubbles`. Browser preferences remain local to that device; opening the QR download URL uses the encoded public selection and language, not the visitor's stored preferences.
 - Export route: `?view=download` uses the current fork path. It has only validated catalog-number and locale URL parameters, and renders original art and profile text into PNG; no toolbar/settings appear in the images.
 - Accessibility: keyboard controls, visible selection, native touch scroll, reduced motion, pause, and 2D preview on unsupported devices.
@@ -81,6 +81,6 @@ npm run build
 
 The original default is Paper Studio × AI robots × none. Three.js artwork and dynamic effects need WebGL2. If selected 3D art cannot render, the site explicitly labels an independent paper-and-robot SVG preview; the download page also labels fallback images rather than misrepresenting them as the chosen 3D design. Device-specific GPU performance, physical QR scans, and the iPhone Photos save workflow still require actual device testing. Native save/share availability depends on the browser.
 
-Run the commands above after any changes. See the [specification](DOC/SPEC.md), [catalog verification](DOC/CATALOG-VERIFICATION.md) and [verification record](DOC/VERIFICATION.md) for recorded evidence, component tests and limitations. A successful build is not evidence that every combination renders correctly on every device.
+Run the commands above after any changes. See the [specification](docs/SPEC.md), [catalog verification](docs/CATALOG-VERIFICATION.md) and [verification record](docs/VERIFICATION.md) for recorded evidence, component tests and limitations. A successful build is not evidence that every combination renders correctly on every device.
 
 Created by [Aster Forge](https://github.com/jaylooloomi). ForkCard is designed to be customized in your own repository, and contributions should preserve the isolated asset contracts.

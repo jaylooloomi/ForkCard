@@ -107,3 +107,22 @@
 @keyframes robot-courier{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
 :root[data-motion="off"] :is(.robot-glow,.robot-scan,.robot-courier){animation:none}
 @media (prefers-reduced-motion:reduce){.robot-glow,.robot-scan,.robot-courier{animation:none!important}}
+
+/* An actual visible stock edge, not a border pasted on the illustration:
+   offset ply highlights and contact shadow stay behind the physical card and
+   scale with its width. The face remains perfectly flat and tappable. */
+:root:not([data-custom-material=true]) .card-shell::before{
+ bottom:-2%;left:2%;right:2%;height:4.7%;opacity:.38;
+ background:radial-gradient(ellipse at center,#65472cbb,transparent 72%);filter:blur(5px)
+}
+:root:not([data-custom-material=true]) .card-shell::after{
+ content:"";position:absolute;z-index:-1;inset:.2cqw -.40cqw -.9cqw .20cqw;
+ border-radius:2.15cqw;
+ background:linear-gradient(180deg,#e3cdb3 0%,#cdb092 86%,#a98769 96%,#bca083 100%);
+ box-shadow:0 .15cqw 0 #967555,0 .32cqw .35cqw #52392160,0 1.25cqw 1.8cqw #674c3338;
+ pointer-events:none
+}
+:root:not([data-custom-material=true]) .face{
+ border:1px solid #fff5e8;
+ box-shadow:inset 0 1px 0 #fff9f0,0 .12cqw .20cqw #654a3240;
+}

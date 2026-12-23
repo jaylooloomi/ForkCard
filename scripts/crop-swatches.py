@@ -2,7 +2,7 @@
 The generated WebP atlases contain 50 numbered cells each, read left-to-right,
 top-to-bottom matching the catalog's canonical number (1-based). Original
 artwork is never recreated. Keep labels as live HTML for accessibility.
-Usage: python scripts/crop-swatches.py [path-to-DOC-design-board-directory]
+Usage: python scripts/crop-swatches.py [path-to-docs-design-board-directory]
 """
 import hashlib
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 HERE = Path(__file__).resolve().parent.parent
-SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "DOC"
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "docs"
 DEST = HERE / "src/assets/swatches"
 DEST.mkdir(parents=True, exist_ok=True)
 W,H = 144,112
@@ -60,7 +60,7 @@ for axis,(filename,xs,xe,ys,ye) in BOARDS.items():
             cells.append({"number":number,"id":asset,"title":label,"sourceCrop":rect})
     out=DEST / f"{axis}.webp"
     sheet.save(out,format="WEBP",quality=88,method=6)
-    manifest[axis]={"source":filename,"sourceSha256":hashlib.sha256(source.read_bytes()).hexdigest(),
+    manifest[axis]={"source":"docs/"+filename,"sourceSha256":hashlib.sha256(source.read_bytes()).hexdigest(),
         "atlas":out.name,"atlasSha256":hashlib.sha256(out.read_bytes()).hexdigest(),
         "tileSize":[W,H],"grid":[10,5],"cells":cells}
 (DEST/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")

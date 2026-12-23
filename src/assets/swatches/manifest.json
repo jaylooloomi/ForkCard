@@ -1,6 +1,6 @@
 {
   "materials": {
-    "source": "50-materials.png",
+    "source": "docs/50-materials.png",
     "sourceSha256": "891606faf5cd9a0fe6cd60f9ea11aae67ed04c10b90b7b02ab244898a596a93e",
     "atlas": "materials.webp",
     "atlasSha256": "a86f300930f631582ce8163e3bc5e84287abcab5a69dc16f3c350cf652e2b1cc",
@@ -566,7 +566,7 @@
     ]
   },
   "themes": {
-    "source": "50-themes.png",
+    "source": "docs/50-themes.png",
     "sourceSha256": "9792bf015e5b1b17df6228b252a1d0b524301a1e1a3ac375ae1278f9627491ca",
     "atlas": "themes.webp",
     "atlasSha256": "7a3a1b5c2c40bff18ab55c6c323057467952935815f74122706e4ebd1a27cda3",
@@ -1132,7 +1132,7 @@
     ]
   },
   "effects": {
-    "source": "50-animated-elements.png",
+    "source": "docs/50-animated-elements.png",
     "sourceSha256": "a634fc3b2fdabb917b4947db1ae88b8c1d805d7696dbcbed9b771df7bec3d800",
     "atlas": "effects.webp",
     "atlasSha256": "cbfa618564cad9b5e216c20cad0d7e5acad808e359dad8e5c0b4983eda671320",
