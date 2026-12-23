@@ -2,11 +2,13 @@ import './style.css'
 import './portrait.css'
 import './settings.css'
 import './card-copy.css'
+import './card-qr.css'
 import { initialSelection, installSettings } from './settings'
-import QRCode from 'qrcode'
+import { cardQrTarget } from './export-route'
+import { drawCardQr } from './card-qr'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
-import { locales, isLocale, faceAfterSwipe, qrDestination, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
+import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
 import { loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
@@ -15,11 +17,14 @@ declare const __GITHUB_OWNER__:string
 const p=profileData as Profile
 const mount=document.getElementById('app')!
 const root=document.documentElement
+const query=new URLSearchParams(location.search)
+if(query.get('view')==='download'){
+ void import('./download').then(({mountDownload})=>mountDownload(mount,p,location.href,{hostname:location.hostname,buildOwner:__GITHUB_OWNER__,localDemoOwner:'jaylooloomi'}))
+}else{
 let locale:Locale=isLocale(p.locale)?p.locale:'en'
 try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))locale=prev}catch{}
+const routeLocale=query.get('l')||'';if(query.get('preview')==='1'&&isLocale(routeLocale))locale=routeLocale
 let face:0|1=0, motions=!matchMedia('(prefers-reduced-motion: reduce)').matches
-const qr=qrDestination(p,{hostname:location.hostname, buildOwner:__GITHUB_OWNER__, localDemoOwner:'jaylooloomi'})
-const query=new URLSearchParams(location.search)
 const preferenceKey='forkcard:preferences:v1:'+location.pathname
 let storage:Storage|undefined
 try{storage=localStorage}catch{}
@@ -66,7 +71,7 @@ mount.innerHTML=`
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
-const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;requestPreview()})
+const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;syncQr();requestPreview()})
 // Keep appearance beside the language button.
 mount.querySelector('.toolbar')!.insertBefore(id('appearance-toggle'),mount.querySelector('.locale-picker'))
 let curl:PageCurl|undefined
@@ -91,6 +96,7 @@ const syncText=()=>{
   }
   expertise.hidden=!expertise.childElementCount
   for(const key of ['name','alternate','title','company','agents','tagline'])id(key).dataset.long=String((id(key).textContent?.length||0)>(key==='name'?16:key==='alternate'?12:key==='title'?12:key==='company'?16:key==='agents'?20:45))
+  syncQr()
   id('qr-caption').textContent=t.qr
   id('qr-link').setAttribute('aria-label',t.visit)
   id('qr-missing').textContent=t.noQr
@@ -119,10 +125,18 @@ function closeMenu(){menu.hidden=true;id('locale-toggle').setAttribute('aria-exp
 id('locale-toggle').addEventListener('click',()=>{menu.hidden=!menu.hidden;id('locale-toggle').setAttribute('aria-expanded',String(!menu.hidden))})
 document.addEventListener('click',e=>{if(!(e.target as Element).closest('.locale-picker'))closeMenu()})
 const anchor=id<HTMLAnchorElement>('qr-link')
-if(qr){
-  anchor.href=qr;anchor.target='_blank';anchor.rel='noopener noreferrer'
-  QRCode.toCanvas(id<HTMLCanvasElement>('qr-code'),qr,{width:208,margin:4,errorCorrectionLevel:'M',color:{dark:'#392b1f',light:'#fff9f0'}},e=>{if(e){anchor.hidden=true;id('qr-missing').hidden=false}})
-} else {anchor.hidden=true;id('qr-missing').hidden=false}
+let previousQr:string|null|undefined
+function syncQr(){
+ const qr=cardQrTarget(location.href,selected,p,locale)
+ if(qr===previousQr)return
+ previousQr=qr
+ if(qr){
+  try{
+   drawCardQr(id<HTMLCanvasElement>('qr-code'),qr,320)
+   anchor.href=qr;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.hidden=false;id('qr-missing').hidden=true
+  }catch{anchor.hidden=true;id('qr-missing').hidden=false}
+ }else{anchor.hidden=true;id('qr-missing').hidden=false}
+}
 for(const link of p.links||[]){
   const url=safeHttpsUrl(link.url)
   if(url&&link.label){
@@ -259,3 +273,5 @@ async function boot3d(){
 }
 requestPreview()
 window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){for(const s of scenes)s.dispose();curl?.dispose()}})
+
+}

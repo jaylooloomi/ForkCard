@@ -1,45 +1,102 @@
-/* Classic landscape card typography: independent of the phone screen
-   orientation, printed copy stays in the left column and art/QR have their own
-   space. Sizes scale from the physical card width, not the viewport. */
-.front-copy{top:13%;left:8.5%;right:33%;max-width:58.5%;width:auto}
-#name,#alternate,#title,#company,#agents,#tagline,.expertise p{
- overflow-wrap:break-word;hyphens:auto;text-wrap:initial;letter-spacing:-.018em
+/* Printed identity system: a deliberately restrained editorial/letterpress
+   hierarchy. All measurements are relative to the same physical 5:3 card.
+   The artwork remains to the right/lower third; no text uses its hero region. */
+:root{
+ --card-display:Georgia,'Times New Roman','Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;
+ --card-sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','Noto Sans CJK TC',sans-serif;
+ --card-ink:#372d26;
+ --card-rule:#97774e;
 }
-#name,#name[data-long=true]{font-size:clamp(17px,7.2cqw,62px);line-height:1.08;font-weight:600}
-#name[data-long=true]{font-size:clamp(15px,6.1cqw,52px)}
-#alternate,#alternate[data-long=true]{font-size:clamp(10px,3.8cqw,32px);line-height:1.18;padding-top:.55cqw;min-height:1.18em}
-#alternate[data-long=true]{font-size:clamp(9px,3.15cqw,27px)}
-.front-copy .foil-divider{width:11cqw;height:.46cqw;margin:2.65cqw 0 2.15cqw}
-#title,#title[data-long=true]{font-size:clamp(9px,3.55cqw,31px);font-weight:600;line-height:1.18;min-height:1.18em}
-#title[data-long=true]{font-size:clamp(9px,2.95cqw,26px)}
-#company,#company[data-long=true]{font-size:clamp(9px,3.1cqw,26px);max-width:100%;line-height:1.22;margin-top:.8cqw}
-#company[data-long=true]{font-size:clamp(9px,2.75cqw,23px)}
-.back-copy{top:8%;left:8.5%;right:auto;width:60%;max-width:60%}
-#agents,#agents[data-long=true]{font-size:clamp(13px,4.7cqw,40px);line-height:1.12;min-height:1.12em}
-#agents[data-long=true]{font-size:clamp(12px,4cqw,34px)}
-.back-copy .foil-divider{width:9.5cqw;height:.46cqw;margin:.95cqw 0 .8cqw}
-#tagline,#tagline[data-long=true]{font-size:clamp(8px,2.65cqw,22px);line-height:1.2;max-width:100%;margin-top:.35cqw}
-.expertise{display:grid;width:100%;gap:.48cqw;margin-top:1.2cqw}
+:root[lang="zh-TW"]{--card-display:Georgia,'Noto Serif CJK TC','Noto Serif TC','Songti TC','PMingLiU',serif;--card-sans:system-ui,'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+:root[lang="ja"]{--card-display:Georgia,'Noto Serif CJK JP','Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;--card-sans:system-ui,'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif}
+:root[lang="ko"]{--card-display:Georgia,'Noto Serif CJK KR','Noto Serif KR','Batang',serif;--card-sans:system-ui,'Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.front-copy,.back-copy{
+ position:absolute;left:8.5%;right:auto;width:59%;max-width:59%;
+ color:var(--card-ink);text-shadow:none;pointer-events:none;
+}
+.front-copy{top:12%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.back-copy{top:8.5%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+#name,#alternate,#title,#company,#agents,#tagline,.expertise p{
+ margin:0;min-width:0;max-width:100%;overflow-wrap:break-word;
+ word-break:normal;hyphens:auto;text-wrap:wrap;letter-spacing:normal;
+}
+#name,#name[data-long=true]{
+ font-family:var(--card-display);font-size:clamp(13px,6.55cqw,57px);
+ font-weight:400;line-height:1.08;letter-spacing:-.025em;
+}
+#name[data-long=true]{font-size:5.6cqw}
+#alternate,#alternate[data-long=true]{
+ font-family:var(--card-sans);font-size:3.05cqw;font-weight:400;
+ line-height:1.2;padding:0;margin-top:.82cqw;
+}
+#alternate[data-long=true]{font-size:2.6cqw}
+#alternate[hidden]{display:none}
+.front-copy .foil-divider,.back-copy .foil-divider{
+ height:.24cqw;width:9.25cqw;background:var(--card-rule);
+ border-radius:0;box-shadow:none;
+}
+.front-copy .foil-divider{margin:2.2cqw 0 1.65cqw}
+#title,#title[data-long=true]{
+ font-family:var(--card-sans);font-size:3.05cqw;font-weight:600;line-height:1.21;
+}
+#title[data-long=true]{font-size:2.65cqw}
+#company,#company[data-long=true]{
+ font-family:var(--card-sans);font-size:2.55cqw;font-weight:400;line-height:1.27;
+ margin-top:.7cqw;
+}
+#company[data-long=true]{font-size:2.3cqw}
+#agents,#agents[data-long=true]{
+ font-family:var(--card-display);font-size:4.35cqw;font-weight:400;
+ line-height:1.12;letter-spacing:-.015em;
+}
+#agents[data-long=true]{font-size:3.9cqw}
+.back-copy .foil-divider{width:8.25cqw;margin:1.15cqw 0 .85cqw}
+#tagline,#tagline[data-long=true]{
+ font-family:var(--card-sans);font-size:2.4cqw;font-weight:400;
+ line-height:1.25;margin-top:.1cqw;max-width:100%;
+}
+#tagline[data-long=true]{font-size:2.25cqw}
+#tagline[hidden]{display:none}
+.expertise{display:grid;width:100%;gap:.45cqw;margin-top:1.25cqw}
 .expertise[hidden]{display:none}
-.expertise p{position:relative;padding-left:1.8cqw;font:600 clamp(8px,2.21cqw,19px)/1.19 system-ui,sans-serif;color:inherit}
-.expertise p::before{content:"";position:absolute;left:0;top:.42em;width:.62cqw;height:.62cqw;border-radius:2px;background:var(--asset-accent,#a77a49);transform:rotate(45deg)}
-.qr-link{top:8%;right:7%;width:20%;max-width:164px;padding:.85cqw;border-radius:1.3cqw}
-#qr-caption{font-size:clamp(7px,1.28cqw,11px);line-height:1.12}
-.qr-missing{top:12%;right:7%;max-width:20%;font-size:clamp(8px,1.8cqw,15px)}
-#profile-links{top:62%;left:8.5%;max-width:60%;font-size:clamp(8px,1.8cqw,15px)}
+.expertise p{
+ font-family:var(--card-sans);font-size:2.12cqw;font-weight:500;
+ line-height:1.2;color:inherit;padding:0;
+}
+.expertise p::before{content:none}
+.qr-link{
+ top:8%;right:7%;padding:.8cqw;gap:.45cqw;
+ border:0;border-radius:0;box-shadow:none;background:#fff9f0;
+}
+#qr-caption{
+ font-family:var(--card-sans);font-weight:500;font-size:1.12cqw;
+ line-height:1.18;letter-spacing:.055em;text-align:center;
+}
+.qr-missing{top:12%;right:7%;max-width:20%;font:400 1.8cqw/1.25 var(--card-sans)}
+#profile-links{top:62%;left:8.5%;max-width:59%;font:500 1.8cqw/1.3 var(--card-sans)}
+#profile-links a{border-bottom:1px solid currentColor}
 .fallback-art,.real-scene{height:100%;top:0;bottom:0;mask-image:none;-webkit-mask-image:none}
-:root[lang="ja"],:root[lang="ko"],:root[lang="zh-TW"]{font-family:Georgia,'Noto Serif CJK TC','Noto Serif TC','Noto Serif CJK JP','Noto Serif CJK KR',serif}
-/* Tiny landscape heights protect contact details while retaining the card ratio. */
+:root[data-custom-material=true] :is(.front-copy,.back-copy){color:var(--asset-ink,#fff);text-shadow:none}
+:root[data-custom-material=true] .foil-divider{background:var(--asset-accent,#cda766)}
+/* Remove ornamental chrome from the surrounding viewer, not the material.
+   Small functional labels can be tracked: personal names and CJK body copy
+   remain natural. */
+.brand,.edition{color:#4f463b;font-family:var(--card-sans);font-weight:500;letter-spacing:.13em}
+#locale-toggle,.appearance-toggle,#motion{
+ font-family:var(--card-sans);color:#4f463b;
+ border:1px solid #40382b22;box-shadow:none;background:#fff8ef70;
+}
+#locale-toggle{font-weight:500}
+.face{border-color:#f6efe4;border-radius:2.15cqw}
 @media(max-height:400px) and (orientation:landscape){
  .front-copy{top:10%}
- #name,#name[data-long=true]{font-size:6.25cqw}
- #alternate,#alternate[data-long=true]{font-size:3.5cqw}
- #title,#title[data-long=true]{font-size:2.95cqw}
- #company,#company[data-long=true]{font-size:2.8cqw}
- #agents,#agents[data-long=true]{font-size:4cqw}
- #tagline,#tagline[data-long=true]{font-size:2.45cqw}
- .expertise p{font-size:2.1cqw}
- #qr-caption{font-size:1.25cqw}
+ #name,#name[data-long=true]{font-size:6cqw}
+ #alternate,#alternate[data-long=true]{font-size:2.8cqw}
+ #title,#title[data-long=true]{font-size:2.7cqw}
+ #company,#company[data-long=true]{font-size:2.35cqw}
+ #agents,#agents[data-long=true]{font-size:3.9cqw}
+ #tagline,#tagline[data-long=true]{font-size:2.2cqw}
+ .expertise p{font-size:2.05cqw}
 }
 /* Better character acting, still subordinate to the printed contact details. */
 .robot-glow{animation:robot-status 3s ease-in-out infinite;animation-delay:var(--phase,0s)}

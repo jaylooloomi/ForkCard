@@ -31,8 +31,7 @@ export function githubUsername(value: unknown): string | null {
   const canonical = value.trim().toLowerCase()
   return /^[a-z\d](?:[a-z\d]|-(?!-)){0,38}$/i.test(canonical) && !canonical.endsWith('-') ? canonical : null
 }
-export function qrDestination(profile: Pick<Profile,'githubOwner'|'qrUrl'>, context: OwnerContext): string | null {
-  if (profile.qrUrl?.trim()) return safeHttpsUrl(profile.qrUrl)
+export function githubProfileDestination(profile: Pick<Profile,'githubOwner'>, context: OwnerContext): string | null {
   const hostMatch = context.hostname?.toLowerCase().match(/^([a-z\d-]+)\.github\.io$/)
   const name = githubUsername(profile.githubOwner) || githubUsername(context.buildOwner) || githubUsername(hostMatch?.[1]) || (!context.hostname || ['localhost','127.0.0.1','::1'].includes(context.hostname) ? githubUsername(context.localDemoOwner) : null)
   return name ? `https://github.com/${name}` : null

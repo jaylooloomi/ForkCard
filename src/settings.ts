@@ -36,9 +36,38 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
   el('appearance-fields').appendChild(box)
   const label=box.querySelector('h3')!,search=box.querySelector('input')!,rail=box.querySelector<HTMLElement>('.swatch-rail')!,selectedTitle=box.querySelector<HTMLElement>('.selected-title')!,choices=assetChoices(axis).filter(e=>e.available)
   const current=()=>selection[fields[axis]]
+  // Native scroll controls the visual focal point; the chosen asset changes
+  // only on tap/click/keyboard. Offset geometry excludes CSS transforms, so
+  // the fan cannot oscillate as the thumbnails rotate around the viewport.
+  let fanFrame=0
+  function paintFan(){
+   fanFrame=0
+   if(!rail.clientWidth)return
+   const buttons=[...rail.querySelectorAll<HTMLButtonElement>('.swatch')]
+   if(!buttons.length)return
+   const midpoint=rail.scrollLeft+rail.clientWidth/2
+   const pitch=buttons.length>1?Math.abs(buttons[1].offsetLeft-buttons[0].offsetLeft):buttons[0].offsetWidth
+   let focal=buttons[0],closest=Infinity
+   for(const b of buttons){
+    const delta=(b.offsetLeft+b.offsetWidth/2-midpoint)/Math.max(1,pitch)
+    const distance=Math.abs(delta)
+    if(distance<closest){closest=distance;focal=b}
+    const clamped=Math.max(-3,Math.min(3,delta))
+    const magnitude=Math.abs(clamped)
+    b.style.setProperty('--fan-angle',(clamped*6).toFixed(2)+'deg')
+    b.style.setProperty('--fan-drop',(Math.min(14,magnitude*6)-4).toFixed(2)+'px')
+    b.style.setProperty('--fan-size',(1.04-Math.min(.12,magnitude*.035)).toFixed(3))
+    b.style.setProperty('--fan-layer',String(20-Math.round(magnitude*5)))
+   }
+   for(const b of buttons)b.dataset.focal=String(b===focal)
+  }
+  function scheduleFan(){if(!fanFrame)fanFrame=requestAnimationFrame(paintFan)}
+  rail.addEventListener('scroll',scheduleFan,{passive:true})
+  const railResize=new ResizeObserver(scheduleFan);railResize.observe(rail)
   function center(button:HTMLButtonElement,animate=false){
-   const a=button.getBoundingClientRect(),b=rail.getBoundingClientRect()
-   rail.scrollTo({left:rail.scrollLeft+a.left-b.left-(b.width-a.width)/2,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})
+   if(!rail.clientWidth)return
+   rail.scrollTo({left:button.offsetLeft+button.offsetWidth/2-rail.clientWidth/2,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})
+   scheduleFan()
   }
   function syncSelected(){
     const chosen=choices.find(entry=>entry.id===current())
@@ -69,7 +98,7 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
     swatch.append(thumb,title)
     swatch.addEventListener('click',()=>choose(swatch,true));rail.append(swatch)
    }
-   syncSelected()
+   syncSelected();scheduleFan()
   }
   function scrollToSelected(){const selected=rail.querySelector<HTMLButtonElement>('[aria-checked="true"]');if(selected)center(selected)}
   rail.addEventListener('keydown',event=>{

@@ -47,3 +47,38 @@
  .swatch-rail{gap:6px;padding-bottom:7px}
 }
 @media(prefers-reduced-motion:reduce){.swatch-rail{scroll-behavior:auto!important}}
+
+/* A real hand of cards: continuous native scrolling shifts the visual focal
+   point to the closest card. The selected option remains distinguishable via
+   its gold outline and badge even while browsing other cards. */
+.swatch-rail {
+  --swatch-width:106px;
+  position:relative;display:flex;align-items:stretch;gap:0;
+  padding:25px 0 24px;scroll-snap-type:x proximity;isolation:isolate;
+}
+.swatch-rail::before,.swatch-rail::after {
+  content:"";flex:0 0 max(0px,calc((100% - var(--swatch-width))/2 + 9px));
+  pointer-events:none;
+}
+.swatch {
+  flex:0 0 var(--swatch-width);margin-inline:-9px;
+  transform-origin:50% 100%;
+  transform:translateY(var(--fan-drop,0px)) rotate(var(--fan-angle,0deg)) scale(var(--fan-size,1));
+  z-index:var(--fan-layer,5);
+  box-shadow:0 5px 12px #503a2530;
+  touch-action:pan-x pan-y;
+}
+.swatch[data-focal=true]{
+  z-index:30;transform:translateY(-5px) rotate(0deg) scale(1.04);
+  box-shadow:0 8px 17px #503a2545;
+}
+.swatch[aria-checked=true] {border-color:#946234;background:#f9e8d2;}
+.swatch:focus-visible {z-index:40}
+@media(max-width:600px){
+ .swatch-rail{--swatch-width:98px;padding:23px 0 22px}
+ .swatch{margin-inline:-9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .swatch{transition:none!important}
+ .swatch-rail{scroll-behavior:auto!important}
+}

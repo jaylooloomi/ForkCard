@@ -1,0 +1,3 @@
+/* Compact download URLs can contain three public catalogue selectors. Give
+   them enough pixels to decode while reserving the left copy column. */
+#qr-link{width:22%;max-width:164px}

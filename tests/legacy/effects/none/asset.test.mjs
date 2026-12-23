@@ -24,10 +24,14 @@ const {createServer}=await import(pathToFileURL(path.join(root,'node_modules/vit
 const sceneSource=readFileSync(path.join(root,'src/scene.ts'),'utf8')
 const mainSource=readFileSync(path.join(root,'src/main.ts'),'utf8')
 const ast=(name,src)=>ts.createSourceFile(name,src,ts.ScriptTarget.Latest,true)
+const findNode=(root,predicate)=>{
+  if(predicate(root))return root
+  return ts.forEachChild(root,child=>findNode(child,predicate))
+}
 const fn=(tree,name)=>{
-  const n=tree.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name)
+  const n=findNode(tree,n=>ts.isFunctionDeclaration(n)&&n.name?.text===name)
   assert.ok(n,'missing actual host function '+name)
-  return n.getText(tree).replace(/^export\s+/,'')
+  return n.getText().replace(/^export\s+/,'')
 }
 const transpile=code=>ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText
 const parsed=ast('scene.ts',sceneSource)
@@ -160,13 +164,18 @@ test('actual scene host renders legacy artwork but no effect, across two faces, 
 
 test('actual face switch routes existing scenes; locale text update does not recreate scene or select effects',()=>{
   const tree=ast('main.ts',mainSource)
+  const route=tree.statements.find(n=>ts.isIfStatement(n)&&n.expression.getText(tree)==="query.get('view')==='download'")
+  assert.ok(route?.elseStatement,'download route must isolate live viewer lifecycle in its else branch')
+  assert.match(route.thenStatement.getText(tree),/mountDownload/)
+  assert.doesNotMatch(route.thenStatement.getText(tree),/boot3d|commitFace|installSettings/)
+  const viewer=route.elseStatement
   const elems=new Map(), elem=key=>{
     if(!elems.has(key))elems.set(key,{dataset:{},attrs:{},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v}})
     return elems.get(key)
   }
   const front=elem('front'),back=elem('back'),card=elem('card'),flags=[]
   const scenes=[0,1].map(i=>({setActive(v){flags[i]=v}}))
-  const commit=new Function('front','back','card','scenes','id',transpile('let face=0;\n'+fn(tree,'commitFace')+'\nreturn commitFace'))(front,back,card,scenes,elem)
+  const commit=new Function('front','back','card','scenes','id',transpile('let face=0;\n'+fn(viewer,'commitFace')+'\nreturn commitFace'))(front,back,card,scenes,elem)
   for(const which of [0,1,0,1]){
     commit(which)
     assert.equal(card.dataset.face,String(which))
@@ -178,12 +187,12 @@ test('actual face switch routes existing scenes; locale text update does not rec
     if(ts.isCallExpression(n)&&n.expression.getText(tree)==='b.addEventListener'&&n.arguments[0]?.getText(tree)==="'click'")localeCallbacks.push(n.arguments[1].getText(tree))
     ts.forEachChild(n,scan)
   }
-  scan(tree)
+  scan(viewer)
   assert.equal(localeCallbacks.length,1)
   assert.match(localeCallbacks[0],/syncText\(\)/)
   assert.doesNotMatch(localeCallbacks[0],/loadAssets|createPaperScene|scenes\.push/)
-  const sync=tree.statements.flatMap(n=>ts.isVariableStatement(n)?[...n.declarationList.declarations]:[]).find(n=>n.name.getText(tree)==='syncText')
+  const sync=findNode(viewer,n=>ts.isVariableDeclaration(n)&&n.name.getText(tree)==='syncText')
   assert.ok(sync?.initializer)
   assert.doesNotMatch(sync.initializer.getText(tree),/loadAssets|createPaperScene|scenes\.push/)
-  assert.match(fn(tree,'boot3d'),/assets\.effectId==='none'\?'':assets\.effectTitle/)
+  assert.match(fn(viewer,'boot3d'),/assets\.effectId==='none'\?'':assets\.effectTitle/)
 })
