@@ -8,7 +8,7 @@ const free=instance=>instance.group.traverse(o=>{if(o.geometry)o.geometry.dispos
 test('underwater bubbles budget, deterministic bounded simulation, motion, disposal',()=>{
  const a=make({}),b=make({}),d=make({mobile:false})
  try {
-  assert.equal(a.group.children.length,1);assert.equal(a.group.children[0].count,24);assert.equal(d.group.children[0].count,44)
+  assert.equal(a.group.children.length,1);assert.equal(a.group.children[0].count,40);assert.equal(d.group.children[0].count,70)
   const mesh=a.group.children[0],mat=new THREE.Matrix4(),position=new THREE.Vector3(),quat=new THREE.Quaternion(),scale=new THREE.Vector3()
   for(let t=-20;t<250;t+=.13){
    a.update({time:t,delta:.13,motion:true});b.update({time:t,delta:.13,motion:true})

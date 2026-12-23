@@ -20,7 +20,7 @@ test('pollen uses original ridged spherical grain shader, single instanced draw 
     assert.ok(m.material.transparent&&m.material.depthTest&&!m.material.depthWrite)
     assert.match(m.material.fragmentShader,/ridge/)
     assert.match(m.material.fragmentShader,/grooves/)
-    assert.match(m.material.fragmentShader,/0\.,\.57/)
+    assert.match(m.material.fragmentShader,/0\.,\.72/)
     for(const key of ['grainSeed','grainDepth','grainFade']){
       const attr=m.geometry.getAttribute(key)
       assert.equal(attr.count,count)

@@ -118,7 +118,7 @@ test('actual buildEffect creates no drawable effect nodes or additional resource
     const control=new THREE.Group(), rain=f.buildEffect(control,mode,'rain')
     try{
       rain.update(1,true)
-      assert.equal(drawObjects(control).length,mobile?40:68)
+      assert.equal(drawObjects(control).length,1)
       assert.ok(watch(control).size>0)
       rain.update(2,false)
       assert.equal(control.children[0].visible,false)

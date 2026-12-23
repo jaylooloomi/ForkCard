@@ -1,6 +1,10 @@
 import './showcase.css'
 import type { Locale } from './config'
-import handStudioUrl from './assets/showcase/hand-studio.webp'
+import floatingUrl from './assets/showcase/floating.webp'
+import stackedUrl from './assets/showcase/stacked.webp'
+import handheldUrl from './assets/showcase/handheld.webp'
+import marbleUrl from './assets/showcase/marble.webp'
+const photoUrl={floating:floatingUrl,stacked:stackedUrl,handheld:handheldUrl,marble:marbleUrl} as const
 import { showcaseCopy } from './showcase-copy'
 import { renderShowcase, showcasePresets, SHOWCASE_WIDTH, SHOWCASE_HEIGHT, type ShowcasePreset } from './showcase-render'
 export type ShowcaseFaces={front:HTMLCanvasElement;rear:HTMLCanvasElement;fallback:boolean}
@@ -33,10 +37,9 @@ export async function mountShowcase(mount:HTMLElement,locale:Locale,returnUrl:st
   await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
   if(token!==version)return
   try{
-   let handPhoto:HTMLImageElement|undefined
-   if(preset==='handheld'){handPhoto=new Image();handPhoto.src=handStudioUrl;await handPhoto.decode()}
+   const photo=new Image();photo.src=photoUrl[preset];await photo.decode()
    if(token!==version)return
-   const c=renderShowcase(faces.front,faces.rear,preset,undefined,handPhoto)
+   const c=renderShowcase(faces.front,faces.rear,preset,undefined,photo)
    const blob=await new Promise<Blob>((resolve,reject)=>c.toBlob(v=>v?resolve(v):reject(Error('PNG conversion failed')),'image/png'))
    if(token!==version)return
    const url=URL.createObjectURL(blob),old=blobUrl;blobUrl=url

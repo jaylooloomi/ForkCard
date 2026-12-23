@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as THREE from 'three'
 import { readdirSync } from 'node:fs'
+import { catalog } from '../src/assets/catalog.ts'
 import { createArt, artworkBounds, effectBounds, disposeArt, maskEffectArt } from '../src/assets/runtime.ts'
 const base=new URL('../src/assets/effects/',import.meta.url)
 const names=readdirSync(base,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name)
@@ -26,8 +27,9 @@ function coverage(root,extent){
  })
  return {draws,faces}
 }
-test('45 selectable native effects expand beyond the legacy gutter with bounded real geometry and composition masks',async()=>{
- assert.equal(names.length,45)
+test('all native effects expand beyond the legacy gutter with bounded real geometry and composition masks',async()=>{
+ const expected=catalog.effects.filter(e=>e.id!=='none'&&e.id!=='rain').map(e=>e.id).sort()
+ assert.deepEqual([...names].sort(),expected)
  for(const id of names){
   const mod=(await import(new URL(id+'/index.ts',base))).default
   for(const mode of ['front','back'])for(const mobile of [false,true]){
@@ -43,7 +45,10 @@ test('45 selectable native effects expand beyond the legacy gutter with bounded 
     const broad=artworkBounds(mode,'effect',mobile),actual=effectBounds(mode,id,mobile)
     const size=extent.getSize(new THREE.Vector3())
     assert.ok(extent.min.x>=broad.minX-.002&&extent.max.x<=broad.maxX+.002&&extent.min.y>=broad.minY-.002&&extent.max.y<=broad.maxY+.002,id+' overflow '+JSON.stringify(extent))
-    const localized=id==='flame'||id==='volcanic-eruption'
+    const localized=false
+    assert.deepEqual(actual,broad)
+    if(id==='flame')assert.ok(size.x>=9&&size.y>=5.5)
+    if(id==='tiny-snow-crystals')assert.ok(size.x>=8,id+' must distribute all six mobile flakes across the card: '+size.x)
     const result={id,mode,mobile,w:+size.x.toFixed(3),h:+size.y.toFixed(3),draws:budget.draws,faces:Math.round(budget.faces)}
     results.push(result)
     assert.ok(size.x>=(localized?1.05:2.9)&&size.y>=(localized?.8:1.7),id+' narrow coverage '+JSON.stringify(result))
@@ -51,7 +56,7 @@ test('45 selectable native effects expand beyond the legacy gutter with bounded 
     const mats=new Set()
     a.group.traverse(obj=>{if(obj.material)for(const material of Array.isArray(obj.material)?obj.material:[obj.material])mats.add(material)})
     for(const m of mats){
-      assert.equal(m.transparent,true);assert.equal(m.depthWrite,false)
+      assert.equal(m.transparent,true);assert.equal(m.depthWrite,false);assert.equal(m.depthTest,false)
       if(m instanceof THREE.ShaderMaterial){
        assert.match(m.vertexShader,/vForkEffectNdc=gl_Position\.xy/)
        assert.match(m.fragmentShader,/gl_FragColor\.a\*=forkEffectMask/)
@@ -68,8 +73,8 @@ test('45 selectable native effects expand beyond the legacy gutter with bounded 
    }finally{a.dispose?.();disposeArt(a.group)}
   }
  }
- const min=results.reduce((agg,r)=>{if(r.id!=='flame'&&r.id!=='volcanic-eruption'){agg.w=Math.min(agg.w,r.w);agg.h=Math.min(agg.h,r.h)}return agg},{w:Infinity,h:Infinity})
- console.log('Full 45-module composition results:',JSON.stringify(results))
+ const min=results.reduce((agg,r)=>{{agg.w=Math.min(agg.w,r.w);agg.h=Math.min(agg.h,r.h)}return agg},{w:Infinity,h:Infinity})
+ console.log('Full '+names.length+'-module composition results:',JSON.stringify(results))
  console.log('Non-localized union minimum:',min)
 })
 test('soft opacity mask preserves typography and QR and independent face-specific program keys',()=>{
@@ -83,6 +88,6 @@ test('soft opacity mask preserves typography and QR and independent face-specifi
  assert.notEqual(a.customProgramCacheKey(),b.customProgramCacheKey())
  assert.match(x.fragmentShader,/float qrMask=0\.0/)
  assert.match(y.fragmentShader,/float qrMask=smoothstep\(.68,.76,p.x\)\*smoothstep\(.48,.60,p.y\)/)
- assert.match(y.fragmentShader,/\(\.96-\.76\*copyMask\)\*\(1\.0-\.95\*qrMask\)/)
+ assert.match(y.fragmentShader,/\(\.96-\.51\*copyMask\)\*\(1\.0-\.98\*qrMask\)/)
  disposeArt(one);b.dispose()
 })

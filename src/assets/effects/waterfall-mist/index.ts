@@ -42,7 +42,7 @@ float spray(vec2 p,float phase,float seed){
     float f=float(i);
     float life=fract(phase/6.2831853*2.0+f*.6180339+seed*.17);
     float dir=sin(f*11.4+seed);
-    vec2 c=vec2(.5+dir*life*.37,.125+.24*life*(1.0-life*.42));
+    vec2 c=vec2(.51+dir*life*.43,.125+.24*life*(1.0-life*.42));
     vec2 d=(p-c)*vec2(1.0,1.35);
     float r=mix(.008,.018,fract(f*.4142+seed));
     float envelope=smoothstep(0.0,.12,life)*(1.0-smoothstep(.62,1.0,life));
@@ -55,8 +55,8 @@ void main(){
   float y=uv.y;
   float x=uv.x;
   float sway=.023*sin(y*7.0+uPhase+uSeed);
-  float center=.5+sway;
-  float curtain=sheet(x,y,center,uPhase,uSeed);
+  float center=.42+sway;
+  float curtain=max(sheet(x,y,center,uPhase,uSeed),.65*sheet(x,y,.73-sway*.7,uPhase*1.0,uSeed+4.1));
   float vertical=smoothstep(.085,.19,y)*(1.0-smoothstep(.865,.985,y));
   float flash=.5+.5*sin(y*38.0+uPhase*5.0+sin((x-center)*48.0+uSeed));
   float edge=smoothstep(.025,.11,x)*(1.0-smoothstep(.89,.975,x))
@@ -74,7 +74,7 @@ void main(){
   float vapor=clamp(splash*(.66+fanning),0.0,1.0)*(1.0-smoothstep(.25,.43,y));
   float glints=spray(uv,uPhase,uSeed)*(1.0-smoothstep(.32,.46,y));
   vec3 color=mix(water,uFoam,clamp(vapor*.88+glints*.95,0.0,1.0));
-  float alpha=edge*clamp(current*(.18+.25*flash)+vapor*.19+glints*.24,0.0,.48);
+  float alpha=edge*clamp(current*(.24+.35*flash)+vapor*.26+glints*.32,0.0,.64);
   if(alpha<.003) discard;
   gl_FragColor=vec4(color,alpha);
   #include <tonemapping_fragment>

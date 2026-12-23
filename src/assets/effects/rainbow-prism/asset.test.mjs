@@ -23,8 +23,8 @@ test('actual Three.js single draw, ordered spectral split, lower mobile ray coun
       assert.equal(m.material.depthWrite,false)
       assert.equal(m.material.depthTest,true)
       assert.equal(m.material.blending,THREE.NormalBlending)
-      assert.match(m.material.fragmentShader,/float fan=\(s-\.5\)\*\.67/)
-      assert.match(m.material.fragmentShader,/min\(\.46,total\*edge\)/)
+      assert.match(m.material.fragmentShader,/float fan=\(s-\.5\)\*\.84/)
+      assert.match(m.material.fragmentShader,/min\(\.60,total\*edge\)/)
     }
     assert.equal(a.group.children[0].material.defines.MOBILE_PRISM,1)
     assert.equal(b.group.children[0].material.defines.MOBILE_PRISM,undefined)

@@ -12,7 +12,8 @@ export function artworkBounds(mode:AssetContext['mode'],axis:'theme'|'effect',mo
 /** Effects with a source/plume must keep an art-directed emission area, rather than
  * generating a huge central fire. All other effects use the broad safe envelope. */
 export function effectBounds(mode:AssetContext['mode'],id:string,mobile:boolean):Bounds{
- if(id==='flame'||id==='volcanic-eruption')return {minX:mode==='front'?1.1:.65,maxX:4.68,minY:-2.84,maxY:mode==='front'?1.35:.05}
+ // All decorative effects share the full print surface, including flames.
+ void id
  return artworkBounds(mode,'effect',mobile)
 }
 const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
@@ -24,7 +25,7 @@ const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
    // The corner/edge fade hides any cutout near the paper edge; typography
    // stays readable without making the entire left half completely invisible.
    float margin=smoothstep(.0,.045,min(p.x,1.0-p.x))*smoothstep(.0,.045,min(p.y,1.0-p.y));
-   return (.96-.76*copyMask)*(1.0-.95*qrMask)*margin;
+   return (.96-.51*copyMask)*(1.0-.98*qrMask)*margin;
  }
 `
 const maskDeclaration='varying vec2 vForkEffectNdc;'
@@ -40,9 +41,10 @@ export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode']){
  const seen=new Set<THREE.Material>()
  group.traverse(obj=>{
    if(!(obj instanceof THREE.Mesh||obj instanceof THREE.Line||obj instanceof THREE.Points))return
+   obj.renderOrder+=100
    for(const material of Array.isArray(obj.material)?obj.material:[obj.material]){
      if(seen.has(material))continue;seen.add(material)
-     material.transparent=true;material.depthWrite=false
+     material.transparent=true;material.depthWrite=false;material.depthTest=false
      if(material instanceof THREE.ShaderMaterial){
        // All current native shaders have gl_Position and gl_FragColor main outputs.
        material.vertexShader=maskDeclaration+'\n'+endMain(material.vertexShader,maskVertex)

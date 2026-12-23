@@ -53,7 +53,7 @@ void main(){
   // Translucent limb and varied focus, never additive or time-pulsed.
   float translucence=smoothstep(.43,.74,r);
   body=mix(body,pigment,.18*translucence);
-  float alpha=clamp(silhouette*vFade*mix(.33,.60,vDepth)*mix(.91,.71,translucence),0.,.57);
+  float alpha=clamp(silhouette*vFade*mix(.45,.76,vDepth)*mix(.91,.71,translucence),0.,.72);
   gl_FragColor=vec4(body,alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -90,12 +90,13 @@ export default {
     const mesh=new THREE.InstancedMesh(geometry,material,count)
     mesh.name='pollen-grains';mesh.frustumCulled=false;mesh.renderOrder=7
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    const maxSize=Math.min(w*.065,h*.035,ctx.width*.0095)
+    const broad=w>6,maxSize=Math.min(w*.065,h*.035,ctx.width*(broad?.0145:.0095))
     const grains:Grain[]=[]
     for(let i=0;i<count;i++){
       const depth=rnd(), wx=.08+.06*rnd(),hy=.10+.13*rnd()
-      grains.push({x:wx+(1-2*wx)*rnd(),y:hy+(1-2*hy)*rnd(),w:wx,h:hy,
-        speed:.045+.055*depth,lag:TAU*rnd(),spin:(rnd()-.5)*.11,size:maxSize*(.49+.51*depth),depth})
+      const cols=6,rows=Math.ceil(count/cols),cx=(i%cols+.1+.8*rnd())/cols,cy=(Math.floor(i/cols)+.1+.8*rnd())/rows
+      grains.push({x:wx+(1-2*wx)*(broad?cx:rnd()),y:hy+(1-2*hy)*(broad?cy:rnd()),w:wx,h:hy,
+        speed:(.045+.055*depth)*(broad?1.5:1),lag:TAU*rnd(),spin:(rnd()-.5)*.11,size:maxSize*(.49+.51*depth),depth})
       grainSeed.setX(i,rnd());grainDepth.setX(i,depth)
     }
     const dummy=new THREE.Object3D()

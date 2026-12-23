@@ -93,7 +93,7 @@ test('canonical golden dust and old particles alias select one legacy option; ne
   assert.equal(choices.some(c=>c.id==='particles'),false)
   for(const effect of ['golden-dust','particles']){
    const a=await loadAssets({effect})
-   assert.equal(a.effectId,'golden-dust');assert.equal(a.legacyEffect,'particles');assert.equal(a.effect,undefined)
+   assert.equal(a.effectId,'golden-dust');assert.equal(a.legacyEffect,'particles');assert.equal(a.effect?.id,'golden-dust')
   }
   for(const effect of ['floating-particles','silver-shimmer','glitter']){
    assert.ok(choices.find(c=>c.id===effect)?.available, effect+' must be available')

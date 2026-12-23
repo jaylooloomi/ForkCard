@@ -40,7 +40,7 @@ void main(){
   // Ellipse only in the reserved safe rectangle. Principal axis precesses
   // gently in its own coordinates; no camera-facing quad rotation required.
   vec2 q=(vUv-.5)*2.;
-  float edge=(1.-smoothstep(.76,1.,length(q)));
+  float edge=(1.-smoothstep(.83,1.06,length(q)));
   float angle=.33+.18*sin(uPhase);
   mat2 view=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
   vec2 p=view*q; p.y*=1.23;
@@ -52,10 +52,10 @@ void main(){
   float ridge=pow(.5+.5*cos(2.*a),4.5);
   float outskirts=pow(.5+.5*cos(2.*a),1.7);
   float field=(1.-smoothstep(.72,1.,r));
-  float radial=exp(-r*1.9)*field;
+  float radial=exp(-r*1.30)*field;
   float n=densityNoise(p*9.7+vec2(11.3,18.6));
   float dust=radial*(.07+.64*ridge+.29*outskirts)*smoothstep(.12,.87,n);
-  float nucleus=exp(-r*r*38.)*.29;
+  float nucleus=exp(-r*r*26.)*.43;
   // Sparse stellar pinpoints, advected with the arms rather than flickering.
   // The two-arm bias and radial envelope prevent the appearance of generic
   // randomly floating particles. Hash jitter places one sub-grid star per cell.
@@ -71,9 +71,9 @@ void main(){
   float d=length(uv-offset);
   float core=exp(-d*d*160.);
   float halo=exp(-d*d*22.)*.13;
-  float starMask=step(.89,code)*(.19+.81*ridge)*radial;
+  float starMask=step(.82,code)*(.19+.81*ridge)*radial;
   float stars=(core+halo)*starMask*.43;
-  float alpha=min(edge*(dust*.43+nucleus+stars),.43);
+  float alpha=min(edge*(dust*.65+nucleus+stars),.59);
   if(alpha<.003)discard;
   vec3 tint=mix(uTeal,uViolet,smoothstep(.25,.74,n));
   tint=mix(tint,uIvory,clamp(nucleus*1.9+stars*1.2,0.,.78));

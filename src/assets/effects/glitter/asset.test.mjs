@@ -17,7 +17,7 @@ test('bounded two-triangle microfacets are one normal-blended procedural draw',(
       assert.equal(m.material.depthWrite,false);assert.equal(m.material.depthTest,true)
       assert.equal(m.count,mobile?36:58);assert.equal(m.geometry.index.count,6)
       assert.equal(m.geometry.getAttribute('position').count,4)
-      assert.match(m.material.fragmentShader,/clamp\(body\+diffraction\+glow\+edge\*\.05\*reflectance,0\.0,\.46\)/)
+      assert.match(m.material.fragmentShader,/clamp\(body\+diffraction\+glow\+edge\*\.05\*reflectance,0\.0,\.67\)/)
       assert.ok(m.geometry.getAttribute('aTint').array.every(v=>v>=0&&v<=1))
     }finally{release(a)}
   }

@@ -91,7 +91,7 @@ test('sakura is a single catalogued legacy route; lotus and rose retain independ
   const sakura=choices.filter(c=>c.id==='sakura')
   assert.equal(sakura.length,1);assert.equal(sakura[0].number,6);assert.equal(sakura[0].legacy,'sakura');assert.equal(sakura[0].available,true)
   const a=await loadAssets({effect:'sakura'})
-  assert.equal(a.effectId,'sakura');assert.equal(a.legacyEffect,'sakura');assert.equal(a.effect,undefined)
+  assert.equal(a.effectId,'sakura');assert.equal(a.legacyEffect,'sakura');assert.equal(a.effect?.id,'sakura')
   for(const effect of ['lotus-petals','rose-petals']){
    assert.ok(choices.find(c=>c.id===effect)?.available,effect+' is unavailable')
    const a=await loadAssets({effect});assert.equal(a.effectId,effect);assert.equal(a.effect?.id,effect);assert.equal(a.legacyEffect,'none')

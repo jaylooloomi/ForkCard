@@ -66,8 +66,8 @@ export default {
     if(![minX,maxX,minY,maxY,w,h,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
       return {group,update(){}}
     const random=seeded(ctx.seed^(ctx.mode==='back'?0xd72a481c:0))
-    const count=ctx.mobile?1:2,steps=ctx.mobile?48:64,stride=(steps+1)*2
-    const size=Math.min(w,h,ctx.width*.26),cx=(minX+maxX)*.5,cy=(minY+maxY)*.5
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?2:3):(ctx.mobile?1:2),steps=ctx.mobile?48:64,stride=(steps+1)*2
+    const size=Math.min(w,h,ctx.width*(wide?.33:.26)),cx=(minX+maxX)*.5,cy=(minY+maxY)*.5
     const positions=new Float32Array(count*stride*3),ages=new Float32Array(count*stride),
       across=new Float32Array(count*stride),tints=new Float32Array(count*stride),indices=new Uint16Array(count*steps*6)
     const geometry=new THREE.BufferGeometry()
@@ -82,9 +82,9 @@ export default {
     let ix=0
     for(let k=0;k<count;k++){
       const t=k===0?.17+.18*random():.65+.19*random()
-      comets.push({phase:TAU*(k*.46+.16*random()),period:34+10*random()+k*4,
-        span:1.65+.48*random(),rx:w*(.355-.055*k),ry:h*(.386-.05*k),
-        drift:.035+.021*random(),depth:.80+k*.027,tint:t,width:size*(.054-.006*k),
+      comets.push({phase:TAU*(k*.46+.16*random()),period:(wide?17:34)+(wide?7:10)*random()+k*4,
+        span:(wide?2.05:1.65)+.48*random(),rx:w*((wide?.39:.355)-.055*k),ry:h*((wide?.40:.386)-.05*k),
+        drift:.035+.021*random(),depth:.80+k*.027,tint:t,width:size*((wide?.064:.054)-.006*k),
         headSize:size*(.069-.009*k)})
       headTint.setX(k,t)
       for(let j=0;j<=steps;j++){

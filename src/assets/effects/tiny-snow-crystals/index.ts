@@ -69,18 +69,26 @@ export default {
     const count=ctx.mobile?6:10
     const geometry=crystalGeometry(ctx.mobile)
     const material=new THREE.MeshPhysicalMaterial({color:'#e4f7ff',vertexColors:true,metalness:.08,roughness:.25,
-      ior:1.31,clearcoat:.58,clearcoatRoughness:.19,transparent:true,opacity:.79,side:THREE.DoubleSide,
+      ior:1.31,clearcoat:.58,clearcoatRoughness:.19,transparent:true,opacity:.86,side:THREE.DoubleSide,
       depthWrite:false})
     const mesh=new THREE.InstancedMesh(geometry,material,count)
     mesh.name='hexagonal-ice-crystal-instances';mesh.frustumCulled=false
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    const envelope=(geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length())*1.035
-    const baseSize=Math.min(w*.15,h*.09,ctx.width*.025)
+    geometry.computeBoundingBox()
+    const box=geometry.boundingBox!
+    // Full conservative transformed instance box, not only actual vertices:
+    // every projected AABB corner remains in the card even during rotation.
+    const cornerRadius=Math.hypot(Math.max(Math.abs(box.min.x),Math.abs(box.max.x)),Math.max(Math.abs(box.min.y),Math.abs(box.max.y)),Math.max(Math.abs(box.min.z),Math.abs(box.max.z)))
+    const envelope=Math.max(geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length(),cornerRadius)*1.035
+    const baseSize=Math.min(w*.15,h*.09,ctx.width*.034)
     const flakes:Crystal[]=[]
     for(let i=0;i<count;i++) {
-      const depth=random()
-      flakes.push({phase:fract((i+.45*random())/count),lane:random(),speed:.012+.011*depth,
-        size:baseSize*(.61+.39*depth),phaseAngle:random()*TAU,turn:(random()>.5?1:-1)*(.10+.10*random()),
+      const depth=random(),phase=fract((i+.45*random())/count),jitter=random()
+      // Stratify the six mobile flakes across the full width; random lanes can
+      // cluster on one half of the card. Keep the same particle/triangle budget.
+      const lane=i===0?.025+.035*jitter:i===count-1?.94+.035*jitter:(i+(.5-jitter)*.4)/(count-1)
+      flakes.push({phase,lane,speed:.012+.011*depth,
+        size:baseSize*(.67+.33*depth),phaseAngle:random()*TAU,turn:(random()>.5?1:-1)*(.10+.10*random()),
         drift:Math.min(w*.13,baseSize*1.6)*(.56+.44*random())})
       mesh.setColorAt(i,new THREE.Color(['#d8f2ff','#f1fdff','#b1d7f0','#cfe4f0'][i%4]))
     }

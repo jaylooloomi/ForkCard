@@ -115,11 +115,12 @@ export default {
     wings.name='paired-butterfly-wings';bodies.name='segmented-butterfly-bodies'
     for(const m of [wings,bodies]){m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(m)}
     const butterflies:Butterfly[]=[]
-    const maxSize=Math.min(w*.17,h*.13,ctx.width*.021)
+    const broad=w>6,maxSize=Math.min(w*.17,h*.13,ctx.width*(broad?.035:.021))
     for(let i=0;i<count;i++){
-      const ax=.11+.10*random(),ay=.14+.11*random(),depth=random()
-      butterflies.push({size:maxSize*(.64+.36*depth),phase:tau*random(),cx:ax+(1-2*ax)*random(),cy:ay+(1-2*ay)*random(),ax,ay,
-        wx:.24+.19*random(),wy:.19+.17*random(),depth,fx:tau*random(),fy:tau*random()})
+      const ax=(broad?.14:.11)+.10*random(),ay=(broad?.18:.14)+.11*random(),depth=random()
+      const col=(i+.25+.5*random())/count,row=((i*7)%count+.3+.4*random())/count
+      butterflies.push({size:maxSize*(.64+.36*depth),phase:tau*random(),cx:broad?col:ax+(1-2*ax)*random(),cy:broad?row:ay+(1-2*ay)*random(),ax,ay,
+        wx:(.24+.19*random())*(broad?1.45:1),wy:(.19+.17*random())*(broad?1.4:1),depth,fx:tau*random(),fy:tau*random()})
       const color=new THREE.Color(palette[(i+Math.floor(random()*palette.length))%palette.length])
       wings.setColorAt(2*i,color);wings.setColorAt(2*i+1,color)
     }

@@ -25,18 +25,19 @@ function assertSafe(instance,b) {
   }
 }
 
-test('flame always fits safe front and back decorative bounds, with 1 or 2 draws', () => {
+test('flame always fits safe front and back decorative bounds, with one full-field draw', () => {
   const back={minX:3.45,maxX:4.72,minY:-2.75,maxY:-0.75}
   for (const mode of ['front','back']) for (const mobile of [true,false]) {
     const bounds=mode==='back'?back:ctx.bounds
     const a=make({mode,mobile,bounds})
     try {
-      assert.equal(a.group.children.length,mobile?1:2)
+      assert.equal(a.group.children.length,1)
       for (const mesh of a.group.children) {
         assert.equal(mesh.geometry.index.count,6)
+        assert.match(mesh.material.fragmentShader,/float fbm\(/);assert.match(mesh.material.fragmentShader,/float filament=/);assert.match(mesh.material.fragmentShader,/float smoke=/);assert.match(mesh.material.fragmentShader,/float skirt=/);assert.match(mesh.material.fragmentShader,/float haze=/);assert.match(mesh.material.fragmentShader,/float spark=/)
         assert.equal(mesh.material.transparent,true)
         assert.equal(mesh.material.depthWrite,false)
-        assert.equal(mesh.material.depthTest,true)
+        assert.equal(mesh.material.depthTest,false)
       }
       for(let t=-3;t<180;t+=.17) {
         a.update({time:t,delta:.17,motion:true})
@@ -74,7 +75,7 @@ test('malformed and tiny zones never draw; actual geometry/material cleanup belo
   for(const mesh of a.group.children) for(const obj of [mesh.material,mesh.geometry]){
     if(!seen.has(obj)){seen.add(obj);obj.addEventListener('dispose',()=>disposed.add(obj))}
   }
-  assert.equal(seen.size,3)
+  assert.equal(seen.size,2)
   free(a)
   assert.deepEqual(disposed,seen)
 })

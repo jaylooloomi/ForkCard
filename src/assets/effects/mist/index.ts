@@ -54,12 +54,12 @@ float wisp(vec2 uv,float height,float spread,float offset,float speed,float phas
 void main(){
   vec2 uv=vUv;
   float edge=smoothstep(.035,.17,uv.x)*(1.0-smoothstep(.83,.965,uv.x))
-            *smoothstep(.025,.12,uv.y)*(1.0-smoothstep(.58,.82,uv.y));
-  float low=wisp(uv,.145,.105,2.7,1.0,.7);
-  float mid=wisp(uv,.285,.095,18.4,2.0,2.3);
-  float far=wisp(uv,.445,.075,38.1,1.0,4.9);
-  float alpha=edge*(1.0-(1.0-.36*low)*(1.0-.22*mid)*(1.0-.14*far));
-  alpha=min(alpha,.40);
+            *smoothstep(.025,.12,uv.y)*(1.0-smoothstep(.80,.97,uv.y));
+  float low=wisp(uv,.17,.16,2.7,1.0,.7);
+  float mid=wisp(uv,.39,.13,18.4,2.0,2.3);
+  float far=wisp(uv,.66,.10,38.1,1.0,4.9);
+  float alpha=edge*(1.0-(1.0-.47*low)*(1.0-.33*mid)*(1.0-.22*far));
+  alpha=min(alpha,.49);
   if(alpha<.003) discard;
   // Desaturated blue-gray density, soft silver-lit edges. Normal alpha
   // blending reads as pale atmosphere instead of a glowing additive effect.

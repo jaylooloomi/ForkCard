@@ -89,7 +89,7 @@ export default {
     const meteors:Meteor[]=[]
     // Cap the entire streak relative to its safe strip, not just card size.
     // A mixture of short background glints and nearby, longer streaks.
-    const size=Math.min(width*.21,height*.16,ctx.width*.045)
+    const broad=width>6,size=Math.min(width*.21,height*.16,ctx.width*(broad?.067:.045))
     for(let i=0;i<count;i++){
       const depth=rng()
       const rotation=-Math.PI*.75+(rng()-.5)*.25
@@ -98,12 +98,12 @@ export default {
       const extentX=Math.abs(Math.cos(rotation))*length+Math.abs(Math.sin(rotation))*thickness
       const extentY=Math.abs(Math.sin(rotation))*length+Math.abs(Math.cos(rotation))*thickness
       const left=minX+extentX,right=maxX-extentX,bottom=minY+extentY,top=maxY-extentY
-      const travelX=(right-left)*(.38+.45*rng())*(.64+.36*depth)
-      const travelY=(top-bottom)*(.30+.46*rng())*(.67+.33*depth)
-      const startX=left+travelX+rng()*(right-left-travelX)
-      const startY=bottom+travelY+rng()*(top-bottom-travelY)
-      const cycle=4.6+6.0*rng()
-      const flight=(1.9-.7*depth)*(.86+.26*rng())
+      const travelX=(right-left)*(broad?.23+.46*rng():.38+.45*rng())*(.64+.36*depth)
+      const travelY=(top-bottom)*(broad?.24+.48*rng():.30+.46*rng())*(.67+.33*depth)
+      const startX=left+travelX+(broad?(i+.3+.4*rng())/count:rng())*(right-left-travelX)
+      const startY=bottom+travelY+(broad?((i*3)%count+.25+.5*rng())/count:rng())*(top-bottom-travelY)
+      const cycle=broad?3.8+4.8*rng():4.6+6.0*rng()
+      const flight=(1.9-.7*depth)*(.86+.26*rng())*(broad?1.62:1)
       meteors.push({cycle,flight,offset:(i/count+rng()*.09)%1,depth,rotation,length,thickness,left,right,bottom,top,
         startX,startY,endX:startX-travelX,endY:startY-travelY,brightness:.56+.38*rng()})
       tint.setX(i,rng()*.7)

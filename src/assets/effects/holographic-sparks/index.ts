@@ -85,7 +85,7 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
       return {group,update(){}}
     const rand=rng(ctx.seed^(ctx.mode==='back'?0x1be7ab43:0))
-    const count=ctx.mobile?12:20
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?20:32):(ctx.mobile?12:20)
     const geom=shardGeometry()
     const phases=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
     const tints=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
@@ -99,17 +99,17 @@ export default {
     mat.forceSinglePass=true
     mesh.name='translucent-holographic-shards';mesh.renderOrder=7;mesh.frustumCulled=false
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    const sizeCap=Math.min(w*.10,h*.08,ctx.width*.015)
+    const sizeCap=Math.min(w*.10,h*.08,ctx.width*(wide?.023:.015))
     const shards:Shard[]=[]
     for(let i=0;i<count;i++) {
       const driftX=.05+.075*rand(),driftY=.035+.055*rand()
-      const col=i%2, row=Math.floor(i/2), rows=Math.ceil(count/2)
+      const cols=wide?4:2,col=i%cols,row=Math.floor(i/cols),rows=Math.ceil(count/cols)
       const depth=rand()
       shards.push({
-        x:driftX+(1-2*driftX)*(col+.15+.70*rand())/2,
+        x:driftX+(1-2*driftX)*(col+.15+.70*rand())/cols,
         y:driftY+(1-2*driftY)*(row+.18+.64*rand())/rows,
         driftX,driftY,depth,size:sizeCap*(.52+.48*rand()),
-        phase:rand()*tau,phaseX:rand()*tau,phaseY:rand()*tau,period:10+8*rand(),rz:rand()*tau
+        phase:rand()*tau,phaseX:rand()*tau,phaseY:rand()*tau,period:(wide?7:10)+8*rand(),rz:rand()*tau
       })
       tints.setX(i,rand())
     }

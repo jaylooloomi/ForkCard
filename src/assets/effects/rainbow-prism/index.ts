@@ -35,7 +35,7 @@ void main(){
   vec2 p=vUv;
   float wobble=sin(uPhase+uSeed)*.034;
   float wobble2=cos(uPhase+uSeed*.6)*.022;
-  vec2 entry=vec2(.40+wobble,.32);
+  vec2 entry=vec2(.32+wobble,.25);
   vec2 apex=entry+vec2(.12,.16);
   vec2 exitP=entry+vec2(.23,-.027);
 
@@ -62,14 +62,14 @@ void main(){
 #endif
   for(int i=0;i<N;i++){
     float s=float(i)/float(N-1);
-    float fan=(s-.5)*.67;
+    float fan=(s-.5)*.84;
     float center=exitP.x+(-.10+fan+wobble2)*k+
        .043*sin(k*3.14159265)*sin(uPhase+uSeed+s*.4);
-    float sigma=.020+.012*(1.0-k);
+    float sigma=.023+.016*(1.0-k);
     float dx=p.x-center;
     float ray=exp(-pow(dx/sigma,2.0));
     float halo=exp(-pow(dx/(sigma*2.2),2.0));
-    float weight=(ray*.17+halo*.033)*fade;
+    float weight=(ray*.29+halo*.05)*fade;
     // White near entry, a gentle visible color spread by the upper end.
     vec3 color=mix(vec3(.94,.90,.83),spectrum(s),smoothstep(.05,.58,k));
     weighted+=weight*color;
@@ -77,7 +77,7 @@ void main(){
   }
   float edge=smoothstep(.012,.09,p.x)*(1.0-smoothstep(.91,.988,p.x))*
     smoothstep(.012,.08,p.y)*(1.0-smoothstep(.92,.988,p.y));
-  float alpha=min(.46,total*edge);
+  float alpha=min(.60,total*edge);
   if(alpha<.0025)discard;
   gl_FragColor=vec4(weighted/max(total,.001),alpha);
   #include <tonemapping_fragment>

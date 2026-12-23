@@ -10,6 +10,7 @@ void main(){
 const fragmentShader=/* glsl */`
 varying vec2 vUv;
 uniform float uLines;
+uniform float uGain;
 uniform float uSweep;
 uniform float uOffset;
 uniform float uColorPhase;
@@ -32,7 +33,7 @@ void main(){
   float opacity=clamp(across*ends*(filament*(.047+.065*band)+.018*band),0.,.14);
   vec3 tint=mix(uCool,uWarm,.33+.20*sin(uColorPhase+vUv.y*.9));
   tint=mix(tint,vec3(.71,.84,.87),band*.14);
-  gl_FragColor=vec4(tint,opacity);
+  gl_FragColor=vec4(tint,min(.26,opacity*uGain));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -51,14 +52,14 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
        w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
     const rng=seeded(ctx.seed^(ctx.mode==='back'?0x31a87b4e:0))
-    const period=26+8*rng(),colorPeriod=43+10*rng()
+    const wide=w>5&&h>3,period=(wide?14:26)+8*rng(),colorPeriod=43+10*rng()
     const phase=tau*rng(),colorPhase=tau*rng()
     const lines=Math.round(THREE.MathUtils.clamp(h*.94*(ctx.mobile?8.0:12.5),4,ctx.mobile?32:56))
     const geometry=new THREE.PlaneGeometry(w*.94,h*.94)
     const material=new THREE.ShaderMaterial({
       vertexShader,fragmentShader,
       uniforms:{
-        uLines:{value:lines},uSweep:{value:.5},uOffset:{value:rng()},
+        uGain:{value:wide?1.8:1},uLines:{value:lines},uSweep:{value:.5},uOffset:{value:rng()},
         uColorPhase:{value:colorPhase},uCool:{value:new THREE.Color('#3D939F')},
         uWarm:{value:new THREE.Color('#9BA5BE')}
       },

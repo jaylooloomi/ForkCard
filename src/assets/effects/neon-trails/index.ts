@@ -51,7 +51,7 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
       return {group,update(){}}
     const random=seeded(ctx.seed^(ctx.mode==='back'?0x1bc8e59f:0))
-    const count=ctx.mobile?2:3,steps=ctx.mobile?48:64
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?3:4):(ctx.mobile?2:3),steps=ctx.mobile?48:64
     const stride=(steps+1)*2,vertices=count*stride
     const positions=new Float32Array(vertices*3),across=new Float32Array(vertices)
     const trail=new Float32Array(vertices),hue=new Float32Array(vertices),indices=new Uint16Array(count*steps*6)
@@ -66,11 +66,11 @@ export default {
     const half=Math.min(w,h,ctx.width*.3)
     for(let r=0;r<count;r++){
       ribbons.push({
-        phase:tau*(r/count+.10*random()),period:23+random()*8,
-        span:1.60+.38*random(),rx:w*(.39-.065*r),ry:h*(.41-.068*r),
+        phase:tau*(r/count+.10*random()),period:(wide?15:23)+random()*8,
+        span:(wide?2.10:1.60)+.38*random(),rx:w*((wide?.41:.39)-.055*r),ry:h*((wide?.425:.41)-.056*r),
         tilt:.055*(random()-.5),drift:.025+random()*.018,
         hue:(.14+r*.35+.07*random())%1,depth:.75+.025*r,
-        halfWidth:half*(.025+.007*random())
+        halfWidth:half*((wide?.036:.025)+.007*random())
       })
       for(let i=0;i<=steps;i++){
         const v=r*stride+i*2

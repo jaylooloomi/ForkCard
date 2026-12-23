@@ -89,7 +89,7 @@ const underwaterBubbles = {
     }
 
     const rand = random(ctx.seed ^ (ctx.mode === 'back' ? 0x862bb091 : 0))
-    const count = ctx.mobile ? 24 : 44
+    const count = ctx.mobile ? 40 : 70
     const geometry = new THREE.PlaneGeometry(2, 2)
     const visibility = new THREE.InstancedBufferAttribute(new Float32Array(count), 1)
     visibility.setUsage(THREE.DynamicDrawUsage)
@@ -122,18 +122,18 @@ const underwaterBubbles = {
     mesh.renderOrder = 8
     group.add(mesh)
 
-    const maxRadius = Math.min(spanX * 0.16, spanY * 0.075, ctx.width * 0.018)
+    const maxRadius = Math.min(spanX * 0.16, spanY * 0.075, ctx.width * 0.025)
     const travelScale = Math.max(0.45, Math.min(1.4, spanY / 2.8))
     for (let i=0; i<count; i++) {
       const depth = rand()
       // A handful of larger foreground bubbles; many unobtrusive fine bubbles.
-      const radius = maxRadius * (0.23 + 0.77 * Math.pow(rand(), 1.8)) * (0.74 + 0.26 * depth)
+      const radius = maxRadius * (0.30 + 0.70 * Math.pow(rand(), 1.4)) * (0.74 + 0.26 * depth)
       bubbles.push({
         lane: rand(),
         phase: (i/count + rand()*0.17) % 1,
         speed: (0.095 + 0.095 * rand()) / travelScale,
         radius,
-        sway: (0.35 + rand() * 0.7) * Math.min(spanX*0.13, radius*2.8),
+        sway: (0.35 + rand() * 0.7) * Math.min(spanX*0.13, radius*3.2),
         wobble: rand()*Math.PI*2,
         depth
       })

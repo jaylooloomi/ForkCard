@@ -25,7 +25,7 @@ test('genuine bounded single-draw shader uses original geometric glyphs, sparse 
       assert.match(m.material.fragmentShader,/arcMark/)
       assert.match(m.material.fragmentShader,/dotMark/)
       assert.match(m.material.fragmentShader,/rowCoord=vUv.y\*uRows\+uTime\*speed/)
-      assert.match(m.material.fragmentShader,/0\.,\.30/)
+      assert.match(m.material.fragmentShader,/0\.,\.50/)
       assert.match(m.material.fragmentShader,/tail=smoothstep/)
     }finally{release(a)}
   }
@@ -59,8 +59,8 @@ test('speed envelope keeps descending glyphs smooth and mobile budgets bounded',
   const a=create({bounds:{minX:-10,maxX:10,minY:-10,maxY:10}})
   const b=create({mobile:false,bounds:{minX:-10,maxX:10,minY:-10,maxY:10}})
   try{
-    assert.equal(uniforms(a).uColumns.value,12);assert.equal(uniforms(a).uRows.value,22)
-    assert.equal(uniforms(b).uColumns.value,18);assert.equal(uniforms(b).uRows.value,34)
+    assert.equal(uniforms(a).uColumns.value,16);assert.equal(uniforms(a).uRows.value,24)
+    assert.equal(uniforms(b).uColumns.value,24);assert.equal(uniforms(b).uRows.value,36)
     const s=mesh(a).material.fragmentShader
     assert.match(s,/speed=\.70\+1\.03\*rand/)
     for(let i=1;i<=1200;i++){

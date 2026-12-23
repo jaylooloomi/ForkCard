@@ -10,6 +10,7 @@ void main(){
 const fragmentShader=/* glsl */`
 varying vec2 vUv;
 uniform float uScan;
+uniform float uGain;
 uniform float uDirection;
 uniform float uSpot;
 uniform float uHorizontal;
@@ -36,7 +37,7 @@ void main(){
   // Normal-alpha and a hard opacity ceiling keep the accent understated.
   float a=clamp(endFade*(.19*core+.065*halo+.060*tail+.125*spot),0.,.34);
   vec3 rgb=mix(uTint,vec3(.78,.94,1.),clamp(.52*core+.25*spot,0.,.8));
-  gl_FragColor=vec4(rgb,a);
+  gl_FragColor=vec4(rgb,min(.52,a*uGain));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -56,17 +57,17 @@ export default {
       w<.06||h<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
     const horizontal=h>=w
     const rng=seeded(ctx.seed^(ctx.mode==='back'?0x19f27bca:0))
-    const period=18+6*rng(),phase=tau*rng(),spotPhase=tau*rng()
+    const wide=w>5&&h>3,period=(wide?10:18)+6*rng(),phase=tau*rng(),spotPhase=tau*rng()
     const tint=new THREE.Color().setRGB(.12+.04*rng(),.52+.09*rng(),.67+.10*rng())
     const travelSize=(horizontal?h:w)*.94
     const crossSize=(horizontal?w:h)*.94
-    const core=THREE.MathUtils.clamp(.007/travelSize,.0021,.016)
+    const core=THREE.MathUtils.clamp((wide?.025:.007)/travelSize,wide?.004:.0021,.016)
     const trail=THREE.MathUtils.clamp(.105/travelSize,.035,.12)
     const spotWidth=THREE.MathUtils.clamp(.035/crossSize,.021,.13)
     const geometry=new THREE.PlaneGeometry(w*.94,h*.94)
     const material=new THREE.ShaderMaterial({
       vertexShader,fragmentShader,
-      uniforms:{uScan:{value:.5},uDirection:{value:0},uSpot:{value:.5},
+      uniforms:{uGain:{value:wide?1.5:1},uScan:{value:.5},uDirection:{value:0},uSpot:{value:.5},
         uHorizontal:{value:horizontal?1:0},uCore:{value:core},
         uTrail:{value:trail},uSpotWidth:{value:spotWidth},uTint:{value:tint}},
       transparent:true,depthWrite:false,depthTest:true,toneMapped:true,
@@ -81,7 +82,7 @@ export default {
       if(frame.motion&&Number.isFinite(frame.time))retained=frame.time
       const t=tau*((retained%period)/period)+phase
       // Smooth bidirectional sweep with zero velocity at the turnarounds.
-      material.uniforms.uScan.value=.5+.32*Math.sin(t)
+      material.uniforms.uScan.value=.5+(wide?.40:.32)*Math.sin(t)
       material.uniforms.uDirection.value=Math.cos(t)
       material.uniforms.uSpot.value=.51+.18*Math.sin(tau*(retained%43)/43+spotPhase)
     }

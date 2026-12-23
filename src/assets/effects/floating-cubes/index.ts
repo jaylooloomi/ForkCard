@@ -96,7 +96,7 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
       return {group,update(){}}
     const rand=rng(ctx.seed^(ctx.mode==='back'?0x5e8379a1:0))
-    const count=ctx.mobile?8:14
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?14:24):(ctx.mobile?8:14)
     const g=cube()
     const colors=new THREE.InstancedBufferAttribute(new Float32Array(count*3),3)
     const optical=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
@@ -110,15 +110,15 @@ export default {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     group.add(mesh)
     const particles:Particle[]=[]
-    const sizeMax=Math.min(ctx.width*.025,w*.18,h*.13)
+    const sizeMax=Math.min(ctx.width*(wide?.034:.025),w*.18,h*.13)
     const color=new THREE.Color()
     for(let i=0;i<count;i++){
       const ay=Math.min(.075,.36/count)*(.65+.35*rand())
-      const y=(i+.23+.54*rand())/count
+      const columns=wide?4:1, rows=Math.ceil(count/columns),y=(Math.floor(i/columns)+.23+.54*rand())/rows
       particles.push({
-        x:.17+.66*rand(),y,ax:.055+.085*rand(),ay,
+        x:wide?(i%columns+.18+.64*rand())/columns:.17+.66*rand(),y,ax:.055+.085*rand(),ay,
         phi:tau*rand(),psi:tau*rand(),rx:tau*rand(),ry:tau*rand(),rz:tau*rand(),
-        vx:.12+.13*rand(),vy:.12+.18*rand(),vz:.09+.12*rand(),
+        vx:(wide?.19:.12)+.13*rand(),vy:(wide?.18:.12)+.18*rand(),vz:.09+.12*rand(),
         size:sizeMax*(.45+.55*rand()),depth:rand()
       })
       color.set(palettes[Math.floor(rand()*palettes.length)])

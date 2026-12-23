@@ -112,14 +112,15 @@ export default {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     group.add(mesh)
     const flies:Fly[]=[]
-    const maxR=Math.min(w*.092,h*.072,ctx.width*.012)
+    const broad=w>6,maxR=Math.min(w*.092,h*.072,ctx.width*(broad?.019:.012))
     for(let i=0;i<count;i++){
       const depth=rand()
       const ax=.09+.12*rand(),ay=.08+.12*rand()
+      const cols=4,rows=Math.ceil(count/cols),cx=(i%cols+.12+.76*rand())/cols,cy=(Math.floor(i/cols)+.12+.76*rand())/rows
       flies.push({
         phase:fract(i/count+rand()*.17),period:4.6+3.8*rand(),
-        double:rand()<.4,gap:.22+.07*rand(),cx:ax+(1-2*ax)*rand(),cy:ay+(1-2*ay)*rand(),
-        ax,ay,vx:.28+.31*rand(),vy:.21+.29*rand(),px:tau*rand(),py:tau*rand(),
+        double:rand()<.4,gap:.22+.07*rand(),cx:broad?cx:ax+(1-2*ax)*rand(),cy:broad?cy:ay+(1-2*ay)*rand(),
+        ax,ay,vx:(.28+.31*rand())*(broad?1.25:1),vy:(.21+.29*rand())*(broad?1.25:1),px:tau*rand(),py:tau*rand(),
         radius:maxR*(.52+.48*depth),depth,wing:tau*rand()
       })
       temperatures.setX(i,rand())
@@ -136,7 +137,7 @@ export default {
         const phase=fract(f.phase+t/f.period)
         const main=pulse(phase,.08,.17)
         const echo=f.double?.65*pulse(phase,.08+f.gap,.14):0
-        const intensity=.055+.945*Math.max(main,echo)
+        const intensity=(broad?.16:.055)+(broad?.84:.945)*Math.max(main,echo)
         // Two incommensurate harmonic paths and bounded amplitude form a
         // hover/loop meander. Curvature is continuous with no wrap teleport.
         const a=t*f.vx+f.px,b=t*f.vy+f.py

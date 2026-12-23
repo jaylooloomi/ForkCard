@@ -49,7 +49,7 @@ vec2 plume(vec2 uv,float x0,float phaseShift,float weight){
   float drift=(sin(theta-y*12.2)+.34*sin(theta*2.-y*19.7))*.071*y;
   float eddy=(noise(vec2(phaseShift*3.2+y*2.3,y*8.-16.*uPhase))-.5)*.14*y;
   float center=x0+drift+eddy;
-  float width=.034+.089*pow(y,.87);
+  float width=.045+.13*pow(y,.87);
   float dx=(uv.x-center)/width;
   vec2 flow=vec2((uv.x-center)*16.+phaseShift*2.6,
                  y*7.5-16.*uPhase);
@@ -66,16 +66,16 @@ vec2 plume(vec2 uv,float x0,float phaseShift,float weight){
 }
 void main(){
   vec2 uv=vUv;
-  vec2 left=plume(uv,.29,1.13,.43);
+  vec2 left=plume(uv,.23,1.13,.60);
 #ifndef SMOKE_LITE
-  vec2 right=plume(uv,.71,4.48,.32);
+  vec2 right=plume(uv,.76,4.48,.47);
 #else
-  vec2 right=plume(uv,.72,4.48,.27);
+  vec2 right=plume(uv,.75,4.48,.41);
 #endif
   // Taper both plume margins to transparent before reaching reserved bounds.
   float border=smoothstep(.018,.115,uv.x)*(1.-smoothstep(.885,.982,uv.x))
                *smoothstep(.005,.04,uv.y)*(1.-smoothstep(.90,.99,uv.y));
-  float alpha=min(.42,border*(1.-(1.-left.x)*(1.-right.x)));
+  float alpha=min(.56,border*(1.-(1.-left.x)*(1.-right.x)));
   if(alpha<.002) discard;
   float tint=(left.x*left.y+right.x*right.y)/(left.x+right.x+.0001);
   gl_FragColor=vec4(mix(uPale,uDark,tint),alpha);

@@ -70,7 +70,7 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
       return {group,update(){}}
     const rand=rng(ctx.seed^(ctx.mode==='back'?0x45b17da3:0))
-    const count=ctx.mobile?10:16
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?16:24):(ctx.mobile?10:16)
     const geometry=new THREE.PlaneGeometry(2,2)
     const phases=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
     const tints=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
@@ -83,16 +83,16 @@ export default {
     const mesh=new THREE.InstancedMesh(geometry,material,count)
     mesh.name='orbiting-runic-motes';mesh.frustumCulled=false;mesh.renderOrder=7
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    const maxRadius=Math.min(w*.105,h*.065,ctx.width*.022)
+    const maxRadius=Math.min(w*.105,h*.065,ctx.width*(wide?.029:.022))
     const motes:Mote[]=[]
     for(let i=0;i<count;i++){
-      const row=Math.floor(i/2),rows=Math.ceil(count/2)
+      const cols=wide?4:2,row=Math.floor(i/cols),rows=Math.ceil(count/cols)
       const orbitX=.065+.075*rand(),orbitY=.035+.045*rand()
       motes.push({
-        x:(i%2+.27+.46*rand())/2,
+        x:(i%cols+.27+.46*rand())/cols,
         y:(row+.24+.52*rand())/rows,
         orbitX,orbitY,radius:maxRadius*(.55+.45*rand()),phase:rand()*tau,
-        period:12+9*rand(),depth:rand(),roll:rand()*tau
+        period:(wide?8:12)+9*rand(),depth:rand(),roll:rand()*tau
       })
       tints.setX(i,(i%3)/2)
     }

@@ -41,7 +41,7 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
       return {group,update(){}}
     const random=rng(ctx.seed^(ctx.mode==='back'?0x46eab109:0))
-    const count=ctx.mobile?2:3,steps=ctx.mobile?48:72,span=(steps+1)*2
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?3:4):(ctx.mobile?2:3),steps=ctx.mobile?48:72,span=(steps+1)*2
     const pos=new Float32Array(count*span*3),across=new Float32Array(count*span)
     const theta=new Float32Array(count*span),tints=new Float32Array(count*span*3)
     const indices=new Uint16Array(count*steps*6)
@@ -51,12 +51,12 @@ export default {
     geometry.setAttribute('aTheta',new THREE.BufferAttribute(theta,1))
     geometry.setAttribute('aTint',new THREE.BufferAttribute(tints,3))
     const half=Math.min(w,h),cx=(minX+maxX)/2,cy=(minY+maxY)/2
-    const tones=['#6495bc','#b39acb','#8db6ac']
+    const tones=['#6495bc','#b39acb','#8db6ac','#d6a26d']
     const orbits:Orbit[]=[]
     let ix=0
     for(let k=0;k<count;k++){
-      const o={phase:tau*random(),period:13+7*random(),roll:(k-1)*.51+.11*(random()-.5),
-        tilt:(k%2===0?1:-1)*(.52+.19*k),precession:29+11*random(),rx:.393-k*.021,
+      const o={phase:tau*random(),period:(wide?9:13)+7*random(),roll:(k-1)*.51+.11*(random()-.5),
+        tilt:(k%2===0?1:-1)*(.52+.19*k),precession:(wide?20:29)+11*random(),rx:(wide?.41:.393)-k*.021,
         ry:.31-k*.013,depth:.80+.028*k,color:new THREE.Color(tones[k]),speed:k%2===0?1:-1}
       orbits.push(o)
       for(let i=0;i<=steps;i++){
@@ -95,7 +95,7 @@ export default {
       for(let k=0;k<count;k++){
         const o=orbits[k],slow=tau*(lastTime%o.precession)/o.precession+o.phase
         const roll=o.roll+.20*Math.sin(slow),tilt=o.tilt+.14*Math.cos(slow)
-        const stroke=half*(.015-.002*k)
+        const stroke=half*((wide?.020:.015)-.002*k)
         for(let i=0;i<=steps;i++){
           const t=i===steps?0:tau*i/steps
           point(o,t,roll,tilt,p);point(o,t-.002,roll,tilt,a);point(o,t+.002,roll,tilt,b)
@@ -107,7 +107,7 @@ export default {
         }
         const t=o.phase+o.speed*tau*(lastTime%o.period)/o.period
         point(o,t,roll,tilt,p)
-        tmp.position.set(p.x,p.y,p.z+.008*half);tmp.scale.setScalar(half*.031)
+        tmp.position.set(p.x,p.y,p.z+.008*half);tmp.scale.setScalar(half*(wide?.042:.031))
         tmp.updateMatrix();markers.setMatrixAt(k,tmp.matrix)
       }
       geometry.getAttribute('position').needsUpdate=true;markers.instanceMatrix.needsUpdate=true

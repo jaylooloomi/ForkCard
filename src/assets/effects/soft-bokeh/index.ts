@@ -39,7 +39,7 @@ void main() {
     float core=1.-smoothstep(.04,.97,aperture);
     float rim=exp(-pow((aperture-.79)/(.10+blur*.24),2.));
     float vignette=.88+.12*sin(dot(p,vec2(2.4,-1.7))+.5);
-    float alpha=edge*(.068+.045*core+.028*rim)*vignette;
+    float alpha=edge*(.105+.073*core+.053*rim)*vignette;
     alpha*=mix(.95,.76,d.w);
     vec3 tint=uTints[i];
     // A proper normal-alpha over composite. Accumulated alpha is capped
@@ -49,7 +49,7 @@ void main() {
   }
   float edgeFade=smoothstep(0.,.04,min(vUv.x,1.-vUv.x))*
                  smoothstep(0.,.04,min(vUv.y,1.-vUv.y));
-  float alpha=min(coverage,.25)*edgeFade;
+  float alpha=min(coverage,.38)*edgeFade;
   if(alpha<.002) discard;
   gl_FragColor=vec4(premul/max(coverage,.0001),alpha);
   #include <tonemapping_fragment>
@@ -83,7 +83,7 @@ export default {
     const width=w-2*pad,height=h-2*pad
     const short=Math.min(width,height)
     const scale=new THREE.Vector2(width/short,height/short)
-    const count=ctx.mobile?8:13
+    const count=ctx.mobile?10:16
     const random=rng(ctx.seed,ctx.mode==='back')
     const discs:THREE.Vector4[]=[],tints:THREE.Color[]=[],lens:THREE.Vector2[]=[]
     const parameters:{depth:number;radius:number;fx:number;fy:number;phase:number;spin:number;frequency:number;angle:number}[]=[]

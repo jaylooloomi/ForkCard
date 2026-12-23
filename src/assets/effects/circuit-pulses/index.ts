@@ -16,6 +16,7 @@ void main(){
 }`
 const frag = /* glsl */`
 uniform float uTime;
+uniform float uGain;
 uniform float uSpeed;
 uniform float uPeriod;
 uniform vec3 uCopper;
@@ -41,7 +42,7 @@ void main(){
     tint=mix(uCopper,uLight,.55*pulse);
     alpha=band*(.22+.09*pulse)+dot*(.1+.18*pulse);
   }
-  gl_FragColor=vec4(tint,clamp(alpha,0.,.37));
+  gl_FragColor=vec4(tint,min(.62,clamp(alpha,0.,.37)*uGain));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -52,11 +53,11 @@ function random(seed:number){
 }
 function geometryFor(w:number,h:number,mobile:boolean,rng:()=>number){
   const pos:number[]=[],uv:number[]=[],trace:number[]=[],idx:number[]=[]
-  const scale=Math.min(w,h), half=Math.min(.021,scale*.016)
-  const padRadius=Math.min(.047,scale*.042)
-  const lanes=mobile?2:3, stages=mobile?4:6
-  const px=(lane:number,u:number)=>((lane+u)/lanes-.5)*w*.8
-  const py=(u:number)=>(u-.5)*h*.78
+  const wide=w>5&&h>3,scale=Math.min(w,h), half=Math.min(wide?.032:.021,scale*.016)
+  const padRadius=Math.min(wide?.066:.047,scale*.042)
+  const lanes=wide?(mobile?4:5):(mobile?2:3), stages=wide?(mobile?5:7):(mobile?4:6)
+  const px=(lane:number,u:number)=>((lane+u)/lanes-.5)*w*(wide?.90:.8)
+  const py=(u:number)=>(u-.5)*h*(wide?.88:.78)
   const routes:Point[][]=[];const branches:Point[][]=[]
   function vertex(x:number,y:number,z:number,u:number,v:number,d:number,cross:number,kind:number,phase:number){
     pos.push(x,y,z);uv.push(u,v);trace.push(d,cross,kind,phase)
@@ -130,7 +131,7 @@ export default {
     const light=new THREE.Color().setRGB(.24+.09*rng(),.58+.1*rng(),.61+.10*rng())
     const period=Math.max(.5,Math.min(w,h)*1.3)
     const material=new THREE.ShaderMaterial({vertexShader:vert,fragmentShader:frag,
-      uniforms:{uTime:{value:0},uSpeed:{value:period/(9+5*rng())},uPeriod:{value:period},uCopper:{value:copper},uLight:{value:light}},
+      uniforms:{uTime:{value:0},uGain:{value:w>5?1.5:1},uSpeed:{value:period/(w>5?6+3*rng():9+5*rng())},uPeriod:{value:period},uCopper:{value:copper},uLight:{value:light}},
       transparent:true,depthTest:true,depthWrite:false,toneMapped:true,side:THREE.DoubleSide,blending:THREE.NormalBlending})
     material.forceSinglePass=true
     const mesh=new THREE.Mesh(geometry,material);mesh.name='decorative-orthogonal-traces'

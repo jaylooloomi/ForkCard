@@ -68,7 +68,7 @@ const snow = {
       return {group,update(){}}
     }
     const rand = seeded(ctx.seed ^ (ctx.mode==='back'?0xb7609e33:0))
-    const count = ctx.mobile ? 42 : 68
+    const count = ctx.mobile ? 72 : 112
     const geometry = new THREE.PlaneGeometry(2,2)
     const alpha = new THREE.InstancedBufferAttribute(new Float32Array(count),1)
       .setUsage(THREE.DynamicDrawUsage)
@@ -89,13 +89,13 @@ const snow = {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     mesh.renderOrder=7
     group.add(mesh)
-    const maxRadius = Math.min(spanX*0.10,spanY*0.065,ctx.width*0.0105)
+    const maxRadius = Math.min(spanX*0.10,spanY*0.065,ctx.width*0.0155)
     const flakes:Flake[]=[]
     for(let i=0;i<count;i++){
       // Three depth bands: softly drifting distant specks, mid-field, a few larger flakes.
       const roll=rand()
       const depth=roll<0.48?0.12+rand()*0.22:roll<0.88?0.44+rand()*0.20:0.80+rand()*0.20
-      const radius=maxRadius*(0.22+0.78*depth)*(0.72+0.28*rand())
+      const radius=maxRadius*(0.31+0.69*depth)*(0.72+0.28*rand())
       flakes.push({
         phase:unit(i/count+rand()*0.09),
         speed:0.049+0.043*depth+0.016*rand(),
@@ -133,7 +133,7 @@ const snow = {
         mesh.setMatrixAt(i,temp.matrix)
         const fadeIn=THREE.MathUtils.smoothstep(phase,0,0.12)
         const fadeOut=1-THREE.MathUtils.smoothstep(phase,0.84,1)
-        alpha.setX(i,fadeIn*fadeOut*(0.52+0.40*f.depth))
+        alpha.setX(i,fadeIn*fadeOut*(0.64+0.32*f.depth))
       }
       mesh.instanceMatrix.needsUpdate=true
       alpha.needsUpdate=true

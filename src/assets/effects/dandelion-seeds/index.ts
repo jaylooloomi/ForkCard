@@ -79,14 +79,14 @@ export default {
     mesh.name='achene-pappus-instances';mesh.frustumCulled=false
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
     const envelope=(geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length())*1.04
-    const size=Math.min(w*.145,h*.10,ctx.width*.029)
+    const broad=w>6,size=Math.min(w*.145,h*.10,ctx.width*(broad?.044:.029))
     const seeds:Seed[]=[]
     for(let i=0;i<count;i++) {
       const depth=.2+.8*random()
-      seeds.push({phase:fract((i+.40*random())/count),lane:random(),
-        speed:.022+.018*depth+.007*random(),size:size*(.68+.32*depth),depth,
-        angle:random()*tau,drift:Math.min(w*.19,size*2.8)*(.55+.45*random()),twist:(random()-.5)*.72})
-      mesh.setColorAt(i,new THREE.Color(['#f9e7c5','#fff5d8','#ddd7c6','#e8e1d4'][i%4]))
+      seeds.push({phase:fract((i+.40*random())/count),lane:broad?(i+.12+.76*random())/count:random(),
+        speed:(.022+.018*depth+.007*random())*(broad?1.42:1),size:size*(.68+.32*depth),depth,
+        angle:random()*tau,drift:Math.min(w*.19,size*(broad?3.8:2.8))*(.55+.45*random()),twist:(random()-.5)*.72})
+      mesh.setColorAt(i,new THREE.Color(['#f4e0a8','#fff3cc','#b7b6a7','#e8dfc8'][i%4]))
     }
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
     const pose=new THREE.Object3D()

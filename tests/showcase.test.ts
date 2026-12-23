@@ -1,52 +1,82 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {projectQuad,triangleAffine,layouts,showcasePresets,handQuad,renderShowcase,SHOWCASE_WIDTH,SHOWCASE_HEIGHT,type Point} from '../src/showcase-render.ts'
+import {projectQuad,layouts,showcasePresets,renderPhotoPixels,SHOWCASE_WIDTH,SHOWCASE_HEIGHT,PRINT_INSET} from '../src/showcase-render.ts'
+import {homography,invert,transform,insidePolygon,compositePlacement,type Quad,type Pixels} from '../src/showcase-photo.ts'
+import {PHOTO_WIDTH,PHOTO_HEIGHT} from '../src/showcase-layouts.ts'
 import {showcaseCopy} from '../src/showcase-copy.ts'
 const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b)
-test('four layouts map exact card corners, remain convex and show both faces',()=>{
+const make=(width:number,height:number,color:readonly number[]):Pixels=>{
+ const data=new Uint8ClampedArray(width*height*4)
+ for(let i=0;i<data.length;i+=4)data.set(color,i)
+ return {width,height,data}
+}
+const pixel=(image:Pixels,x:number,y:number)=>Array.from(image.data.subarray((y*image.width+x)*4,(y*image.width+x)*4+4))
+test('four photographic layouts map exact corners, inverse and interior, with two distinct faces',()=>{
  for(const preset of showcasePresets){
-  assert.ok(layouts[preset].some(c=>c.side===0));assert.ok(layouts[preset].some(c=>c.side===1))
+  assert.equal(layouts[preset].length,2)
+  assert.deepEqual(new Set(layouts[preset].map(c=>c.side)),new Set([0,1]))
   for(const entry of layouts[preset]){
+   const m=homography(entry.quad),inverse=invert(m)
    for(const [i,[u,v]] of [[0,0],[1,0],[1,1],[0,1]].entries()){
     const dst=projectQuad(entry.quad,u,v);near(dst[0],entry.quad[i][0]);near(dst[1],entry.quad[i][1])
    }
    for(let u=0;u<=1;u+=.1)for(let v=0;v<=1;v+=.1){
-    const [x,y]=projectQuad(entry.quad,u,v);assert.ok(x>0&&x<SHOWCASE_WIDTH&&y>0&&y<SHOWCASE_HEIGHT)
+    const [x,y]=transform(m,u,v);assert.ok(x>0&&x<PHOTO_WIDTH&&y>0&&y<PHOTO_HEIGHT)
+    const [a,b]=transform(inverse,x,y);near(a,u);near(b,v)
    }
   }
  }
- assert.deepEqual(projectQuad(handQuad,0,0),[227,199])
+ assert.throws(()=>homography([[0,0],[1,1],[2,2],[3,3]]),/Degenerate/)
 })
-test('affine map sends source triangles to destination without distortion errors at the vertices',()=>{
- const s=[[0,0],[1500,0],[1500,900]] as const,d=[[327,134],[1294,307],[1121,772]] as const
- const [a,b,c,e,x,y]=triangleAffine(s,d)
- s.forEach(([u,v],i)=>{near(a*u+c*v+x,d[i][0]);near(b*u+e*v+y,d[i][1])})
- assert.throws(()=>triangleAffine([[0,0],[1,1],[2,2]],d),/Degenerate/)
+test('inverse texture projection preserves photographic backdrop and foreground occlusion; lighting modulates the card',()=>{
+ const photo=make(100,100,[220,220,220,255]),src=make(50,30,[160,48,32,255])
+ const out={...photo,data:new Uint8ClampedArray(photo.data)},quad:Quad=[[10,10],[90,10],[80,90],[20,90]]
+ const left=(45*100+26)*4
+ photo.data.set([100,100,100,255],left);out.data.set([100,100,100,255],left)
+ const mask=[[40,40],[60,40],[60,70],[40,70]] as const
+ compositePlacement(out,photo,src,{side:0,quad,occlusions:[mask]})
+ assert.deepEqual(pixel(out,0,0),[220,220,220,255])
+ assert.deepEqual(pixel(out,50,50),[220,220,220,255])
+ assert.ok(insidePolygon(50,50,mask));assert.equal(insidePolygon(70,50,mask),false)
+ assert.deepEqual(pixel(out,30,45),[160,48,32,255])
+ assert.ok(pixel(out,26,45)[0]<150)
+ // No internal seams or holes; the entire unoccluded inner run is printed.
+ for(let x=25;x<=37;x++)assert.ok(pixel(out,x,30)[0]<200)
 })
-test('all presets draw both real sources at one 1800×1200 PNG canvas, hand photo layered around card',()=>{
- const front={width:1500,height:900},back={width:1500,height:900},photo={}
+test('each photo mockup draws both exact card sources; inset physically removes stock bevel only',()=>{
+ const front=make(1500,900,[130,32,20,255]),back=make(1500,900,[25,90,140,255]),photo=make(PHOTO_WIDTH,PHOTO_HEIGHT,[224,224,224,255])
+ assert.deepEqual(PRINT_INSET,{x:21,y:19})
+ // Contrasting perimeter must not appear on printed face.
+ for(let x=0;x<front.width;x++)front.data.set([0,255,0,255],x*4)
  for(const preset of showcasePresets){
-  const drawn=new Map<object,number>(),gradient={addColorStop(){}},ctx={
-   drawImage(source:object){drawn.set(source,(drawn.get(source)||0)+1)},
-   createLinearGradient(){return gradient},createRadialGradient(){return gradient}
+  const result=renderPhotoPixels(front,back,photo,preset)
+  assert.deepEqual([result.width,result.height],[PHOTO_WIDTH,PHOTO_HEIGHT])
+  assert.deepEqual(pixel(result,0,0),[224,224,224,255])
+  for(const entry of layouts[preset]){
+   const [x,y]=projectQuad(entry.quad,.5,.4)
+   assert.deepEqual(pixel(result,Math.floor(x),Math.floor(y)),entry.side===0?[130,32,20,255]:[25,90,140,255])
   }
-  const proxy=new Proxy(ctx,{get(target,key){return key in target?Reflect.get(target,key):()=>{} }})
-  const fake={width:0,height:0,getContext:()=>proxy}
-  const result=renderShowcase(front as HTMLCanvasElement,back as HTMLCanvasElement,preset,()=>fake as unknown as HTMLCanvasElement,photo as CanvasImageSource)
-  assert.deepEqual([result.width,result.height],[1800,1200]);assert.ok((drawn.get(front)||0)>300);assert.ok((drawn.get(back)||0)>300)
-  if(preset==='handheld')assert.equal(drawn.get(photo),6)
-  else assert.equal(drawn.has(photo),false)
  }
 })
-test('eight languages and one shared plain PNG face renderer; separate route preserves explicit finish',()=>{
+test('browser wrapper retains final format 1800x1200 and uses same native compositor',()=>{
+ const src=readFileSync(new URL('../src/showcase-render.ts',import.meta.url),'utf8')
+ assert.match(src,/renderPhotoPixels\(frontCtx.getImageData/)
+ assert.match(src,/final\.drawImage\(native,0,0,SHOWCASE_WIDTH,SHOWCASE_HEIGHT\)/)
+ assert.equal(SHOWCASE_WIDTH,1800);assert.equal(SHOWCASE_HEIGHT,1200)
+ const ui=readFileSync(new URL('../src/showcase.ts',import.meta.url),'utf8')
+ assert.match(ui,/photo.src=photoUrl\[preset\];await photo.decode\(\)/)
+ for(const name of showcasePresets){
+  const webp=readFileSync(new URL('../src/assets/showcase/'+name+'.webp',import.meta.url))
+  assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP')
+  assert.ok(webp.length<320000)
+ }
+})
+test('eight localized controls and one shared plain PNG face renderer preserve explicit finish',()=>{
  assert.equal(Object.keys(showcaseCopy).length,8);for(const words of Object.values(showcaseCopy)){assert.equal(Object.keys(words.presets).length,4);assert.ok(words.title&&words.download&&words.fallback)}
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),download=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
  assert.match(main,/cardDownloadUrl\(location.href,applied,p,locale,textFinish\)/)
  assert.match(main,/query.get\('view'\)==='showcase'/)
- assert.match(download,/renderCardFaces\(profile,href\)/)
- assert.match(download,/stackCardFaces\(front,rear\)/)
+ assert.match(download,/renderCardFaces\(profile,href\)/);assert.match(download,/stackCardFaces\(front,rear\)/)
  assert.match(download,/mountShowcase\(mount,locale,u.href,\(\)=>renderCardFaces\(profile,href\)\)/)
- const webp=readFileSync(new URL('../src/assets/showcase/hand-studio.webp',import.meta.url))
- assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP')
 })

@@ -17,7 +17,7 @@ test('identity/draw budget and actual original condensation shader',()=>{
   assert.equal(asset.id,'water-droplets')
   const m=make(),d=make({mobile:false})
   try{
-    for(const [i,n] of [[m,20],[d,36]]){
+    for(const [i,n] of [[m,36],[d,56]]){
       assert.equal(i.group.children.length,1)
       const x=mesh(i)
       assert.ok(x.isInstancedMesh)

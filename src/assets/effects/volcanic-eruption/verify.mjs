@@ -16,7 +16,7 @@ test('volcano stays inside supplied bounds with bounded GPU work', () => {
     const instance = asset.create({ mode: 'front', width: 5.4, height: 10.2, seed: 902, mobile, bounds })
     const meshes = instance.group.children.filter(obj => obj.isInstancedMesh)
     assert.equal(meshes.length, 2)
-    assert.equal(meshes.reduce((count, mesh) => count + mesh.count, 0), mobile ? 36 : 62)
+    assert.equal(meshes.reduce((count, mesh) => count + mesh.count, 0), mobile ? 52 : 80)
     for (let i = 0; i < 180; i++) {
       instance.update({ time: i / 20, delta: 1 / 20, motion: true })
       for (const mesh of meshes) mesh.computeBoundingBox()

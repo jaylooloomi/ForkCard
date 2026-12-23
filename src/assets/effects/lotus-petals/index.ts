@@ -85,12 +85,12 @@ export default {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     group.add(mesh)
     const envelope=(geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length())*1.05
-    const maxSize=Math.min(w*.16,h*.105,ctx.width*.026)
+    const broad=w>6,maxSize=Math.min(w*.16,h*.105,ctx.width*(broad?.043:.026))
     const petals:Petal[]=[]
     for(let i=0;i<count;i++){
       const depth=.25+.75*random()
-      petals.push({depth,phase:fract((i+.45*random())/count),lane:random(),size:maxSize*(.62+.38*depth),speed:.043+.020*depth+.016*random(),
-        drift:Math.min(w*.18,maxSize*2.6)*(.45+.55*random()),twist:(random()>.5?1:-1)*(.24+.38*random()),angle:TAU*random()})
+      petals.push({depth,phase:fract((i+.45*random())/count),lane:broad?(i+.13+.74*random())/count:random(),size:maxSize*(.62+.38*depth),speed:(.043+.020*depth+.016*random())*(broad?1.24:1),
+        drift:Math.min(w*.18,maxSize*(broad?3.2:2.6))*(.45+.55*random()),twist:(random()>.5?1:-1)*(.24+.38*random()),angle:TAU*random()})
       mesh.setColorAt(i,new THREE.Color(palette[Math.floor(random()*palette.length)]))
     }
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true

@@ -66,7 +66,7 @@ const effect={
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||width<.06||height<.06||ctx.width<=0||ctx.height<=0)return{group,update(){}}
     const mobile=ctx.mobile,count=mobile?4:7,rand=random(ctx.seed^(ctx.mode==='back'?0x6198:0))
     const body=envelope(mobile),frame=skeleton(mobile),texture=paper(ctx.seed,mobile)
-    const paperMat=new THREE.MeshPhysicalMaterial({color:0xffe2ad,map:texture,emissive:0xffbb63,emissiveMap:texture,emissiveIntensity:.32,
+    const paperMat=new THREE.MeshPhysicalMaterial({color:0xffe2ad,map:texture,emissive:0xffbb63,emissiveMap:texture,emissiveIntensity:.46,
       roughness:.88,metalness:0,transparent:true,opacity:.91,depthWrite:false,side:THREE.DoubleSide,
       sheen:.30,sheenColor:0xffe1b9,sheenRoughness:.9})
     const ribMat=new THREE.MeshStandardMaterial({color:0x865d35,metalness:0,roughness:.82})
@@ -75,13 +75,13 @@ const effect={
     shell.name='lit-paper-lanterns';ribs.name='wicker-lantern-ribs'
     for(const mesh of [shell,ribs]){mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;group.add(mesh)}
     const radius=Math.max(body.boundingSphere!.radius+body.boundingSphere!.center.length(),frame.boundingSphere!.radius+frame.boundingSphere!.center.length())*1.06
-    const big=Math.min(width*.16,height*.12,ctx.width*.025)
+    const broad=width>6,big=Math.min(width*.16,height*.12,ctx.width*(broad?.041:.025))
     const lanterns:Lantern[]=[]
     const pigments=['#fff0ce','#ffd38f','#f9bd92','#ffebbd']
     for(let i=0;i<count;i++){
       const depth=.55+.45*rand()
-      lanterns.push({phase:fract((i+rand()*.4)/count),lane:.13+.74*rand(),size:big*(.68+.32*depth),
-        speed:.035+.017*rand(),angle:rand()*TAU,sway:.07+.09*rand(),depth})
+      lanterns.push({phase:fract((i+rand()*.4)/count),lane:broad?(i+.15+.7*rand())/count:.13+.74*rand(),size:big*(.68+.32*depth),
+        speed:(.035+.017*rand())*(broad?1.36:1),angle:rand()*TAU,sway:.07+.09*rand(),depth})
       shell.setColorAt(i,new THREE.Color(pigments[i%pigments.length]))
     }
     shell.instanceColor!.needsUpdate=true

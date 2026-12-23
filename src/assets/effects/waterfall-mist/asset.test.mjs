@@ -30,7 +30,7 @@ test('real Three.js single draw translucent vertical sheet, base mist and budget
       assert.match(frag,/float advect=y\*30\.0\+phase\*4\.0/)
       assert.match(frag,/float vapor=/)
       assert.match(frag,/float life=fract/)
-      assert.match(frag,/clamp\(current\*\(\.18\+\.25\*flash\)\+vapor\*\.19\+glints\*\.24,0\.0,\.48\)/)
+      assert.match(frag,/clamp\(current\*\(\.24\+\.35\*flash\)\+vapor\*\.26\+glints\*\.32,0\.0,\.64\)/)
       assert.match(frag,/const int NUM=5;/)
       assert.match(frag,/const int NUM=9;/)
     }

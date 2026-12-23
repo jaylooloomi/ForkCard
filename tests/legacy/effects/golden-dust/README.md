@@ -1,3 +1,5 @@
+> **Historical compatibility proof:** the current loader prefers the new native full-card effect module at `src/assets/effects/golden-dust/index.ts`. The below records the former built-in correction and the retained direct compatibility fallback.
+
 # Legacy effect #21: Golden Dust / 金粉（獨立 QA）
  
 The canonical catalog entry is `golden-dust` (21) and the legacy profile value `particles` resolves to that same legacy implementation, not an independently selectable duplicate. The effect is 12 (mobile) or 24 (desktop) spheres sharing one original `SphereGeometry` and two transparent MeshBasicMaterials in ochre-gold / pale-gold (#CBA666 / #FFE1AC). The actual animation gently descends through a seeded periodic cycle, varies horizontal location and pulsates each sphere's scale. It remains distinct from the new neutral floating-particles, silver-shimmer and glitter assets.

@@ -12,7 +12,7 @@ const mesh=i=>i.group.children[0]
 test('single instanced draw: one quad per separated cloud cluster; mobile shader has fewer lobes',()=>{
   const a=make(),b=make({mobile:false})
   try{
-    for(const [i,count] of [[a,3],[b,4]]){
+    for(const [i,count] of [[a,4],[b,5]]){
       assert.equal(i.group.children.length,1)
       const m=mesh(i)
       assert.ok(m.isInstancedMesh&&m.material.isShaderMaterial&&m.material.transparent)

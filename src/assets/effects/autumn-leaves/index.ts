@@ -98,7 +98,7 @@ const autumnLeaves = {
       {species:'ginkgo' as const,count:ctx.mobile?6:9,palette:['#d8ae36','#eac052','#c69327','#b78b33','#e2b644']},
       {species:'oak' as const,count:ctx.mobile?6:9,palette:['#9a5529','#d79847','#b47232','#cf843f','#b7682d']}
     ]
-    const radiusLimit=Math.min(w*.20,h*.115,ctx.width*.025)
+    const broad=w>6, radiusLimit=Math.min(w*.20,h*.115,ctx.width*(broad?.039:.025))
     for(const {species,count,palette} of types){
       const geo=geometry(species,ctx.mobile)
       const mat=new THREE.MeshStandardMaterial({map:texture(species,ctx.mobile,ctx.seed),color:0xffffff,roughness:.83,metalness:0,side:THREE.DoubleSide})
@@ -108,7 +108,7 @@ const autumnLeaves = {
       const flyers:Flyer[]=[]
       for(let i=0;i<count;i++){
         const depth=.25+.75*rand()
-        flyers.push({depth,lane:rand(),phase:repeat((i+rand()*.8)/count),rate:.051+depth*.035+rand()*.018,radius:radiusLimit*(.53+depth*.47)*(.82+rand()*.18),angle:rand()*TAU,turn:(rand()>.5?1:-1)*(.32+.45*rand()),offset:rand()*TAU})
+        flyers.push({depth,lane:broad?(i+(species==='ginkgo'?.23:.69)+.23*rand())/count:rand(),phase:repeat((i+rand()*.8)/count),rate:(.051+depth*.035+rand()*.018)*(broad?1.26:1),radius:radiusLimit*(.53+depth*.47)*(.82+rand()*.18),angle:rand()*TAU,turn:(rand()>.5?1:-1)*(.32+.45*rand()),offset:rand()*TAU})
         mesh.setColorAt(i,new THREE.Color(palette[Math.floor(rand()*palette.length)]))
       }
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
@@ -125,7 +125,7 @@ const autumnLeaves = {
           const margin=f.radius*shell
           const appear=THREE.MathUtils.smoothstep(phase,0,.10)*(1-THREE.MathUtils.smoothstep(phase,.89,1))
           const sx=Math.max(0,w-2*margin),sy=Math.max(0,h-2*margin)
-          const sway=Math.min(sx*.20,f.radius*2.65)*(.73*Math.sin(t*(.55+f.depth*.2)+f.offset)+.27*Math.cos(t*1.07+f.angle))
+          const sway=Math.min(sx*.20,f.radius*(broad?3.3:2.65))*(.73*Math.sin(t*(.55+f.depth*.2)+f.offset)+.27*Math.cos(t*1.07+f.angle))
           pose.position.set(clamp(minX+margin+sx*f.lane+sway,minX+margin,maxX-margin),maxY-margin-sy*phase,.83+.15*f.depth)
           pose.rotation.set(.97*Math.sin(t*.8+f.angle),1.10*Math.sin(t*.71+f.offset),f.angle+t*f.turn+.44*Math.sin(t*.69+f.offset))
           pose.scale.setScalar(f.radius*Math.max(.0001,appear))

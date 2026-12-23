@@ -37,11 +37,11 @@ vec2 sheet(vec2 uv,float offset,float base,float height,float phaseShift,float a
 #ifndef MOBILE_AURORA
   rayField=.72*rayField+.28*(sin(nx*151.0+offset+.9*fold)*.5+.5);
 #endif
-  float rays=.57+.43*rayField*(1.0-.6*len);
+  float rays=.40+.60*rayField*(1.0-.50*len);
   float foldLight=.67+.33*smoothstep(-.6,1.15,fold);
   float hem=exp(-pow((v-.045)*13.0,2.0));
   float ripple=.89+.11*sin(nx*8.7+cos(phi)*.48+offset);
-  float opacity=clamp((low*high*rays*foldLight*.85+hem*.23)*amp*ripple,0.0,1.0);
+  float opacity=clamp((low*high*rays*foldLight*.85+hem*.36)*amp*ripple,0.0,1.0);
   return vec2(opacity,len);
 }
 vec3 hue(float h){
@@ -54,20 +54,20 @@ void main(){
   vec2 uv=vUv;
   float edge=smoothstep(.012,.13,uv.x)*(1.0-smoothstep(.87,.988,uv.x))
             *smoothstep(.012,.06,uv.y)*(1.0-smoothstep(.91,.988,uv.y));
-  vec2 a=sheet(uv,1.7,.14,.64,.3,.42);
-  vec2 b=sheet(uv,5.9,.29,.58,1.7,.33);
+  vec2 a=sheet(uv,1.7,.13,.75,.3,.62);
+  vec2 b=sheet(uv,5.9,.28,.65,1.7,.49);
   vec3 c=hue(a.y)*a.x+hue(b.y)*b.x;
   float weight=a.x+b.x;
   float opacity=1.0-(1.0-a.x)*(1.0-b.x);
 #ifndef MOBILE_AURORA
-  vec2 d=sheet(uv,3.2,.42,.45,3.5,.19);
+  vec2 d=sheet(uv,3.2,.43,.52,3.5,.30);
   c+=hue(d.y)*d.x;
   weight+=d.x;
   opacity=1.0-(1.0-opacity)*(1.0-d.x);
 #endif
   // Ordinary alpha blending is intentional: on both dark and light material
   // choices this reads as colored light without clipping white or flashing.
-  float alpha=min(.58,opacity*edge);
+  float alpha=min(.66,opacity*edge);
   if(alpha<.003)discard;
   gl_FragColor=vec4(c/max(weight,.001),alpha);
   #include <tonemapping_fragment>

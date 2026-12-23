@@ -1,3 +1,5 @@
+> **Historical compatibility proof:** the current loader prefers the new native full-card effect module at `src/assets/effects/embers/index.ts`. The below records the former built-in correction and the retained direct compatibility fallback.
+
 # Legacy 03 / Embers (old profile alias: fire)
 
 Preserve the existing gold/copper decorative rising ember spheres and their count, shared sphere geometry, two-color transparent materials, upward phase and size easing. No duplicate factory or catalog ID: the original legacy `fire` input resolves to canonical `embers`; new `flame` and `volcanic-eruption` are independent 3D modules.

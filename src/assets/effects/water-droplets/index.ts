@@ -51,8 +51,8 @@ void main() {
   float bright=min(1.0,.30*soft+.88*pin+.58*topStripe+.66*lowerArc);
   vec3 rgb=mix(uIce,uDark,min(.92,.31*darkBelly+.72*lowerRim+.34*fresnel));
   rgb=mix(rgb,uLamp,bright);
-  float alpha=edge*vVisibility*clamp(.035+.13*darkBelly+.37*rim+
-     .18*fresnel+.58*bright,0.0,.84);
+  float alpha=edge*vVisibility*clamp(.035+.19*darkBelly+.46*rim+
+     .23*fresnel+.64*bright,0.0,.90);
   gl_FragColor=vec4(rgb,alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -76,7 +76,7 @@ const waterDroplets={
     const {minX,maxX,minY,maxY}=ctx.bounds
     const sx=maxX-minX,sy=maxY-minY
     if(![minX,maxX,minY,maxY].every(Number.isFinite)||sx<.10||sy<.10)return {group,update(){}}
-    const cols=ctx.mobile?2:3,rows=ctx.mobile?5:6
+    const cols=ctx.mobile?3:4,rows=ctx.mobile?6:7
     const pairCount=cols*rows,count=pairCount*2
     const cw=sx/cols,ch=sy/rows
     const rand=rng(ctx.seed^(ctx.mode==='back'?0x9a4af314:0x33a24b9f))
@@ -100,7 +100,7 @@ const waterDroplets={
     mesh.renderOrder=8
     group.add(mesh)
     const pairs:Pair[]=[]
-    const maxR=Math.min(cw*.20,ch*.14,ctx.width*.024)
+    const maxR=Math.min(cw*.23,ch*.19,ctx.width*.028)
     for(let i=0;i<pairCount;i++){
       const col=i%cols,row=Math.floor(i/cols)
       const radius=maxR*(.43+.57*Math.pow(rand(),.72))

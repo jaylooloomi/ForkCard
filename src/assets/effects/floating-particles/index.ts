@@ -37,7 +37,7 @@ void main(){
   float diffuse=exp(-mix(3.0,5.0,focus)*r2);
   float core=exp(-mix(9.0,26.0,focus)*r2);
   float edge=1.0-smoothstep(0.64,1.0,radius);
-  float alpha=vVisibility*edge*(0.26*diffuse+0.68*core);
+  float alpha=vVisibility*edge*(0.34*diffuse+0.76*core);
   // A very soft slate edge preserves visibility on white paper; cool pearly
   // cores remain legible on dark finishes without additive overexposure.
   vec3 halo=mix(muted,cool,vCoolness);
@@ -85,14 +85,14 @@ export default {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     group.add(mesh)
     const motes:Mote[]=[]
-    const maximum=Math.min(width*.055,height*.035,ctx.width*.0055)
+    const broad=width>6,maximum=Math.min(width*.055,height*.035,ctx.width*(broad?.0105:.0055))
     for(let i=0;i<count;i++){
       const depth=rand()
       // Fine background particles dominate; occasional foreground dust is
       // a few pixels wider, not an obvious decorative bubble or snowflake.
-      const radius=maximum*(.18+.82*Math.pow(rand(),2.9))*(.68+.32*depth)
-      motes.push({phase:(i/count+rand()*.13)%1,cycle:12+rand()*17,
-        x:rand(),y:rand(),depth,radius,aspect:.88+rand()*.23,
+      const radius=maximum*(broad?.30+.70*Math.pow(rand(),1.7):.18+.82*Math.pow(rand(),2.9))*(.68+.32*depth)
+      motes.push({phase:(i/count+rand()*.13)%1,cycle:broad?9+rand()*13:12+rand()*17,
+        x:broad?(i%8+.13+.74*rand())/8:rand(),y:broad?(Math.floor(i/8)+.13+.74*rand())/Math.ceil(count/8):rand(),depth,radius,aspect:.88+rand()*.23,
         swing:.38+rand()*.6,heading:rand()*Math.PI*2,wobble:rand()*Math.PI*2,
         brightness:.38+.42*rand()})
       depths.setX(i,depth);coolness.setX(i,rand())

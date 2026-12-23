@@ -10,7 +10,7 @@ import type { Selections } from './settings-state'
 import { cardTypography,prepareCardFonts,isCjkCard } from './card-fonts'
 import { showcaseCopy } from './showcase-copy'
 import { paintFinishedText,paintFinishedRule } from './card-finish'
-import { drawContactBlock } from './contact-card'
+import { drawContactBlock, CONTACT_LAYOUT } from './contact-card'
 type Side='front'|'back'
 type Palette={ink:string;accent:string;background:string}
 const W=1500,H=900
@@ -114,7 +114,7 @@ function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile
   y+=33;divider(y);y+=25
   y+=fitLine(ctx,info.title,x,y,max,info.title.length>12?40:46,700,sans)
   y+=8+fitLine(ctx,info.company,x,y+8,max,info.company.length>16?35:38,400,sans)
-  drawContactBlock(ctx,info,locale,x,y+20,Math.min(max,770),palette.ink,palette.accent,sans)
+  drawContactBlock(ctx,info,locale,x,y+CONTACT_LAYOUT.margin,CONTACT_LAYOUT.maxWidth,palette.ink,palette.accent,sans)
  }else{
   let y=77
   const headline=info.headline||copy[locale].profile

@@ -18,7 +18,7 @@ const dispose=i=>i.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose(
 test('one physical-aspect shader plane with a bounded optical aperture count and normal alpha',()=>{
  const a=make(), b=make({mobile:false})
  try{
-  for(const [i,n] of [[a,8],[b,13]]){
+  for(const [i,n] of [[a,10],[b,16]]){
    const m=mesh(i)
    assert.equal(i.group.children.length,1)
    assert.ok(m.isMesh&&m.material.isShaderMaterial)
@@ -33,7 +33,7 @@ test('one physical-aspect shader plane with a bounded optical aperture count and
    assert.equal(m.material.transparent,true)
    assert.equal(m.material.depthWrite,false)
    assert.equal(m.material.blending,THREE.NormalBlending)
-   assert.match(m.material.fragmentShader,/min\(coverage,\.25\)/)
+   assert.match(m.material.fragmentShader,/min\(coverage,\.38\)/)
    assert.match(m.material.fragmentShader,/rounded iris/)
    assert.match(m.material.fragmentShader,/float rim=/)
    assert.match(m.material.fragmentShader,/smoothstep\(1\.-blur,1\.,aperture\)/)

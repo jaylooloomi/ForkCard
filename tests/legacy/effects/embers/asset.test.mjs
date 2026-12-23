@@ -93,7 +93,7 @@ test('canonical embers and old fire alias select one legacy option; flame and vo
   assert.equal(choices.some(c=>c.id==='fire'),false)
   for(const effect of ['embers','fire']){
    const a=await loadAssets({effect})
-   assert.equal(a.effectId,'embers');assert.equal(a.legacyEffect,'fire');assert.equal(a.effect,undefined)
+   assert.equal(a.effectId,'embers');assert.equal(a.legacyEffect,'fire');assert.equal(a.effect?.id,'embers')
   }
   for(const effect of ['flame','volcanic-eruption']){
    assert.ok(choices.find(c=>c.id===effect)?.available, effect+' must be available')

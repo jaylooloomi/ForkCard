@@ -11,8 +11,8 @@ test('soft snow is one instanced draw with bounded device budgets',()=>{
  try {
   assert.equal(a.group.children.length,1)
   assert.ok(a.group.children[0].isInstancedMesh)
-  assert.equal(a.group.children[0].count,42)
-  assert.equal(b.group.children[0].count,68)
+  assert.equal(a.group.children[0].count,72)
+  assert.equal(b.group.children[0].count,112)
   assert.equal(a.group.children[0].material.transparent,true)
   assert.equal(a.group.children[0].material.depthWrite,false)
   assert.equal(a.group.children[0].geometry.index.count,6)

@@ -70,7 +70,7 @@ export default {
       transparent:true,opacity:.89,depthWrite:false,depthTest:true,
       side:THREE.DoubleSide,blending:THREE.NormalBlending
     })
-    const maxSize=Math.min(ctx.width*.022,w*.115,h*.085)
+    const broad=w>6,maxSize=Math.min(ctx.width*(broad?.034:.022),w*.115,h*.085)
     const fields=[false,true].map((ribbon)=>{
       const geometry=paperGeometry(ribbon)
       const count=ribbon?(ctx.mobile?5:9):(ctx.mobile?14:22)
@@ -84,9 +84,9 @@ export default {
         const depth=.25+.75*random()
         bits.push({
           phase:unit((i+.28*random()+(ribbon?.4:0))/count),
-          speed:.072+.028*depth+.016*random(),
-          lane:random(),size:maxSize*(.62+.38*depth)*(.82+.18*random()),
-          depth,drift:.08+.09*random(),rz:random()*TAU,rx:random()*TAU,ry:random()*TAU,
+          speed:(.072+.028*depth+.016*random())*(broad?1.45:1),
+          lane:broad?(i+.1+.8*random())/count:random(),size:maxSize*(.62+.38*depth)*(.82+.18*random()),
+          depth,drift:(.08+.09*random())*(broad?1.22:1),rz:random()*TAU,rx:random()*TAU,ry:random()*TAU,
           roll:(random()>.5?1:-1)*(.42+.45*random()),offset:random()*TAU
         })
         mesh.setColorAt(i,new THREE.Color(palette[(i+(ribbon?3:0)+Math.floor(random()*palette.length))%palette.length]))

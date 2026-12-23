@@ -119,12 +119,12 @@ const mapleLeaves = {
     mesh.renderOrder=7
     group.add(mesh)
     const shell=geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length()
-    const limit=Math.min(spanX*.19,spanY*.12,ctx.width*.021)
+    const broad=spanX>6,limit=Math.min(spanX*.19,spanY*.12,ctx.width*(broad?.037:.021))
     const fliers:Flier[]=[]
     for(let i=0;i<count;i++){
       const depth=.18+.82*rng()
       const radius=limit*(.55+.45*depth)*(.76+.24*rng())
-      fliers.push({phase:unit((i+.3*rng())/count),speed:.075+.036*depth+.018*rng(),lane:rng(),radius,drift:Math.min(spanX*.17,radius*2.2)*(.55+.45*rng()),spin:(rng()>.5?1:-1)*(.48+.60*rng()),depth,tilt:rng()*Math.PI*2,offset:rng()*Math.PI*2})
+      fliers.push({phase:unit((i+.3*rng())/count),speed:(.075+.036*depth+.018*rng())*(broad?1.18:1),lane:broad?(i+.1+.8*rng())/count:rng(),radius,drift:Math.min(spanX*.17,radius*(broad?3.05:2.2))*(.55+.45*rng()),spin:(rng()>.5?1:-1)*(.48+.60*rng()),depth,tilt:rng()*Math.PI*2,offset:rng()*Math.PI*2})
       mesh.setColorAt(i,new THREE.Color(palette[Math.floor(rng()*palette.length)]))
     }
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true

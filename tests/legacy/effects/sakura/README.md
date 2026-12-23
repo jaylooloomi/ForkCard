@@ -1,3 +1,5 @@
+> **Historical compatibility proof:** the current loader prefers the new native full-card effect module at `src/assets/effects/sakura/index.ts`. The below records the former built-in correction and the retained direct compatibility fallback.
+
 # Sakura (#06) — independent legacy effect QA
 
 The catalog's existing `sakura` ID remains a single selectable legacy route. Unlike the independently loaded lotus and rose modules, this effect uses the original flattened sphere petal geometry, two pink/cream transparent materials, and the original descending lifetime, seeded phase, and independent three-axis tumble. Preserve those characteristics: no duplicate factory or profile change.

@@ -24,7 +24,7 @@ test('original branched ribbon and radial glow fit a two-draw geometry budget',(
       assert.ok(ribbon.geometry.getAttribute('aStrength'))
       assert.equal(ribbon.material.uniforms.uPulse,ambient.material.uniforms.uPulse)
       assert.match(ribbon.material.fragmentShader,/smoothstep\(\.72,1\.0,a\)/)
-      assert.match(ribbon.material.fragmentShader,/clamp\(.*0\.0,\.43\)/)
+      assert.match(ribbon.material.fragmentShader,/clamp\(.*0\.0,\.58\)/)
       for(const m of [ambient.material,ribbon.material]){
         assert.ok(m.isShaderMaterial)
         assert.equal(m.transparent,true)

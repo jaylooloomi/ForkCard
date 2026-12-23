@@ -25,8 +25,8 @@ test('one inexpensive transparent soft smoke draw, no sprites or textures',()=>{
       assert.equal(m.material.depthTest,true)
       assert.equal(m.material.blending,THREE.NormalBlending)
       assert.ok(m.material.fragmentShader.includes('y*7.5-16.*uPhase'))
-      assert.ok(m.material.fragmentShader.includes('float width=.034+.089*pow(y,.87)'))
-      assert.ok(m.material.fragmentShader.includes('min(.42,'))
+      assert.ok(m.material.fragmentShader.includes('float width=.045+.13*pow(y,.87)'))
+      assert.ok(m.material.fragmentShader.includes('min(.56,'))
     }
     assert.equal(mesh(a).material.defines.SMOKE_LITE,1)
     assert.equal(mesh(b).material.defines.SMOKE_LITE,undefined)

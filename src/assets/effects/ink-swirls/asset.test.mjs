@@ -26,8 +26,8 @@ test('ink uses one normal-blended procedural draw and ink-specific rolling tendr
       assert.equal(o.material.blending,THREE.NormalBlending)
       assert.equal(o.material.transparent,true)
       assert.ok(s.includes('handedness*(4.9-1.25*r)*log(r+.18)'))
-      assert.ok(s.includes('vec2(.52,.72), .45,-1.'))
-      assert.ok(s.includes('min(.32,'))
+      assert.ok(s.includes('vec2(.68,.70), .65,-1.'))
+      assert.ok(s.includes('min(.44,'))
       assert.ok(s.includes('exp(-fold*fold'))
       assert.equal(Object.values(o.material.uniforms).some(u=>u.value?.isTexture),false)
     }

@@ -63,12 +63,12 @@ void main(){
   float cycle=8.+floor(rand(col+56.)*5.);
   float progress=mod(rowCoord+rand(col+80.)*cycle,cycle);
   // Short streams taper away behind a quiet cool-lime leading mark.
-  float tail=smoothstep(0.,.40,progress)*(1.-smoothstep(2.3,5.7,progress));
+  float tail=smoothstep(0.,.40,progress)*(1.-smoothstep(4.0,7.8,progress));
   float head=exp(-pow((progress-.78)/.65,2.));
-  float sparse=step(.13,rand(row+col*311.+93.));
+  float sparse=step(.065,rand(row+col*311.+93.));
   float inset=smoothstep(.01,.10,vUv.x)*(1.-smoothstep(.90,.99,vUv.x))
              *smoothstep(.02,.13,vUv.y)*(1.-smoothstep(.87,.98,vUv.y));
-  float alpha=clamp(inset*sparse*mark*(.13*tail+.16*head),0.,.30);
+  float alpha=clamp(inset*sparse*mark*(.22*tail+.32*head),0.,.50);
   vec3 tint=mix(uTeal,uLime,clamp(head*.76,0.,1.));
   gl_FragColor=vec4(tint,alpha);
   #include <tonemapping_fragment>
@@ -89,8 +89,8 @@ export default {
       w<.06||h<.06||ctx.width<=0||ctx.height<=0)return{group,update(){}}
     const rng=seeded(ctx.seed^(ctx.mode==='back'?0x2e6dd9ce:0))
     const seed=1+Math.floor(rng()*511)
-    const columns=Math.max(1,Math.min(ctx.mobile?12:18,Math.floor(w/.25)))
-    const rows=Math.max(3,Math.min(ctx.mobile?22:34,Math.round(h/.20)))
+    const columns=Math.max(1,Math.min(ctx.mobile?16:24,Math.floor(w/.25)))
+    const rows=Math.max(3,Math.min(ctx.mobile?24:36,Math.round(h/.20)))
     const teal=new THREE.Color().setRGB(.11+.06*rng(),.44+.12*rng(),.42+.10*rng())
     const lime=new THREE.Color().setRGB(.62+.08*rng(),.82+.10*rng(),.23+.07*rng())
     const geometry=new THREE.PlaneGeometry(w*.96,h*.96)

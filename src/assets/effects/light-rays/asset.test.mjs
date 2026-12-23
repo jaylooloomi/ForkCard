@@ -28,8 +28,8 @@ test('light rays are one true shader draw, convergent feathered shafts, mobile b
       assert.match(m.material.fragmentShader,/source=vec2\(-\.23/)
       assert.match(m.material.fragmentShader,/angular=d\.x\/travel/)
       assert.match(m.material.fragmentShader,/float beam\(/)
-      assert.match(m.material.fragmentShader,/exp\(-travel\*\.81\)/)
-      assert.match(m.material.fragmentShader,/float alpha=min\(.*\.35\)/)
+      assert.match(m.material.fragmentShader,/exp\(-travel\*\.67\)/)
+      assert.match(m.material.fragmentShader,/float alpha=min\(.*\.46\)/)
     }
     assert.equal(a.group.children[0].material.defines.MOBILE_RAYS,1)
     assert.equal(b.group.children[0].material.defines.MOBILE_RAYS,undefined)

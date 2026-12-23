@@ -19,9 +19,9 @@ export function eruptionParticles(seed: number, count: number, smoke: boolean): 
   return Array.from({ length: count }, () => ({
     delay: rand() * 4.4,
     life: smoke ? 2.9 + rand() * 1.6 : 1.0 + rand() * 1.55,
-    drift: (rand() - .5) * (smoke ? .34 : .62),
-    height: smoke ? .24 + rand() * .19 : .18 + rand() * .28,
-    size: smoke ? .032 + rand() * .030 : .005 + rand() * .009,
+    drift: (rand() - .5) * (smoke ? .54 : .76),
+    height: smoke ? .30 + rand() * .22 : .24 + rand() * .30,
+    size: smoke ? .038 + rand() * .035 : .007 + rand() * .012,
     phase: rand() * TWO_PI,
   }))
 }
@@ -103,6 +103,7 @@ const effect = {
     group.name = 'volcanic-eruption'
     const { minX, maxX, minY, maxY } = ctx.bounds
     const span = .88 * Math.max(0, Math.min(maxX - minX, maxY - minY))
+    const lateralReach=span>0?Math.max(1,Math.min(2.5,(maxX-minX)/span*1.1)):1
     group.position.set((minX + maxX) * .5, (minY + maxY) * .5, .74)
     group.scale.set(span, span, Math.min(span, .45))
     group.visible = span > .001
@@ -137,12 +138,12 @@ const effect = {
     }
 
     // Two draw calls for all airborne particles; mobile count is 36 total.
-    const emberParams = eruptionParticles(ctx.seed ^ 0xaf793c2d, ctx.mobile ? 22 : 38, false)
-    const smokeParams = eruptionParticles(ctx.seed ^ 0x69be781f, ctx.mobile ? 14 : 24, true)
+    const emberParams = eruptionParticles(ctx.seed ^ 0xaf793c2d, ctx.mobile ? 32 : 48, false)
+    const smokeParams = eruptionParticles(ctx.seed ^ 0x69be781f, ctx.mobile ? 20 : 32, true)
     const embers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), emberParams.length)
     const smokeTex = makeSmokeTexture()
     const smoke = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({
-      map: smokeTex, transparent: true, opacity: .48, depthWrite: false, color: 0xffffff, side: THREE.DoubleSide
+      map: smokeTex, transparent: true, opacity: .60, depthWrite: false, color: 0xffffff, side: THREE.DoubleSide
     }), smokeParams.length)
     for (const obj of [embers, smoke]) {
       obj.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -158,7 +159,9 @@ const effect = {
     function drawParticles(params: Particle[], obj: THREE.InstancedMesh, seconds: number, isSmoke: boolean) {
       for (let i = 0; i < params.length; i++) {
         const { x, y, size, phase } = sampleEruption(params[i], seconds, isSmoke)
-        dummy.position.set(x, y, isSmoke ? .20 : .24)
+        const spread=x*lateralReach
+        const xMargin=Math.max(0,(maxX-minX)/Math.max(span,.001)*.5-size*1.55)
+        dummy.position.set(clamp(spread,-xMargin,xMargin), y, isSmoke ? .20 : .24)
         dummy.rotation.set(0, 0, params[i].phase + phase * 1.2)
         dummy.scale.set(size, size * (isSmoke ? 1.17 : 1.35), size)
         dummy.updateMatrix()

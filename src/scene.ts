@@ -214,22 +214,82 @@ function makeScoutDrone(stage:THREE.Group,mats:Record<string,THREE.Material>,mob
 
 // Legacy effects retain four distinct particle identities. A seeded stratified
 // lane distribution covers the full card rather than trapping them in the right strip.
+
+// Three independently moving rain curtains plus ground rings/splashes. The
+// entire overlay is one shader draw, not hundreds of tiny mesh draws.
+const rainVertex=`
+ varying vec2 vUv;
+ void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
+`
+const rainFragment=`
+ varying vec2 vUv;
+ uniform float uTime,uSeed,uDensity;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+ vec2 drops(vec2 uv,float cells,float speed,float width,float length,float phase){
+   // Tilt every curtain in a common wind direction; stagger lanes and phases.
+   vec2 q=vec2(uv.x+uv.y*.13,uv.y)*vec2(cells,cells*.58);
+   q.y+=uTime*speed; q.x+=phase;
+   vec2 cell=floor(q);vec2 pos=fract(q);
+   float seed=hash(cell+phase);
+   float x=.16+.68*seed;
+   float y=.18+.62*hash(cell+13.7+phase);
+   width=max(width,fwidth(q.x)*.72);
+   float dx=abs(pos.x-x);
+   float dy=pos.y-y;
+   float along=smoothstep(-length,-length*.62,dy)*(1.0-smoothstep(.015,.10,dy));
+   float outer=(1.0-smoothstep(width,width*1.8,dx))*along;
+   float core=(1.0-smoothstep(width*.20,width*.62,dx))*along;
+   return vec2(outer,core)*(.58+.42*seed);
+ }
+ void main(){
+   vec2 uv=vUv;
+   vec2 a=drops(uv,17.,7.,.015,.50,2.3);
+   vec2 b=drops(uv,27.,4.4,.019,.56,8.6);
+   vec2 c=drops(uv,11.,11.,.013,.64,5.1)*uDensity;
+   float body=a.x*.75+b.x*.44+c.x*.81;
+   float core=a.y*.47+b.y*.35+c.y*.70;
+   // Several independently timed ring impacts along the lower edge: shrinking
+   // alpha, expanding ellipse and a short splash crown, not static splotches.
+   vec2 s=vec2(uv.x*15.,uv.y);
+   float lane=floor(s.x);float phase=fract(uTime*(.7+.6*hash(vec2(lane,9.)))+hash(vec2(lane,3.)));
+   float py=.04+.14*hash(vec2(lane,11.));
+   vec2 d=vec2((fract(s.x)-.5)*.0667,(uv.y-py)*1.8);
+   float r=.002+.027*phase;
+   float ring=(1.0-smoothstep(.0015,.003,abs(length(d)-r)))*pow(1.0-phase,1.2);
+   float splash=(1.0-smoothstep(.001,.0025,abs(d.x)))*(1.0-smoothstep(.004,.026,d.y))*step(0.,d.y)*pow(1.-phase,5.);
+   body+=ring*.40+splash*.45;
+   core+=ring*.14+splash*.22;
+   vec3 color=mix(vec3(.13,.28,.41),vec3(.87,.96,1.),clamp(core/(body+.035),0.,1.));
+   float alpha=clamp(body+core*.15,0.,.78);
+   if(alpha<.003)discard;
+   gl_FragColor=vec4(color,alpha);
+   #include <colorspace_fragment>
+ }
+`
+function buildRain(group:THREE.Group,mode:Mode,mobile:boolean){
+ const geometry=new THREE.PlaneGeometry(9.36,5.68)
+ const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,vertexShader:rainVertex,fragmentShader:rainFragment,uniforms:{uTime:{value:0},uSeed:{value:mode==='front'?8.13:9.19},uDensity:{value:mobile?.68:1}},toneMapped:false})
+ const sheet=new THREE.Mesh(geometry,material);sheet.name='rain-three-depth-curtains-and-splash';sheet.position.z=2
+ group.add(sheet);maskEffectArt(group,mode)
+ return {group,update(t:number,motion:boolean){group.visible=motion;if(motion&&Number.isFinite(t))material.uniforms.uTime.value=t}}
+}
+
 function buildEffect(stage:THREE.Group,mode:Mode,effect:EffectId){
   const group=new THREE.Group();stage.add(group)
-  if(effect==='none')return {update:(_t:number,_motion:boolean)=>{}}
+  if(effect==='none')return {group,update:(_t:number,_motion:boolean)=>{}}
   const mobile=window.innerWidth<600
-  const count=effect==='rain'?(mobile?40:68):effect==='sakura'?(mobile?20:34):effect==='fire'?(mobile?24:40):(mobile?40:64)
-  const palette=effect==='fire'?[0xc97438,0xffd08b]:effect==='rain'?[0x9baeb6,0xc7dce6]:effect==='sakura'?[0xf4b3b6,0xffd9c0]:[0xcba666,0xffe1ac]
+  if(effect==='rain')return buildRain(group,mode,mobile)
+  const count=effect==='sakura'?(mobile?20:34):effect==='fire'?(mobile?24:40):(mobile?40:64)
+  const palette=effect==='fire'?[0xc97438,0xffd08b]:effect==='sakura'?[0xf4b3b6,0xffd9c0]:[0xcba666,0xffe1ac]
   const mats=palette.map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72,depthWrite:false}))
-  const geo=effect==='rain'?new THREE.BoxGeometry(.016,.20,.012):effect==='sakura'?new THREE.SphereGeometry(.043,8,5):new THREE.SphereGeometry(.027,8,5)
+  const geo=effect==='sakura'?new THREE.SphereGeometry(.043,8,5):new THREE.SphereGeometry(.027,8,5)
   const particles=Array.from({length:count},(_,i)=>{
     const obj=new THREE.Mesh(geo,mats[i%2]);group.add(obj)
     if(effect==='sakura')obj.scale.set(1.4,.62,.24)
-    if(effect==='rain')obj.rotation.z=-.19
     return {obj,seed:i*.6180339%1,lane:(i+.5)/count,speed:.35+(i%5)*.12}
   })
   maskEffectArt(group,mode)
-  return {update(t:number,motion:boolean){
+  return {group,update(t:number,motion:boolean){
     group.visible=motion;if(!motion)return
     for(const p of particles){
       const phase=(p.seed+t*p.speed*.19)%1
@@ -238,9 +298,6 @@ function buildEffect(stage:THREE.Group,mode:Mode,effect:EffectId){
         // Warm rising embers gather over a broad lower field, with visible
         // sparks across the left as well as the foreground.
         p.obj.position.set(clamp(-4.4+8.8*p.lane+.23*drift,-4.6,4.6),-2.58+phase*5.10,1.05+.3*p.seed)
-      }else if(effect==='rain'){
-        // Rain descends through almost the entire face, not a narrow sliver.
-        p.obj.position.set(clamp(-4.42+8.84*p.lane+.11*drift,-4.55,4.55),2.67-phase*5.34,1.26)
       }else if(effect==='sakura'){
         p.obj.position.set(clamp(-4.44+8.88*p.lane+.14*drift,-4.56,4.56),2.68-phase*5.36,1.05+.28*p.seed)
         p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
@@ -357,6 +414,8 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     const height=Math.max(ART_HEIGHT,ART_WIDTH*h/w),width=height*w/h
     camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix()
     substrate.scale.x=width/ART_WIDTH;substrate.scale.y=height/ART_HEIGHT;stage.position.y=-(height-ART_HEIGHT)/2
+    // Effects occupy the entire print surface, independently of the vignette.
+    for(const overlay of [customEffect?.group,decoration.group])if(overlay){overlay.position.y=-stage.position.y;overlay.scale.set(width/ART_WIDTH,height/ART_HEIGHT,1)}
     renderer.render(scene,camera)
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize()

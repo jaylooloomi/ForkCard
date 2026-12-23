@@ -22,7 +22,7 @@ export default {
       w<.06||h<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
     const vertical=h>=w,long=vertical?h:w,cross=vertical?w:h
     const rng=seeded(ctx.seed^(ctx.mode==='back'?0x563c18b7:0))
-    const count=ctx.mobile?3:4
+    const wide=w>5&&h>3,count=wide?(ctx.mobile?5:7):(ctx.mobile?3:4)
     const route:Route[]=[]
     // Normalized path positions are rounded, flowing rather than circuit's
     // orthogonal traces. A branching link leaves a lane and rejoins it.
@@ -31,18 +31,18 @@ export default {
     }
     const cyan=new THREE.Color('#58b8bf'),amber=new THREE.Color('#d0a66b')
     for(let lane=0;lane<count;lane++){
-      const c=.19+.62*lane/(count-1),phase=tau*rng()
+      const c=(wide?.13:.19)+(wide?.74:.62)*lane/(count-1),phase=tau*rng()
       const wave=.022+.012*rng()
       const point=(u:number):XY=>surface(.095+.81*u,c+wave*Math.sin(tau*u+phase)+.012*Math.sin(tau*.5*u-phase))
       const tint=cyan.clone().lerp(amber,lane===count-1?.84:.10+.20*rng())
-      route.push({point,tint,period:18+9*rng(),phase:rng(),fraction:1})
+      route.push({point,tint,period:(wide?10:18)+(wide?6:9)*rng(),phase:rng(),fraction:1})
       if(lane===0||(!ctx.mobile&&lane===2)){
         const branch=(u:number):XY=>{
           const t=.29+.51*u
           return surface(.095+.81*t,c+wave*Math.sin(tau*t+phase)+.012*Math.sin(tau*.5*t-phase)+
             .118*Math.pow(Math.sin(Math.PI*u),2))
         }
-        route.push({point:branch,tint:tint.clone().lerp(amber,.26),period:11+6*rng(),phase:rng(),fraction:.51})
+        route.push({point:branch,tint:tint.clone().lerp(amber,.26),period:(wide?7:11)+6*rng(),phase:rng(),fraction:.51})
       }
     }
     function tangent(r:Route,t:number):XY{
@@ -52,7 +52,7 @@ export default {
     }
     // All traces in one indexed mesh, with softer edges and a low opacity.
     const vertices:number[]=[],colors:number[]=[],indices:number[]=[]
-    const traceWidth=Math.min(cross*.010,long*.008,.014)
+    const traceWidth=Math.min(cross*.010,long*.008,wide?.025:.014)
     const n=ctx.mobile?24:40
     for(const r of route){
       const start=vertices.length/3
@@ -70,7 +70,7 @@ export default {
     traceGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3))
     traceGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
     traceGeo.setIndex(indices)
-    const traceMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.23,
+    const traceMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:wide?.37:.23,
       depthWrite:false,depthTest:true,side:THREE.DoubleSide})
     traceMat.forceSinglePass=true
     const trace=new THREE.Mesh(traceGeo,traceMat);trace.name='data-link-curves';trace.renderOrder=6
@@ -83,10 +83,10 @@ export default {
       -.50,-.31,0,-.31,-.50,0,.31,-.50,0,.50,-.31,0,.50,.31,0,.31,.50,0,-.31,.50,0,-.50,.31,0,0,0,0
     ],3))
     packetGeo.setIndex([8,0,1,8,1,2,8,2,3,8,3,4,8,4,5,8,5,6,8,6,7,8,7,0])
-    const packetMat=new THREE.MeshBasicMaterial({color:0xffffff,opacity:.59,transparent:true,
+    const packetMat=new THREE.MeshBasicMaterial({color:0xffffff,opacity:wide?.78:.59,transparent:true,
       depthWrite:false,depthTest:true,side:THREE.DoubleSide})
     packetMat.forceSinglePass=true
-    const trains=2,segments=3
+    const trains=wide?3:2,segments=3
     const packets=new THREE.InstancedMesh(packetGeo,packetMat,route.length*trains*segments)
     packets.name='segmented-moving-data-packets';packets.renderOrder=7;packets.frustumCulled=false
     packets.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -105,8 +105,8 @@ export default {
             const fade=smooth(.015,.135,raw)*(1-smooth(.865,.985,raw))
             const p=r.point(raw),d=tangent(r,raw)
             const size=[1,.78,.53][part]
-            const l=Math.min(long*.026,cross*.108,.12)*size
-            const width=Math.min(cross*.046,long*.030,.072)*size
+            const l=Math.min(long*.026,cross*.108,wide?.17:.12)*size
+            const width=Math.min(cross*.046,long*.030,wide?.095:.072)*size
             dummy.position.set(p[0],p[1],.759)
             dummy.rotation.set(0,0,Math.atan2(d[1],d[0]))
             // Scaling + color decreases luminance and size smoothly along

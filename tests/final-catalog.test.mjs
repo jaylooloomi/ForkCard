@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {existsSync,readdirSync} from 'node:fs'
 import {catalog} from '../src/assets/catalog.ts'
 const root=new URL('../',import.meta.url)
+const promotedEffects=new Set(['embers','sakura','golden-dust'])
+const isNative=(axis,e)=>!e.legacy||(axis==='effects'&&promotedEffects.has(e.id))
 const legacyIDs={materials:['paper-studio'],themes:['ai-robots'],effects:['none','rain','sakura','embers','golden-dust']}
 test('final inventory contains 150 unique board entries with independent source and verification evidence',()=>{
  for(const [axis,entries] of Object.entries(catalog)){
@@ -15,10 +17,10 @@ test('final inventory contains 150 unique board entries with independent source 
    const dir=new URL(folder,root)
    assert.ok(existsSync(new URL('README.md',dir)),folder+' README')
    assert.ok(readdirSync(dir).some(name=>/(?:\.test\.(?:mjs|ts)|^test\.mjs|^verify\.mjs)$/.test(name)),folder+' tests')
-   if(!entry.legacy)assert.ok(existsSync(new URL('index.ts',dir)),folder+' module')
+   if(isNative(axis,entry))assert.ok(existsSync(new URL('src/assets/'+axis+'/'+entry.id+'/index.ts',root)),entry.id+' native module')
    else assert.ok(!existsSync(new URL('src/assets/'+axis+'/'+entry.id+'/index.ts',root)),folder+' no duplicate dynamic module')
   }
   const installed=readdirSync(new URL('src/assets/'+axis+'/',root),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort()
-  assert.deepEqual(installed,entries.filter(e=>!e.legacy).map(e=>e.id).sort())
+  assert.deepEqual(installed,entries.filter(e=>isNative(axis,e)).map(e=>e.id).sort())
  }
 })

@@ -42,9 +42,9 @@ void main(){
   float travel=max(-d.y,.05);
   float angular=d.x/travel;
   float sway=.044*sin(uPhase+.21*sin(uPhase*2.));
-  float a=beam(angular,.37+sway,.068);
-  float b=beam(angular,.69+sway,.094);
-  float c=beam(angular,1.035+sway,.058);
+  float a=beam(angular,.37+sway,.090);
+  float b=beam(angular,.69+sway,.125);
+  float c=beam(angular,1.035+sway,.082);
 #ifndef MOBILE_RAYS
   float fine=beam(angular,.835+sway,.028)*.27;
 #else
@@ -55,12 +55,12 @@ void main(){
   vec2 p=vUv*vec2(9.,16.)+vec2(.14*sin(uPhase),.20*cos(uPhase));
   float dust=.73+.27*noise(p);
   float hazy=.74+.26*noise(vUv*vec2(3.7,5.1)+vec2(12.,9.));
-  float attenuation=exp(-travel*.81);
+  float attenuation=exp(-travel*.67);
   float shaft=(a*.82+b+c*.57+fine)*attenuation*dust*hazy;
   float halo=beam(angular,.68+sway,.37)*.055*attenuation;
   vec2 edge=smoothstep(vec2(.0),vec2(.10,.095),vUv)*
             (1.-smoothstep(vec2(.90,.88),vec2(1.),vUv));
-  float alpha=min(edge.x*edge.y*(shaft*.38+halo),.35);
+  float alpha=min(edge.x*edge.y*(shaft*.55+halo),.46);
   if(alpha<.002)discard;
   vec3 tint=mix(uWarm,uCool,clamp(.16+.50*c+.17*fine+.20*vUv.x,0.,.88));
   gl_FragColor=vec4(tint,alpha);

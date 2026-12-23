@@ -66,19 +66,19 @@ vec2 eddy(vec2 uv, vec2 origin, float radius, float handedness, float shift) {
 
 void main() {
   vec2 uv = vUv;
-  vec2 a = eddy(uv, vec2(.48,.28), .48, 1., .7);
-  vec2 b = eddy(uv, vec2(.52,.72), .45,-1., 4.02);
+  vec2 a = eddy(uv, vec2(.28,.31), .68, 1., .7);
+  vec2 b = eddy(uv, vec2(.68,.70), .65,-1., 4.02);
   float combined = a.x+b.x;
   float weighted = a.x*a.y+b.x*b.y;
 #ifndef INK_LITE
-  vec2 c = eddy(uv, vec2(.45,.50), .29, 1., 2.31)*vec2(.58,1.);
+  vec2 c = eddy(uv, vec2(.50,.43), .38, 1., 2.31)*vec2(.58,1.);
   combined += c.x;
   weighted += c.x*c.y;
 #endif
   // Dilute to clear water at every edge of the host-reserved strip.
   float border = smoothstep(.025,.15,uv.x)*(1.-smoothstep(.85,.975,uv.x))
                *smoothstep(.018,.095,uv.y)*(1.-smoothstep(.905,.982,uv.y));
-  float alpha = min(.32,border*(1.-exp(-combined*1.35)));
+  float alpha = min(.44,border*(1.-exp(-combined*1.70)));
   if(alpha<.002) discard;
   float pigment=clamp(weighted/(combined+.0001),0.,1.);
   gl_FragColor=vec4(mix(uWash,uInk,pigment),alpha);

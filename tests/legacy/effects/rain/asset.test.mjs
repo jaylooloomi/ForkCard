@@ -99,20 +99,21 @@ test('canonical legacy rain is one selectable option; condensation droplets and 
  }finally{await vite.close()}
 })
 const state=p=>p.map(o=>[...o.position.toArray(),...o.rotation.toArray(),...o.scale.toArray()])
-test('legacy rain draws genuine slim angled 3D drops, shared geometry and palette; particles fall and wrap deterministically',()=>{
+test('legacy rain uses one full-plane shader, three depth curtains, live wind and animated landing splashes',()=>{
  for(const mobile of [false,true])for(const mode of ['front','back']){
   const f=fixture(mobile),g=new THREE.Group(),e=f.buildEffect(g,mode,'rain'),p=drawObjects(g)
-  assert.equal(p.length,mobile?40:68)
-  assert.equal(new Set(p.map(x=>x.geometry)).size,1)
-  assert.equal(new Set(p.map(x=>x.material)).size,2)
-  assert.ok(p.every(x=>x.isMesh&&x.geometry.type==='BoxGeometry'&&x.geometry.parameters.width===.016&&x.geometry.parameters.height===.2&&x.geometry.parameters.depth===.012&&x.rotation.z===-.19&&x.material.transparent&&x.material.opacity===.72))
-  assert.deepEqual([...new Set(p.map(x=>x.material.color.getHex()))].sort((a,b)=>a-b),[0x9baeb6,0xc7dce6])
-  e.update(0,true);const high=p[0].position.y
-  e.update(.5,true);assert.ok(p[0].position.y<high)
-  e.update(14,true);const low=p[0].position.y;assert.ok(low<high)
-  e.update(16,true);assert.ok(p[0].position.y>low,'periodic wrap returns drop to upper band')
+  assert.equal(p.length,1)
+  const m=p[0].material
+  assert.ok(p[0].isMesh&&p[0].geometry.type==='PlaneGeometry'&&m.isShaderMaterial&&m.transparent&&!m.depthWrite&&!m.depthTest)
+  assert.match(m.fragmentShader,/drops\(uv,17\./);assert.match(m.fragmentShader,/drops\(uv,27\./);assert.match(m.fragmentShader,/drops\(uv,11\./)
+  assert.match(m.fragmentShader,/q.y\+=uTime\*speed/);assert.match(m.fragmentShader,/float ring=/);assert.match(m.fragmentShader,/float splash=/)
+  assert.match(m.fragmentShader,/fwidth\(q.x\)/)
+  assert.equal(m.uniforms.uDensity.value,mobile?.68:1)
+  e.update(0,true);assert.equal(m.uniforms.uTime.value,0)
+  e.update(.5,true);assert.equal(m.uniforms.uTime.value,.5)
+  e.update(14,true);assert.equal(m.uniforms.uTime.value,14)
   const f2=fixture(mobile),g2=new THREE.Group(),e2=f2.buildEffect(g2,mode,'rain')
-  e.update(13.27,true);e2.update(13.27,true);assert.deepEqual(state(drawObjects(g2)),state(p))
+  e.update(13.27,true);e2.update(13.27,true);assert.deepEqual(drawObjects(g2)[0].material.uniforms,m.uniforms)
   runtime.disposeArt(g);runtime.disposeArt(g2)
  }
 })
@@ -139,10 +140,10 @@ test('full transformed rain vertices remain inside reserved artwork bounds in bo
 test('reduced motion hides rain, freezes transforms; all owned drop geometry/materials dispose exactly once',()=>{
  for(const mobile of [false,true])for(const mode of ['front','back']){
   const f=fixture(mobile),g=new THREE.Group(),e=f.buildEffect(g,mode,'rain'),resources=watch(g)
-  e.update(3.14,true);const before=state(drawObjects(g))
-  e.update(59,false);assert.equal(g.children[0].visible,false);assert.deepEqual(state(drawObjects(g)),before)
+  e.update(3.14,true);const before=state(drawObjects(g));const time=drawObjects(g)[0].material.uniforms.uTime.value
+  e.update(59,false);assert.equal(g.children[0].visible,false);assert.deepEqual(state(drawObjects(g)),before);assert.equal(drawObjects(g)[0].material.uniforms.uTime.value,time)
   e.update(60,true);assert.equal(g.children[0].visible,true);checkGeometry(g,mode,mobile,60)
-  runtime.disposeArt(g);assert.equal(resources.size,3)
+  runtime.disposeArt(g);assert.equal(resources.size,2)
   for(const [item,n] of resources)assert.equal(n,1,item.type+' must dispose once')
  }
 })
@@ -151,7 +152,7 @@ test('actual createPaperScene host flips and toggles legacy rain without duplica
   const f=fixture(mobile),front=f.createPaperScene(f.canvas(),'front',{legacyEffect:'rain'}),back=f.createPaperScene(f.canvas(),'back',{legacyEffect:'rain'})
   const scenes=[front,back],renderers=f.renderers,resources=renderers.map(r=>watch(r.scene))
   const effectGroups=renderers.map(r=>stage(r).children.at(-1)),ids=effectGroups.map(g=>drawObjects(g).map(x=>x.uuid))
-  assert.equal(f.frames.size,2);assert.equal(f.observers.length,2);assert.ok(ids.every(x=>x.length===(mobile?40:68)))
+  assert.equal(f.frames.size,2);assert.equal(f.observers.length,2);assert.ok(ids.every(x=>x.length===1))
   for(let i=0;i<12;i++){
    const active=i%2,motion=i%3!==0
    scenes.forEach((s,n)=>{s.setMotion(motion);s.setActive(n===active)})
@@ -159,7 +160,14 @@ test('actual createPaperScene host flips and toggles legacy rain without duplica
    assert.equal(renderers[active].renders,before[active]+1)
    assert.equal(renderers[1-active].renders,before[1-active])
    assert.equal(effectGroups[active].visible,motion)
-   if(motion)checkGeometry(effectGroups[active],active?'back':'front',mobile,i*.7)
+   if(motion){
+    effectGroups[active].updateWorldMatrix(true,true)
+    const box=new THREE.Box3().setFromObject(effectGroups[active])
+    const camera=renderers[active].camera
+    assert.ok(Math.abs((box.max.y+box.min.y)/2)<1e-6,'overlay stays centered despite vignette offset')
+    assert.ok((box.max.x-box.min.x)/(camera.right-camera.left)>.93)
+    assert.ok((box.max.y-box.min.y)/(camera.top-camera.bottom)>.90)
+   }
    for(let n=0;n<2;n++)assert.deepEqual(drawObjects(effectGroups[n]).map(x=>x.uuid),ids[n])
    assert.equal(f.frames.size,2)
   }
@@ -175,14 +183,12 @@ test('actual rain traverses a substantial 5:3 surface and uses shared print cont
    const union=new THREE.Box3()
    for(const time of [0,.5,1,3,7,15,30,90]){
      e.update(time,true)
-     for(const obj of particles)union.expandByPoint(obj.position)
+     union.union(new THREE.Box3().setFromObject(g))
    }
    const span=union.getSize(new THREE.Vector3())
    assert.ok(span.x>=8.4&&span.y>=4.8,JSON.stringify(span.toArray()))
    const material=particles[0].material
-   const shader={vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader,uniforms:{}}
-   material.onBeforeCompile(shader,{})
-   assert.match(shader.fragmentShader,/gl_FragColor\.a\*=forkEffectMask/)
+   assert.match(material.fragmentShader,/gl_FragColor\.a\*=forkEffectMask/)
    runtime.disposeArt(g)
  }
 })

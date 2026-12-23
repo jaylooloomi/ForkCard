@@ -82,12 +82,12 @@ const floatingFeathers={
     group.add(mesh)
     const shell=g.boundingSphere!.radius+g.boundingSphere!.center.length()
     // Use a conservative full 3D sphere envelope, including all rotated vertices.
-    const limit=Math.min(w*.20,h*.105,ctx.width*.034)
+    const broad=w>6,limit=Math.min(w*.20,h*.105,ctx.width*(broad?.05:.034))
     const feathers:Feather[]=[]
     for(let i=0;i<count;i++){
       const depth=.22+.78*rand()
       const radius=limit*(.65+.35*depth)*(.79+.21*rand())
-      feathers.push({phase:fract((i+.26*rand())/count),speed:.036+.030*depth+.013*rand(),lane:rand(),radius,drift:Math.min(w*.16,radius*1.8)*(.62+.38*rand()),spin:(rand()-.5)*1.1,offset:rand()*Math.PI*2,depth})
+      feathers.push({phase:fract((i+.26*rand())/count),speed:(.036+.030*depth+.013*rand())*(broad?1.23:1),lane:broad?(i+.1+.8*rand())/count:rand(),radius,drift:Math.min(w*.16,radius*(broad?2.5:1.8))*(.62+.38*rand()),spin:(rand()-.5)*1.1,offset:rand()*Math.PI*2,depth})
       mesh.setColorAt(i,new THREE.Color(palette[i%palette.length]))
     }
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true

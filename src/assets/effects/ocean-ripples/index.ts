@@ -36,20 +36,20 @@ void main(){
   float curvature=0.0;
   // Nonparallel swells and capillary waves: the crest network migrates
   // rather than translating a repeating image or sliding a layer of mist.
-  wave(p,vec2(.940,.341),12.0,.026,1.0,uSeed,height,slope,curvature);
-  wave(p,vec2(-.416,.909),19.0,.013,2.0,uSeed*1.73+.9,height,slope,curvature);
-  wave(p,vec2(.530,-.848),30.0,.007,3.0,uSeed*.63+2.1,height,slope,curvature);
+  wave(p,vec2(.940,.341),10.4,.035,1.0,uSeed,height,slope,curvature);
+  wave(p,vec2(-.416,.909),16.0,.022,2.0,uSeed*1.73+.9,height,slope,curvature);
+  wave(p,vec2(.530,-.848),27.0,.011,3.0,uSeed*.63+2.1,height,slope,curvature);
 #ifndef LIGHT_RIPPLES
   wave(p,vec2(-.978,.209),43.0,.003,4.0,uSeed*1.13+3.7,height,slope,curvature);
 #endif
   vec3 normal=normalize(vec3(-slope.x,-slope.y,1.0));
   float fresnel=pow(1.0-clamp(normal.z,0.0,1.0),2.0);
   vec3 lightHalf=normalize(vec3(-.37,.46,1.5));
-  float glint=pow(max(dot(normal,lightHalf),0.0),24.0);
+  float glint=pow(max(dot(normal,lightHalf),0.0),16.0);
   // Bright sinuous convergences of differently oriented waves read as
   // light focused through the moving surface. The crest/curvature gate
   // suppresses flat patches and troughs, avoiding a flat bright overlay.
-  float crest=smoothstep(.009,.031,height);
+  float crest=smoothstep(.009,.042,height);
   float caustic=smoothstep(1.9,8.5,-curvature);
   float network=crest*caustic;
   float veil=smoothstep(.045,.19,uv.x)*(1.0-smoothstep(.81,.955,uv.x))
@@ -57,7 +57,7 @@ void main(){
   float tilt=clamp(.5+.41*normal.y+.24*normal.x,0.0,1.0);
   vec3 water=mix(uDeep,uAquamarine,tilt);
   water=mix(water,uFoam,min(.80,.67*network+.18*glint+.11*fresnel));
-  float alpha=veil*clamp(.065+.13*network+.11*glint+.08*fresnel,0.0,.38);
+  float alpha=veil*clamp(.075+.24*network+.20*glint+.11*fresnel,0.0,.48);
   if(alpha<.004) discard;
   gl_FragColor=vec4(water,alpha);
   #include <tonemapping_fragment>

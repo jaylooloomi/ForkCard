@@ -29,7 +29,7 @@ test('identity and mobile/desktop draw budgets are actual Three.js plane/shader'
       assert.ok(m.material.uniforms.uDeep.value.isColor)
       assert.match(m.material.fragmentShader,/wave\(p,vec2\(/)
       assert.match(m.material.fragmentShader,/min\(\.80,\.67\*network/)
-      assert.match(m.material.fragmentShader,/clamp\(\.065\+\.13\*network\+\.11\*glint\+\.08\*fresnel,0\.0,\.38\)/)
+      assert.match(m.material.fragmentShader,/clamp\(\.075\+\.24\*network\+\.20\*glint\+\.11\*fresnel,0\.0,\.48\)/)
     }
     assert.equal(mobile.group.children[0].material.defines.LIGHT_RIPPLES,1)
     assert.equal(desktop.group.children[0].material.defines.LIGHT_RIPPLES,undefined)

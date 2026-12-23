@@ -44,7 +44,7 @@ void main(){
   float body=diamond*facet*(.095+.30*reflectance);
   float diffraction=(vertical+horizontal)*.074*reflectance*taper;
   float glow=halo*.045*reflectance*taper;
-  float alpha=clamp(body+diffraction+glow+edge*.05*reflectance,0.0,.46);
+  float alpha=clamp(body+diffraction+glow+edge*.05*reflectance,0.0,.67);
   if(alpha<.001)discard;
   gl_FragColor=vec4(hue,alpha);
   #include <tonemapping_fragment>
@@ -82,7 +82,7 @@ export default {
     mesh.name='glitter-microfacets';mesh.frustumCulled=false;mesh.renderOrder=7
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
     const flakes:Flake[]=[]
-    const r=Math.min(w*.043,h*.021,ctx.width*.0055)
+    const broad=w>6,r=Math.min(w*.043,h*.021,ctx.width*(broad?.0095:.0055))
     for(let i=0;i<count;i++){
       const depth=rand(),ax=.025+.04*rand(),ay=.04+.06*rand()
       const col=i%4,row=Math.floor(i/4),rows=Math.ceil(count/4)
@@ -90,7 +90,7 @@ export default {
         cx:ax+(1-2*ax)*(col+.16+.68*rand())/4,
         cy:ay+(1-2*ay)*(row+.22+.56*rand())/rows,
         ax,ay,phaseX:tau*rand(),phaseY:tau*rand(),phaseR:tau*rand(),
-        speed:tau/(8.3+7.6*rand()),size:r*(.42+.58*depth),depth,
+        speed:tau/(broad?6.3+6.2*rand():8.3+7.6*rand()),size:r*(.42+.58*depth),depth,
         tilt:.35+.4*rand(),hue:rand()
       })
       tints.setX(i,flakes[i].hue)

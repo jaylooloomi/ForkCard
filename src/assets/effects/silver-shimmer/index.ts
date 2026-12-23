@@ -95,15 +95,15 @@ export default {
     mesh.name='bevelled-silver-foil';mesh.renderOrder=7;mesh.frustumCulled=false
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
     const flakes:Flake[]=[]
-    const maxSize=Math.min(ctx.width*.016,w*.095,h*.085)
+    const broad=w>6,maxSize=Math.min(ctx.width*(broad?.025:.016),w*.095,h*.085)
     for(let i=0;i<count;i++){
       // Stratified height with seeded jitter reduces random bunching.
       const cy=(i+.25+.5*rand())/count, ax=.05+.085*rand()
       const ay=Math.min(cy,1-cy,.045+.06*rand())
       flakes.push({
-        cx:ax+(1-2*ax)*rand(),cy,ax,ay,
+        cx:broad?((i*7)%count+.07+.86*rand())/count:ax+(1-2*ax)*rand(),cy,ax,ay,
         px:rand()*tau,py:rand()*tau,rz:rand()*tau,rx:rand()*tau,ry:rand()*tau,
-        speed:.22+.16*rand(),phase:tau*rand(),size:maxSize*(.47+.53*rand()),depth:rand()
+        speed:(.22+.16*rand())*(broad?1.30:1),phase:tau*rand(),size:maxSize*(.47+.53*rand()),depth:rand()
       })
       polish.setX(i,.57+.43*rand())
     }

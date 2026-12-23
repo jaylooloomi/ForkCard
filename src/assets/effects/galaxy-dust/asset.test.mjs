@@ -27,7 +27,7 @@ test('Galaxy Dust uses one real transparent Two-arm spiral shader draw with sepa
       assert.equal(m.material.blending,THREE.NormalBlending)
       assert.match(m.material.fragmentShader,/cos\(2\.\*a\)/)
       assert.match(m.material.fragmentShader,/log\(max\(r/)
-      assert.match(m.material.fragmentShader,/min\(edge.*\.43\)/)
+      assert.match(m.material.fragmentShader,/min\(edge.*\.59\)/)
     }
     assert.equal(a.group.children[0].material.defines.LIGHT_GALAXY,1)
     assert.equal(b.group.children[0].material.defines.LIGHT_GALAXY,undefined)

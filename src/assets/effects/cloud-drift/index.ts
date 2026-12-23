@@ -84,7 +84,7 @@ export default {
     if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
        w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
     const rand=seeded(ctx.seed,ctx.mode==='back')
-    const count=ctx.mobile?3:4
+    const count=ctx.mobile?4:5
     // Clusters occupy the upper 78% of the provided, already text/QR-safe strip.
     // Vertical lanes ensure isolated puffs with no blended occlusion across rows.
     const band=h*.78
@@ -104,10 +104,10 @@ export default {
     clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     const dummy=new THREE.Object3D(), clusters:Cluster[]=[]
     for(let i=0;i<count;i++){
-      const depth=rand(),phase=rand(),cw=Math.min(w*(.53+.19*depth),lane*(w>3?2.35:1.75))
-      const ch=Math.min(cw*(.59+.08*rand()),lane*.72)
+      const depth=rand(),phase=rand(),cw=Math.min(w*(.53+.19*depth),lane*(w>3?3.60:1.75))
+      const ch=Math.min(cw*(.59+.08*rand()),lane*.84)
       clusters.push({phase,depth,width:cw,height:ch,row:minY+h*.18+lane*(i+.5),drift:.07+.04*depth,laneX:(i+.5)/count})
-      cloudAttr.setXYZ(i,phase,rand(),.48+.27*depth)
+      cloudAttr.setXYZ(i,phase,rand(),.60+.16*depth)
     }
     group.add(clouds)
     let t=0
@@ -121,7 +121,7 @@ export default {
         const sy=c.height*(1+.055*Math.cos(t+p))
         // Drift positively or negatively along a long period, lightly bob and
         // evolve the silhouette. Earlier math caps every corner inside its lane.
-        const x=w>3?minX+sx/2+(w-sx)*Math.max(0,Math.min(1,c.laneX+.16*wave)):(minX+maxX)/2+w*c.drift*wave
+        const x=w>3?minX+sx/2+(w-sx)*Math.max(0,Math.min(1,c.laneX+.22*wave)):(minX+maxX)/2+w*c.drift*wave
         const y=c.row+lane*.035*Math.cos(t+p)
         dummy.position.set(x,y,.78+c.depth*.02)
         dummy.scale.set(sx,sy,1)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {contactRows,contactDemoLabel,contactIcons} from '../src/contact-card.ts'
+import {contactRows,contactDemoLabel,contactIcons,CONTACT_LAYOUT,wrapContactText,drawContactBlock} from '../src/contact-card.ts'
 import {profileForLocale,locales,type Profile} from '../src/config.ts'
 const profile=JSON.parse(readFileSync(new URL('../profile.json',import.meta.url),'utf8')) as Profile
 test('all eight locales have visible labeled fictional contact rows and localized address',()=>{
@@ -30,4 +30,41 @@ test('actual card renders safe text only and README and skill require replacing 
   const text=readFileSync(new URL(path,import.meta.url),'utf8')
   assert.match(text,/demoContact/);assert.match(text,/localized addresses/)
  }
+})
+
+test('contact sizing gives a minimum 8pt print-equivalent and safe horizontal extent',()=>{
+ const l=CONTACT_LAYOUT
+ assert.ok(l.fontSize/1500*90/25.4*72>=8)
+ assert.ok(128+l.maxWidth<1500*.61)
+ const css=readFileSync(new URL('../src/contact-card.css',import.meta.url),'utf8')
+ assert.match(css,/3\.15cqw\/1\.23/);assert.match(css,/max-width:88%/)
+ assert.match(css,/2\.5cqw minmax\(0,1fr\)/)
+ const exportSource=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
+ assert.match(exportSource,/y\+CONTACT_LAYOUT.margin,CONTACT_LAYOUT.maxWidth/)
+})
+test('long mixed-script contact wraps without dropping letters or changing font size',()=>{
+ const measure=(s:string)=>Array.from(s).length*26
+ for(const text of ['a.very-long-unbroken-address@example.com','台北市範例大道88號','東京都新宿区サンプル通り88番地','Av. Ejemplo 88, Taipéi']){
+  const lines=wrapContactText(text,185,measure)
+  assert.equal(lines.join('').replace(/\s/g,''),text.replace(/\s/g,''))
+  assert.ok(lines.every(s=>measure(s)<=185))
+ }
+})
+test('actual Canvas compositor retains every row at 47.25px with uniform icon gutter',()=>{
+ const paints:{text:string,x:number,y:number,font:string}[]=[]
+ const global=globalThis as any,old=global.Path2D
+ global.Path2D=class{constructor(_path:string){}}
+ try{
+  const ctx:any={font:'',letterSpacing:'',save(){},restore(){},translate(){},scale(){},stroke(){},
+   measureText(s:string){return {width:Array.from(s).reduce((n,c)=>n+(/[^\x00-\x7f]/.test(c)?47.25:23),0)}},
+   fillText(text:string,x:number,y:number){paints.push({text,x,y,font:ctx.font})}}
+  for(const locale of locales){
+   paints.length=0;const info=profileForLocale(profile,locale)
+   drawContactBlock(ctx,info,locale,128,455,CONTACT_LAYOUT.maxWidth,'#33291d','#a77a49','sans-serif')
+   assert.equal(paints[0].text,contactDemoLabel(locale))
+   assert.ok(paints.slice(1).every(p=>p.x===128+CONTACT_LAYOUT.gutter&&p.font.includes('47.25px')))
+   assert.ok(paints.at(-1)!.y+CONTACT_LAYOUT.fontSize*CONTACT_LAYOUT.lineHeight<900*.92)
+   assert.equal(paints.slice(1).map(p=>p.text).join('').replace(/\s/g,''),contactRows(info,locale).map(r=>r.value).join('').replace(/\s/g,''))
+  }
+ }finally{global.Path2D=old}
 })

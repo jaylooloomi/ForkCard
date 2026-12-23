@@ -24,7 +24,7 @@ void main(){
   float feather=1.0-smoothstep(.72,1.0,a);
   float center=exp(-a*a*19.0);
   float halo=exp(-a*a*3.5)*.40;
-  float opacity=clamp((center*.72+halo)*feather*vStrength*uPulse,0.0,.43);
+  float opacity=clamp((center*.94+halo)*feather*vStrength*uPulse,0.0,.58);
   if(opacity<.003)discard;
   vec3 rgb=mix(uOuter,uInner,center*.86);
   gl_FragColor=vec4(rgb,opacity);
@@ -48,7 +48,7 @@ void main(){
   float soft=exp(-r*2.1);
   float feather=smoothstep(.015,.17,vUv.x)*(1.0-smoothstep(.83,.985,vUv.x))
     *smoothstep(.015,.17,vUv.y)*(1.0-smoothstep(.83,.985,vUv.y));
-  float alpha=clamp(uPulse*soft*feather*.24,0.0,.16);
+  float alpha=clamp(uPulse*soft*feather*.31,0.0,.20);
   if(alpha<.002)discard;
   gl_FragColor=vec4(uTint,alpha);
   #include <tonemapping_fragment>
@@ -75,7 +75,7 @@ function boltPaths(random:()=>number,mobile:boolean):Path[]{
   const main:Point[]=[]
   for(let i=0;i<=count;i++){
     const t=i/count
-    const x=.48+sign*(.17*t-.085)+(.14+.055*Math.sin(t*Math.PI))*(random()-.5)
+    const x=.48+sign*(.17*t-.085)+(.21+.075*Math.sin(t*Math.PI))*(random()-.5)
     const y=.90-.79*t+(i===0||i===count?0:(random()-.5)*.021)
     main.push({x,y})
   }

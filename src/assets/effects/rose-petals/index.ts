@@ -83,14 +83,14 @@ const rosePetals={
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
     // Sphere radius plus center distance bounds every rotated vertex, even during trim/curl.
     const radius=(geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length())*1.04
-    const big=Math.min(width*.145,height*.105,ctx.width*.028)
+    const broad=width>6,big=Math.min(width*.145,height*.105,ctx.width*(broad?.043:.028))
     const petals:FallingPetal[]=[]
     for(let i=0;i<count;i++){
       const depth=.45+.55*random(),size=big*(.58+.42*depth)
       petals.push({
-        phase:fract((i+.53*random())/count), lane:random(),size,
-        speed:.045+.019*depth+.011*random(),spin:(random()<.5?-1:1)*(.18+.27*random()),
-        axis:TAU*random(),sway:Math.min(width*.18,size*2.2)*(.6+.4*random()),depth
+        phase:fract((i+.53*random())/count), lane:broad?(i+.13+.74*random())/count:random(),size,
+        speed:(.045+.019*depth+.011*random())*(broad?1.33:1),spin:(random()<.5?-1:1)*(.18+.27*random()),
+        axis:TAU*random(),sway:Math.min(width*.18,size*(broad?3.4:2.2))*(.6+.4*random()),depth
       })
       mesh.setColorAt(i,new THREE.Color(cultivars[(i+Math.floor(random()*3))%cultivars.length]))
     }
