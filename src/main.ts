@@ -23,6 +23,7 @@ import type { Selections } from './settings-state'
 import { initialSelection, installSettings } from './settings'
 import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
+import { githubRepositoryUrl, githubRepoLabels, githubMark } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
@@ -33,6 +34,7 @@ import { toggleLocaleMenu } from './menu-state'
 import { loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
 declare const __GITHUB_OWNER__:string
+declare const __GITHUB_REPOSITORY__:string
 const p=profileData as Profile
 const mount=document.getElementById('app')!
 const root=document.documentElement
@@ -62,6 +64,7 @@ mount.innerHTML=`
     ${barBrand()}
     <div class="bar-end">
       <button class="btn" id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${icons.language}<span class="locale-current"></span></button>
+      <a class="btn" id="github-repository-link" target="_blank" rel="noopener noreferrer" hidden>${githubMark}</a>
     </div>
   </header>
   <main class="stage">
@@ -104,6 +107,8 @@ mount.innerHTML=`
   </main>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
+const repositoryUrl=githubRepositoryUrl(location.href,__GITHUB_REPOSITORY__),repoLink=id<HTMLAnchorElement>('github-repository-link')
+if(repositoryUrl){repoLink.href=repositoryUrl;repoLink.hidden=false}
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
 const viewport=id('card-viewport'),body=id('card-body'),world=installWorld(mount)
@@ -206,6 +211,7 @@ function syncLook(){
 }
 const syncText=()=>{
   const t=copy[locale],words=siteCopy[locale];root.lang=locale;root.dataset.title=runsDown(locale)?'down':'across';settings.setLocale(locale);syncLook()
+  repoLink.setAttribute('aria-label',githubRepoLabels[locale]);repoLink.title=githubRepoLabels[locale]
   const info=profileForLocale(p,locale)
   id('name').textContent=info.name
   id('alternate').textContent=info.alternateName

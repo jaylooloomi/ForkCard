@@ -61,7 +61,8 @@ p,h1,h2,dl,dd{margin:0}
 .icon{display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #appearance-reset,#appearance-close{display:none}
 [data-view=customise] :is(#appearance-reset,#appearance-close){display:inline-flex}
-[data-view=customise] :is(#appearance-toggle,#locale-toggle){display:none}
+[data-view=customise] :is(#appearance-toggle,#locale-toggle,#github-repository-link){display:none}
+#github-repository-link svg{display:block;width:23px;height:23px}
 [data-view=customise] .bar-end{margin-right:0}
 
 /* ---------- the card */
