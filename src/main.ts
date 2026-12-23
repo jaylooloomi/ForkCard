@@ -19,6 +19,8 @@ import './text-finish.css'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { showcaseCopy } from './showcase-copy'
 import './showcase-link.css'
+import './github-repository.css'
+import {githubRepositoryUrl,githubRepoLabels,githubMark} from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
@@ -30,6 +32,7 @@ import { languageOptions, flagMark, localeCheck } from './locale-picker-art'
 import { loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
 declare const __GITHUB_OWNER__:string
+declare const __GITHUB_REPOSITORY__:string
 const p=profileData as Profile
 const mount=document.getElementById('app')!
 const root=document.documentElement
@@ -58,7 +61,7 @@ const localeChevron='<svg class="chevron" width="16" height="16" viewBox="0 0 16
 mount.innerHTML=`
   <div class="atmosphere" aria-hidden="true"></div>
   <header class="toolbar">
-    <div class="brand" aria-label="ForkCard">FORK<span>·</span>CARD</div>
+    <div class="brand"><a id="github-repository-link" target="_blank" rel="noopener noreferrer" hidden>${githubMark}<span class="repo-wordmark" aria-hidden="true">FORK·CARD</span></a><span id="brand-fallback" aria-label="ForkCard">FORK·CARD</span></div>
     <div class="locale-picker"><button id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${flagMark(locale)} <span class="locale-current">${languageOptions[locale].short}</span> ${localeChevron}</button>
       <div class="locale-menu" id="locale-menu" role="listbox" hidden></div></div>
   </header>
@@ -96,6 +99,9 @@ mount.innerHTML=`
   <footer><span class="edition" id="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><div class="footer-actions"><a id="showcase-link" hidden></a><button id="motion" type="button"></button></div></footer>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
+const repositoryUrl=githubRepositoryUrl(location.href,__GITHUB_REPOSITORY__)
+const repoLink=id<HTMLAnchorElement>('github-repository-link')
+if(repositoryUrl){repoLink.href=repositoryUrl;repoLink.hidden=false;id('brand-fallback').hidden=true}
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
 const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;requestPreview()},textFinish,setTextFinish,normalizeFinish(p.textFinish))
@@ -138,6 +144,7 @@ function setTextFinish(finish:TextFinish,reset:boolean){
 }
 const syncText=()=>{
   const t=copy[locale];root.lang=locale;settings.setLocale(locale)
+  repoLink.setAttribute('aria-label',githubRepoLabels[locale]);repoLink.title=githubRepoLabels[locale]
   const info=profileForLocale(p,locale)
   id('name').textContent=info.name
   id('alternate').textContent=info.alternateName

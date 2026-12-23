@@ -1,0 +1,9 @@
+.toolbar .brand{display:flex;align-items:center;min-width:0}
+#github-repository-link{display:inline-flex;align-items:center;gap:8px;min-width:44px;min-height:44px;color:#5f4b37;text-decoration:none;white-space:nowrap;border-radius:7px}
+#github-repository-link svg{flex:0 0 24px;margin-left:6px}
+#github-repository-link .repo-wordmark{color:inherit;padding:0}
+#github-repository-link[hidden],#brand-fallback[hidden]{display:none}
+#github-repository-link:hover{color:#35261b}
+#github-repository-link:focus-visible{outline:2px solid #745232;outline-offset:1px}
+@media(max-width:600px){#github-repository-link{justify-content:center;width:44px;gap:0}#github-repository-link svg{margin-left:0}#github-repository-link .repo-wordmark{display:none}}
+@media(max-width:310px){.toolbar .brand{justify-content:center}}

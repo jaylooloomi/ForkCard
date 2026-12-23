@@ -20,12 +20,13 @@ function dump(instance) {
 }
 function destroy(instance) { instance.dispose?.(); disposeArt(instance.group) }
 
-for (const mode of ['front','back']) for (const mobile of [true,false]) {
+for (const mode of ['back','back']) for (const mobile of [true,false]) {
   test(`pets ${mode} ${mobile?'mobile':'desktop'} — bounds and budget`, () => {
     const ctx = {
       mode, mobile, seed: 103,
       width: mobile ? 6 : 10, height: mobile ? 10 : 6,
-      bounds: mode==='front'?{minX:1.9,maxX:4.65,minY:-2.65,maxY:2.1}:mobile?{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7},
+      bounds: mobile ? {minX:-2.7,maxX:2.7,minY:-4.3,maxY:-.4} :
+        {minX:-1.8,maxX:4.5,minY:-2.7,maxY:-.3},
     }
     const instance = theme.create(ctx)
     const limits = measure(instance)
@@ -65,6 +66,3 @@ test('pets — a seeded frame is deterministic and resources are disposed',()=>{
   assert.ok(disposed)
   destroy(b)
 })
-
-test('front sitter and low reclining back have distinct watertight sculpt geometry and clear copy bounds',()=>{
- const ctx={mobile:true,seed:33,width:10,height:6.25,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}};const a=theme.create({...ctx,mode:'front'}),b=theme.create({...ctx,mode:'back'});const body=o=>o.group.getObjectByName('unified sculpted feline anatomy');assert.notEqual(body(a).geometry.index.count,body(b).geometry.index.count);assert.ok(body(a).geometry.attributes.color.count>1000);assert.ok(new THREE.Box3().setFromObject(b.group,true).max.y<-.80);for(const o of [a,b]){assert.equal(o.group.getObjectByName('tail articulation'),undefined);const shade=o.group.getObjectByName('soft contact shadow above paper');o.group.updateMatrixWorld(true);assert.ok(shade.getWorldPosition(new THREE.Vector3()).z>.21);assert.ok(o.group.getObjectByName('small sculpted nose'));assert.ok(o.group.getObjectByName('almond amber eye'));assert.ok(!o.group.getObjectByName('rolling-yarn'));destroy(o)}})

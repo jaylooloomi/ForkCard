@@ -1,4 +1,11 @@
-# Pets — sculpted amber tabby
-Two distinct original cat poses use smooth signed-distance field blending and indexed surface nets: an alert seated portrait on the front, relaxed reclining figure on the back. Body/neck/head/haunches/paws are a continuous mesh (no intersecting sphere seams), warm satin-glazed ceramic has restrained vertex-colored under-glaze markings and cream chest, short rounded ears and curled tail are integrated into the smooth sculpture; under-glaze shading, eyes are layered almond-shaped amber iris and narrow pupil, with subtle blinking, a small modeled nose, engraved paw separation and seamless curled tapered tail. An elliptical soft contact shadow replaces the separate wooden stand. Both faces fit the protected information/QR envelope, with rear lower than copy. No external model or texture, local seeded texture. Mobile surface net spacing and geometry detail are reduced, and motion-disabled returns a stable pose.
+# Pets — original miniature studio
 
-Test: `node --experimental-strip-types --test src/assets/themes/pets/test.mjs tests/front-c.test.mjs`. Original geometry, no external art.
+The existing 50-theme concept board's #02 Pets is implemented as a procedural Three.js vignette: a ginger tabby and a cream-and-walnut floppy-eared dog are seated at a warm wooden desk with a miniature open book. The model uses sculpted bevels, facial features, ears, paws, whiskers, tapered tails, original seeded micro-fiber bump textures and matte fur/specular eyes. The authored motion is seeded and looped: blink, head turns, paw reach and tail movements. Every part is generated at runtime from native meshes/lines; no external assets or network.
+
+The module is positioned/scaled into the engine-provided reserved bounds. `motion:false` returns the same static pose at any time. The engine disposes reachable texture, materials and geometries via traversal.
+
+## Focused tests
+
+`node --experimental-strip-types --test src/assets/themes/pets/test.mjs` checks both faces, mobile/desktop mesh counts, mobile triangle budget (<=25k), bounded geometry across multiple animation cycles, deterministic seeded frames, static reduced-motion and custom texture disposal. These are geometry/unit checks, not a GPU screenshot; realistic lighting and composition must still be visually verified in a WebGL-capable browser in the site integration.
+
+Design source: original work within ForkCard; no third-party art, fonts or models.

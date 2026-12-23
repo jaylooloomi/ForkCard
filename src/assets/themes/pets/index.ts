@@ -1,185 +1,305 @@
-import * as T from 'three'
-import type {ThemeAsset,ArtworkContext} from '../../contract'
+import { frontC } from "../front-c.ts"
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import type { ThemeAsset } from '../../contract'
 
-type E=[number,number,number,number,number,number]
-const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
-const soft=(a:number,b:number,k:number)=>{const h=T.MathUtils.clamp(.5+.5*(b-a)/k,0,1);return T.MathUtils.lerp(b,a,h)-k*h*(1-h)}
-const ell=(x:number,y:number,z:number,e:E)=>{
- const px=(x-e[0])/e[3],py=(y-e[1])/e[4],pz=(z-e[2])/e[5]
- const a=Math.hypot(px,py,pz),b=Math.hypot(px/e[3],py/e[4],pz/e[5])
- return b<1e-8?-Math.min(e[3],e[4],e[5]):a*(a-1)/b
+/** Original miniature studio pets. All dimensions are local world units. */
+type Pet = {
+  head: THREE.Group
+  tail: THREE.Group
+  eyes: THREE.Group[]
+  paws: THREE.Group[]
+  body: THREE.Group
 }
-const s=(a:number,b:number,x:number)=>T.MathUtils.smoothstep(x,a,b)
-const ginger=new T.Color('#c8935e'),gold=new T.Color('#e6c4a0'),dark=new T.Color('#ab754c'),ivory=new T.Color('#f1e4d3')
-function bodyColor(x:number,y:number,z:number,hx:number,hy:number,rear:boolean){
- const head=s(hy-.40,hy-.13,y)
- const faceZ=s(.13,.44,z)
- const chest=(rear?s(.11,.48,z)*(1-s(.10,.44,Math.abs(x-hx))):s(.10,.48,z)*(1-s(.10,.42,Math.abs(x))))*(1-head)
- const muzzle=head*faceZ*(1-s(.10,.31,Math.abs(x-hx)))*(1-s(hy-.13,hy+.05,y))
- const paw=(1-s(.04,.30,y))*s(.02,.32,z)
- const tailTone=rear?0:s(.40,.74,-x)*s(.15,.47,z)*(1-s(.34,.53,y));
- const cream=T.MathUtils.clamp(Math.max(chest*.78,muzzle*.83,paw*.82)*(1-tailTone*.78),0,1)
- const bands=.5+.5*Math.sin((rear?x*19.+y*6.:y*17.+x*3.8)+2.2*Math.sin(z*3.8+x*4.5))
- const stripe=s(.76,.98,bands)*(1-cream)*(1-head)*.23
- const brow=head*faceZ*s(hy+.10,hy+.30,y)*(1-s(.26,.47,Math.abs(x-hx)))
- const browLine=s(.84,.98,.5+.5*Math.cos((x-hx)*33.+(hy+.24-y)*9.*Math.sign(x-hx)))*brow*.30
- // Under-glaze blush on the integrated rounded ears, no glued pink plate.
- const ear=s(hy+.22,hy+.37,y)*s(.25,.36,Math.abs(x-hx))*s(.045,.13,z)*(1-s(hy+.40,hy+.51,y))
- const c=ginger.clone().lerp(gold,.18+.40*s(.00,.45,z)+.13*Math.sin(x*3.1+y*1.7+z*2.8))
- c.lerp(dark,Math.max(stripe,browLine,tailTone*.23));c.lerp(ivory,cream)
- c.lerp(new T.Color('#c5a087'),ear*.45)
- return c
+
+const TAU = 2 * Math.PI
+const PALETTE = {
+  ginger: 0xc77d47, tabby: 0x8a4c2a, biscuit: 0xf0d5ab,
+  cream: 0xf3e5d1, walnut: 0x78503b, cocoa: 0x62402e,
+  rose: 0xcdb09a, nose: 0x422f2a, ink: 0x181b1f,
+  copper: 0xb27c45, paper: 0xefdebf, linen: 0xd3a77c,
+  teal: 0x516a67, wood: 0xb48660,
 }
-/** A watertight, smooth implicit sculpt; no visible intersecting primitive
- * seams. Surface nets keep mobile triangles compact and produce shared normals. */
-function sculpt(parts:E[],mobile:boolean,hx:number,hy:number,rear:boolean){
- const lo=V(Math.min(...parts.map(e=>e[0]-e[3]))-.12,-.11,Math.min(...parts.map(e=>e[2]-e[5]))-.12)
- const hi=V(Math.max(...parts.map(e=>e[0]+e[3]))+.12,Math.max(...parts.map(e=>e[1]+e[4]))+.12,Math.max(...parts.map(e=>e[2]+e[5]))+.12)
- const step=mobile?.067:.046
- const nx=Math.ceil((hi.x-lo.x)/step),ny=Math.ceil((hi.y-lo.y)/step),nz=Math.ceil((hi.z-lo.z)/step)
- const gx=nx+1,gy=ny+1
- const vi=(x:number,y:number,z:number)=>x+gx*(y+gy*z)
- const ci=(x:number,y:number,z:number)=>x+nx*(y+ny*z)
- const values=new Float32Array(gx*gy*(nz+1))
- for(let z=0;z<=nz;z++)for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){
-  const px=lo.x+x*step,py=lo.y+y*step,pz=lo.z+z*step
-  let dist=1e3
-  for(const e of parts)dist=soft(dist,ell(px,py,pz,e),.090)
-  values[vi(x,y,z)]=dist
- }
- const cell=new Int32Array(nx*ny*nz).fill(-1),pos:number[]=[],colors:number[]=[],indices:number[]=[]
- const offsets=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]]
- const edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]
- for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
-  const vs=offsets.map(o=>values[vi(x+o[0],y+o[1],z+o[2])])
-  if(vs.every(v=>v<0)||vs.every(v=>v>=0))continue
-  let cx=0,cy=0,cz=0,count=0
-  for(const [a,b] of edges){const av=vs[a],bv=vs[b];if((av<0)===(bv<0))continue
-   const t=av/(av-bv),oa=offsets[a],ob=offsets[b];cx+=oa[0]+t*(ob[0]-oa[0]);cy+=oa[1]+t*(ob[1]-oa[1]);cz+=oa[2]+t*(ob[2]-oa[2]);count++
+
+/** Seeded, local 128² micro-fiber bump map; no external texture or canvas. */
+function fibreMap(seed: number) {
+  const size = 128
+  const px = new Uint8Array(size * size * 4)
+  let n = (seed >>> 0) ^ 0x4a2f9d73
+  const random = () => {
+    n = (Math.imul(n, 1664525) + 1013904223) >>> 0
+    return n / 4294967296
   }
-  const px=lo.x+(x+cx/count)*step,py=lo.y+(y+cy/count)*step,pz=lo.z+(z+cz/count)*step
-  cell[ci(x,y,z)]=pos.length/3;pos.push(px,py,pz)
-  const c=bodyColor(px,py,pz,hx,hy,rear);colors.push(c.r,c.g,c.b)
- }
- const quad=(a:number,b:number,c:number,d:number,inside:boolean)=>{if(Math.min(a,b,c,d)<0)return;indices.push(...(inside?[a,b,c,a,c,d]:[a,c,b,a,d,c]))}
- for(let z=1;z<nz;z++)for(let y=1;y<ny;y++)for(let x=1;x<nx;x++){
-  const val=values[vi(x,y,z)],inside=val<0
-  if(inside!==(values[vi(x+1,y,z)]<0))quad(cell[ci(x,y-1,z-1)],cell[ci(x,y,z-1)],cell[ci(x,y,z)],cell[ci(x,y-1,z)],inside)
-  if(inside!==(values[vi(x,y+1,z)]<0))quad(cell[ci(x-1,y,z-1)],cell[ci(x-1,y,z)],cell[ci(x,y,z)],cell[ci(x,y,z-1)],inside)
-  if(inside!==(values[vi(x,y,z+1)]<0))quad(cell[ci(x-1,y-1,z)],cell[ci(x,y-1,z)],cell[ci(x,y,z)],cell[ci(x-1,y,z)],inside)
- }
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(pos.flatMap((v,i)=>i%3===0?[v*1.5,pos[i+1]*1.5]:[]),2));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingBox();return geo
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const fibre = Math.sin((x + .6 * Math.sin(y * .18)) * 1.17) * 8
+      const v = Math.round(135 + fibre + (random() - .5) * 45)
+      const k = 4 * (y * size + x)
+      px[k] = px[k + 1] = px[k + 2] = v
+      px[k + 3] = 255
+    }
+  }
+  const tex = new THREE.DataTexture(px, size, size, THREE.RGBAFormat)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(2, 2)
+  tex.minFilter = THREE.LinearMipmapLinearFilter
+  tex.magFilter = THREE.LinearFilter
+  tex.generateMipmaps = true
+  tex.needsUpdate = true
+  return tex
 }
-function fibre(seed:number){
- const n=64,pix=new Uint8Array(n*n*4);let a=seed>>>0
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  a=(Math.imul(a,1664525)+1013904223)>>>0
-  const v=128+Math.sin(x*.85+Math.sin(y*.22)*.5)*13+(a/4294967296-.5)*42
-  pix.set([v,v,v,255],(x+y*n)*4)
- }
- const map=new T.DataTexture(pix,n,n);map.wrapS=map.wrapT=T.RepeatWrapping;map.needsUpdate=true;return map
+
+function earGeometry() {
+  const s = new THREE.Shape()
+  s.moveTo(-.18, -.08)
+  s.quadraticCurveTo(-.22, .04, -.13, .22)
+  s.quadraticCurveTo(-.045, .43, -.015, .43)
+  s.quadraticCurveTo(.047, .43, .11, .23)
+  s.quadraticCurveTo(.21, .025, .18, -.08)
+  s.quadraticCurveTo(0, -.16, -.18, -.08)
+  s.closePath()
+  return new THREE.ExtrudeGeometry(s, {
+    depth: .07, bevelEnabled: true, bevelSize: .035, bevelThickness: .035,
+    bevelSegments: 1, curveSegments: 5,
+  })
 }
-function almond(width:number,height:number,depth:number,mobile:boolean){
- const n=mobile?18:28,verts=[0,0,depth],faces:number[]=[]
- for(let r=1;r<=3;r++)for(let i=0;i<n;i++){
-  const a=i/n*Math.PI*2,t=r/3
-  verts.push(Math.cos(a)*width*t,Math.sin(a)*height*t*(.75+.25*Math.abs(Math.sin(a))),depth*(1-t*t))
- }
- for(let i=0;i<n;i++)faces.push(0,1+i,1+(i+1)%n)
- for(let r=0;r<2;r++)for(let i=0;i<n;i++){const a=1+r*n+i,b=1+r*n+(i+1)%n,c=a+n,d=b+n;faces.push(a,c,b,b,c,d)}
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(faces);geo.computeVertexNormals();return geo
+
+/** A tapered, organically curved tail instead of stacked spheres. */
+function taperedTail(points: THREE.Vector3[], start: number, end: number, mobile: boolean) {
+  const curve = new THREE.CatmullRomCurve3(points)
+  const segments = mobile ? 12 : 18
+  const radial = mobile ? 6 : 8
+  const geometry = new THREE.TubeGeometry(curve, segments, 1, radial, false)
+  const pos = geometry.getAttribute('position')
+  const centre = new THREE.Vector3()
+  const v = new THREE.Vector3()
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    curve.getPointAt(t, centre)
+    const radius = THREE.MathUtils.lerp(start, end, Math.pow(t, 1.55))
+    for (let j = 0; j <= radial; j++) {
+      const index = i * (radial + 1) + j
+      v.fromBufferAttribute(pos, index).sub(centre).multiplyScalar(radius).add(centre)
+      pos.setXYZ(index, v.x, v.y, v.z)
+    }
+  }
+  pos.needsUpdate = true
+  geometry.computeVertexNormals()
+  geometry.computeBoundingBox()
+  return geometry
 }
-function shadow(){
- const n=64,rgba=new Uint8Array(n*n*4)
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const r=Math.hypot((x+.5-n/2)/(n/2),(y+.5-n/2)/(n/2))
-  rgba.set([74,51,34,Math.round(122*Math.max(0,1-r*r)**2)],(y*n+x)*4)
- }
- const tex=new T.DataTexture(rgba,n,n);tex.needsUpdate=true
- return new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}))
-}
-function cat(ctx:ArtworkContext){
- const front=ctx.mode==='front',rear=!front,root=new T.Group(),animal=new T.Group(),rig=new T.Group()
- root.name=front?'Tabby portrait—hand sculpted':'Tabby at rest—paper vignette';root.add(rig);rig.add(animal)
- const hx=front?.07:.53,hy=front?1.43:.58,hz=.09
- const parts:E[]=front?[
-  [-.03,.61,-.13,.54,.60,.43],[.04,.96,.06,.35,.43,.35],[.06,.88,.20,.35,.45,.28],
-  [-.37,.40,-.14,.29,.38,.36],[.34,.39,-.13,.29,.37,.36],
-  [-.15,.37,.30,.13,.38,.16],[.18,.37,.30,.13,.38,.16],
-  [-.16,.14,.43,.17,.145,.235],[.18,.14,.43,.17,.145,.235],
-  [-.40,.16,.01,.21,.17,.29],[.38,.16,.01,.21,.17,.29]
- ]:[
-  [-.20,.38,-.06,.70,.38,.47],[-.47,.35,-.09,.43,.35,.43],[.26,.41,.07,.36,.32,.34],
-  [.45,.49,.055,.32,.27,.30],[.59,.17,.30,.38,.16,.19],[.82,.14,.34,.26,.13,.18],[.84,.13,.14,.21,.13,.16]
- ]
- // Neck, skull, cheek and ears all share the same implicit volume.
- parts.push([hx,hy,hz,.44,.352,.38],[hx-.19,hy-.08,hz+.11,.245,.20,.25],[hx+.19,hy-.08,hz+.11,.245,.20,.25],[hx,hy-.16,hz+.25,.21,.15,.19],[hx,hy-.22,hz+.18,.20,.13,.16])
- for(const side of [-1,1]){
-   parts.push([hx+side*.265,hy+.23,hz-.035,.155,.152,.13],
-              [hx+side*.307,hy+.32,hz-.04,.113,.135,.108],
-              [hx+side*.350,hy+.405,hz-.043,.049,.083,.060])
- }
- // Sculpt the tail directly into the rump: a chain of overlapping tapered
- // ovoids along a smooth curl. It is one mesh with the cat, no ring seam.
- const path=front?[[-.40,.23,-.28],[-.63,.21,-.07],[-.77,.19,.15],[-.74,.23,.36],[-.60,.29,.53],[-.42,.31,.60],[-.26,.27,.60]]:
-  [[-.67,.29,-.23],[-.83,.23,-.09],[-.90,.18,.19],[-.76,.14,.42],[-.47,.12,.54],[-.18,.13,.57],[.05,.13,.55]]
- const curve=new T.CatmullRomCurve3(path.map(v=>V(v[0],v[1],v[2])))
- for(let i=0;i<=12;i++){const f=i/12,q=curve.getPoint(f),r=.121-.070*f;parts.push([q.x,q.y,q.z,r,r*.80,r*1.13])}
- const map=fibre(ctx.seed)
- const coat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,metalness:0,clearcoat:.42,clearcoatRoughness:.32,bumpMap:map,bumpScale:.003})
- const body=new T.Mesh(sculpt(parts,ctx.mobile,hx,hy,rear),coat);body.name='unified sculpted feline anatomy';animal.add(body)
- // The global key light otherwise projects a hard cutout shadow on paper.
- // Small custom soft contact shadow integrates the sculpture into the page.
- const shade=shadow();shade.scale.set(front?1.82:2.55,front?.46:.41,1);shade.position.set(front?0:.04,.10,-.26);shade.name='soft contact shadow above paper';rig.add(shade)
- const head=new T.Group();head.name='face-detail';head.position.set(hx,hy,hz);animal.add(head)
- const m=(color:number,roughness=.72)=>new T.MeshStandardMaterial({color,roughness})
- const glaze=new T.MeshPhysicalMaterial({color:0x967747,roughness:.19,clearcoat:1,clearcoatRoughness:.08})
- const iris=new T.MeshPhysicalMaterial({color:0x746039,roughness:.19,clearcoat:1,clearcoatRoughness:.08})
- const pupil=new T.MeshPhysicalMaterial({color:0x302418,roughness:.16,clearcoat:1,clearcoatRoughness:.08})
- const glint=new T.MeshBasicMaterial({color:0xfff8e9}),nose=m(0x986c5d,.37),lip=m(0xac8268),whisker=m(0xcaa88a,.80)
- const eyes:T.Group[]=[]
- for(const side of [-1,1]){
-  const eye=new T.Group();eye.name='almond amber eye';eye.position.set(side*.184,.068,.333);eye.rotation.y=side*.31;eye.rotation.z=side*.14;head.add(eye);eyes.push(eye)
-  const mesh=(g:T.BufferGeometry,mat:T.Material,z:number)=>{const o=new T.Mesh(g,mat);o.position.z=z;eye.add(o);return o}
-  // Convex glazed eye inset without painted black linework.
-  mesh(almond(.109,.063,.028,ctx.mobile),glaze,.007)
-  mesh(almond(.084,.051,.024,ctx.mobile),iris,.022)
-  mesh(almond(.022,.044,.011,ctx.mobile),pupil,.047)
-  const shine=mesh(almond(.012,.009,.003,ctx.mobile),glint,.057);shine.position.x=-.019;shine.position.y=.022
- }
- const nshape=new T.Shape();nshape.moveTo(-.072,.010);nshape.quadraticCurveTo(-.045,.04,0,.032);nshape.quadraticCurveTo(.045,.04,.071,.010);nshape.quadraticCurveTo(.04,-.025,0,-.043);nshape.quadraticCurveTo(-.04,-.025,-.072,.010)
- const n=new T.Mesh(new T.ExtrudeGeometry(nshape,{depth:.024,bevelEnabled:true,bevelSize:.010,bevelThickness:.007,curveSegments:8,bevelSegments:2}),nose);n.name='small sculpted nose';n.position.set(0,-.116,.462);head.add(n)
- function line(points:T.Vector3[],radius:number,material:T.Material,parent:T.Object3D){
-  const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),ctx.mobile?8:13,radius,ctx.mobile?4:6,false),material);parent.add(o);return o
- }
- line([V(0,-.158,.457),V(0,-.198,.439),V(-.060,-.217,.409)],.0037,lip,head)
- line([V(0,-.198,.439),V(.060,-.217,.409)],.0037,lip,head)
- // Minute cheek impressions are intentionally omitted: a clean glazed surface
- // is more elegant than painted whisker linework at business-card scale.
- void whisker
- // Tiny etched toe separation rather than spherical welded-on paws.
- for(const side of [-1,1]){
-  const x=front?side*.18:.76+side*.12,z=front?.58:.47
-  line([V(x-.040,.115,z),V(x-.034,.065,z+.003)],.004,lip,animal)
- }
- for(const o of [body,...head.children])if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
- animal.rotation.y=front?-.53:.37
- // Safe print fit using actual complete mesh bounds, margin for gentle
- // breathing and tail motion. Align figure on the lower baseline.
- rig.updateMatrixWorld(true);const box=new T.Box3().setFromObject(rig,true),size=box.getSize(V(0,0,0)),cx=(box.min.x+box.max.x)/2
- const bw=ctx.bounds.maxX-ctx.bounds.minX,bh=(front?ctx.bounds.maxY:Math.min(-.85,ctx.bounds.maxY))-ctx.bounds.minY
- const scale=Math.min(bw/(size.x+.25),Math.max(.08,bh)/(size.y+.24))
- root.scale.set(scale,scale,Math.min(scale,.76));root.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2-cx*scale,ctx.bounds.minY-box.min.y*scale+.08*bh,.43)
- const phase=(ctx.seed%37)*.113
- const animate=(t:number,motion:boolean)=>{
-  const time=motion?t:0
-  animal.scale.y=1+(motion?.011*Math.sin(time*1.65+phase):0)
-  animal.rotation.y=(front?-.53:.37)+(motion?.025*Math.sin(time*.62+phase):0)
-  const cycle=(Math.max(0,time)+phase)%5.4,blink=motion?1-.87*Math.exp(-Math.pow((cycle-.29)/.093,2)):1
-  for(const eye of eyes)eye.scale.y=front?blink:blink*.36+.05
- }
- animate(0,false)
- return {group:root,update(frame:{time:number;motion:boolean}){if(frame.motion)animate(frame.time,true)}}
-}
-const pets:ThemeAsset={kind:'theme',id:'pets',title:'Pets',create:cat}
-export default pets
+
+const petTheme = {
+  kind: 'theme',
+  id: 'pets',
+  title: 'Pets',
+  create(ctx) {
+    if(ctx.mode==="front")return frontC("pets",ctx)
+    const group = new THREE.Group()
+    group.name = 'Pets — studio vignette'
+    const rig = new THREE.Group()
+    group.add(rig)
+    const fibre = fibreMap(ctx.seed)
+    const sphere = new THREE.SphereGeometry(1, ctx.mobile ? 14 : 20, ctx.mobile ? 10 : 14)
+    const ear = earGeometry()
+    const cube = new RoundedBoxGeometry(1, 1, 1, ctx.mobile ? 1 : 2, .075)
+    const fur = (color: number) => new THREE.MeshStandardMaterial({
+      color, roughness: .92, metalness: 0, bumpMap: fibre, bumpScale: .011,
+    })
+    const matte = (color: number, roughness = .72) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 })
+    const materials = {
+      ginger: fur(PALETTE.ginger), tabby: fur(PALETTE.tabby), biscuit: fur(PALETTE.biscuit),
+      cream: fur(PALETTE.cream), walnut: fur(PALETTE.walnut), cocoa: fur(PALETTE.cocoa),
+      rose: matte(PALETTE.rose, .86), nose: matte(PALETTE.nose, .40),
+      pupil: new THREE.MeshPhysicalMaterial({ color: PALETTE.ink, roughness: .22, clearcoat: .82, clearcoatRoughness: .15 }),
+      amber: matte(0x9f7432, .46), hazel: matte(0x684a30, .42),
+      gleam: new THREE.MeshBasicMaterial({ color: 0xfff7ed }),
+      linen: matte(PALETTE.linen), paper: matte(PALETTE.paper, .92),
+      teal: matte(PALETTE.teal, .83), wood: matte(PALETTE.wood, .76),
+      copper: new THREE.MeshStandardMaterial({ color: PALETTE.copper, roughness: .59, metalness: .23 }),
+    }
+    const dot = (
+      parent: THREE.Object3D, material: THREE.Material, x: number, y: number, z: number,
+      sx: number, sy: number, sz: number,
+    ) => {
+      const m = new THREE.Mesh(sphere, material)
+      m.position.set(x, y, z)
+      m.scale.set(sx, sy, sz)
+      m.castShadow = m.receiveShadow = true
+      parent.add(m)
+      return m
+    }
+    const box = (
+      parent: THREE.Object3D, material: THREE.Material, x: number, y: number, z: number,
+      sx: number, sy: number, sz: number,
+    ) => {
+      const m = new THREE.Mesh(cube, material)
+      m.position.set(x, y, z)
+      m.scale.set(sx, sy, sz)
+      m.castShadow = m.receiveShadow = true
+      parent.add(m)
+      return m
+    }
+    const addEye = (head: THREE.Group, side: number, iris: THREE.Material,
+      y: number, z: number, feline: boolean) => {
+      const eye = new THREE.Group()
+      eye.position.set(side * (feline ? .198 : .21), y, z)
+      eye.rotation.y = side * .16
+      head.add(eye)
+      dot(eye, iris, 0, 0, 0, .091, .107, .035)
+      dot(eye, materials.pupil, 0, 0, .027, feline ? .043 : .062, .087, .028)
+      dot(eye, materials.gleam, -.018, .031, .049, .018, .018, .008)
+      return eye
+    }
+    const animal = (feline: boolean, x: number): Pet => {
+      const body = new THREE.Group()
+      body.name = feline ? 'Ginger cat' : 'Floppy-eared dog'
+      body.position.set(x, .18, .25)
+      body.rotation.y = feline ? .19 : -.14
+      rig.add(body)
+      const coat = feline ? materials.ginger : materials.cream
+      const bib = feline ? materials.biscuit : materials.cream
+      dot(body, coat, 0, .58, 0, .42, .54, .34)
+      dot(body, bib, 0, .59, .26, .27, .4, .12)
+      for (const side of [-1, 1]) {
+        const foot = dot(body, coat, side * .26, .18, .095, .222, .2, .26)
+        foot.rotation.z = side * -.12
+      }
+      const head = new THREE.Group()
+      head.position.set(0, 1.26, .03)
+      body.add(head)
+      dot(head, coat, 0, .025, 0, feline ? .48 : .46, .415, .39)
+      if (feline) {
+        for (const side of [-1, 1]) {
+          const earRig = new THREE.Group()
+          earRig.position.set(side * .29, .30, -.035)
+          earRig.rotation.z = -side * .22
+          head.add(earRig)
+          for (const inner of [false, true]) {
+            const mesh = new THREE.Mesh(ear, inner ? materials.rose : coat)
+            mesh.castShadow = mesh.receiveShadow = true
+            if (inner) {
+              mesh.position.set(0, .027, .075)
+              mesh.scale.set(.64, .68, .45)
+            }
+            earRig.add(mesh)
+          }
+        }
+        // A single combined geometry for three delicate tabby forehead stripes.
+        const stripeGroup = new THREE.Group()
+        head.add(stripeGroup)
+        for (let i = -1; i <= 1; i++) {
+          const stripe = dot(stripeGroup, materials.tabby, i * .118, .272, .28, .032, .103, .025)
+          stripe.rotation.z = i * -.23
+        }
+      } else {
+        for (const side of [-1, 1]) {
+          const floppy = dot(head, materials.walnut, side * .405, -.045, .025, .16, .36, .13)
+          floppy.rotation.z = side * .22
+        }
+        // Warm, irregular eye patch, sculpted independently of the ear.
+        dot(head, materials.walnut, -.207, .072, .304, .19, .192, .061)
+      }
+      const eyes = [-1, 1].map(side => addEye(head, side, feline ? materials.amber : materials.hazel, .055, .367, feline))
+      for (const side of [-1, 1]) {
+        const muzzle = dot(head, feline ? materials.biscuit : materials.cream,
+          side * .102, feline ? -.114 : -.12, .332,
+          feline ? .135 : .164, .112, feline ? .108 : .144)
+        muzzle.rotation.z = side * .09
+      }
+      dot(head, materials.nose, 0, -.075, feline ? .432 : .472, feline ? .072 : .102, .052, .049)
+      dot(head, materials.cocoa, 0, -.197, .34, .071, .022, .039)
+      if (feline) {
+        const whiskers: number[] = []
+        for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+          whiskers.push(side * .17, -.118 + i * .035, .445, side * .44, -.185 + i * .09, .403 - i * .013)
+        }
+        const geo = new THREE.BufferGeometry()
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(whiskers, 3))
+        head.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x705b4d, transparent: true, opacity: .7 })))
+      }
+
+      const paws = [-1, 1].map(side => {
+        const paw = new THREE.Group()
+        paw.position.set(side * .265, .60, .23)
+        const reaching = feline ? side === 1 : side === -1
+        paw.rotation.x = reaching ? -.62 : -.12
+        paw.rotation.z = side * (reaching ? -.45 : .06)
+        dot(paw, coat, 0, -.18, 0, .115, .255, .125)
+        dot(paw, feline ? materials.biscuit : materials.cream, 0, -.36, .035, .135, .115, .145)
+        body.add(paw)
+        return paw
+      })
+
+      const side = feline ? -1 : 1
+      const tail = new THREE.Group()
+      tail.position.set(side * .29, .26, -.16)
+      const points = feline
+        ? [[0, 0, 0], [side * .33, .09, -.02], [side * .40, .46, -.035], [side * .23, .78, .015], [side * .02, .86, .05]]
+        : [[0, 0, 0], [side * .28, .09, .02], [side * .43, .25, 0], [side * .52, .49, -.015]]
+      const tailGeometry = taperedTail(points.map(p => new THREE.Vector3(p[0], p[1], p[2])),
+        feline ? .09 : .11, feline ? .035 : .058, ctx.mobile)
+      const tailMesh = new THREE.Mesh(tailGeometry, feline ? materials.tabby : materials.walnut)
+      tailMesh.castShadow = true
+      tail.add(tailMesh)
+      body.add(tail)
+      return { body, head, eyes, paws, tail }
+    }
+
+    // Shallow integrated plinth, warm wood workstation and a tiny open book.
+    // These are original physical meshes; there is no pre-rendered sprite.
+    dot(rig, materials.linen, 0, .07, .18, 2.03, .14, .41)
+    dot(rig, materials.paper, 0, .17, .19, 1.98, .08, .39)
+    const cat = animal(true, -1.00)
+    const dog = animal(false, 1.01)
+    const desk = new THREE.Group()
+    desk.position.set(0, .30, .64)
+    rig.add(desk)
+    box(desk, materials.wood, 0, .40, .02, 1.03, .105, .53)
+    for (const side of [-1, 1]) box(desk, materials.wood, side * .40, .17, .04, .075, .40, .36)
+    // Open book: journal pages in two slightly angled covers; visible spine.
+    const cover = box(desk, materials.teal, 0, .482, .10, .65, .055, .40)
+    cover.rotation.x = -.09
+    for (const side of [-1, 1]) {
+      const page = box(desk, materials.paper, side * .148, .53, .10, .29, .047, .34)
+      page.rotation.z = side * -.05
+    }
+    box(desk, materials.copper, .303, .558, .18, .032, .037, .25).rotation.y = -.22
+    dot(desk, materials.copper, -.385, .514, -.08, .085, .062, .085)
+
+    // A conservative authored envelope accounts for animated tails/paws/ears.
+    // Fit the whole vignette into the caller's reserved non-text/QR bounds.
+    const roomW = Math.max(0, ctx.bounds.maxX - ctx.bounds.minX)
+    const roomH = Math.max(0, ctx.bounds.maxY - ctx.bounds.minY)
+    const scale = Math.min(roomW / 4.60, roomH / 2.62)
+    group.scale.set(scale, scale, Math.min(scale, .82))
+    group.position.set((ctx.bounds.minX + ctx.bounds.maxX) / 2,
+      (ctx.bounds.minY + ctx.bounds.maxY) / 2 - 1.24 * scale, .31)
+
+    const phase = ((ctx.seed >>> 0) % 31) / 31 * TAU
+    const animate = (pet: Pet, feline: boolean, time: number, enabled: boolean) => {
+      const p = feline ? phase : phase + 1.8
+      pet.head.rotation.y = enabled ? .09 * Math.sin(time * .73 + p) : 0
+      pet.head.rotation.z = enabled ? .045 * Math.sin(time * .93 + p) : 0
+      pet.body.position.y = .18 + (enabled ? .017 * Math.sin(time * 1.8 + p) : 0)
+      pet.tail.rotation.z = enabled ? .08 * Math.sin(time * (feline ? 1.6 : 4.1) + p) : 0
+      pet.tail.rotation.y = enabled ? (feline ? .11 : .27) * Math.sin(time * (feline ? 1.2 : 4.0) + p) : 0
+      const pulse = enabled ? .10 * Math.sin(time * 2.1 + p) : 0
+      pet.paws[0].rotation.x = (feline ? -.12 : -.62) + (feline ? 0 : pulse)
+      pet.paws[1].rotation.x = (feline ? -.62 : -.12) + (feline ? pulse : 0)
+      const cycle = (time + p) % (feline ? 4.9 : 5.5)
+      const blink = enabled ? 1 - .88 * Math.exp(-Math.pow((cycle - .25) / .077, 2)) : 1
+      for (const eye of pet.eyes) eye.scale.y = blink
+    }
+    return {
+      group,
+      update(frame) {
+        animate(cat, true, frame.time, frame.motion)
+        animate(dog, false, frame.time, frame.motion)
+      },
+    }
+  },
+} satisfies ThemeAsset
+
+export default petTheme
