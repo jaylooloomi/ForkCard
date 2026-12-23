@@ -6,6 +6,8 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 
 [Interactive demo](https://jaylooloomi.github.io/fork-card/) · [Save both sides](https://jaylooloomi.github.io/fork-card/?view=download) · [Showcase studio](https://jaylooloomi.github.io/fork-card/?view=showcase) · [Fork this project](https://github.com/jaylooloomi/fork-card/fork)
 
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-intro-en.mp4"><img src="docs/media/fork-card-demo-en.gif" width="720" alt="Animated demo: the card leans toward the pointer and flips over, then the Customize film switches it to The Late Pour, a coffee look"></a><br><sub>▶ Click for the full video with music · <a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-intro-zh-TW.mp4">看中文版影片</a></sub></p>
+
 ![The card page in Traditional Chinese: a titled card standing in the blurred world of its theme](docs/site-card.webp)
 
 *Screenshot of the running site: cotton paper × AI robots. The name, company and contact details are fictional.*
@@ -25,6 +27,18 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 **繁體中文：** ForkCard 是可直接 Fork 的創意數位名片。名片本身維持橫式 90:54，直式手機自動旋轉整張名片 90°，50 種材質、50 種主題、50 種動態元素獨立搭配，全部排在一條膠卷上挑選；每一件都有自己的標題，網頁的背景就是名片主題的世界。掃描 QR 可開啟正反面上下拼合的一張 1500 × 1800 PNG，儲存到裝置。將下方提示詞交給你的 Agent，即可預填資料、預覽並確認後免費發布到自己的 GitHub Pages。
 
 The 150 selectable catalog slots are individually implemented; not all 125,000 combinations have been tested on physical devices. See [catalog verification](docs/CATALOG-VERIFICATION.md) for the distinction between module verification and rendered acceptance.
+
+![Customize open on the cotton paper × AI robots card, with the filmstrip of themes below it](docs/site-customize.webp)
+
+*Screenshot of the running site: Customize open on cotton paper × AI robots, with the filmstrip of themes below.*
+
+![Photograph page: the front and back of the card photographed on a floating scene](docs/site-photograph.webp)
+
+*Screenshot of the running site: the Photograph page, showing the card in the Floating scene.*
+
+![Save card page: the front above the back as one 1500 × 1800 image](docs/site-save.webp)
+
+*Screenshot of the running site: the Save card page, with both sides in one PNG.*
 
 ## 60 ready-made looks ・ 60 組現成搭配
 
