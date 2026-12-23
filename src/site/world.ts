@@ -1,11 +1,12 @@
 import rooms from '../assets/site/rooms.json'
 import stocks from '../assets/site/stocks.json'
-const files=import.meta.glob<string>('../assets/site/{rooms,windows}/*.webp',{eager:true,query:'?url',import:'default'})
+const files=import.meta.glob<string>('../assets/site/{rooms,prints}/*.webp',{eager:true,query:'?url',import:'default'})
 const image=(folder:string,name:string)=>files[`../assets/site/${folder}/${name}.webp`]??''
 export type Light={lamp:string;ink:string;shade:string}
 export const roomLight=(theme:string):Light=>(rooms as Record<string,Light>)[theme]??rooms['ai-robots']
 export const stock=(material:string)=>(stocks as Record<string,{light:number;edge:string}>)[material]??{light:.5,edge:'#8c8478'}
-export const windowImages=(theme:string)=>({sharp:image('windows',theme),soft:image('windows',theme+'-soft')})
+/** The front picture without its card, on a clear ground. */
+export const printImages=(theme:string)=>({sharp:image('prints',theme),soft:image('prints',theme+'-soft')})
 /** The page stands inside the world of the card, far out of focus. The theme
  * decides place and colour, the stock decides how much light there is: a dark
  * card gets a lamp behind it, a pale one lets the room go down. */

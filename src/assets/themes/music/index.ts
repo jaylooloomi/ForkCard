@@ -4,19 +4,26 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, hash, noise, smooth, mix, mixRGB, ramp, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const concert:Look={
- shape:'arch',frame:{color:0xb9b2d6,rough:.2},
  sky:{top:0x1a1046,horizon:0x6a2a8a,ground:0x0d0a20,power:.85},fog:{color:0x241248,near:11,far:30},
  sun:{dir:[-1.0,1.25,1.6],color:0xffe0c4,power:3.6,area:4.8},ambient:1.05,
  camera:{pos:[.3,2.2,9.8],target:[0,2.56,0],fov:33.4,drift:.36},
- exposure:1.06,bloom:.7,tilt:.14,focusY:.5,shadowTint:0x7a6c94,lightTint:0x8a7f86,saturation:1.1
+ exposure:1.06,bloom:.7,tilt:.14,focusY:.5,print:{keep:[7,9],air:.22,patch:[.61,.48,.50,.70]},shadowTint:0x7a6c94,lightTint:0x8a7f86,saturation:1.1
 }
 const club:Look={
- frame:{color:0xb9b2d6,rough:.2},
  sky:{top:0x140f36,horizon:0x4a2a72,ground:0x120b1c,power:.8},fog:{color:0x1c1238,near:10,far:22},
  sun:{dir:[-.8,1.6,1.3],color:0xffcf98,power:3.7,area:7.5},ambient:.95,
  camera:{pos:[0,2.5,8.5],target:[0,1.04,0],fov:17,drift:.28},
- exposure:1.1,bloom:.7,tilt:.18,focusY:.42,shadowTint:0x786c90,lightTint:0x8c8272
+ exposure:1.1,bloom:.7,tilt:.18,focusY:.42,print:{keep:[7,9],air:.1,patch:[.5,.30,.66,.82]},shadowTint:0x786c90,lightTint:0x8c8272
 }
+/** Ink only a soft pool of a surface: full inside the ellipsoid at `c` with radii `r`, bare stock at its rim. */
+function pool<T extends THREE.Material>(from:T,c:V3,r:V3,k=1):T{
+ const m=from.clone() as T,u={uPoolC:{value:new THREE.Vector3(...c)},uPoolR:{value:new THREE.Vector3(...r)},uPoolK:{value:k}}
+ m.onBeforeCompile=x=>{Object.assign(x.uniforms,u);x.vertexShader=x.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPool;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 poolAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\npoolAt=instanceMatrix*poolAt;\n#endif\nvPool=(modelMatrix*poolAt).xyz;')
+  x.fragmentShader=x.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPool;uniform vec3 uPoolC,uPoolR;uniform float uPoolK;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 q=vPool*2.3;float n=sin(q.x+1.7*sin(q.z*.8+q.y))*sin(q.z*1.3+q.y*1.1+1.3*sin(q.x*.7)),e=length((vPool-uPoolC)/uPoolR)+.07*n;gl_FragColor.a=uPoolK*(1.-smoothstep(.25,1.,e));}')}
+ m.customProgramCacheKey=()=>'pool';return m
+}
+/** A shaft that only lights what is already printed: no ink of its own on bare stock. */
+const light=(o:THREE.Mesh)=>Object.assign(o.material as THREE.Material,{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor})
 function rod(w:World,a:V3,b:V3,r:number,m:THREE.Material,parent?:THREE.Object3D,r2=r,s=12){
  const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),d=q.clone().sub(p),o=w.cyl(r2,r,d.length(),m,[0,0,0],parent,s);o.position.copy(p).add(q).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o
 }
@@ -28,7 +35,7 @@ function planar(m:THREE.Mesh,x0:number,x1:number,y0:number,y1:number){const p=m.
 /** Lacquer burst: flamed maple darkening toward the rim of the actual outline. */
 function burst(w:World,s:THREE.Shape,x0:number,x1:number,y0:number,y1:number,stops:RGB[]){const edge=s.getPoints(6);return w.paint(112,144,(u,v)=>{const x=mix(x0,x1,u),y=mix(y0,y1,v);let d=9;for(const q of edge)d=Math.min(d,(q.x-x)**2+(q.y-y)**2);d=Math.sqrt(d);const flame=.10*Math.sin(y*34+fbm(x*3,y*3,3,4)*5+Math.abs(x)*4),c=ramp(stops,clamp((d-.03)/.44)),grain=.05*noise(x*4,y*46,2);return mixRGB(c,rgb(0xfff0c0),clamp((flame+grain)*smooth(.1,.4,d)))})}
 /** Velvet drape hung in soft folds. */
-function curtain(w:World,W:number,H:number,pos:V3,color:number,k=5.2){const g=new THREE.PlaneGeometry(W,H,w.seg(200),6),p=g.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)/H+.5;p.setZ(i,(.17*Math.sin(x*k+.8*Math.sin(x*1.3))+.06*Math.sin(x*k*2.3+1))*(1.15-.4*y))}g.computeVertexNormals();const m=w.add(g,w.mat(color,{roughness:.75,sheen:1,sheenRoughness:.4,sheenColor:new THREE.Color(0xb48cff),side:THREE.DoubleSide}),pos);m.castShadow=false;return m}
+function curtain(w:World,W:number,H:number,pos:V3,color:number,k:number,at:V3,r:V3,ink:number){const g=new THREE.PlaneGeometry(W,H,w.seg(200),6),p=g.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)/H+.5;p.setZ(i,(.17*Math.sin(x*k+.8*Math.sin(x*1.3))+.06*Math.sin(x*k*2.3+1))*(1.15-.4*y))}g.computeVertexNormals();const m=w.add(g,pool(w.mat(color,{roughness:.75,sheen:1,sheenRoughness:.4,sheenColor:new THREE.Color(0xb48cff),side:THREE.DoubleSide}),at,r,ink),pos);m.castShadow=false;return m}
 /** Guitar or bass strings as one shimmering sheet of ribbons. */
 function strings(w:World,parent:THREE.Object3D,ends:readonly(readonly[V3,V3])[],width:(i:number)=>number,m:THREE.Material){
  const S=18,n=ends.length,pos=new Float32Array(n*(S+1)*6),nor=new Float32Array(pos.length),idx:number[]=[];for(let i=0;i<n;i++)for(let k=0;k<=S;k++){const b=(i*(S+1)+k)*2;nor[b*3+2]=nor[b*3+5]=1;if(k<S)idx.push(b,b+1,b+2,b+1,b+3,b+2)}
@@ -50,14 +57,14 @@ function amp(w:World,p:P,x:number,z:number,s=1,cab=true){
 /** Hero: the headliner's guitar under the rig, a ring of light keeping time. */
 function stage(w:World){
  const p=palette(w)
- const deck=w.add(new THREE.PlaneGeometry(26,22),w.mat(0x1d1730,{roughness:.22,clearcoat:.9,clearcoatRoughness:.12,grain:'wood',grainScale:7}),[0,0,-5],w.scene,[-Math.PI/2,0,0]);deck.castShadow=false
- curtain(w,16,13,[0,5,-6.6],0x2b1a58,3.6);w.cyl(1.55,1.62,.16,p.black,[0,.08,0],undefined,64);const lip=w.torus(1.56,.022,w.mat(0xff5fae,{glow:3.2}).clone(),[0,.165,0]);lip.rotation.x=Math.PI/2
+ const deck=w.add(new THREE.PlaneGeometry(26,22),pool(w.mat(0x1d1730,{roughness:.22,clearcoat:.9,clearcoatRoughness:.12,grain:'wood',grainScale:7}),[0,0,-.7],[2.25,9,3.0]),[0,0,-5],w.scene,[-Math.PI/2,0,0]);deck.castShadow=false
+ curtain(w,16,13,[0,5,-6.6],0x2b1a58,3.6,[.1,3.2,-6.6],[3.0,4.2,9],.45);w.cyl(1.55,1.62,.16,p.black,[0,.08,0],undefined,64);const lip=w.torus(1.56,.022,w.mat(0xff5fae,{glow:3.2}).clone(),[0,.165,0]);lip.rotation.x=Math.PI/2
  // Radial meter: 72 bars on a truss ring
  const N=w.mobile?60:84,ring=w.group(w.scene,.05,3.05,-2.6),bars=w.scatter(N,new THREE.BoxGeometry(.070,1,.05),new THREE.MeshBasicMaterial({color:0xffffff}),(_o,i)=>{const c=ramp([rgb(0xff3f8e),rgb(0xff8a3c),rgb(0xffd25a),rgb(0xff5a86),rgb(0x9a5cff),rgb(0x3fb8ff),rgb(0xb04aff),rgb(0xff3f8e)],i/N);return new THREE.Color().setRGB(...c,THREE.SRGBColorSpace).multiplyScalar(2.3)},ring);bars.castShadow=bars.receiveShadow=false;w.torus(1.46,.045,p.steel,[0,0,-.02],ring);w.torus(1.36,.018,w.mat(0xffb0d8,{glow:2.2}),[0,0,0],ring)
- const am=[amp(w,p,-1.55,-2.35,.92),amp(w,p,1.72,-2.55,.92)]
+ const am=[amp(w,p,-1.32,-2.35,.80),amp(w,p,1.24,-2.55,.80)]
  // Rig: truss and moving heads
- rods(w,[[[-4,5.72,-1.6],[4,5.72,-1.6]],[[-4,5.98,-1.6],[4,5.98,-1.6]],[[-4,5.85,-1.38],[4,5.85,-1.38]],...Array.from({length:16},(_,i)=>[[-4+i*.5,5.72,-1.6],[-3.75+i*.5,5.98,-1.6]] as [V3,V3])],.026,p.steel)
- const heads:{g:THREE.Group;b:THREE.Mesh;k:number}[]=[];for(const [i,x] of [-1.12,-.42,.42,1.12].entries()){const c=[0x3fb8ff,0xff4fa8,0xffa24a,0x8a5cff][i]!,g=w.group(w.scene,x,5.55,-1.6);w.box(.16,.10,.16,p.black,[0,.10,0],g,.03);const h=w.group(g);w.cyl(.09,.12,.24,p.black,[0,-.08,0],h,20);w.cyl(.085,.085,.02,w.mat(c,{glow:6}),[0,-.205,0],h,20);const b=w.beam(c,.62,.085,.62,5.4,[0,-2.9,0]);h.add(b);b.renderOrder=2;heads.push({g:h,b,k:i-1.5})}
+ rods(w,[[[-1.5,5.62,-1.6],[1.5,5.62,-1.6]],[[-1.5,5.88,-1.6],[1.5,5.88,-1.6]],[[-1.5,5.75,-1.38],[1.5,5.75,-1.38]],...Array.from({length:6},(_,i)=>[[-1.5+i*.5,5.62,-1.6],[-1.25+i*.5,5.88,-1.6]] as [V3,V3])],.026,p.steel)
+ const heads:{g:THREE.Group;b:THREE.Mesh;k:number}[]=[];for(const [i,x] of [-1.12,-.42,.42,1.12].entries()){const c=[0x3fb8ff,0xff4fa8,0xffa24a,0x8a5cff][i]!,g=w.group(w.scene,x,5.45,-1.6);w.box(.16,.10,.16,p.black,[0,.10,0],g,.03);const h=w.group(g);w.cyl(.09,.12,.24,p.black,[0,-.08,0],h,20);w.cyl(.085,.085,.02,w.mat(c,{glow:6}),[0,-.205,0],h,20);const b=w.beam(c,.62,.085,.62,5.4,[0,-2.9,0]);h.add(b);b.renderOrder=2;heads.push({g:h,b,k:i-1.5})}
  // The guitar
  const g=w.group(w.scene,.02,.30,.15);g.rotation.set(-.05,-.10,.075);const B=w.group(g,0,1.12,0),outline=blob([[0,-1.02],[.52,-.95],[.84,-.52],[.72,-.08],[.56,.20],[.60,.52],[.66,.80],[.50,.86],[.31,.60],[.12,.52],[-.14,.54],[-.32,.68],[-.50,1.02],[-.70,1.06],[-.72,.74],[-.57,.34],[-.60,.02],[-.82,-.34],[-.80,-.72],[-.44,-.97]])
  const lac=burst(w,outline,-.9,.9,-1.1,1.15,[rgb(0x3a0a12),rgb(0x9c1f1c),rgb(0xe8622a),rgb(0xffb14e),rgb(0xffc766)]),lacquer=w.mat(0xffffff,{map:lac,roughness:.16,clearcoat:1,clearcoatRoughness:.05}),body=planar(w.extrude(outline,.13,lacquer,[0,0,-.065],B,.075),-.9,.9,-1.1,1.15);void body
@@ -71,8 +78,8 @@ function stage(w:World){
  // Stand, pedals, lead
  rods(w,[[[-.38,.22,.05],[-.62,.02,.62]],[[.40,.22,.05],[.66,.02,.60]],[[0,.5,-.18],[0,.02,-.85]],[[-.38,.24,.05],[.40,.24,.05]],[[0,.24,.02],[0,1.9,-.22]]],.026,p.black).position.y=.15;for(const x of [-.36,.38])w.ball(.055,p.black,[x,.42,.28],undefined,14);w.contact(0,.1,1.2,.8,.7,.168)
  const pedal=(x:number,z:number,c:number,r:number)=>{const q=w.group(w.scene,x,.17,z);q.rotation.y=r;w.box(.36,.15,.52,w.mat(c,{roughness:.28,clearcoat:.7,metalness:.2}),[0,.08,0],q,.045);w.cyl(.055,.065,.06,p.chrome,[0,.175,.13],q,20);w.scatter(3,new THREE.CylinderGeometry(.04,.046,.055,14),p.black,(o,i)=>void o.position.set((i-1)*.105,.175,-.14),q);const l=w.ball(.022,w.mat(0xff4040,{glow:5}).clone(),[0,.165,.0],q,10);w.contact(x,z,.35,.42,.6,.169);return l};const leds=[pedal(-.80,.95,0x2f9aa8,.22),pedal(-.30,1.18,0xf0a03a,.06),pedal(.86,.92,0xd8476a,-.25)]
- w.tube([[.38,.55,.1],[.62,.35,.45],[.62,.19,1.0],[.25,.19,1.33],[-.02,.23,1.22],[-.12,.25,1.18]],.024,p.black);w.tube([[-1.0,.24,.95],[-1.3,.19,1.3],[-1.75,.05,1.2],[-2.2,.03,1.8]],.024,p.black)
- w.bokeh(22,{center:[0,3.6,-5.9],box:[6,4.5,.4],size:.10,colors:[0xff6aa8,0x7a6aff,0xffa860],power:1.1});w.steam([-1.2,0,-1.5],4.2,1.5,0xb07adf,.34,.12);w.steam([1.3,0,-1.8],4.4,1.8,0x7f8af0,.3,.1);w.motes(80,{box:[3.4,5,3],center:[0,2.8,.2],size:.024,color:0xffb8e0,power:1.4,flow:[.02,.05,0]})
+ w.tube([[.38,.55,.1],[.62,.35,.45],[.62,.19,1.0],[.25,.19,1.33],[-.02,.23,1.22],[-.12,.25,1.18]],.024,p.black);w.tube([[-1.0,.24,.95],[-1.2,.19,1.25],[-1.42,.05,.9],[-1.5,.03,.2]],.024,p.black)
+ w.bokeh(22,{center:[0,3.6,-5.9],box:[3.9,4.5,.4],size:.10,colors:[0xff6aa8,0x7a6aff,0xffa860],power:1.1});w.steam([-1.2,0,-1.5],4.2,1.5,0xb07adf,.34,.12);w.steam([1.3,0,-1.8],4.4,1.8,0x7f8af0,.3,.1);w.motes(80,{box:[3.4,5,3],center:[0,2.8,.2],size:.024,color:0xffb8e0,power:1.4,flow:[.02,.05,0]})
  const lm=w.lamp(0xff4fa8,26,[-1.7,2.9,-1.0],8),lc=w.lamp(0x4aa8ff,30,[1.9,3.5,-.7],8);w.lamp(0xff8a40,3.2,[-.5,1.0,2.1],4)
  const o=new THREE.Object3D()
  return(t:number)=>{
@@ -83,7 +90,7 @@ function stage(w:World){
 }
 /** Wide: a trio's instruments keeping the tune alive in a velvet jazz room. */
 function trio(w:World){
- const p=palette(w),lacquer=w.mat(0x120f18,{roughness:.1,clearcoat:1,clearcoatRoughness:.04});w.box(20,.3,4.6,w.mat(0x1c1016,{roughness:.5}),[0,-.16,-.3],undefined,.04);const plank=w.paint(w.mobile?320:640,w.mobile?96:192,(u,v)=>{const b=v*13,j=Math.floor(b),a=u*7+hash(j,1,4),i=Math.floor(a),y=b-j,x=a-i,gap=Math.min(y,1-y)<.05||Math.min(x,1-x)<.004,k=.75+.35*hash(i,j,6)+.16*noise(u*60,v*150,3)+.10*noise(u*220,v*400,5);return gap?rgb(0x1a0e10):mixRGB(rgb(0x2c1712),rgb(0xb9713e),clamp(k*.72))});w.add(new THREE.PlaneGeometry(20,4.6),w.mat(0xffffff,{map:plank,roughness:.3,clearcoat:.5,clearcoatRoughness:.2}),[0,-.006,-.3],w.scene,[-Math.PI/2,0,0]).castShadow=false;curtain(w,22,7,[0,2.4,-2.5],0x42256e,4.6)
+ const p=palette(w),lacquer=w.mat(0x120f18,{roughness:.1,clearcoat:1,clearcoatRoughness:.04});const plank=w.paint(w.mobile?320:640,w.mobile?96:192,(u,v)=>{const b=v*13,j=Math.floor(b),a=u*7+hash(j,1,4),i=Math.floor(a),y=b-j,x=a-i,gap=Math.min(y,1-y)<.05||Math.min(x,1-x)<.004,k=.75+.35*hash(i,j,6)+.16*noise(u*60,v*150,3)+.10*noise(u*220,v*400,5);return gap?rgb(0x1a0e10):mixRGB(rgb(0x2c1712),rgb(0xb9713e),clamp(k*.72))});w.add(new THREE.PlaneGeometry(20,4.6),pool(w.mat(0xffffff,{map:plank,roughness:.3,clearcoat:.5,clearcoatRoughness:.2}),[.1,0,-.15],[5.9,9,1.75]),[0,-.006,-.3],w.scene,[-Math.PI/2,0,0]).castShadow=false;curtain(w,22,7,[0,2.4,-2.5],0x42256e,4.6,[.2,1.0,-2.5],[5.2,1.5,9],.5)
  const rug=w.paint(w.mobile?160:256,96,(u,v)=>{const x=Math.abs(u-.5)*2,y=Math.abs(v-.5)*2,e=Math.max(x*1.0,y),q=Math.abs(((x*9)%1)-.5)+Math.abs(((y*3.5)%1)-.5);let c=rgb(0x7a1f3c);if(e>.86)c=q>.55?rgb(0xd9a45a):rgb(0x251a4a);else if(q<.22)c=rgb(0xd9a45a);else if(q<.34)c=rgb(0x2c2358);return mixRGB(c,rgb(0x120a14),.18+.25*noise(u*160,v*60,2))});w.box(3.7,.03,1.9,w.mat(0xffffff,{map:rug,roughness:.95}),[.72,.016,-.15],undefined,.012)
  // Grand piano, keyboard toward us
  const g=w.group(w.scene,-3.05,0,-.45);g.rotation.y=.30;const rim=new THREE.Shape();rim.moveTo(-1.22,0);rim.lineTo(1.22,0);rim.lineTo(1.22,-.55);rim.bezierCurveTo(1.22,-1.0,.62,-.92,.40,-1.35);rim.bezierCurveTo(.18,-1.78,-1.22,-1.85,-1.22,-1.15);rim.closePath()
@@ -107,7 +114,7 @@ function trio(w:World){
  const m=w.group(w.scene,2.05,0,.62);w.cyl(.24,.26,.04,p.black,[0,.02,0],m,36);rods(w,[[[0,.03,0],[0,1.34,0]]],.018,p.chrome,m);const mic=w.group(m,0,1.52,0);w.add(new THREE.CapsuleGeometry(.115,.15,6,w.seg(24)),p.chrome,[0,0,0],mic);w.scatter(7,new THREE.TorusGeometry(.118,.009,6,w.seg(28)),p.black,(o,i)=>{o.position.y=-.075+i*.026;o.rotation.x=Math.PI/2},mic);w.box(.022,.34,.24,p.chrome,[0,0,0],mic,.01);w.contact(2.05,.62,.4,.3,.6)
  const am=amp(w,p,4.55,-.75,.72,false);w.contact(4.55,-.7,.9,.55,.55);w.box(.05,.02,.02,p.black,[4.55,.5,-.4])
  const wireY=(x:number)=>2.12+.10*Math.cos(x*1.55);w.tube(Array.from({length:23},(_,i)=>[-6+i*.545,wireY(-6+i*.545),-1.9] as V3),.010,p.black);const bulbs=w.scatter(18,new THREE.SphereGeometry(.05,12,10),w.mat(0xffc070,{glow:4}).clone(),(o,i)=>{const x=-5.4+i*.64;o.position.set(x,wireY(x)-.07,-1.9)});bulbs.castShadow=false
- w.lamp(0xffb060,16,[-2.6,2.3,1.0],6);w.lamp(0xff5a90,12,[1.2,2.2,-1.5],5);w.lamp(0x6a7aff,16,[4.6,2.1,-1.6],6);w.lamp(0x6a6aff,14,[-5.0,1.8,-1.5],6);const b1=w.beam(0xffc888,.26,.2,1.25,3.4,[-2.9,1.6,-.4]),b2=w.beam(0xff9ab8,.22,.2,1.3,3.4,[.72,1.6,-.4]),b3=w.beam(0xffc888,.22,.2,.9,3.4,[3.05,1.6,-.4]);for(const b of [b1,b2,b3])b.renderOrder=5
+ w.lamp(0xffb060,16,[-2.6,2.3,1.0],6);w.lamp(0xff5a90,12,[1.2,2.2,-1.5],5);w.lamp(0x6a7aff,16,[4.6,2.1,-1.6],6);w.lamp(0x6a6aff,14,[-5.0,1.8,-1.5],6);const b1=w.beam(0xffc888,.26,.2,1.25,3.4,[-2.9,1.6,-.4]),b2=w.beam(0xff9ab8,.22,.2,1.3,3.4,[.72,1.6,-.4]),b3=w.beam(0xffc888,.22,.2,.9,3.4,[3.05,1.6,-.4]);for(const b of [b1,b2,b3]){b.renderOrder=5;light(b)}
  w.motes(90,{box:[11,2.3,2.2],center:[0,1.2,.2],size:.02,color:0xffc890,power:1.4,flow:[.02,.03,0]});w.steam([-.9,0,-1.5],5,.9,0x9a7ad8,.24,.1);w.steam([4.2,0,-1.4],4,.8,0x8a8af0,.22,.1)
  const o=new THREE.Object3D()
  return(t:number)=>{

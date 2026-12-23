@@ -11,8 +11,8 @@ const attempt=<T>(label:string,make:()=>T)=>{try{return make()}catch(e){console.
 
 /** Shared by every scene on the page: what one look taught about this machine holds for the next. */
 const governor=new FrameGovernor()
-/** The card host: a physical slab in a product-photography light tent, an optional die-cut miniature
- * world, and a full-card effect overlay. Assets never touch the renderer or the clock. */
+/** The card host: a physical slab in a product-photography light tent, an optional miniature
+ * world printed on it, and a full-card effect overlay. Assets never touch the renderer or the clock. */
 export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:AssetSelection={legacyEffect:'none'}, /** exact pixel size for exports, whatever the screen */output?:{width:number;height:number}) {
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'default'})
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap
@@ -26,18 +26,14 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   const mobile=window.matchMedia('(pointer: coarse), (max-width:600px), (max-height:550px) and (orientation:landscape)').matches
   const ctx={mode,width:ART_WIDTH,height:ART_HEIGHT,mobile,seed:mode==='front'?813:919}
   const surface=attempt('Material',()=>createSurface(assets.material,ctx))
-  const lit={...ctx,backdrop:surface?.background??'#f4e5d0'}
+  const lit={...ctx,backdrop:surface?.background??'#f4e5d0',stock:(surface?.surface as THREE.MeshPhysicalMaterial|undefined)?.normalMap??undefined}
   const theme=attempt('Theme',()=>createArt(assets.theme,lit,'theme'))
   const effect=attempt('Effect',()=>createArt(assets.effect,lit,'effect'))
   let environment=studioEnvironment(renderer);scene.environment=environment.texture
-  const key=new THREE.DirectionalLight(0xfff3e4,1.55);key.position.set(-4.6,6.2,8.5);key.castShadow=true
-  key.shadow.mapSize.setScalar(mobile?1024:2048);Object.assign(key.shadow.camera,{left:-7,right:7,top:5,bottom:-5,near:.5,far:25})
-  // Only the still window frame casts onto the card, so its shadow is drawn once per layout.
-  key.shadow.autoUpdate=false;key.shadow.needsUpdate=true
-  key.shadow.normalBias=.018;key.shadow.bias=-.0001;key.shadow.radius=4
+  const key=new THREE.DirectionalLight(0xfff3e4,1.55);key.position.set(-4.6,6.2,8.5)
   const rim=new THREE.DirectionalLight(0xdfe9ff,.45);rim.position.set(7,-3,5);scene.add(key,rim)
   const stock=surface?.surface??new THREE.MeshPhysicalMaterial({color:0xf4ead9,roughness:.92}),edge=surface?.edge??stock
-  const slab=(w:number,h:number,d:number,r:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),m);o.position.z=z;o.receiveShadow=true;substrate.add(o);return o}
+  const slab=(w:number,h:number,d:number,r:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),m);o.position.z=z;substrate.add(o);return o}
   slab(9.99,6.24,.24,.12,0,edge)
   bowNormals(slab(9.96,6.21,.08,.04,.105,stock).geometry)
   if(theme)stage.add(theme.group)
@@ -68,7 +64,7 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   function layout(){
     fitted=share()
     const ratio=output?1:clamp(window.devicePixelRatio||1,1,1.8)*fitted, w=output?.width??Math.max(1,canvas.clientWidth),h=output?.height??Math.max(1,canvas.clientHeight)
-    key.shadow.needsUpdate=true;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
+    renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
     // The 90:54 physical card is slightly wider than the authored artwork world.
     const height=Math.max(ART_HEIGHT,ART_WIDTH*h/w),width=height*w/h
     camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix()
@@ -116,7 +112,7 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     dispose(){
       activate(false);disposed=true;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextrestored',onRestored);observer.disconnect();window.removeEventListener('pointermove',onPointer)
       theme?.dispose?.();effect?.dispose?.();surface?.dispose?.()
-      disposeArt(scene);environment.dispose();key.shadow.dispose();renderer.dispose()
+      disposeArt(scene);environment.dispose();renderer.dispose()
     }
   }
 }

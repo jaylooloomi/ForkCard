@@ -12,7 +12,7 @@ import {startColdWork,assertRenderedContext,isWebGLUnavailable} from './cold-sta
 import {previewMessage,bootFailureMessage,bootRetryLabel,type PreviewPhase} from './preview-copy'
 import {siteCopy} from './site-copy'
 import {loadWorkNames,workName} from './work-names'
-import {installWorld,windowImages} from './site/world'
+import {installWorld,printImages} from './site/world'
 import {barBrand,languageNames,icons} from './site/shell'
 import {seal,sealPress} from './site/seal'
 import {runsDown,setTitle,watchTitleFonts} from './site/title'
@@ -20,7 +20,6 @@ import {cardTransform,createLean,fitCard} from './site/camera'
 import { cardSides } from './site/slab'
 import { openLostPage } from './site/lost'
 import { announce } from './site/announce'
-import {archedThemes} from './site/arched'
 import type { Selections } from './settings-state'
 import { compactPage, initialSelection, installSettings } from './settings'
 import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
@@ -75,7 +74,7 @@ mount.innerHTML=`
   <main class="stage">
     <i class="spot" data-for="viewer"></i><i class="spot" data-for="customise"></i><i class="spot" data-for="language"></i>
     <div class="card-viewport" id="card-viewport"><div class="pool" aria-hidden="true"></div><div class="cast" aria-hidden="true"></div>
-      <div class="ghost" id="ghost" aria-hidden="true"><div class="ghost-window"><img class="soft" alt=""><img class="sharp" alt=""></div></div>
+      <div class="ghost" id="ghost" aria-hidden="true"><img class="soft" alt=""><img class="sharp" alt=""></div>
       <div class="card-shell" role="group">
       <div class="card" id="card"><div class="card-body" id="card-body">
         ${cardSides()}
@@ -478,17 +477,16 @@ const names=loadWorkNames(locale).catch(()=>{}).then(()=>{
  title.classList.add('out');root.dataset.names='ready';void title.offsetWidth;title.classList.remove('out')
 })
 /** Building a card holds the page still. Before that the opening is on screen
- * with its title, window and room, unless one of them is very late. */
+ * with its title, picture and room, unless one of them is very late. */
 const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
 const opening=Promise.all([room,pane,names]).then(frames)
 const opened=()=>Promise.race([opening,new Promise(resolve=>setTimeout(resolve,500))])
 /** Nor does it begin while the card is turning or in the hand. */
 async function still(){while(turning||dragStart)await new Promise(resolve=>setTimeout(resolve,40))}
-/** While the card is being made its window is already open, out of focus. The
- * picture sharpens and the seal takes ink with each finished step. */
+/** While the card is being made its picture is already printed, out of focus. It
+ * sharpens and the seal takes ink with each finished step. */
 function openGhost(){
- const {soft,sharp}=windowImages(selected.theme),ghost=id('ghost')
- ghost.classList.toggle('arch',archedThemes.has(selected.theme))
+ const {soft,sharp}=printImages(selected.theme),ghost=id('ghost')
  ghost.querySelector<HTMLImageElement>('.soft')!.src=soft;ghost.querySelector<HTMLImageElement>('.sharp')!.src=sharp
  return ghost.querySelector<HTMLImageElement>('.soft')!.decode().catch(()=>{})
 }

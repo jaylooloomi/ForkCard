@@ -19,7 +19,7 @@ const ON_PALE=new Set(['butterflies','cloud-drift','ink-swirls'])
 const TIMES={'lightning-glow':4}
 const cell={
  materials:id=>({m:id,bare:true,time:2,crop:crop(.62,.665,.597)}),
- themes:id=>({t:id,time:2,crop:crop(.236,.83,FOCUS[id]??.47)}),
+ themes:id=>({t:id,time:2,plain:PALE,ink:true,whole:true,crop:crop(.236,.83,FOCUS[id]??.47)}),
  effects:id=>({plain:ON_PALE.has(id)?PALE:DARK,e:id,bare:true,time:TIMES[id]??5,crop:crop(.7,.44,.545)})
 }
 const shoot=(axis,cells)=>new Promise((resolve,reject)=>{

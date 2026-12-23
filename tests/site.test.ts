@@ -5,7 +5,6 @@ import {brotliDecompressSync} from 'node:zlib'
 import {catalog} from '../src/assets/catalog.ts'
 import {locales} from '../src/config.ts'
 import {siteCopy} from '../src/site-copy.ts'
-import {archedThemes} from '../src/site/arched.ts'
 import {runsDown,titleOf} from '../src/site/title.ts'
 import {finishLabels} from '../src/text-finish.ts'
 import {previewMessage} from '../src/preview-copy.ts'
@@ -119,9 +118,7 @@ test('all fifty frames can be reached on the strip, the reel and the wall, and n
   })
  }
 })
-test('the arch list, the light of each room and the edge of each stock match the works themselves',()=>{
- const arched=catalog.themes.map(({id})=>id).filter(id=>readdirSync(at(`assets/themes/${id}/`)).some(file=>file.endsWith('.ts')&&/shape:'arch'/.test(text(`assets/themes/${id}/${file}`))))
- assert.deepEqual([...archedThemes].sort(),arched.sort())
+test('the light of each room and the edge of each stock match the works themselves',()=>{
  const rooms=json('assets/site/rooms.json'),stocks=json('assets/site/stocks.json')
  assert.deepEqual(Object.keys(rooms),catalog.themes.map(({id})=>id))
  assert.deepEqual(Object.keys(stocks).sort(),catalog.materials.map(({id})=>id).sort())
@@ -131,13 +128,13 @@ test('the arch list, the light of each room and the edge of each stock match the
  // Titles and solid buttons use exactly these pairs.
  for(const [id,{lamp,ink,shade}] of Object.entries(rooms) as [string,{lamp:string;ink:string;shade:string}][]){assert.ok(contrast(lamp,shade)>=7,id+' lamp');assert.ok(contrast(ink,shade)>=10,id+' ink')}
 })
-test('rooms, windows and fonts are complete, small and licensed',()=>{
+test('rooms, prints and fonts are complete, small and licensed',()=>{
  const folder=(name:string)=>readdirSync(at(`assets/site/${name}/`)).map(file=>({file,size:statSync(at(`assets/site/${name}/${file}`)).size}))
  const themes=catalog.themes.map(({id})=>id),names=(name:string)=>folder(name).map(({file})=>file).sort()
  assert.deepEqual(names('rooms'),themes.map(id=>id+'.webp').sort())
- assert.deepEqual(names('windows'),themes.flatMap(id=>[id+'.webp',id+'-soft.webp']).sort())
+ assert.deepEqual(names('prints'),themes.flatMap(id=>[id+'.webp',id+'-soft.webp']).sort())
  for(const {file,size} of folder('rooms'))assert.ok(size>1000&&size<40_000,file+' '+size)
- for(const {file,size} of folder('windows'))assert.ok(size>200&&size<30_000,file+' '+size)
+ for(const {file,size} of folder('prints'))assert.ok(size>200&&size<45_000,file+' '+size)
  const fonts=folder('fonts');assert.ok(fonts.filter(({file})=>file.endsWith('.woff2')).reduce((sum,{size})=>sum+size,0)<300_000)
  for(const [,url] of text('site-fonts.css').matchAll(/url\('\.\/assets\/site\/fonts\/([^']+)'\)/g))assert.ok(fonts.some(({file})=>file===url),url)
  for(const face of ['Marcellus','CactusClassicalSerif','ShipporiMincho','GowunBatang','WDXLLubrifont'])assert.match(text(`assets/site/fonts/OFL-${face}.txt`),/SIL OPEN FONT LICENSE/)

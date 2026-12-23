@@ -4,12 +4,19 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, smooth, mixRGB, rgb, TAU } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'arch',frame:{color:0xb98a55,rough:.24},
  sky:{top:0x24140d,horizon:0x8a5a34,ground:0x1c110b,power:.8},fog:{color:0x3a2418,near:9,far:24},
  sun:{dir:[-1.5,1.25,1.0],color:0xffd2a0,power:4.4,area:4.6},ambient:.85,
  camera:{pos:[0,3.6,9.7],target:[0,1.74,0],fov:35.5,drift:.24},
- exposure:1.12,bloom:.7,tilt:.3,focusY:.42,shadowTint:0x7a7690,lightTint:0x8c8270
+ exposure:1.12,bloom:.7,tilt:.3,focusY:.42,shadowTint:0x7a7690,lightTint:0x8c8270,
+ // The bar keeps its things and loses its walls: every surface says for itself how far it prints.
+ print:{keep:[90,99],air:0,patch:[.62,.5,.72,.86]}
 }
+/** Ink that thins out like a wash: `soft` is 1 at the heart of an ellipse and lets go along a ragged, unhurried edge. */
+const INK=/* glsl */`float inkH(vec2 v){vec3 k=fract(vec3(v.xyx)*.1031);k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}float inkN(vec2 v){vec2 i=floor(v),f=v-i;f=f*f*(3.-2.*f);return mix(mix(inkH(i),inkH(i+vec2(1,0)),f.x),mix(inkH(i+vec2(0,1)),inkH(i+vec2(1,1)),f.x),f.y);}
+float soft(vec2 v){return 1.-smoothstep(.30,1.,length(v)+(inkN(v*3.1+7.)-.5)*.34+(inkN(v*9.)-.5)*.13);}
+`
+/** Print the surfaces under `root` only as far as `keep` says (GLSL, 0..1): p is the world point, q its place in the printed area, 0..1. The rest stays bare stock. */
+function ink<T extends THREE.Object3D>(root:T,keep:string):T{const made=new Map<THREE.Material,THREE.Material>();root.traverse(o=>{if(!(o instanceof THREE.Mesh||o instanceof THREE.Points)||Array.isArray(o.material)||o.material instanceof THREE.ShaderMaterial)return;const from=o.material as THREE.Material;let to=made.get(from);if(!to){to=from.clone();const before=from.onBeforeCompile,key=from.customProgramCacheKey();to.onBeforeCompile=(x,r)=>{before.call(from,x,r);x.vertexShader='varying vec3 inkP,inkQ;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 inkW=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ninkW=instanceMatrix*inkW;\n#endif\ninkP=(modelMatrix*inkW).xyz;inkQ=gl_Position.xyw;');x.fragmentShader='varying vec3 inkP,inkQ;\n'+INK+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 p=inkP;vec2 q=inkQ.xy/inkQ.z*.5+.5;float a=clamp(${keep},0.,1.);gl_FragColor=vec4(mix(min(gl_FragColor.rgb,vec3(.7)),gl_FragColor.rgb,a),gl_FragColor.a*a);}`)};to.customProgramCacheKey=()=>'ink:'+keep+key;made.set(from,to)}o.material=to});return root}
 function palette(w:World){return{
  walnut:w.mat(0x6d4a30,{roughness:.42,grain:'wood',grainScale:2,clearcoat:.35,clearcoatRoughness:.35}),
  dark:w.mat(0x3a2318,{roughness:.55,grain:'wood',grainScale:2}),plaster:w.mat(0x7c6a59,{roughness:.95,grain:'plaster',grainScale:3}),
@@ -26,10 +33,10 @@ const latte=(w:World)=>w.paint(256,256,(u,v)=>{
 /** Clear glass as the eye reads it: almost nothing face-on, bright at the rim, with soft-box streaks. */
 const clear=(_w:World,color=0xffe9cf,k=1,body=.05)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{c:{value:new THREE.Color(color)},k:{value:k},b:{value:body}},vertexShader:'varying vec3 n,e;void main(){vec4 v=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-v.xyz);gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec3 n,e;uniform vec3 c;uniform float k,b;void main(){vec3 m=normalize(n);m*=sign(dot(m,e));vec3 r=reflect(-e,m);float f=pow(1.-abs(dot(m,e)),2.6),s=smoothstep(.10,.03,abs(r.x+.52))*smoothstep(-.1,.2,r.y)*smoothstep(.95,.6,r.y),q=smoothstep(.05,.0,abs(r.x-.66))*smoothstep(-.4,.1,r.y)*.5;gl_FragColor=vec4(c*(.55*f+2.2*s+1.2*q+b)*k,clamp(b+.55*f+.8*s+.4*q,0.,1.));}'})
 /** Blue-hour street behind the bar: the cool half of the palette. */
-function street(w:World,x:number,y:number,z:number,wd:number,h:number,p:P){
+function street(w:World,x:number,y:number,z:number,wd:number,h:number,p:P,parent?:THREE.Object3D){
  const t=w.paint(192,Math.round(192*h/wd),(u,v)=>{let c=mixRGB(rgb(0x6f8fb8),rgb(0x1c2c4e),smooth(0,.95,v+.10*fbm(u*3,v*3,3,2)));for(let i=0;i<4;i++){const b=.14+.25*i,top=.42+.22*Math.sin(i*2.7+1);if(Math.abs(u-b)<.13&&v<top){c=rgb(0x16203a);const gx=((u-b+.13)*16)%1,gy=(v*13)%1;if(gx>.25&&gx<.72&&gy>.25&&gy<.75&&Math.sin(Math.floor((u-b+.13)*16)*7.3+Math.floor(v*13)*4.1+i)>.25)c=rgb(0xffb35e)}}return c})
- const g=w.add(new THREE.PlaneGeometry(wd,h),w.mat(0xffffff,{map:t,emissiveMap:t,emissive:0xffffff,glow:1.15,roughness:.4}),[x,y,z]);g.castShadow=false
- for(const d of [-1,0,1])w.box(.07,h,.09,p.dark,[x+d*wd/2,y,z+.05],undefined,.015);for(const d of [-1,.25,1])w.box(wd+.07,.07,.09,p.dark,[x,y+d*h/2,z+.05],undefined,.015);return g
+ const g=w.add(new THREE.PlaneGeometry(wd,h),w.mat(0xffffff,{map:t,emissiveMap:t,emissive:0xffffff,glow:1.15,roughness:.4}),[x,y,z],parent);g.castShadow=false
+ for(const d of [-1,0,1])w.box(.07,h,.09,p.dark,[x+d*wd/2,y,z+.05],parent,.015);for(const d of [-1,.25,1])w.box(wd+.07,.07,.09,p.dark,[x,y+d*h/2,z+.05],parent,.015);return g
 }
 function beans(w:World,p:P,count:number,place:(i:number)=>V3){
  const g=new THREE.SphereGeometry(.075,w.seg(14),w.seg(10));g.scale(1,.62,.72)
@@ -44,20 +51,21 @@ function cup(w:World,p:P,pos:V3,glaze:THREE.Material,scale=1,art?:THREE.Texture)
  const top=w.add(new THREE.CircleGeometry(.485,w.seg(48)),art?w.mat(0xffffff,{map:art,roughness:.35,clearcoat:.6,clearcoatRoughness:.2}):p.coffee,[0,.565,0],g,[-Math.PI/2,0,.5]);top.castShadow=false
  w.contact(pos[0],pos[2],.95*scale,.8*scale,.6,pos[1]+.008);return g
 }
-function pendant(w:World,p:P,x:number,y:number,z:number,s=1){const g=w.group(w.scene,x,y,z);g.scale.setScalar(s);w.lathe([[.60,0],[.57,.03],[.44,.30],[.20,.47],[.09,.52],[.08,.64],[.001,.66]],p.copper,[0,0,0],g);w.lathe([[.56,.02],[.42,.29],[.17,.45]],w.mat(0xfff0d0,{side:THREE.BackSide,glow:.5}),[0,0,0],g);w.ball(.13,w.mat(0xffd59a,{glow:9}),[0,.12,0],g,20);w.cyl(.012,.012,5,p.black,[0,3.1,0],g,6);return g}
-function backBar(w:World,p:P,width:number,z:number,base:number){
- w.box(width,9,.3,p.plaster,[0,3,z-.6])
+function pendant(w:World,p:P,x:number,y:number,z:number,s=1){const g=w.group(w.scene,x,y,z);g.scale.setScalar(s);w.lathe([[.60,0],[.57,.03],[.44,.30],[.20,.47],[.09,.52],[.08,.64],[.001,.66]],p.copper,[0,0,0],g);w.lathe([[.56,.02],[.42,.29],[.17,.45]],w.mat(0xfff0d0,{side:THREE.BackSide,glow:.5}),[0,0,0],g);w.ball(.13,w.mat(0xffd59a,{glow:9}),[0,.12,0],g,20);ink(w.cyl(.012,.012,5,p.black,[0,3.1,0],g,6),'smoothstep(.995,.94,q.y)');return g}
+function backBar(w:World,p:P,width:number,z:number,base:number,shelves:number,keep:string,wall:string){
+ const bar=w.group();ink(w.box(width,9,.3,p.plaster,[0,3,z-.6]),wall)
  const bottle=new THREE.LatheGeometry([[.001,0],[.15,0],[.16,.04],[.16,.42],[.06,.58],[.055,.74],[.07,.75],[.07,.79],[.001,.79]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(18)),jar=new THREE.CylinderGeometry(.17,.17,.4,w.seg(20))
- for(let s=0;s<2;s++){const y=base+s*1.25,n=Math.round(width*1.45);w.box(width,.09,.6,p.walnut,[0,y,z]);
-  w.scatter(n,bottle,w.mat(0xffffff,{roughness:.18,clearcoat:.8}),(o,i)=>{o.position.set((i+.5)/n*width-width/2+(w.rand()-.5)*.12,y+.045,z+(w.rand()-.5)*.14);o.scale.set(.9+w.rand()*.35,.7+w.rand()*.5,.9+w.rand()*.35);if(w.rand()<.32)o.scale.setScalar(.001);return[0x33523f,0x5c3018,0x8b5a2a,0x24373a,0xb8854a][Math.floor(w.rand()*5)]})
-  w.scatter(Math.round(n*.4),jar,p.porcelain,o=>{o.position.set((w.rand()-.5)*(width-.6),y+.25,z+.12);return[0xf0e4cf,0xc48a58,0x5f7f74][Math.floor(w.rand()*3)]})}
+ for(let s=0;s<shelves;s++){const y=base+s*1.25,n=Math.round(width*1.45);w.box(width,.09,.6,p.walnut,[0,y,z],bar);
+  w.scatter(n,bottle,w.mat(0xffffff,{roughness:.18,clearcoat:.8}),(o,i)=>{o.position.set((i+.5)/n*width-width/2+(w.rand()-.5)*.12,y+.045,z+(w.rand()-.5)*.14);o.scale.set(.9+w.rand()*.35,.7+w.rand()*.5,.9+w.rand()*.35);if(w.rand()<.32)o.scale.setScalar(.001);return[0x33523f,0x5c3018,0x8b5a2a,0x24373a,0xb8854a][Math.floor(w.rand()*5)]},bar)
+  w.scatter(Math.round(n*.4),jar,p.porcelain,o=>{o.position.set((w.rand()-.5)*(width-.6),y+.25,z+.12);return[0xf0e4cf,0xc48a58,0x5f7f74][Math.floor(w.rand()*3)]},bar)}
+ ink(bar,keep)
 }
 /** Hero: a pour-over in progress under a copper pendant, bar glowing behind. */
 function hero(w:World){
- const p=palette(w);w.box(9,.5,5,p.walnut,[0,-.25,.4],undefined,.05);backBar(w,p,8,-3.4,1.55);pendant(w,p,.62,4.42,-.55)
+ const p=palette(w);ink(w.box(9,.5,5,p.walnut,[0,-.25,.4],undefined,.05),'soft((p.xz-vec2(-.02,.95))/vec2(2.10,2.05))*smoothstep(-.09,-.02,p.y)');backBar(w,p,8,-3.4,1.55,2,'.8*(1.-smoothstep(1.35,2.45,abs(p.x)))','.30*soft((q-vec2(.62,.60))/vec2(.40,.36))');pendant(w,p,.62,4.42,-.55)
  w.lamp(0xffb878,17,[.62,4.2,-.2],9);w.lamp(0xff9a55,7,[-2.4,2.6,-2.6],7)
- w.bokeh(16,{center:[0,3.6,-2.6],box:[6,3.4,.6],size:.17,colors:[0xffb868,0xff8f48,0xffe0ae],power:1.5})
- street(w,-1.35,4.15,-3.62,2.3,2.7,p);w.lamp(0x7fa8e8,7,[-1.6,3.9,-2.6],6)
+ ink(w.bokeh(9,{center:[-.9,3.6,-2.6],box:[1.6,1.6,.6],size:.10,colors:[0xffb868,0xff8f48,0xffe0ae],power:1.5}),'.7')
+ {const g=w.group();street(w,-1.12,3.95,-3.62,1.9,2.0,p,g);ink(g,'.86')}w.lamp(0x7fa8e8,7,[-1.6,3.9,-2.6],6)
  const X=-.34,rig=w.group(w.scene,X,0,0);rig.scale.setScalar(.94)
  // Glass server on a brewing scale
  w.box(1.62,.13,1.42,p.black,[0,.065,0],rig,.05);const readout=w.box(.46,.012,.15,w.mat(0xffb060,{glow:2.2}),[0,.133,.58],rig,.004);readout.castShadow=false;w.contact(X,.05,1.15,1.0,.6)
@@ -89,8 +97,8 @@ function hero(w:World){
 }
 /** Wide: the whole espresso bar at dusk, shots pulling. */
 function bar(w:World){
- const p=palette(w),enamel=w.mat(0x24483f,{roughness:.24,clearcoat:.9,clearcoatRoughness:.12});w.box(22,.4,3.4,p.walnut,[0,-.2,.3],undefined,.05);backBar(w,p,24,-2.6,1.2);street(w,4.0,1.55,-2.86,4.6,1.7,p)
- for(let i=0;i<5;i++)pendant(w,p,(i-2)*3.05,2.42,-.9,.62);for(const x of [-4.4,.4,4.6])w.lamp(0xffb878,12,[x,2.5,.2],7);w.bokeh(34,{center:[0,2.0,-2],box:[20,2,.4],size:.13,colors:[0xffb868,0xff8f48,0xffe0ae],power:1.4})
+ const p=palette(w),enamel=w.mat(0x24483f,{roughness:.24,clearcoat:.9,clearcoatRoughness:.12});ink(w.box(22,.4,3.4,p.walnut,[0,-.2,.3],undefined,.05),'soft((p.xz-vec2(0.,.35))/vec2(5.9,1.65))*smoothstep(-.09,-.02,p.y)');backBar(w,p,24,-2.6,1.2,1,'.9*(1.-smoothstep(4.9,6.8,abs(p.x)))','.28*soft((q-vec2(.5,.55))/vec2(.46,.40))');{const g=w.group();street(w,3.75,1.52,-2.86,3.6,1.5,p,g);ink(g,'.86')}
+ for(const x of [-4.1,1.55,4.0])pendant(w,p,x,2.02,-.9,.46);for(const x of [-4.4,.4,4.6])w.lamp(0xffb878,12,[x,2.5,.2],7);w.bokeh(9,{center:[3.7,1.75,-2],box:[2.6,.8,.4],size:.09,colors:[0xffb868,0xff8f48,0xffe0ae],power:1.4})
  // Two-group machine
  const m=w.group(w.scene,-1.2,0,-.1);w.box(3.7,.24,1.5,enamel,[0,.20,0],m,.09);w.box(3.7,1.3,.55,enamel,[0,.86,-.45],m,.12);w.box(3.7,.46,1.35,enamel,[0,1.50,0],m,.14);w.box(3.3,.30,.06,p.steel,[0,1.5,.68],m);w.box(3.3,.05,1.0,p.steel,[0,.345,.12],m);w.box(3.2,.05,1.1,p.brass,[0,1.75,-.05],m)
  w.scatter(22,new THREE.BoxGeometry(.05,.02,.9),p.black,(o,i)=>{o.position.set(-1.55+i*.148,.376,.14)},m);w.scatter(9,new THREE.CylinderGeometry(.19,.14,.24,w.seg(20)),p.porcelain,(o,i)=>{o.position.set(-1.35+i*.33,1.9,-.05+(i%2)*.18)},m)
@@ -108,5 +116,5 @@ function bar(w:World){
 }
 export default {
  kind:'theme',id:'coffee',title:'Coffee',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.75,8.4],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,area:7.5}},bar)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.75,8.4],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,area:7.5},print:{keep:[90,99],air:0,patch:[.5,.42,.78,.9]}},bar)
 } satisfies ThemeAsset

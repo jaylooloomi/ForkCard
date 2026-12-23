@@ -4,18 +4,23 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, noise, ridge, smooth, mix, mixRGB, ramp, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const lake:Look={
- shape:'round',frame:{color:0x5d6067,rough:.3},
  sky:{top:0x3d4a86,horizon:0xe8a888,ground:0x3f4a68,power:.95},fog:{color:0x9d95a8,near:16,far:105},
  sun:{dir:[-1.6,1.15,1.25],color:0xffc496,power:4.6,area:5.2},ambient:.95,
  camera:{pos:[0,1.95,9.8],target:[0,2.46,0],fov:33,drift:.3},
- exposure:1.0,bloom:.55,tilt:.2,focusY:.62,shadowTint:0x748090,lightTint:0x8c8474,saturation:1.16
+ exposure:1.0,bloom:.55,tilt:.2,focusY:.62,print:{keep:[7,9],air:.3,patch:[.61,.48,.50,.68]},shadowTint:0x748090,lightTint:0x8c8474,saturation:1.16
 }
 const darkroom:Look={
- frame:{color:0x5d6067,rough:.3},
  sky:{top:0x30100e,horizon:0x5c2018,ground:0x1c0b0a,power:.75},fog:{color:0x2a0705,near:10,far:20},
  sun:{dir:[.9,1.7,1.5],color:0xff5a3c,power:2.5,area:7.5},ambient:.8,
  camera:{pos:[0,3.3,8.2],target:[0,.98,0],fov:17,drift:.26},
- exposure:1.1,bloom:.75,tilt:.2,focusY:.42,shadowTint:0x8a7276,lightTint:0x8a7c74
+ exposure:1.1,bloom:.75,tilt:.2,focusY:.42,print:{keep:[7,9],air:.16,patch:[.5,.30,.66,.74]},shadowTint:0x8a7276,lightTint:0x8a7c74
+}
+/** Ink only a soft pool of a surface: full inside the ellipsoid at `c` with radii `r`, bare stock at its rim. */
+function pool<T extends THREE.Material>(from:T,c:V3,r:V3,k=1):T{
+ const m=from.clone() as T,u={uPoolC:{value:new THREE.Vector3(...c)},uPoolR:{value:new THREE.Vector3(...r)},uPoolK:{value:k}}
+ m.onBeforeCompile=x=>{Object.assign(x.uniforms,u);x.vertexShader=x.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPool;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 poolAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\npoolAt=instanceMatrix*poolAt;\n#endif\nvPool=(modelMatrix*poolAt).xyz;')
+  x.fragmentShader=x.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPool;uniform vec3 uPoolC,uPoolR;uniform float uPoolK;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 q=vPool*2.3;float n=sin(q.x+1.7*sin(q.z*.8+q.y))*sin(q.z*1.3+q.y*1.1+1.3*sin(q.x*.7)),e=length((vPool-uPoolC)/uPoolR)+.07*n;gl_FragColor.a=uPoolK*(1.-smoothstep(.25,1.,e));}')}
+ m.customProgramCacheKey=()=>'pool';return m
 }
 /** Straight member between two points. */
 function rod(w:World,a:V3,b:V3,r:number,m:THREE.Material,parent?:THREE.Object3D,r2=r,s=14){
@@ -34,26 +39,26 @@ function backdrop(w:World,W:number,H:number,pos:V3,f:(u:number,v:number)=>RGB,po
 /** Hero: a mechanical SLR on a field tripod, waiting for first light at an alpine lake. */
 function field(w:World){
  const chrome=w.mat(0xd6d5d2,{metalness:1,roughness:.24}),satin=w.mat(0x9da0a4,{metalness:1,roughness:.36}),black=w.mat(0x17171a,{roughness:.34,clearcoat:.5,clearcoatRoughness:.3}),hide=w.mat(0x26262b,{roughness:.55,grain:'leather',grainScale:2.4,grainDepth:1.6}),cognac=w.mat(0xb2622f,{roughness:.55,grain:'leather',grainScale:1.5,side:THREE.DoubleSide}),ash=w.mat(0xb98652,{roughness:.45,grain:'wood',grainScale:1.4,clearcoat:.3}),brass=w.mat(0xd9ab5e,{metalness:1,roughness:.26})
- backdrop(w,62,60,[0,16,-52],(u,v)=>{const s=clamp((v-.30)/.33),band=fbm(u*3.2+1,v*9,5,4)+.35*fbm(u*9,v*22,3,9),c=smooth(-.02,.5,band)*smooth(.02,.3,s)*(1-smooth(.75,1,s)*.6),base=ramp([rgb(0xffd58a),rgb(0xffb070),rgb(0xe8989a),rgb(0x7f8fc4),rgb(0x3f6bb0)],s),glow=Math.exp(-((u-.5)**2*60+(v-.36)**2*70));return mixRGB(mixRGB(base,mixRGB(rgb(0xffc08c),rgb(0xa08aa8),s),c*.75),rgb(0xfff0c8),glow*.9)},1.05)
+ w.air(backdrop(w,62,60,[0,16,-52],(u,v)=>{const s=clamp((v-.30)/.33),band=fbm(u*3.2+1,v*9,5,4)+.35*fbm(u*9,v*22,3,9),c=smooth(-.02,.5,band)*smooth(.02,.3,s)*(1-smooth(.75,1,s)*.6),base=ramp([rgb(0xffd58a),rgb(0xffb070),rgb(0xe8989a),rgb(0x7f8fc4),rgb(0x3f6bb0)],s),glow=Math.exp(-((u-.5)**2*60+(v-.36)**2*70));return mixRGB(mixRGB(base,mixRGB(rgb(0xffc08c),rgb(0xa08aa8),s),c*.75),rgb(0xfff0c8),glow*.9)},1.05))
  // Alpine wall, near ridge and lake
- const rock=w.mat(0xffffff,{vertexColors:true,roughness:.95}),peak=(cx:number,cz:number,h:number,r:number)=>(x:number,z:number)=>h*Math.max(0,1-Math.hypot((x-cx)/r,(z-cz)/r*1.5))
+ const rock=pool(w.mat(0xffffff,{vertexColors:true,roughness:.95}),[.6,2.4,-34],[8.6,13,40],.8),peak=(cx:number,cz:number,h:number,r:number)=>(x:number,z:number)=>h*Math.max(0,1-Math.hypot((x-cx)/r,(z-cz)/r*1.5))
  const a=peak(-5.6,0,11.5,10.5),b=peak(5.4,-2,14.5,12.5),c=peak(16,0,10,11),d=peak(-17,0,10,11)
  const wall=w.terrain(56,20,120,(x,z)=>{const e=Math.max(a(x,z),b(x,z),c(x,z),d(x,z));return e*(.62+.55*ridge(x*.16+3,z*.16,5,3))+ridge(x*.5,z*.5,3,8)*.9*smooth(0,3,e)-.6},rock,[0,0,-34])
  tinted(wall,(x,y,z,ny)=>{const snow=smooth(3.6,5.6,y+fbm(x*.7,z*.7,3,5)*2.2)*smooth(.28,.58,ny),r=mixRGB(rgb(0x4d4a62),rgb(0x7f7384),clamp(.5+fbm(x*1.3,y*1.3,3,2)));return mixRGB(mixRGB(rgb(0x2f3d4a),r,smooth(.2,2.4,y)),rgb(0xfff2ec),snow)})
  const shore=tinted(w.terrain(40,7,70,(x,z)=>{const e=Math.abs(x)*.14+fbm(x*.35,z*.35,3,6)*.5;return Math.max(-.4,e*smooth(3.5,-1.5,z)-.1)},rock,[0,0,-19]),(x,y,z)=>mixRGB(rgb(0x32424a),rgb(0x4b5a4e),clamp(.5+noise(x*2,z*2))))
  shore.receiveShadow=false
  const tree=new THREE.ConeGeometry(.72,2.5,w.mobile?7:9,14);{const p=tree.getAttribute('position');for(let i=0;i<p.count;i++){const y=p.getY(i),k=1.05-.55*((y*2.4+9)%1);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}tree.computeVertexNormals()}
- w.scatter(w.mobile?60:90,tree,w.mat(0xffffff,{roughness:.95}),(o,i)=>{const s=i%2?1:-1,x=s*(1.9+Math.pow(w.rand(),1.3)*9),k=.55+w.rand()*.75;o.position.set(x,.75*k+Math.abs(x)*.05,-18.2-w.rand()*3);o.scale.set(k,k*1.05,k);const g=.75+w.rand()*.5;return new THREE.Color(.075*g,.13*g,.145*g)})
- const ripple=w.grain('plaster',5),water=w.mat(0x2f5278,{roughness:.1,metalness:.55,bumpMap:ripple,bumpScale:1.1,envMapIntensity:1.3});const pond=w.add(new THREE.PlaneGeometry(70,34),water,[0,0,-14.6],w.scene,[-Math.PI/2,0,0]);pond.castShadow=false
+ w.scatter(w.mobile?60:90,tree,pool(w.mat(0xffffff,{roughness:.95}),[.4,1,-19],[5.6,9,30],.85),(o,i)=>{const s=i%2?1:-1,x=s*(1.9+Math.pow(w.rand(),1.3)*9),k=.55+w.rand()*.75;o.position.set(x,.75*k+Math.abs(x)*.05,-18.2-w.rand()*3);o.scale.set(k,k*1.05,k);const g=.75+w.rand()*.5;return new THREE.Color(.075*g,.13*g,.145*g)})
+ const ripple=w.grain('plaster',5),water=pool(w.mat(0x2f5278,{roughness:.1,metalness:.55,bumpMap:ripple,bumpScale:1.1,envMapIntensity:1.3}),[.2,0,-9],[3.6,9,16],.8);const pond=w.add(new THREE.PlaneGeometry(70,34),water,[0,0,-14.6],w.scene,[-Math.PI/2,0,0]);pond.castShadow=false
  const glint=w.scatter(70,new THREE.PlaneGeometry(1,.035),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,1.35,.8),transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}),(o)=>{const z=-2.4-Math.pow(w.rand(),1.4)*13;o.position.set(-1.1+z*.13+(w.rand()-.5)*(1.1-z*.07),.012,z);o.rotation.x=-Math.PI/2;o.scale.set(.15+w.rand()*.5,1+w.rand()*2,1)});glint.castShadow=glint.receiveShadow=false
  // Foreground bank: stones, sedge and a canvas of lichen
- const bank=tinted(w.terrain(12,6,70,(x,z)=>.10-.5*smooth(-.2,-2.6,z+fbm(x*.6,2,2,4)*.9)+fbm(x*.9,z*.9,4,7)*.16,w.mat(0xffffff,{vertexColors:true,roughness:.95,grain:'soil',grainScale:5}),[0,0,.6]),(x,_y,z)=>mixRGB(rgb(0x55503f),rgb(0x7b7450),clamp(.45+fbm(x*1.7,z*1.7,4,3))));bank.receiveShadow=true
+ const bank=tinted(w.terrain(12,6,70,(x,z)=>.10-.5*smooth(-.2,-2.6,z+fbm(x*.6,2,2,4)*.9)+fbm(x*.9,z*.9,4,7)*.16,pool(w.mat(0xffffff,{vertexColors:true,roughness:.95,grain:'soil',grainScale:5}),[.02,0,.7],[1.95,9,2.5]),[0,0,.6]),(x,_y,z)=>mixRGB(rgb(0x55503f),rgb(0x7b7450),clamp(.45+fbm(x*1.7,z*1.7,4,3))));bank.receiveShadow=true
  const stone=new THREE.IcosahedronGeometry(1,w.mobile?2:3);{const p=stone.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.86+.34*fbm(x*1.3+4,y*1.3+z*1.7,3,3);p.setXYZ(i,x*k,y*k*.62,z*k)}stone.computeVertexNormals()}
- const spots:readonly V3[]=[[-1.45,.05,1.5],[-1.02,.03,2.15],[1.5,.08,1.0],[1.22,.02,2.25],[.72,.02,2.6],[-1.75,.08,-.4],[1.9,.05,-.9],[-.55,.0,2.75],[.2,0,-1.4],[-.9,-.02,-1.5]],big=[.42,.2,.46,.24,.13,.5,.44,.12,.2,.26]
+ const spots:readonly V3[]=[[-1.45,.05,1.5],[-1.02,.03,1.95],[1.28,.08,.9],[.98,.02,1.95],[.62,.02,2.2],[-1.3,.08,-.5],[1.42,.05,-.9],[-.55,.0,2.3],[.2,0,-1.4],[-.9,-.02,-1.5]],big=[.32,.2,.34,.22,.13,.34,.32,.12,.2,.26]
  w.scatter(spots.length,stone,w.mat(0x8a8590,{roughness:.9,grain:'stone',grainScale:1.4}),(o,i)=>{o.position.set(...spots[i]!);o.scale.setScalar(big[i]!);o.rotation.set(w.rand()*.4,w.rand()*TAU,w.rand()*.4);const k=.75+w.rand()*.4;return new THREE.Color(k,k*.97,k)})
  const blade=new THREE.PlaneGeometry(.035,1,1,5);{const p=blade.getAttribute('position');for(let i=0;i<p.count;i++){const y=p.getY(i)+.5;p.setXYZ(i,p.getX(i)*(1-y*.9),y,y*y*.34)}blade.computeVertexNormals()}
  const sedge=w.group(),tuft=(n:number,x:number,z:number,h:number)=>{const g=w.group(sedge,x,.05,z);w.scatter(n,blade,w.mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),(o)=>{const q=w.rand()*TAU,r=w.rand()*.26;o.position.set(Math.cos(q)*r,0,Math.sin(q)*r*.6);o.rotation.set(-.1+w.rand()*.25,q,0,'YXZ');o.scale.set(1,h*(.5+w.rand()*.7),1);return new THREE.Color().setHSL(.12+w.rand()*.07,.42,.25+w.rand()*.17)},g);return g}
- const tufts=[tuft(70,-1.28,1.95,.95),tuft(56,1.28,1.75,.72),tuft(40,-.95,-.9,.6),tuft(40,1.15,-1.2,.66)]
+ const tufts=[tuft(70,-1.28,1.95,.95),tuft(56,1.08,1.6,.72),tuft(40,-.95,-.9,.6),tuft(40,1.15,-1.2,.66)]
  // Wooden field tripod
  const top:V3=[0,2.06,0],feet:readonly V3[]=[[-.98,.05,.66],[.98,.05,.66],[.02,.0,-1.1]]
  for(const f of feet){const l=(k:number,o=0):V3=>[mix(top[0],f[0],k)+o,mix(top[1],f[1],k),mix(top[2],f[2],k)];for(const s of [-.062,.062])rod(w,l(.03,s),l(.56,s*.8),.034,ash);rod(w,l(.36),l(.98),.036,ash);rod(w,l(.52),l(.585),.082,brass);rod(w,l(.35),l(.375),.075,brass);rod(w,l(.95),l(1.01),.012,satin,undefined,.034);w.contact(f[0],f[2],.24,.16,.6,.16)}
@@ -106,11 +111,11 @@ function negative(k:number){return(u:number,v:number):RGB=>{
 /** Wide: the darkroom, an image rising out of white paper under red safelight. */
 function room(w:World){
  const wood=w.mat(0x5a3f38,{roughness:.6,grain:'wood',grainScale:3}),wall=w.mat(0x5e4844,{roughness:.95,grain:'plaster',grainScale:4}),black=w.mat(0x1d1a1c,{roughness:.36,clearcoat:.5}),steel=w.mat(0xc9c4c2,{metalness:1,roughness:.26}),enamel=w.mat(0xf3ebe4,{roughness:.22,clearcoat:.8}),amber=w.mat(0x59260f,{roughness:.12,clearcoat:1})
- w.box(22,7,.3,wall,[0,2,-2.6]);w.box(22,.24,3.2,wood,[0,-.12,.2],undefined,.05)
+ w.box(22,7,.3,pool(wall,[.16,1.0,-2.5],[4.6,1.5,9],.5),[0,2,-2.6]);w.box(22,.24,3.2,pool(wood,[.2,0,.1],[6.1,9,1.45]),[0,-.12,.2],undefined,.05)
  w.box(5.0,.08,.42,wood,[2.6,1.42,-2.2]);const bottle=new THREE.LatheGeometry([[.001,0],[.16,0],[.17,.03],[.17,.36],[.14,.44],[.055,.5],[.055,.58],[.07,.58],[.07,.66],[.001,.66]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(20))
  w.scatter(11,bottle,w.mat(0xffffff,{roughness:.16,clearcoat:1}),(o,i)=>{o.position.set(.35+i*.45,1.46,-2.2+(i%2)*.06);const k=.8+w.rand()*.3;o.scale.set(k,k*(.85+w.rand()*.3),k);return[0x5b240e,0x2a2326,0x7a3a18,0xd9cfc4][i*3%4]!});w.scatter(11,new THREE.CylinderGeometry(.174,.174,.17,w.seg(20),1,true),w.mat(0xf2e8dc,{roughness:.9}),(o,i)=>{o.position.set(.35+i*.45,1.64,-2.2+(i%2)*.06);o.scale.setScalar(.95)})
  // Enlarger on its column, focused on the easel
- const e=w.group(w.scene,-3.5,0,-.35);w.box(1.75,.12,1.35,enamel,[0,.06,.1],e,.04);w.box(.14,2.9,.16,steel,[-.62,1.45,-.38],e,.02);w.scatter(22,new THREE.BoxGeometry(.05,.012,.01),black,(o,i)=>{o.position.set(-.62,.3+i*.11,-.295);o.scale.x=i%5?.6:1},e);const head=w.group(e,0,1.42,0);w.box(.52,.20,.26,black,[-.44,.02,-.3],head,.05);w.box(.75,.12,.62,black,[0,-.02,0],head,.04);w.lathe([[.32,.05],[.34,.10],[.36,.42],[.25,.62],[.12,.70],[.001,.72]],w.mat(0xb9372a,{roughness:.24,clearcoat:.9}),[0,0,0],head);w.lathe([[.26,-.36],[.29,-.30],[.24,-.27],[.30,-.22],[.25,-.18],[.31,-.13],[.27,-.08]],black,[0,0,0],head,false);w.lathe([[.10,-.52],[.12,-.51],[.13,-.40],[.17,-.36],[.17,-.33]],steel,[0,0,0],head,false);w.cyl(.09,.09,.06,black,[-.76,.02,-.3],head,18).rotation.z=Math.PI/2
+ const e=w.group(w.scene,-3.5,0,-.35);w.box(1.75,.12,1.35,enamel,[0,.06,.1],e,.04);w.box(.14,2.44,.16,steel,[-.62,1.22,-.38],e,.02);w.scatter(19,new THREE.BoxGeometry(.05,.012,.01),black,(o,i)=>{o.position.set(-.62,.3+i*.11,-.295);o.scale.x=i%5?.6:1},e);const head=w.group(e,0,1.42,0);w.box(.52,.20,.26,black,[-.44,.02,-.3],head,.05);w.box(.75,.12,.62,black,[0,-.02,0],head,.04);w.lathe([[.32,.05],[.34,.10],[.36,.42],[.25,.62],[.12,.70],[.001,.72]],w.mat(0xb9372a,{roughness:.24,clearcoat:.9}),[0,0,0],head);w.lathe([[.26,-.36],[.29,-.30],[.24,-.27],[.30,-.22],[.25,-.18],[.31,-.13],[.27,-.08]],black,[0,0,0],head,false);w.lathe([[.10,-.52],[.12,-.51],[.13,-.40],[.17,-.36],[.17,-.33]],steel,[0,0,0],head,false);w.cyl(.09,.09,.06,black,[-.76,.02,-.3],head,18).rotation.z=Math.PI/2
  w.box(1.0,.03,.80,black,[.05,.14,.14],e,.01);const show=w.paint(144,108,negative(0)),projected=w.add(new THREE.PlaneGeometry(.88,.68),w.mat(0xffffff,{map:show,emissiveMap:show,emissive:0xfff0dc,glow:1.1,roughness:.9}),[.05,.158,.14],e,[-Math.PI/2,0,0]);projected.castShadow=false;const ray=w.beam(0xfff0dc,.95,.10,.55,.95,[-3.47,.63,-.24]);ray.renderOrder=4;w.lamp(0xffe2c4,3.2,[-3.4,.75,.35],2.6)
  // Trays; the first print develops while you watch
  const liquid=w.mat(0x7a2a1c,{roughness:.04,clearcoat:1,transparent:true,opacity:.35,depthWrite:false}),tones=[0xe9e2dc,0xc23a2c,0xe9e2dc],prints:THREE.Mesh[]=[],trays:THREE.Group[]=[]

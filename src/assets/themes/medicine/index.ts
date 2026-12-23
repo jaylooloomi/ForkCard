@@ -5,19 +5,26 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, mix, mixRGB, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const clinic:Look={
- shape:'round',frame:{color:0xdfe6e8,rough:.2},
  sky:{top:0xbfe3e6,horizon:0x5fa3a8,ground:0x17363b,power:.75},fog:{color:0x2c6a70,near:11,far:26},
  sun:{dir:[-.9,1.5,1.25],color:0xfff1dd,power:3.9,area:4.4},ambient:.62,
  camera:{pos:[.1,2.95,9.7],target:[0,2.02,0],fov:33,drift:.36},
- exposure:1.02,bloom:.6,tilt:.26,focusY:.5,shadowTint:0x6c8088,lightTint:0x86827a
+ exposure:1.02,bloom:.6,tilt:.26,focusY:.5,shadowTint:0x6c8088,lightTint:0x86827a,print:{keep:[9,11],air:.3,patch:[.66,.5,.56,.68]}
 }
 const dusk:Look={
- shape:'round',frame:{color:0xdfe6e8,rough:.2},
  sky:{top:0x0a2f86,horizon:0xdf9aa6,ground:0x26335a,power:.95},fog:{color:0xa88aa6,near:13,far:50},
  sun:{dir:[1.5,.8,1.1],color:0xffc7b0,power:2.0,area:7},ambient:.95,
  camera:{pos:[-.5,1.75,12.6],target:[0,1.06,0],fov:12.2,drift:.4},
- exposure:1.08,bloom:.7,tilt:.22,focusY:.42,shadowTint:0x68739a,lightTint:0x90807a
+ exposure:1.08,bloom:.7,tilt:.22,focusY:.42,shadowTint:0x68739a,lightTint:0x90807a,print:{keep:[9,11],air:.4,patch:[.5,.4,.58,.62]}
 }
+/** Ink that soaks away round `at`: full up to `core`, gone at one radius `r`. Floors, counters and backdrops end in the bare stock, never at an edge. */
+function soak<M extends THREE.Material>(from:M,at:V3,r:V3,core=.35,ink=1):M{
+ const m=from.clone() as M,v=(a:V3)=>`vec3(${a.map(n=>n.toFixed(3)).join()})`
+ m.onBeforeCompile=x=>{x.vertexShader='varying vec3 vSoak;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 soakAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsoakAt=instanceMatrix*soakAt;\n#endif\nvSoak=(modelMatrix*soakAt).xyz;')
+  x.fragmentShader='varying vec3 vSoak;\n'+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\nvec3 soakQ=vSoak*2.6;gl_FragColor.a=${ink.toFixed(3)}*(1.-smoothstep(${core.toFixed(3)},1.,length((vSoak-${v(at)})/${v(r)})+.07*sin(soakQ.x+1.8*sin(soakQ.z*.8+soakQ.y))+.05*sin(soakQ.z*2.1+soakQ.x*1.7-soakQ.y)));`)}
+ m.customProgramCacheKey=()=>`soak ${v(at)}${v(r)}${core} ${ink}`;return m
+}
+/** Light without ink: beams, halos and dust brighten what is printed but never print a shape of their own on bare stock. */
+const hush=<T extends THREE.Object3D>(o:T):T=>{const k=(o as unknown as THREE.Mesh).material as THREE.Material,add=k.blending===THREE.AdditiveBlending;k.blending=THREE.CustomBlending;k.blendDst=add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return o}
 /** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
 function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
@@ -105,9 +112,8 @@ function theatreLamp(w:World,g:THREE.Object3D,white:THREE.Material,steel:THREE.M
 }
 /** Hero: the cardiologist's bench. A beating heart model under the theatre lamp. */
 function hero(w:World){
- const steel=w.mat(0xd3dcde,{metalness:1,roughness:.24}),white=w.mat(0xe9f1f0,{roughness:.3,clearcoat:.7,clearcoatRoughness:.15}),teal=w.mat(0x2f7f86,{roughness:.55}),wall=w.mat(0x3d868b,{roughness:.9,grain:'plaster',grainScale:3,grainDepth:.4}),dark=w.mat(0x14272c,{roughness:.35,clearcoat:.5}),top=w.mat(0xc9dcda,{roughness:.28,clearcoat:.6,clearcoatRoughness:.2,grain:'stone',grainScale:2,grainDepth:.15}),rubber=w.mat(0x15506b,{roughness:.38,clearcoat:.55,clearcoatRoughness:.3})
- w.box(10,.36,5,top,[0,-.18,.6],undefined,.07);w.box(12,9,.3,wall,[0,3,-3.4]);w.box(10,.10,.12,white,[0,1.02,-3.2],undefined,.03)
- for(let i=0;i<7;i++)w.box(.03,1.0,.03,teal,[-3+i,.5,-3.22],undefined,.01)
+ const steel=w.mat(0xd3dcde,{metalness:1,roughness:.24}),white=w.mat(0xe9f1f0,{roughness:.3,clearcoat:.7,clearcoatRoughness:.15}),wall=w.mat(0x3d868b,{roughness:.9,grain:'plaster',grainScale:3,grainDepth:.4}),dark=w.mat(0x14272c,{roughness:.35,clearcoat:.5}),top=w.mat(0xc9dcda,{roughness:.28,clearcoat:.6,clearcoatRoughness:.2,grain:'stone',grainScale:2,grainDepth:.15}),rubber=w.mat(0x15506b,{roughness:.38,clearcoat:.55,clearcoatRoughness:.3})
+ w.box(10,.36,5,soak(top,[.1,0,.7],[2.5,9,2.7],.3),[0,-.18,.6],undefined,.07);w.air(w.box(12,9,.3,wall,[0,3,-3.4]))
  // Light box with the film of the day
  w.box(1.72,2.2,.14,white,[.74,3.22,-3.18],undefined,.06);const f=film(w),pane=w.add(new THREE.PlaneGeometry(1.56,2.0),w.mat(0xffffff,{map:f,emissiveMap:f,glow:1.15,roughness:.4}),[.74,3.22,-3.10]);pane.castShadow=false;w.box(1.4,.07,.08,steel,[.74,4.24,-3.06],undefined,.02)
  // Monitor on its arm
@@ -118,14 +124,14 @@ function hero(w:World){
  // Lamp
  const lamp=w.group(w.scene,-.22,4.50,-.55);lamp.rotation.set(-.42,0,-.14);theatreLamp(w,lamp,white,steel);w.tube([[.0,.24,0],[.05,.65,-.05],[.8,1.1,-.3],[2,1.3,-.5]],.075,white,lamp);fuse(lamp)
  w.lamp(0xeaf6ff,13,[-.28,4.0,.35],7);w.lamp(0xff6a58,2.4,[.4,1.0,1.3],3.4);w.lamp(0x49d6d0,7,[-1.9,2.3,-1.2],5);w.lamp(0x9fe0ff,4,[1.4,3.1,-2.2],4)
- const shaft=w.beam(0xd6f1ff,.20,.62,1.35,3.9,[-.12,2.42,-.25],[.05,0,-.03]);shaft.renderOrder=4
+ const shaft=w.beam(0xd6f1ff,.20,.62,1.35,3.9,[-.12,2.42,-.25],[.05,0,-.03]);hush(shaft).renderOrder=4
  // Stethoscope sprawled across the bench
  const ring:V3[]=[[-2.2,.07,.7],[-1.35,.07,.98],[-.78,.07,1.42],[-.20,.07,1.60],[.42,.07,1.46],[.72,.07,1.14],[.46,.10,.94],[.06,.15,1.12],[.02,.08,1.52],[.26,.10,1.80],[.44,.14,1.80]]
  w.tube(ring,.058,rubber);const chest=w.group(w.scene,.80,.06,1.72);chest.rotation.set(.16,.2,-.05);w.lathe([[.001,0],[.31,0],[.33,.025],[.33,.06],[.27,.10],[.13,.13],[.10,.20],[.13,.24],[.13,.27],[.001,.28]],steel,[0,0,0],chest);w.torus(.325,.024,dark,[0,.045,0],chest).rotation.x=Math.PI/2;w.tube([[-.05,.17,0],[-.22,.17,0],[-.34,.10,.0]],.045,steel,chest)
  // Bottles, swabs and a dish
  const amber=w.mat(0x7c3d10,{roughness:.12,clearcoat:1}),cap=w.mat(0xf2efe8,{roughness:.4});const bottle:[number,number][]=[[.001,0],[.17,0],[.18,.03],[.18,.42],[.10,.52],[.09,.60]];for(const [x,z,s] of [[1.12,-.85,1.15],[1.48,-.55,.9]] as const){w.lathe(bottle.map(([r,y])=>[r*s,y*s]),amber,[x,0,z]);w.cyl(.105*s,.105*s,.15*s,cap,[x,.66*s,z],undefined,24);w.cyl(.196*s,.196*s,.24*s,cap,[x,.23*s,z],undefined,32);w.box(.02,.08*s,.012,w.mat(0x2f9a96,{roughness:.5}),[x,.23*s,z+.198*s],undefined,.003);w.box(.08*s,.02,.012,w.mat(0x2f9a96,{roughness:.5}),[x,.23*s,z+.198*s],undefined,.003)}
  for(const [x,z,r,s] of [[0,0,.95,.6],[1.12,-.85,.36,.6],[1.48,-.55,.3,.6],[.80,1.72,.46,.6],[-1.08,-1.95,.6,.5]] as const)w.contact(x,z,r,r*.9,s)
- w.motes(46,{box:[4,4.6,3],center:[0,2.5,.2],size:.024,color:0xcff4ff,power:1.1,flow:[.02,.035,0]})
+ hush(w.motes(46,{box:[4,4.6,3],center:[0,2.5,.2],size:.024,color:0xcff4ff,power:1.1,flow:[.02,.035,0]}))
  fuse(w.scene,[h,lamp,mon])
  return(t:number)=>{const b=beat(t);hm.scale.set(1+.030*b,1-.018*b,1+.040*b);hm.rotation.y=.05*Math.sin(t*.42);h.rotation.y=-.12+.10*Math.sin(t*.27);lamp.rotation.z=-.14+.025*Math.sin(t*.5);lamp.rotation.x=-.42+.018*Math.sin(t*.37+1);mon.rotation.y=.28+.012*Math.sin(t*.4)}
 }
@@ -155,8 +161,8 @@ function ambulance(w:World){
 /** Wide: the emergency entrance at blue hour. Helicopter settling onto the roof pad. */
 function campus(w:World){
  const stone=w.mat(0xd9dde2,{roughness:.8,grain:'plaster',grainScale:3,grainDepth:.4}),slab=w.mat(0x9aa7b4,{roughness:.6}),road=w.mat(0x3c4458,{roughness:.34,grain:'soil',grainScale:12,grainDepth:.3}),kerb=w.mat(0x8f96a3,{roughness:.8}),dark=w.mat(0x1d2836,{roughness:.4}),lawn=w.mat(0x4a7a66,{roughness:.95,grain:'foliage',grainScale:12}),teal=w.mat(0x2fd6c4,{glow:3.2}),line=w.mat(0xdfe6ea,{roughness:.6}),mullion=w.mat(0xeef2f4,{roughness:.4})
- w.box(30,.2,3.2,road,[0,-.1,2.0],undefined,.03);w.box(30,.26,14,lawn,[0,-.12,-6.5],undefined,.03);w.box(30,.14,.16,kerb,[0,.02,.42],undefined,.03);w.scatter(16,new THREE.BoxGeometry(.55,.006,.05),line,(o,i)=>{o.position.set(i*1.1-8,.003,1.72)})
- w.box(7.6,.05,1.6,w.mat(0x77818f,{roughness:.5,grain:'stone',grainScale:4}),[1.2,.035,-.25],undefined,.02)
+ const at:V3=[.2,0,.3],r:V3=[6.4,9,2.5];w.box(30,.2,3.2,soak(road,at,r),[0,-.1,2.0],undefined,.03);w.box(30,.26,14,soak(lawn,at,[6.4,9,3.4]),[0,-.12,-6.5],undefined,.03);w.box(30,.14,.16,soak(kerb,at,r),[0,.02,.42],undefined,.03);w.scatter(16,new THREE.BoxGeometry(.55,.006,.05),soak(line,at,r),(o,i)=>{o.position.set(i*1.1-8,.003,1.72)})
+ w.box(7.6,.05,1.6,soak(w.mat(0x77818f,{roughness:.5,grain:'stone',grainScale:4}),[1.2,0,-.3],[3.9,9,2.5],.5),[1.2,.035,-.25],undefined,.02)
  // Hospital: podium, ward block and stair tower
  const lit:THREE.Color[]=[0xffd9a0,0xffc47c,0xfff0d2,0x8fd6e6,0x24384f,0x1b2c42].map(c=>new THREE.Color(c));const block=(x:number,y:number,z:number,bw:number,bh:number,bd:number,cols:number,rows:number)=>{
   w.box(bw,bh,bd,stone,[x,y+bh/2,z],undefined,.03);const cw=bw/cols,rh=bh/rows;
@@ -171,12 +177,12 @@ function campus(w:World){
  w.lathe([[.001,.0],[.86,.0],[.90,.03],[.90,.07],[.86,.09],[.001,.09]],w.mat(0x3c4a5c,{roughness:.6}),[-.95,1.16,-1.55],undefined,false);const ring=w.torus(.72,.014,w.mat(0xffd27a,{glow:1.6}),[-.95,1.255,-1.55]);ring.rotation.x=Math.PI/2;w.scatter(12,new THREE.SphereGeometry(.022,8,6),w.mat(0x7ff0d8,{glow:5}),(o,i)=>{o.position.set(-.95+Math.cos(i/12*TAU)*.86,1.27,-1.55+Math.sin(i/12*TAU)*.86)})
  const heli=helicopter(w);heli.g.scale.setScalar(.80);const amb=ambulance(w);amb.g.scale.setScalar(.92)
  // Trees and street lamps
- const trunk=w.mat(0x4a3a34,{roughness:.9}),leaves:V3[]=[[-3.2,0,-.7],[-4.35,0,-1.1],[-5.4,0,-.5],[3.7,0,-.35],[5.15,0,-.55],[6.1,0,-1],[-2.5,0,-1.4]];w.scatter(leaves.length,new THREE.CylinderGeometry(.02,.035,.5,8),trunk,(o,i)=>{const p=leaves[i]!;o.position.set(p[0],.28,p[2])});const leaf=new THREE.IcosahedronGeometry(.085,0);w.scatter(leaves.length*(w.mobile?46:90),leaf,w.mat(0xffffff,{roughness:.85}),(o,i)=>{const p=leaves[i%leaves.length]!,a=w.rand()*TAU,y=w.rand(),r=Math.sqrt(w.rand())*.34*Math.sin(Math.PI*(.12+.8*y));o.position.set(p[0]+Math.cos(a)*r,.42+y*.82,p[2]+Math.sin(a)*r);o.rotation.set(w.rand()*3,w.rand()*3,0);o.scale.setScalar(.6+w.rand()*.7);return new THREE.Color([0x2c5f56,0x3a7a63,0x4c8f6c][i%3]!).multiplyScalar(.6+.5*y)})
- const posts=[-3.7,3.05,5.6];for(const x of posts){w.tube([[x,0,.5],[x,.98,.5],[x+.05,1.10,.5],[x+.26,1.12,.5]],.014,dark);w.box(.15,.02,.05,w.mat(0xffdba6,{glow:7}),[x+.27,1.105,.5],undefined,.006)}
+ const trunk=w.mat(0x4a3a34,{roughness:.9}),leaves:V3[]=[[-3.2,0,-.7],[-4.35,0,-1.1],[-5.4,0,-.5],[3.7,0,-.35],[5.15,0,-.55],[5.85,0,-1],[-2.5,0,-1.4]];w.scatter(leaves.length,new THREE.CylinderGeometry(.02,.035,.5,8),trunk,(o,i)=>{const p=leaves[i]!;o.position.set(p[0],.28,p[2])});const leaf=new THREE.IcosahedronGeometry(.085,0);w.scatter(leaves.length*(w.mobile?46:90),leaf,w.mat(0xffffff,{roughness:.85}),(o,i)=>{const p=leaves[i%leaves.length]!,a=w.rand()*TAU,y=w.rand(),r=Math.sqrt(w.rand())*.34*Math.sin(Math.PI*(.12+.8*y));o.position.set(p[0]+Math.cos(a)*r,.42+y*.82,p[2]+Math.sin(a)*r);o.rotation.set(w.rand()*3,w.rand()*3,0);o.scale.setScalar(.6+w.rand()*.7);return new THREE.Color([0x2c5f56,0x3a7a63,0x4c8f6c][i%3]!).multiplyScalar(.6+.5*y)})
+ const posts=[-3.7,3.05,5.25];for(const x of posts){w.tube([[x,0,.5],[x,.98,.5],[x+.05,1.10,.5],[x+.26,1.12,.5]],.014,dark);w.box(.15,.02,.05,w.mat(0xffdba6,{glow:7}),[x+.27,1.105,.5],undefined,.006)}
  // Distant city and hills
  const towers=Array.from({length:44},(_,i)=>{const near=i%2;return{x:(i-22)*.86+w.rand()*.4,h:(near?.7:1.35)+w.rand()**2*(near?1.0:1.7),b:.45+w.rand()*.5,z:near?-12:-17}})
- w.scatter(towers.length,new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff}),(o,i)=>{const q=towers[i]!;o.position.set(q.x,q.h/2-.2,q.z);o.scale.set(q.b,q.h,.6);return i%2?0x4d5590:0x7a72a4})
- w.scatter(w.mobile?120:240,new THREE.PlaneGeometry(.045,.055),new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.25,.8),fog:false}),(o,i)=>{const q=towers[(i*2+1)%towers.length]!,c=Math.floor(q.b/.11);o.position.set(q.x-q.b/2+(Math.floor(w.rand()*(c-1))+1)*.11,.25+Math.floor(w.rand()*(q.h-.55)/.12)*.12,q.z+.32)})
+ w.air(w.scatter(towers.length,new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff}),(o,i)=>{const q=towers[i]!;o.position.set(q.x,q.h/2-.2,q.z);o.scale.set(q.b,q.h,.6);return i%2?0x4d5590:0x7a72a4}))
+ w.air(w.scatter(w.mobile?120:240,new THREE.PlaneGeometry(.045,.055),new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.25,.8),fog:false}),(o,i)=>{const q=towers[(i*2+1)%towers.length]!,c=Math.floor(q.b/.11);o.position.set(q.x-q.b/2+(Math.floor(w.rand()*(c-1))+1)*.11,.25+Math.floor(w.rand()*(q.h-.55)/.12)*.12,q.z+.32)}))
  w.lamp(0xffc98a,5,[-.55,.42,-.3],3.2);w.lamp(0xffd2a0,3.4,[-3.4,1.0,.6],3);const wash=w.lamp(0x4aa8ff,2,[-2.0,.9,1.1],2.6);w.lamp(0x36e0cc,2.2,[1.02,1.6,-.45],1.8)
  w.steam([4.4,1.75,-2.3],.8,.9,0xcfd8f0,.22,.25);w.motes(40,{box:[12,2.2,2],center:[0,1.2,.6],size:.016,color:0xffd9b0,power:.9,flow:[.05,.02,0]});w.contact(-.95,-1.55,.7,.5,.5,1.262)
  fuse(w.scene,[heli.g,amb.g,people])

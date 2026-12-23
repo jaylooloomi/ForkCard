@@ -5,12 +5,23 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { cells, clamp, fbm, hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'round',frame:{color:0x8d979f,rough:.26},
  sky:{top:0x0a0f1c,horizon:0x16283f,ground:0x4f93c9,power:.8},
  sun:{dir:[1.0,.62,.85],color:0xfff0dc,power:6.4,area:3.6},ambient:.62,
  camera:{pos:[0,.35,12],target:[0,.12,0],fov:29,drift:.42},
- exposure:.92,bloom:.6,tilt:0,vignette:.28,saturation:1.08,contrast:1.06,shadowTint:0x66788c,lightTint:0x8c867c
+ exposure:.92,bloom:.6,tilt:0,saturation:1.08,contrast:1.06,shadowTint:0x66788c,lightTint:0x8c867c,
+ print:{keep:[3.3,4.4],patch:[.62,.50,.47,.80]}
 }
+/** Ink coverage 0..1 of everything under `root` from its world position W: ground thins to bare stock around what stands on it, instead of ending at the mask. */
+function ink<T extends THREE.Object3D>(root:T,cover:string):T{root.traverse(m=>{if(!(m instanceof THREE.Mesh)||m.material instanceof THREE.ShaderMaterial)return
+ const from=m.material as THREE.Material,to=from.clone(),before=from.onBeforeCompile,key=from.customProgramCacheKey();to.customProgramCacheKey=()=>'ink:'+cover+key
+ to.onBeforeCompile=(s,r)=>{before.call(from,s,r);s.vertexShader='varying vec3 vInk;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 a=vec4(transformed,1.);\n#ifdef USE_INSTANCING\na=instanceMatrix*a;\n#endif\nvInk=(modelMatrix*a).xyz;}')
+  s.fragmentShader='varying vec3 vInk;float inkN(vec2 p){return sin(p.x*1.9+1.6*sin(p.y*2.3))*sin(p.y*1.7+1.4*sin(p.x*2.9+1.));}\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 W=vInk;gl_FragColor.a*=clamp(${cover},0.,1.);}`)}
+ m.material=to});return root
+}
+/** Elliptical pool of ground around [x,z]; full ink inside `soft` of its radii. */
+const pool=(x:number,z:number,rx:number,rz:number,soft=.45)=>`1.-smoothstep(${soft.toFixed(3)},1.,length((W.xz-vec2(${x.toFixed(3)},${z.toFixed(3)}))/vec2(${rx.toFixed(3)},${rz.toFixed(3)}))+.09*inkN(W.xz*.9)+.04*inkN(W.zx*3.1))`
+/** Night air: dark ink soaks into dark stock, but on pale stock only a breath of it may remain. */
+const night=(ctx:{backdrop?:string},pale:number,dark=.85)=>{const n=parseInt((ctx.backdrop??'#f4e5d0').slice(1),16);return dark+(pale-dark)*smooth(.15,.6,((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255)}
 type S5=readonly [number,number,number,number,number]
 type Tint=(u:number,v:number,p:THREE.Vector3)=>THREE.ColorRepresentation
 /** Organic form: elliptical rings swept along a spline. Points are [x,y,z, radius in the spine plane, radius across it]. */
@@ -51,8 +62,8 @@ const gl=(hex:number,k=1)=>{const c=new THREE.Color(hex).multiplyScalar(k);retur
 const NOISE='float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,v=0.;for(int i=0;i<5;i++){v+=a*n1(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}'
 /** Painted-light surface (skies, shafts, water, screens). `body` sets vec4 o from uv q, world position W and time t; linear HDR. */
 function shade(w:World,geo:THREE.BufferGeometry,body:string,pos:V3,o:{parent?:THREE.Object3D;rot?:V3;add?:boolean;opaque?:boolean;order?:number;lib?:string;uniforms?:Record<string,{value:unknown}>}={}){
- const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;}`})
+ const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,/* light and far backdrops add no ink of their own */...(o.add||!o.opaque&&(o.order??0)<0?{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:o.add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}:{}),uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;${o.opaque&&(o.order??0)<-7?'gl_FragColor.a=0.;':''}}`})
  const mesh=w.add(geo,m,pos,o.parent,o.rot);mesh.castShadow=mesh.receiveShadow=false;mesh.renderOrder=o.order??0;return mesh
 }
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
@@ -60,7 +71,7 @@ const LIB=`float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33
 vec3 stars(vec2 p,float k){vec3 c=vec3(0.);for(int j=0;j<3;j++){float s=22.+float(j)*21.;vec2 g=p*s,i=floor(g),f=fract(g)-.5;float r=h1(i+float(j)*17.);if(r>.80){vec2 o=(vec2(h1(i+3.7),h1(i+8.1))-.5)*.7;float d=length(f-o),m=pow(h1(i+1.3),6.);float tw=.75+.25*sin(t*(1.+3.*h1(i+5.))+r*90.);c+=mix(vec3(1.,.82,.62),vec3(.66,.82,1.),h1(i+9.))*(.10+2.6*m)*exp(-d*d*(420.-260.*m))*tw;}}return c*k;}`
 const f=(x:number)=>x.toFixed(3),v3=(v:readonly number[])=>`vec3(${v.map(f).join(',')})`
 /** Living planet: continents, weather, sun-glint, city lights past the terminator, and a scattering limb. */
-function planet(w:World,C:V3,R:number,sun:V3,axis:number,spin=.006,k=1){
+function planet(w:World,C:V3,R:number,sun:V3,axis:number,spin=.006,k=1,/** how far down from the limb the disc stays printed */deep:readonly [number,number]=[.10,.55]){
  const L=new THREE.Vector3(...sun).normalize().toArray(),geo=new THREE.SphereGeometry(R,w.seg(120),w.seg(80))
  shade(w,geo,`vec3 N=normalize(W-${v3(C)}),Vd=normalize(cameraPosition-W);float a=t*${f(spin)}+${f(axis)};vec3 P=vec3(N.x*cos(a)-N.y*sin(a),N.x*sin(a)+N.y*cos(a),N.z)*${f(k)};float ndl=dot(N,${v3(L)});
   float e=f3(P*5.2+f3(P*9.)*.9),land=smoothstep(.505,.535,e),mt=f3(P*34.);vec3 sea=mix(${gl(0x062448)},${gl(0x1a6f96)},smoothstep(.40,.51,e));vec3 soil=mix(mix(${gl(0x1f4a24)},${gl(0x8a7142)},smoothstep(.40,.62,f3(P*11.+4.))),${gl(0xc8b48c)},smoothstep(.55,.72,mt)*.7)*(.65+.7*mt);vec3 base=mix(sea,soil,land);
@@ -68,7 +79,7 @@ function planet(w:World,C:V3,R:number,sun:V3,axis:number,spin=.006,k=1){
   float day=smoothstep(-.06,.30,ndl);vec3 H=normalize(${v3(L)}+Vd);float gl0=pow(max(dot(N,H),0.),90.)*(1.-land)*(1.-cl);
   vec3 c=base*(1.-.45*sh)*day*1.5+gl0*vec3(2.2,1.7,1.1)*day;c=mix(c,vec3(1.35,1.38,1.42)*(.10+.95*day)*day,cl);c+=vec3(1.,.42,.14)*smoothstep(.0,.10,ndl)*smoothstep(.26,.08,ndl)*(.10+.45*cl);
   float city=(pow(n3(P*210.),4.)*2.2+.5*pow(n3(P*90.),4.))*smoothstep(.50,.62,f3(P*30.))*smoothstep(.35,.62,n3(P*70.))*land*(1.-day)*(1.-cl);c+=vec3(2.6,1.35,.5)*city*1.9;
-  float rim=1.-max(dot(N,Vd),0.);c=mix(c,vec3(.30,.62,1.25)*(.06+day),pow(rim,3.2)*.85)+vec3(.35,.75,1.5)*pow(rim,14.)*smoothstep(-.12,.25,ndl)*.8;o=vec4(c,1.);`,C,{opaque:true,order:-6,lib:LIB})
+  float rim=1.-max(dot(N,Vd),0.);c=mix(c,vec3(.30,.62,1.25)*(.06+day),pow(rim,3.2)*.85)+vec3(.35,.75,1.5)*pow(rim,14.)*smoothstep(-.12,.25,ndl)*.8;o=vec4(c,1.-smoothstep(${f(deep[0])},${f(deep[1])},dot(N,Vd)));`,C,{opaque:true,order:-6,lib:LIB})
  const air=shade(w,new THREE.SphereGeometry(R*1.05,w.seg(96),w.seg(64)),`vec3 D=normalize(W-cameraPosition),E=${v3(C)}-cameraPosition;float k=dot(E,D),b=length(E-D*k),alt=(b-${f(R)})/${f(R)};vec3 N=normalize(cameraPosition+D*k-${v3(C)});float s=smoothstep(-.25,.45,dot(N,${v3(L)}));float g=alt>0.?exp(-alt*${f(230*k)}):exp(alt*60.)*.55;vec3 c=mix(vec3(1.5,.62,.24),vec3(.20,.55,1.55),smoothstep(.0,.42,s+alt*${f(20*k)}));c+=vec3(.5,.9,1.3)*exp(-abs(alt)*${f(900*k)});o=vec4(c*g*s*1.5,1.);`,C,{add:true,order:-5});(air.material as THREE.Material).side=THREE.BackSide
 }
 const sky=(w:World,wide:number)=>shade(w,new THREE.PlaneGeometry(wide,wide*.62),`vec2 p=(q-.5)*vec2(${f(wide/60)},${f(wide*.62/60)});float d=dot(p,normalize(vec2(.55,1.)))-.12;float m=exp(-d*d*16.),du=fb(p*5.+2.);vec3 c=${gl(0x03050c)}+vec3(.030,.034,.060)*m*(.4+1.4*fb(p*3.))+vec3(.05,.025,.05)*m*smoothstep(.45,.75,du)*.8;c*=1.-.6*m*smoothstep(.48,.62,fb(p*7.+9.));c+=stars(p,1.)*(.8+m)+stars(p*1.9+5.,.45)*(.4+1.6*m);o=vec4(c,1.);`,[0,0,-110],{opaque:true,order:-9,lib:LIB})
@@ -102,7 +113,7 @@ function astronaut(w:World){
 /** Hero: assembly complex above the blue limb while one crew member drifts on a tether. */
 function orbit(w:World){
  const p=palette(w);sky(w,120);planet(w,[-6,-43.2,-22],40,look.sun.dir,.4)
- const S=w.group(w.scene,.0,.72,0);S.scale.setScalar(.85);S.rotation.set(.16,-.42,-.20);const hull=w.group(S)
+ const S=w.group(w.scene,-.06,.62,0);S.scale.setScalar(.80);S.rotation.set(.16,-.42,-.20);const hull=w.group(S)
  moduleY(w,p,hull,.31,-1.72,-.52);w.ball(.335,p.panel,[0,-.32,0],hull,32);moduleY(w,p,hull,.31,-.12,1.02);w.ball(.30,p.panel,[0,1.2,0],hull,32);moduleY(w,p,hull,.25,1.38,2.12)
  const cross=w.group(hull,0,-.32,.28);cross.rotation.x=Math.PI/2;moduleY(w,p,cross,.27,.02,.92);const side=w.group(hull,-.28,-.32,0);side.rotation.z=Math.PI/2;moduleY(w,p,side,.25,.0,.74);const lab=w.group(hull,.28,-.32,0);lab.rotation.z=-Math.PI/2;moduleY(w,p,lab,.25,.0,.58)
  // Cupola
@@ -123,7 +134,7 @@ function orbit(w:World){
 }
 /** Wide: a spinning habitat wheel meets orbital sunrise; a ferry lines up with the hub. */
 function sunrise(w:World){
- const p=palette(w),sun:V3=[.85,.10,-.62];sky(w,210);planet(w,[4,-203.6,-44.4],200,sun,1.9,.0016,2.4)
+ const p=palette(w),sun:V3=[.85,.10,-.62];sky(w,210);planet(w,[4,-203.6,-44.4],200,sun,1.9,.0016,2.4,[.06,.21])
  shade(w,new THREE.PlaneGeometry(130,130),`vec2 p=(q-.5)*60.;float d=length(p);float a=atan(p.y,p.x);float r=.6+.4*sin(a*6.+.4)*sin(a*9.+t*.05);vec3 c=${gl(0xffe6bf,1)}*(6.*smoothstep(1.05,.75,d)+1.1*exp(-d*.55)+.16*exp(-d*.13)*r);c+=vec3(1.,.55,.25)*.5*exp(-abs(p.y)*2.6)*exp(-abs(p.x)*.10);o=vec4(c,1.);`,[38,-6.6,-100],{add:true,order:-8});
  shade(w,new THREE.PlaneGeometry(34,34),`float d=length(q-.5)*2.;o=vec4(${gl(0xffb878,1)}*(.55*exp(-d*7.)+.16*exp(-d*3.))*smoothstep(1.,.6,d),1.);`,[13.6,-2.4,-26],{add:true,order:-4})
  const S=w.group(w.scene,-2.55,.18,-.6);S.rotation.set(1.16,.0,.30);const wheel=w.group(S),rim=w.group(wheel),R=2.18
@@ -148,5 +159,5 @@ function sunrise(w:World){
 }
 export default {
  kind:'theme',id:'space-station',title:'Space station',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,orbit):createWorld(ctx,{...look,camera:{pos:[0,.25,14],target:[0,.05,0],fov:17,drift:.4},sun:{dir:[1.1,.35,.55],color:0xffdcb4,power:6,area:7.5},exposure:.95},sunrise)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,{...look,print:{...look.print,air:night(ctx,.16)}},orbit):createWorld(ctx,{...look,camera:{pos:[0,.25,14],target:[0,.05,0],fov:17,drift:.4},sun:{dir:[1.1,.35,.55],color:0xffdcb4,power:6,area:7.5},exposure:.95,print:{air:night(ctx,.16),keep:[5.6,7],patch:[.5,.42,.60,.66]}},sunrise)
 } satisfies ThemeAsset

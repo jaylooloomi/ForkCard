@@ -5,15 +5,27 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, hash, smooth, mixRGB, rgb, TAU } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'arch',frame:{color:0xcf8a5e,rough:.22},
  sky:{top:0x3b93a8,horizon:0xffc79a,ground:0x2c4a4c,power:1.0},fog:{color:0xd9a898,near:12,far:58},
  sun:{dir:[-1.7,1.9,2.1],color:0xffe3c0,power:3.5,area:4.4},ambient:.72,
  camera:{pos:[0,2.35,11.4],target:[0,2.22,0],fov:28.6,drift:.4},
- exposure:1.0,bloom:.5,bloomThreshold:1.35,tilt:.22,focusY:.46,vignette:.28,shadowTint:0x6f8a92,lightTint:0x8f8676
+ exposure:1.0,bloom:.5,bloomThreshold:1.35,tilt:.22,focusY:.46,shadowTint:0x6f8a92,lightTint:0x8f8676,
+ print:{keep:[9,11],air:0,patch:[.6,.5,.9,.9]}
 }
 /** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
 const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
 const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
+/** Light that brightens what is printed but lays no ink of its own. */
+const inkless=<T extends THREE.Mesh>(m:T)=>{const k=m.material as THREE.Material;k.blending=THREE.CustomBlending;k.blendSrc=THREE.SrcAlphaFactor;k.blendDst=THREE.OneFactor;k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return m}
+const inks=new WeakMap<THREE.Material,Map<string,THREE.Material>>()
+/** Ink that runs out: whole near `c`, bare stock beyond the radii `r`; `k` is its deepest tone, `soft` where the fade starts.
+ * Floors become pools, walls a breath of colour. `seen` measures in the plane z = c.z as the camera sees it, so far scenery stays inside an arch (4) or a square opening (12). */
+function fade<T extends THREE.Object3D>(root:T,c:V3,r:V3,k=1,soft=.3,seen=0):T{
+ const id=[...c,...r,k,soft,seen].join(),inkC={value:new THREE.Vector3(...c)},inkR={value:new THREE.Vector3(...r)},inkK={value:new THREE.Vector4(k,soft,.46*(1-soft),seen)}
+ root.traverse(o=>{if(!(o instanceof THREE.Mesh)||Array.isArray(o.material))return;const from=o.material as THREE.Material,made=inks.get(from)??new Map<string,THREE.Material>();let to=made.get(id)
+  if(!to){to=from.clone();to.customProgramCacheKey=()=>'fade';to.onBeforeCompile=x=>{Object.assign(x.uniforms,{inkC,inkR,inkK});x.vertexShader='varying vec3 vInk;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 inkAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ninkAt=instanceMatrix*inkAt;\n#endif\nvInk=(modelMatrix*inkAt).xyz;')
+    x.fragmentShader='varying vec3 vInk;uniform vec3 inkC,inkR;uniform vec4 inkK;\nfloat inkH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float inkN(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(inkH(i),inkH(i+vec2(1,0)),f.x),mix(inkH(i+vec2(0,1)),inkH(i+vec2(1,1)),f.x),f.y);}\n'+x.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nvec3 inkQ=vInk;if(inkK.w>0.)inkQ=cameraPosition+(vInk-cameraPosition)*((inkC.z-cameraPosition.z)/(vInk.z-cameraPosition.z));vec3 inkA=abs(inkQ-inkC)/inkR;vec2 inkP=vec2(inkQ.x+inkQ.z*.37,inkQ.y+inkQ.z);float inkD=inkK.w>0.?pow(dot(pow(inkA,vec3(inkK.w)),vec3(1.)),1./inkK.w):length(inkA);gl_FragColor.a*=inkK.x*(1.-smoothstep(inkK.y,1.,inkD+(.6*inkN(inkP*1.3)+.4*inkN(inkP*3.7)-.5)*inkK.z));')};made.set(id,to);inks.set(from,made)}
+  o.material=to});return root
+}
 /** Bake a posed limb into its parent joint. */
 const freeze=(...list:THREE.Object3D[])=>{for(const o of list)o.userData.joint=false}
 function weld(root:THREE.Object3D){
@@ -96,16 +108,16 @@ function hero(w:World){
  const p=palette(w)
  // Terrace
  const tiles=w.paint(256,256,(u,v)=>{const x=(u-.5)*9,y=(v-.5)*9,r=Math.hypot(x,y),a=Math.atan2(y,x),k=Math.floor(r/.62),n=8+k*7,g=Math.min(Math.abs(r/.62%1-.5)*-1+.5,(Math.abs((a/TAU*n+k*.5+99)%1-.5)*-1+.5)*r*TAU/n/.62),tone=hash(k,Math.floor(a/TAU*n+k*.5+99),2);return mixRGB(rgb(0x8d7867),mixRGB(rgb(0xdcc9b2),rgb(0xc4a98e),tone),smooth(.015,.04,g))})
- w.cyl(4.6,4.6,.3,w.mat(0xffffff,{map:tiles,roughness:.6,clearcoat:.25,clearcoatRoughness:.4}),[0,-.15,0],undefined,64);w.lathe([[1.10,0],[1.12,.05],[1.06,.10],[.001,.10]],p.stone,[0,0,.1],undefined,false);w.torus(1.09,.022,p.copper,[0,.085,.1]).rotation.x=Math.PI/2;const halo=live(w.torus(.93,.011,p.glow,[0,.102,.1]));halo.rotation.x=Math.PI/2;halo.castShadow=false
+ fade(w.cyl(4.6,4.6,.3,w.mat(0xffffff,{map:tiles,roughness:.6,clearcoat:.25,clearcoatRoughness:.4}),[0,-.15,0],undefined,64),[0,0,.2],[2.05,99,2.3],1,.3);w.lathe([[1.10,0],[1.12,.05],[1.06,.10],[.001,.10]],p.stone,[0,0,.1],undefined,false);w.torus(1.09,.022,p.copper,[0,.085,.1]).rotation.x=Math.PI/2;const halo=live(w.torus(.93,.011,p.glow,[0,.102,.1]));halo.rotation.x=Math.PI/2;halo.castShadow=false
  // Balustrade and glasshouse ribs
- w.scatter(23,new THREE.LatheGeometry([[.05,0],[.09,.04],[.05,.12],[.085,.32],[.045,.56],[.08,.62]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(14)),p.stone,(o,i)=>{const a=Math.PI*(1.16+i/22*.68);o.position.set(Math.cos(a)*3.6,0,Math.sin(a)*3.1);o.scale.setScalar(1.15)})
- for(const [y,r] of [[.78,.075],[.03,.08]] as const)w.tube(Array.from({length:13},(_,i)=>{const a=Math.PI*(1.13+i/12*.74);return[Math.cos(a)*3.6,y,Math.sin(a)*3.1] as V3}),r,p.stone)
+ const rail=w.group();w.scatter(23,new THREE.LatheGeometry([[.05,0],[.09,.04],[.05,.12],[.085,.32],[.045,.56],[.08,.62]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(14)),p.stone,(o,i)=>{const a=Math.PI*(1.16+i/22*.68);o.position.set(Math.cos(a)*3.6,0,Math.sin(a)*3.1);o.scale.setScalar(1.15)},rail)
+ for(const [y,r] of [[.78,.075],[.03,.08]] as const)w.tube(Array.from({length:13},(_,i)=>{const a=Math.PI*(1.13+i/12*.74);return[Math.cos(a)*3.6,y,Math.sin(a)*3.1] as V3}),r,p.stone,rail);fade(rail,[0,.4,-2.4],[2.1,9,99],1,.7)
  for(const [x,z] of [[0,-2.4],[0,-5.6]] as const){const r=2.05;w.tube([[x-r,0,z],[x-r,3.3,z],[x-r*.86,4.35,z],[x-r*.5,5.1,z],[x,5.4,z],[x+r*.5,5.1,z],[x+r*.86,4.35,z],[x+r,3.3,z],[x+r,0,z]],.052,p.copper)}
  for(const [x,y] of [[-1.76,4.35],[1.76,4.35],[0,5.4],[-1.02,5.1],[1.02,5.1]] as const)w.tube([[x,y,-2.4],[x,y,-5.6]],.026,p.copper)
- dawn(w,44,40,3.5,.72);skyline(w,11,24,-19,-6,9.5,2.6);skyline(w,15,46,-32,-7,12.5);const c1=clouds(w,-3,5.2,-44,34,13,3,.75),c2=clouds(w,7,1.4,-42,38,10,8,.6);w.beam(0xffd0a0,.16,.5,2.4,8,[-2.3,3.6,-1.6],[0,0,-.55]).renderOrder=4
- const sunDisc=w.add(new THREE.CircleGeometry(1.5,40),new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,2.3,1.5),fog:false}),[3.1,4.4,-48]);sunDisc.castShadow=false;sunDisc.renderOrder=-6
+ const far=w.group(),into=w.scene.children.length;dawn(w,44,40,3.5,.72);skyline(w,11,24,-19,-6,9.5,2.6);skyline(w,15,46,-32,-7,12.5);const c1=clouds(w,-3,5.2,-44,34,13,3,.75),c2=clouds(w,7,1.4,-42,38,10,8,.6);inkless(w.beam(0xffd0a0,.16,.5,2.4,8,[-2.3,3.6,-1.6],[0,0,-.55])).renderOrder=4
+ const sunDisc=w.add(new THREE.CircleGeometry(1.5,40),new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,2.3,1.5),fog:false}),[3.1,4.4,-48]);sunDisc.castShadow=false;sunDisc.renderOrder=-6;far.add(...w.scene.children.slice(into));inkless(c1);inkless(c2);for(const o of far.children)fade(o,[0,2.7,-2.4],[1.98,2.75,1],.85,.45,4)
  // Planting
- const greens=[plant(w,p,[-1.72,.55,-1.0],20,1.25),plant(w,p,[1.75,.55,-1.2],18,1.15),plant(w,p,[-1.32,.02,1.9],16,.62,1.1),plant(w,p,[1.40,.02,1.75],12,.5,1.1)];for(const [x,z] of [[-1.72,-1.0],[1.75,-1.2]] as const){w.lathe([[.001,0],[.26,0],[.40,.42],[.44,.47],[.44,.56],[.38,.56],[.36,.50],[.001,.50]],p.teal,[x,0,z],undefined,false);w.torus(.42,.018,p.copper,[x,.45,z]).rotation.x=Math.PI/2;w.contact(x,z,.7)}
+ const greens=[plant(w,p,[-1.46,.55,-1.0],20,.80),plant(w,p,[1.42,.55,-1.2],18,.68),plant(w,p,[-1.08,.02,1.75],16,.48,1.1),plant(w,p,[1.16,.02,1.75],12,.46,1.1)];for(const [x,z] of [[-1.46,-1.0],[1.42,-1.2]] as const){w.lathe([[.001,0],[.26,0],[.40,.42],[.44,.47],[.44,.56],[.38,.56],[.36,.50],[.001,.50]],p.teal,[x,0,z],undefined,false);w.torus(.42,.018,p.copper,[x,.45,z]).rotation.x=Math.PI/2;w.contact(x,z,.7)}
  const vine=[-1.28,-.9,1.02,1.34].map((x,i)=>{const n=9+i%2*4,m=w.scatter(n*2,leafGeo(.17,.055,.2),p.leaf,(o,j)=>{const k=Math.floor(j/2)/n;o.position.set(.05*Math.sin(k*9+i),-k*(1.0+.35*(i%3)),.04*Math.cos(k*7));o.rotation.set(1.75+w.rand()*.5,(j%2)*Math.PI+(w.rand()-.5)*1.4,0,'YXZ');const g=.75+w.rand()*.5;return new THREE.Color(g*.95,g,g*.8)});m.position.set(x,5.05-Math.abs(x)*.28,-1.9);w.tube([0,.25,.5,.75,1].map(k=>[.05*Math.sin(k*9+i),-k*(1.0+.35*(i%3)),.04*Math.cos(k*7)] as V3),.010,p.leaf,m);return m})
  // The companion
  const r=robot(w,p,w.scene,[-.05,.10,.12],1.0);r.root.rotation.y=.10;w.contact(0,.2,.95,.62,.65,.108);const [left,right]=r.arms,palm=w.group(left!.hand,0,-.15,.045);palm.rotation.x=Math.PI/2;const pot=seedling(w,p,palm,[0,0,0],1.12)
@@ -124,10 +136,10 @@ function hero(w:World){
 /** Wide: the morning shift in the long glasshouse atelier. */
 function atelier(w:World){
  const p=palette(w);const floor=w.paint(256,64,(u,v)=>{const x=u*44,y=v*8,g=Math.min(x%1,1-x%1,y%1,1-y%1),k=hash(Math.floor(x),Math.floor(y),6);return mixRGB(rgb(0x8d7867),mixRGB(rgb(0xd9c5ad),rgb(0xc2a689),k),smooth(.02,.06,g))})
- w.box(24,.3,5,w.mat(0xffffff,{map:floor,roughness:.5,clearcoat:.35,clearcoatRoughness:.35}),[0,-.15,0],undefined,.02)
+ fade(w.box(24,.3,5,w.mat(0xffffff,{map:floor,roughness:.5,clearcoat:.35,clearcoatRoughness:.35}),[0,-.15,0],undefined,.02),[0,0,-.1],[6.1,99,2.3],1,.45)
  // Glasshouse arcade
- w.box(24,.42,.22,p.teal,[0,.21,-2.2],undefined,.05);for(let i=0;i<8;i++){const x=(i-3.5)*2.5;w.box(.10,3.6,.12,p.copper,[x,2.1,-2.2],undefined,.03);w.tube(Array.from({length:9},(_,j)=>{const a=Math.PI*(1-j/8);return[x+1.25+Math.cos(a)*1.2,1.62+Math.sin(a)*.72,-2.2] as V3}),.034,p.copper);w.box(.022,2.0,.03,p.copper,[x+1.25,1.3,-2.2],undefined,.008);w.box(2.4,.022,.03,p.copper,[x+1.25,1.10,-2.2],undefined,.008)}w.box(24,.10,.16,p.copper,[0,2.42,-2.2],undefined,.03)
- dawn(w,96,24,3.2,.62);skyline(w,15,36,-17,-5,6.6);skyline(w,18,60,-32,-6,9);const c1=clouds(w,-6,3.4,-44,44,10,3,.8),c2=clouds(w,13,2.4,-42,40,8,8,.7);const sunDisc=w.add(new THREE.CircleGeometry(1.1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,2.3,1.5),fog:false}),[5.4,3.2,-47]);sunDisc.castShadow=false;sunDisc.renderOrder=-6
+ w.box(12.8,.42,.22,p.teal,[0,.21,-2.2],undefined,.05);for(let i=0;i<6;i++){const x=(i-2.5)*2.5;w.box(.10,2.3,.12,p.copper,[x,1.36,-2.2],undefined,.03);w.ball(.09,p.copper,[x,2.56,-2.2],undefined,16);if(i===5)break;w.tube(Array.from({length:9},(_,j)=>{const a=Math.PI*(1-j/8);return[x+1.25+Math.cos(a)*1.2,1.62+Math.sin(a)*.72,-2.2] as V3}),.034,p.copper);w.box(.022,2.0,.03,p.copper,[x+1.25,1.3,-2.2],undefined,.008);w.box(2.4,.022,.03,p.copper,[x+1.25,1.10,-2.2],undefined,.008)}w.box(12.9,.10,.16,p.copper,[0,2.42,-2.2],undefined,.03)
+ const far=w.group(),into=w.scene.children.length;dawn(w,96,24,3.2,.62);skyline(w,15,36,-17,-5,6.6);skyline(w,18,60,-32,-6,9);const c1=clouds(w,-6,3.4,-44,44,10,3,.8),c2=clouds(w,13,2.4,-42,40,8,8,.7);const sunDisc=w.add(new THREE.CircleGeometry(1.1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,2.3,1.5),fog:false}),[5.4,3.2,-47]);sunDisc.castShadow=false;sunDisc.renderOrder=-6;far.add(...w.scene.children.slice(into));inkless(c1);inkless(c2);for(const o of far.children)fade(o,[0,.95,-2.2],[6.3,1.62,1],.8,.5,4)
  // Left: seedling bench and the gardener
  const bench=(x:number,z:number,W:number,D:number,h=.74)=>{w.box(W,.075,D,p.wood,[x,h,z],undefined,.03);for(const a of [-1,1])for(const b of [-1,1])w.box(.06,h,.06,p.copper,[x+a*(W/2-.12),h/2,z+b*(D/2-.1)],undefined,.015);w.contact(x,z,W*.56,D*.8,.5)}
  bench(-3.6,.35,2.5,.62,.56);const buds=[-4.52,-4.06,-3.60,-3.14].map((x,i)=>seedling(w,p,w.scene,[x,.598,.34+.06*(i%2)],.86+.16*((i*7)%3)/2));const gard=robot(w,p,w.scene,[-1.98,0,.05],.60,p.copper,.62);gard.root.rotation.y=-.75;w.contact(-1.98,.08,.55,.4,.6)
@@ -140,7 +152,7 @@ function atelier(w:World){
  // Right: carrier with a crate of light, stacked parts
  const car=robot(w,p,w.scene,[3.25,0,.30],.62,p.copper,.62);car.root.rotation.y=.38;w.contact(3.25,.35,.55,.42,.6);const crate=joint(w,car.body,0,.42,.86);w.box(.72,.05,.46,p.wood,[0,-.25,0],crate,.015);for(const a of [-1,1])for(const b of [-1,1])w.box(.045,.42,.045,p.copper,[a*.335,-.04,b*.20],crate,.012);for(const b of [-1,1])w.box(.72,.05,.045,p.wood,[0,.02,b*.205],crate,.012);const lights=live(w.scatter(6,new THREE.SphereGeometry(.105,w.seg(18),w.seg(12)),w.mat(0xffd592,{glow:2.6}),(o,i)=>{o.position.set((i%3-1)*.22,-.115,(i>2?1:-1)*.105)},crate));lights.castShadow=false
  for(const [x,y,s] of [[4.86,.24,.48],[4.78,.66,.36]] as const){w.box(s*1.35,s*.92,s,p.wood,[x,y,-.25],undefined,.03);w.box(s*1.38,.05,s*1.03,p.copper,[x,y+.05,-.25],undefined,.012)}w.contact(4.7,-.2,.6,.45)
- const greens=[[-5.0,0,-1.1,20,1.3],[-1.1,0,-1.3,16,.95],[2.75,0,-1.3,16,1.05],[5.2,0,-1.2,18,1.2]].map(([x,,z,n,s])=>{w.lathe([[.001,0],[.20,0],[.30,.32],[.33,.36],[.33,.42],[.28,.42],[.001,.38]],p.teal,[x!,0,z!],undefined,false);return plant(w,p,[x!,.38,z!],n!,s!)})
+ const greens=[[-5.0,0,-1.1,20,1.3],[-1.1,0,-1.3,16,.95],[2.75,0,-1.3,16,1.05],[4.95,0,-1.2,18,1.05]].map(([x,,z,n,s])=>{w.lathe([[.001,0],[.20,0],[.30,.32],[.33,.36],[.33,.42],[.28,.42],[.001,.38]],p.teal,[x!,0,z!],undefined,false);return plant(w,p,[x!,.38,z!],n!,s!)})
  const d=drone(w,p,.5);w.lamp(0xffb277,6,[2.4,3.1,-.6],7);w.lamp(0x8fd8e6,3.4,[.35,1.35,.6],3);w.lamp(0xffd79a,3,[-3.9,1.6,1.0],4);w.motes(80,{box:[11,2.4,3],center:[0,1.3,.2],size:.032,color:0xffdf9f,power:1.6,flow:[.05,.03,0]})
  for(const [i,a] of car.arms.entries()){a.up.rotation.set(-.72,0,(i?1:-1)*.10);a.fore.rotation.set(-.72,0,(i?-1:1)*.12)}
  gard.arms[1]!.up.rotation.set(-.2,0,.22);gard.arms[1]!.fore.rotation.set(-.7,0,-.4);maker.arms[1]!.up.rotation.set(-.80,0,.16);maker.arms[1]!.fore.rotation.set(-.85,0,-.3);tiny.arms[0]!.up.rotation.set(0,0,-.3);tiny.head.rotation.set(-.2,.3,.08)
@@ -158,5 +170,5 @@ function atelier(w:World){
 }
 export default {
  kind:'theme',id:'ai-robots',title:'AI robots',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.35,9.2],target:[0,1.14,0],fov:15.6,drift:.34},fog:{color:0xd9a898,near:12,far:60},sun:{...look.sun,area:7}},atelier)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,print:{keep:[9,11],air:0,patch:[.5,.4,.66,.85]},camera:{pos:[0,1.35,9.2],target:[0,1.14,0],fov:15.6,drift:.34},fog:{color:0xd9a898,near:12,far:60},sun:{...look.sun,area:7}},atelier)
 } satisfies ThemeAsset

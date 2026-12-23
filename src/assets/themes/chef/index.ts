@@ -4,12 +4,19 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, smooth, mix, mixRGB, ramp, rgb, noise, hash, fract, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'round',frame:{color:0xc9ced3,metal:1,rough:.3},
  sky:{top:0x35485a,horizon:0x7f97a8,ground:0x1c2226,power:1.35},fog:{color:0x1b2830,near:10,far:26},
  sun:{dir:[-1.4,1.7,1.5],color:0xdcecff,power:3.4,area:4.8},ambient:1.0,
  camera:{pos:[0,3.75,9.4],target:[0,2.05,0],fov:35,drift:.26},
- exposure:1.08,bloom:.75,tilt:.28,focusY:.42,shadowTint:0x64798c,lightTint:0x8c8478
+ exposure:1.08,bloom:.75,tilt:.28,focusY:.42,shadowTint:0x64798c,lightTint:0x8c8478,
+ // The kitchen keeps its range, pans and fire and loses its walls: every surface says for itself how far it prints.
+ print:{keep:[90,99],air:0,patch:[.62,.5,.72,.86]}
 }
+/** Ink that thins out like a wash: `soft` is 1 at the heart of an ellipse and lets go along a ragged, unhurried edge. */
+const INK=/* glsl */`float inkH(vec2 v){vec3 k=fract(vec3(v.xyx)*.1031);k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}float inkN(vec2 v){vec2 i=floor(v),f=v-i;f=f*f*(3.-2.*f);return mix(mix(inkH(i),inkH(i+vec2(1,0)),f.x),mix(inkH(i+vec2(0,1)),inkH(i+vec2(1,1)),f.x),f.y);}
+float soft(vec2 v){return 1.-smoothstep(.30,1.,length(v)+(inkN(v*3.1+7.)-.5)*.34+(inkN(v*9.)-.5)*.13);}
+`
+/** Print the surfaces under `root` only as far as `keep` says (GLSL, 0..1): p is the world point, q its place in the printed area, 0..1. The rest stays bare stock. */
+function ink<T extends THREE.Object3D>(root:T,keep:string):T{const made=new Map<THREE.Material,THREE.Material>();root.traverse(o=>{if(!(o instanceof THREE.Mesh||o instanceof THREE.Points)||Array.isArray(o.material)||o.material instanceof THREE.ShaderMaterial)return;const from=o.material as THREE.Material;let to=made.get(from);if(!to){to=from.clone();const before=from.onBeforeCompile,key=from.customProgramCacheKey();to.onBeforeCompile=(x,r)=>{before.call(from,x,r);x.vertexShader='varying vec3 inkP,inkQ;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 inkW=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ninkW=instanceMatrix*inkW;\n#endif\ninkP=(modelMatrix*inkW).xyz;inkQ=gl_Position.xyw;');x.fragmentShader='varying vec3 inkP,inkQ;\n'+INK+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 p=inkP;vec2 q=inkQ.xy/inkQ.z*.5+.5;float a=clamp(${keep},0.,1.);gl_FragColor=vec4(mix(min(gl_FragColor.rgb,vec3(.7)),gl_FragColor.rgb,a),gl_FragColor.a*a);}`)};to.customProgramCacheKey=()=>'ink:'+keep+key;made.set(from,to)}o.material=to});return root}
 /** Modelled organic form: a sphere pushed along each direction, with colour painted per vertex. */
 function sculpt(w:World,su:number,sv:number,f:(x:number,y:number,z:number)=>[number,RGB]){
  const g=new THREE.SphereGeometry(1,w.seg(su),w.seg(sv)),p=g.getAttribute('position'),c=new Float32Array(p.count*3),q=new THREE.Color()
@@ -30,7 +37,7 @@ function loft(w:World,su:number,sv:number,path:(u:number)=>V3,section:(u:number,
 function fire(w:World,pos:V3,width:number,height:number,power=3,seed=0,parent:THREE.Object3D=w.scene){
  const t={value:0},k={value:1};w.clocks.push(t);const m=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:t,p:{value:power},k,s:{value:seed}},vertexShader:'varying vec2 q;void main(){q=uv;vec4 v=modelViewMatrix*vec4(0.,position.y,0.,1.);v.x+=position.x;gl_Position=projectionMatrix*v;}',fragmentShader:`varying vec2 q;uniform float uTime,p,k,s;
  float h(vec2 v){v=fract(v*vec2(123.34,456.21));v+=dot(v,v+45.32);return fract(v.x*v.y);}float n(vec2 v){vec2 i=floor(v),f=v-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
- void main(){vec2 v=vec2((q.x-.5)*2.,q.y);float a=n(vec2(v.x*2.2+s,v.y*2.4-uTime*2.1+s)),b=n(vec2(v.x*5.+s*3.,v.y*4.6-uTime*3.6));v.x+=(a-.5)*1.1*v.y+(b-.5)*.42*v.y;float g=v.y/max(k,.05),lick=.5+.5*sin(v.x*9.+s+a*5.-uTime*2.3);float body=1.-smoothstep(.0,.90*pow(max(0.,1.-g*(.82+.38*lick)),.85)*smoothstep(-.35,.25,g)+.01,abs(v.x));body*=smoothstep(1.06,.82,g*(.82+.38*lick));float d=body*(.62+.75*a+.55*b)*smoothstep(0.,.1,v.y)*smoothstep(1.,.6,v.y+(a-.5)*.5)*(1.08-.45*v.y)*smoothstep(1.,.75,abs((q.x-.5)*2.));vec3 c=mix(vec3(.9,.10,.01),vec3(1.,.42,.06),smoothstep(.18,.55,d));c=mix(c,vec3(1.,.82,.36),smoothstep(.62,1.15,d));gl_FragColor=vec4(c*p*smoothstep(.06,.5,d),1.);}`}))
+ void main(){vec2 v=vec2((q.x-.5)*2.,q.y);float a=n(vec2(v.x*2.2+s,v.y*2.4-uTime*2.1+s)),b=n(vec2(v.x*5.+s*3.,v.y*4.6-uTime*3.6));v.x+=(a-.5)*1.1*v.y+(b-.5)*.42*v.y;float g=v.y/max(k,.05),lick=.5+.5*sin(v.x*9.+s+a*5.-uTime*2.3);float body=1.-smoothstep(.0,.90*pow(max(0.,1.-g*(.82+.38*lick)),.85)*smoothstep(-.35,.25,g)+.01,abs(v.x));body*=smoothstep(1.06,.82,g*(.82+.38*lick));float d=body*(.62+.75*a+.55*b)*smoothstep(0.,.1,v.y)*smoothstep(1.,.6,v.y+(a-.5)*.5)*(1.08-.45*v.y)*smoothstep(1.,.75,abs((q.x-.5)*2.));vec3 c=mix(vec3(.9,.10,.01),vec3(1.,.42,.06),smoothstep(.18,.55,d));c=mix(c,vec3(1.,.82,.36),smoothstep(.62,1.15,d));gl_FragColor=vec4(c*p,smoothstep(.06,.5,d));}`}))
  m.geometry.translate(0,height/2,0);m.position.set(...pos);m.renderOrder=5;parent.add(m);return k
 }
 /** Hand-cut glazed tile: every piece keeps its own tone, tilt and pooled glaze edge. */
@@ -60,12 +67,12 @@ function burner(w:World,p:P,x:number,y:number,z:number,r:number,parent?:THREE.Ob
 /** Hero: the toss. Pan flicks, supper hangs in the air, brandy catches. */
 function hero(w:World){
  const p=palette(w),glaze=w.mat(0xffffff,{map:zellige(w,11,11),roughness:.42,clearcoat:.4,clearcoatRoughness:.42,grain:'plaster',grainScale:3,grainDepth:.5})
- const wall=w.add(new THREE.PlaneGeometry(8,8),glaze,[0,3.6,-2.1]);wall.castShadow=false
- // Extraction hood and pan rail
- w.box(7,1.1,1.9,p.steel,[0,5.72,-1.3],undefined,.06);w.box(1.9,.05,.34,w.mat(0xffe1b5,{glow:5}),[0,5.14,-1.0],undefined,.02).castShadow=false;w.lamp(0xffdcae,9,[0,4.9,-.7],7);const rail=w.cyl(.035,.035,7,p.polish,[0,4.62,-1.75],undefined,12);rail.rotation.z=Math.PI/2
+ const wall=ink(w.add(new THREE.PlaneGeometry(8,8),glaze,[0,3.6,-2.1]),'.62*soft(vec2(p.x/2.1,(p.y-2.9)/2.2))');wall.castShadow=false
+ // Pan rail, lit by a hood out of the picture
+ w.lamp(0xffdcae,9,[0,4.9,-.7],7);const rail=w.cyl(.035,.035,3.5,p.polish,[-.05,4.62,-1.75],undefined,12);rail.rotation.z=Math.PI/2;for(const x of [-1.8,1.7])w.ball(.062,p.copper,[x,4.62,-1.75],undefined,12)
  const hung=[-1.28,-.52,1.02].map((x,i)=>{const g=w.group(w.scene,x,4.60,-1.66),r=[.34,.27,.40][i]!;w.torus(.05,.015,p.polish,[0,0,0],g);const h=w.box(.07,.62,.035,p.iron,[0,-.36,0],g,.015);h.castShadow=true;const c=w.lathe([[.001,0],[r*.8,0],[r*.92,.05],[r,.17],[r*1.02,.18],[r*.96,.17],[r*.8,.03],[.001,.03]],p.copper,[0,-.64-r,-.05],g);c.rotation.x=Math.PI/2;return g})
  // Range
- w.box(6,1.0,3.0,p.iron,[0,.35,-.55],undefined,.06);w.box(6,.08,3.1,p.steel,[0,.88,-.55],undefined,.03);const face=w.box(6,.42,.10,p.steel,[0,.60,.98],undefined,.03);face.receiveShadow=true;const bar=w.cyl(.035,.035,5.6,p.polish,[0,.24,1.16],undefined,12);bar.rotation.z=Math.PI/2
+ w.box(3.1,1.0,2.6,p.iron,[0,.35,-.35],undefined,.06);w.box(3.16,.08,2.7,p.steel,[0,.88,-.35],undefined,.03);const face=w.box(3.1,.42,.10,p.steel,[0,.60,.98],undefined,.03);face.receiveShadow=true;const bar=w.cyl(.035,.035,2.7,p.polish,[0,.24,1.16],undefined,12);bar.rotation.z=Math.PI/2;for(const x of [-1.2,1.2]){const e=w.cyl(.028,.028,.18,p.polish,[x,.24,1.07],undefined,10);e.rotation.x=Math.PI/2}
  for(let i=0;i<4;i++){const x=-1.05+i*.7,k=w.cyl(.115,.125,.12,p.black,[x,.62,1.09],undefined,28);k.rotation.x=Math.PI/2;w.box(.022,.10,.02,w.mat(0xffffff,{glow:.4}),[x+(i===1?.03:0),.66,1.155],undefined,.006).rotation.z=i===1?-.8:0;w.torus(.15,.010,p.copper,[x,.62,1.035]);}
  burner(w,p,0,.93,-.35,.66);w.lamp(0x4aa0ff,.5,[0,1.06,-.3],1.6);for(let i=0;i<4;i++){const b=w.box(1.95,.06,.075,p.iron,[0,1.13,-.35],undefined,.02);b.rotation.y=i*Math.PI/4}const grate=w.torus(.98,.04,p.iron,[0,1.12,-.35]);grate.rotation.x=Math.PI/2
  // The pan and everything in flight
@@ -75,7 +82,7 @@ function hero(w:World){
  const drops=w.scatter(26,new THREE.SphereGeometry(.018,8,6),w.mat(0xffc878,{roughness:.05,clearcoat:1,glow:.6}),()=>{}),ds=Array.from({length:26},()=>({a:w.rand()*TAU,r:.3+w.rand()*.75,h:.5+w.rand()*1.7,d:w.rand()*.1}))
  const k1=fire(w,[-.12,1.40,-.95],2.5,3.0,1.35,1),k2=fire(w,[.52,1.40,-.80],1.3,2.0,1.0,6),k3=fire(w,[-.62,1.40,-.60],1.0,1.5,.8,11),blaze=w.lamp(0xff7a28,16,[0,2.3,-1.0],5)
  // Mise en place on the near board
- w.box(7,.3,2.2,p.steel,[0,-.17,2.25],undefined,.05);w.box(2.05,.13,1.0,p.maple,[-.04,.05,1.92],undefined,.05);w.contact(-.04,1.92,1.3,.75,.5,-.012);const kn=knife(w,p,w.scene,1.0);kn.position.set(.18,.135,2.12);kn.rotation.set(-Math.PI/2+.02,0,.07);kn.scale.setScalar(.80)
+ ink(w.box(7,.3,2.2,p.steel,[0,-.17,2.25],undefined,.05),'soft((p.xz-vec2(0.,1.9))/vec2(1.85,1.15))');w.box(2.05,.13,1.0,p.maple,[-.04,.05,1.92],undefined,.05);w.contact(-.04,1.92,1.3,.75,.5,-.012);const kn=knife(w,p,w.scene,1.0);kn.position.set(.18,.135,2.12);kn.rotation.set(-Math.PI/2+.02,0,.07);kn.scale.setScalar(.80)
  const tm=tomato(w),red=w.mat(0xffffff,{vertexColors:true,roughness:.15,clearcoat:1,clearcoatRoughness:.06});for(const [x,z,s,r] of [[-.72,1.90,.27,.2],[-.30,1.72,.24,1.4]] as const){const t=w.add(tm,red,[x,.115+s*.84,z]);t.scale.setScalar(s);t.rotation.set(.12,r,-.1);const cal=new THREE.ConeGeometry(.16,.95,4);cal.scale(1,1,.25);cal.translate(0,.46,0);w.scatter(5,cal,w.mat(0x4c8b34,{roughness:.6}),(o,i)=>{o.position.set(x,.115+s*1.62,z);o.rotation.set(0,i/5*TAU+r,1.75,'YXZ');o.scale.setScalar(s*.75)});w.contact(x,z,s*1.35,s*1.2,.55,.118)}
  const bg=basil(w);w.scatter(9,bg,p.leaf,(o,i)=>{const a=i*2.4;o.position.set(.42+Math.cos(a)*.05,.13+i*.018,1.80+Math.sin(a)*.05);o.rotation.set(-.25-.07*i,a,0,'YXZ');o.scale.setScalar(.42-.022*i)});const gar=sculpt(w,30,20,(x,y,z)=>{const a=Math.atan2(z,x),l=Math.hypot(x,z);return[(.92+.07*Math.abs(Math.cos(a*3.5))*l)*(y>.6?1+.9*(y-.6)*smooth(.55,.1,l):1),mixRGB(rgb(0xf6efe4),rgb(0xc7a3b4),smooth(.6,1,Math.abs(Math.cos(a*7)))*.45)]});const gl=w.add(gar,w.mat(0xffffff,{vertexColors:true,roughness:.5,sheen:.4}),[.80,.27,1.78]);gl.scale.setScalar(.17);w.contact(.80,1.78,.24,.2,.5,.118)
  w.steam([.1,1.9,.2],1.9,2.6,0xe8f2ff,.22,.4);w.motes(46,{box:[1.8,3.2,1.2],center:[0,3.0,-.5],size:.05,color:0xff8a30,power:7,flow:[.08,.95,0],wobble:.22});w.motes(40,{box:[3.2,4,2],center:[0,3,1],size:.022,color:0xd6e8ff,power:.8,flow:[.02,.04,0]})
@@ -90,8 +97,8 @@ function hero(w:World){
 }
 /** Wide: the pass at eight o'clock. Heat lamps, plates, a pot on the boil and a knife that never stops. */
 function pass(w:World){
- const p=palette(w),glaze=w.mat(0xffffff,{map:zellige(w,54,11),roughness:.42,clearcoat:.3,clearcoatRoughness:.4});const wall=w.add(new THREE.PlaneGeometry(22,4.5),glaze,[0,1.6,-2.0]);wall.castShadow=false;w.box(22,.24,3.3,p.steel,[0,-.12,.15],undefined,.05)
- w.box(22,.07,.6,p.steel,[0,1.74,-1.7],undefined,.02);const rail=w.cyl(.022,.022,22,p.polish,[0,1.58,-1.36],undefined,10);rail.rotation.z=Math.PI/2
+ const p=palette(w),glaze=w.mat(0xffffff,{map:zellige(w,54,11),roughness:.42,clearcoat:.3,clearcoatRoughness:.4});const wall=ink(w.add(new THREE.PlaneGeometry(22,4.5),glaze,[0,1.6,-2.0]),'.55*soft(vec2(p.x/6.2,(p.y-.95)/1.25))');wall.castShadow=false;ink(w.box(22,.24,3.3,p.steel,[0,-.12,.15],undefined,.05),'soft((p.xz-vec2(0.,.25))/vec2(6.0,1.6))')
+ w.box(10.2,.07,.6,p.steel,[.06,1.74,-1.7],undefined,.02);const rail=w.cyl(.022,.022,10.1,p.polish,[.06,1.58,-1.36],undefined,10);rail.rotation.z=Math.PI/2
  // Stacked plates and pots on the shelf
  for(const [x,n] of [[-1.2,9],[-.35,6],[3.0,8]] as const)w.scatter(n,new THREE.CylinderGeometry(.30,.20,.035,w.seg(30)),p.china,(o,i)=>{o.position.set(x,1.80+i*.036,-1.68)})
  const hang=Array.from({length:7},(_,i)=>{const x=[-4.6,-1.75,-1.35,-.95,2.45,2.85,4.75][i]!,g=w.group(w.scene,x,1.56,-1.34),s=i%3;w.box(.035,.55,.014,p.polish,[0,-.28,0],g,.006);if(i===0||i===6){const c=w.lathe([[.001,0],[.26,0],[.31,.12],[.33,.13],[.28,.02],[.001,.02]],p.copper,[0,-.78,-.05],g);c.rotation.x=Math.PI/2}else if(s===0)w.lathe([[.001,-.09],[.07,-.07],[.10,0],[.09,0],[.06,-.06],[.001,-.075]],p.polish,[0,-.56,.04],g);else if(s===1){const h=new THREE.Shape();h.absellipse(0,0,.075,.13,0,TAU);w.extrude(h,.012,p.polish,[0,-.66,0],g,.004)}else for(let k=0;k<5;k++){const r=w.torus(.075,.006,p.polish,[0,-.66,0],g);r.scale.y=1.7;r.rotation.y=k/5*Math.PI}return g})
@@ -100,7 +107,7 @@ function pass(w:World){
  w.lathe([[.001,0],[.50,0],[.53,.04],[.53,.82],[.55,.85],[.50,.85],[.49,.06],[.001,.05]],p.polish,[-4.05,.29,-.15]);for(const s of [-1,1])w.tube([[s*.52-4.05,.92,-.05],[s*.66-4.05,.94,-.05],[s*.66-4.05,.94,-.25],[s*.52-4.05,.92,-.25]],.025,p.polish);const lid=w.group(w.scene,-4.05,1.15,-.15);w.lathe([[.56,0],[.54,.03],[.30,.10],[.001,.13]],p.polish,[0,0,0],lid);w.ball(.055,p.black,[0,.18,0],lid,14)
  const sp=w.group(w.scene,-2.62,.29,-.15);w.lathe([[.001,0],[.42,0],[.44,.04],[.44,.36],[.455,.38],[.42,.38],[.41,.05],[.001,.05]],p.copper,[0,0,0],sp);const h=w.tube([[.42,.30,.06],[.75,.36,.3],[1.12,.38,.62]],.035,p.iron,sp);h.castShadow=true;const sauce=w.add(new THREE.CircleGeometry(.415,w.seg(36)),w.mat(0xc7391c,{roughness:.12,clearcoat:1}),[0,.30,0],sp,[-Math.PI/2,0,0]);const bub=w.scatter(12,new THREE.SphereGeometry(.05,10,6),w.mat(0xd9502a,{roughness:.1,clearcoat:1}),()=>{},sp),bs=Array.from({length:12},()=>[w.rand()*TAU,Math.sqrt(w.rand())*.34,w.rand()])
  // Three finished plates under copper heat lamps
- const X=[-.95,.42,1.79],lampM=w.mat(0xffb060,{glow:8}),hoods:THREE.Object3D[]=[];X.forEach((x,i)=>{const g=w.group(w.scene,x,2.16,.05);hoods.push(g);w.lathe([[.33,-.44],[.31,-.41],[.24,-.18],[.08,-.06],[.05,.02],[.001,.03]],p.copper,[0,0,0],g);w.lathe([[.30,-.42],[.22,-.19],[.06,-.08]],w.mat(0xffd8a0,{side:THREE.BackSide,glow:1.1}),[0,0,0],g);w.ball(.09,lampM,[0,-.32,0],g,18);w.cyl(.01,.01,1,p.black,[0,.5,0],g,6);const b=w.beam(0xffa04e,.42,.28,.66,1.6,[x,.92,.05]);b.renderOrder=4;w.lathe([[.001,.02],[.30,.02],[.36,.04],[.60,.10],[.61,.115],[.58,.115],[.36,.06],[.001,.045]],p.china,[x,0,.35]);w.contact(x,.35,.78,.66,.5,.008)});w.lamp(0xff9a45,9,[-.3,1.55,.35],4);w.lamp(0xff9a45,9,[1.4,1.55,.35],4)
+ const X=[-.95,.42,1.79],lampM=w.mat(0xffb060,{glow:8}),hoods:THREE.Object3D[]=[];X.forEach((x,i)=>{const g=w.group(w.scene,x,2.16,.05);hoods.push(g);w.lathe([[.33,-.44],[.31,-.41],[.24,-.18],[.08,-.06],[.05,.02],[.001,.03]],p.copper,[0,0,0],g);w.lathe([[.30,-.42],[.22,-.19],[.06,-.08]],w.mat(0xffd8a0,{side:THREE.BackSide,glow:1.1}),[0,0,0],g);w.ball(.09,lampM,[0,-.32,0],g,18);ink(w.cyl(.01,.01,1,p.black,[0,.5,0],g,6),'smoothstep(.995,.92,q.y)');const b=w.beam(0xffa04e,.42,.28,.66,1.6,[x,.92,.05]);b.renderOrder=4;w.lathe([[.001,.02],[.30,.02],[.36,.04],[.60,.10],[.61,.115],[.58,.115],[.36,.06],[.001,.045]],p.china,[x,0,.35]);w.contact(x,.35,.78,.66,.5,.008)});w.lamp(0xff9a45,9,[-.3,1.55,.35],4);w.lamp(0xff9a45,9,[1.4,1.55,.35],4)
  // Plate 1: sliced sirloin and asparagus
  const meat=sculpt(w,26,18,(x,y,z)=>{const e=smooth(.78,.97,Math.hypot(x,y));return[1,mixRGB(mixRGB(rgb(0xb4384a),rgb(0xd9737a),.5+.5*noise(x*4,y*9,3)),rgb(0x4a2214),e)]});w.scatter(6,meat,w.mat(0xffffff,{vertexColors:true,roughness:.38,clearcoat:.4}),(o,i)=>{o.position.set(X[0]!-.26+i*.085,.185,.30+.015*i);o.scale.set(.135,.10,.034);o.rotation.set(-.55,-.62,.10,'YXZ')});w.scatter(6,loft(w,24,8,u=>[u*.62-.31,0,0],(u,a)=>{const r=.022+.012*smooth(.7,.86,u)*(1-smooth(.92,1,u));return[Math.cos(a)*r,Math.sin(a)*r]},u=>mixRGB(rgb(0xa7c86c),rgb(0x3f7d33),smooth(.3,.9,u))),p.leaf,(o,i)=>{o.position.set(X[0]!+.02+(i%3)*.02,.095+(i>2?.04:0),.52+(i%3)*.05);o.rotation.set(0,.22+(w.rand()-.5)*.2,0)})
  // Plate 2: prawns on saffron rice
@@ -120,5 +127,5 @@ function pass(w:World){
 }
 export default {
  kind:'theme',id:'chef',title:'Chef',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,2.15,8.6],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,area:7,power:3.2},exposure:1.15,tilt:.2},pass)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,2.15,8.6],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,area:7,power:3.2},exposure:1.15,tilt:.2,print:{keep:[90,99],air:0,patch:[.5,.42,.78,.9]}},pass)
 } satisfies ThemeAsset

@@ -13,8 +13,7 @@ import { workName, matchesWork } from './work-names'
 import { createFilm } from './site/film'
 import { icons } from './site/shell'
 import { setTitle, writePhrases } from './site/title'
-import { archedThemes } from './site/arched'
-import { stock, windowImages } from './site/world'
+import { stock, printImages } from './site/world'
 export { initialSelection }
 export type { Selections }
 const axes = ['materials','themes','effects'] as const
@@ -89,7 +88,7 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
    else{
     swatch(thumb,slot,id);thumb.classList.toggle('none',slot==='effects'&&id==='none')
     // The sharp picture is only fetched for a theme that was chosen.
-    if(slot==='themes'){thumb.style.backgroundImage=`${chosen?`url("${windowImages(id).sharp}")`:'none'},${thumb.style.backgroundImage}`;thumb.classList.toggle('arch',archedThemes.has(id))}
+    if(slot==='themes'){thumb.classList.toggle('print',chosen);if(chosen)thumb.style.backgroundImage=`url("${printImages(id).sharp}")`}
    }
    writePhrases(box.querySelector('.slot-title')!,entry.marked);box.querySelector('.slot-plain')!.textContent=plain
    box.querySelector('.slot-word')!.textContent=siteCopy[locale][words[slot]]

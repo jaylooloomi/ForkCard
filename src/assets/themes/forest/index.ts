@@ -4,12 +4,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, hash, noise, ridge, smooth, TAU } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'arch',frame:{color:0x8d8455,rough:.34},
  sky:{top:0x7fa08a,horizon:0xf3e6b4,ground:0x2c3a22,power:1.0},fog:{color:0xb7c39a,near:7.5,far:27},
  sun:{dir:[.75,1.15,-.85],color:0xffdf9c,power:7.5,area:5.6},ambient:.78,
- camera:{pos:[0,1.55,10],target:[0,2.55,0],fov:34,drift:.32},
- exposure:.96,bloom:.6,tilt:.26,focusY:.36,saturation:1.06,shadowTint:0x5f7f78,lightTint:0x9a8c66
+ camera:{pos:[0,1.55,10],target:[0,2.42,0],fov:34,drift:.32},
+ exposure:.96,bloom:.6,tilt:.26,focusY:.36,saturation:1.06,shadowTint:0x5f7f78,lightTint:0x9a8c66,
+ print:{air:.5,keep:[1.16,1.62],patch:[.60,.50,.47,.64]}
 }
+/** Ink coverage 0..1 of everything under `root` from its world position W: ground thins to bare stock around what stands on it, instead of ending at the mask. */
+function ink<T extends THREE.Object3D>(root:T,cover:string):T{root.traverse(m=>{if(!(m instanceof THREE.Mesh)||m.material instanceof THREE.ShaderMaterial)return
+ const from=m.material as THREE.Material,to=from.clone(),before=from.onBeforeCompile,key=from.customProgramCacheKey();to.customProgramCacheKey=()=>'ink:'+cover+key
+ to.onBeforeCompile=(s,r)=>{before.call(from,s,r);s.vertexShader='varying vec3 vInk;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 a=vec4(transformed,1.);\n#ifdef USE_INSTANCING\na=instanceMatrix*a;\n#endif\nvInk=(modelMatrix*a).xyz;}')
+  s.fragmentShader='varying vec3 vInk;float inkN(vec2 p){return sin(p.x*1.9+1.6*sin(p.y*2.3))*sin(p.y*1.7+1.4*sin(p.x*2.9+1.));}\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 W=vInk;gl_FragColor.a*=clamp(${cover},0.,1.);}`)}
+ m.material=to});return root
+}
+/** Elliptical pool of ground around [x,z]; full ink inside `soft` of its radii. */
+const pool=(x:number,z:number,rx:number,rz:number,soft=.45)=>`1.-smoothstep(${soft.toFixed(3)},1.,length((W.xz-vec2(${x.toFixed(3)},${z.toFixed(3)}))/vec2(${rx.toFixed(3)},${rz.toFixed(3)}))+.09*inkN(W.xz*.9)+.04*inkN(W.zx*3.1))`
 type S5=readonly [number,number,number,number,number]
 type Tint=(u:number,v:number,p:THREE.Vector3)=>THREE.ColorRepresentation
 /** Organic form: elliptical rings swept along a spline. Points are [x,y,z, radius in the spine plane, radius across it]. */
@@ -44,8 +53,8 @@ const gl=(hex:number,k=1)=>{const c=new THREE.Color(hex).multiplyScalar(k);retur
 const NOISE='float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,v=0.;for(int i=0;i<5;i++){v+=a*n1(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}'
 /** Painted-light surface (skies, shafts, water, screens). `body` sets vec4 o from uv q, world position W and time t; linear HDR. */
 function shade(w:World,geo:THREE.BufferGeometry,body:string,pos:V3,o:{parent?:THREE.Object3D;rot?:V3;add?:boolean;opaque?:boolean;order?:number;lib?:string;uniforms?:Record<string,{value:unknown}>}={}){
- const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;}`})
+ const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,/* light and far backdrops add no ink of their own */...(o.add||!o.opaque&&(o.order??0)<0?{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:o.add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}:{}),uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;${o.opaque&&(o.order??0)<-7?'gl_FragColor.a=0.;':''}}`})
  const mesh=w.add(geo,m,pos,o.parent,o.rot);mesh.castShadow=mesh.receiveShadow=false;mesh.renderOrder=o.order??0;return mesh
 }
 /** Extend a stock physical material: `vert` may bend `transformed` (world scale W0 at hand), `frag` may tint `outgoingLight`/`diffuseColor`. */
@@ -146,19 +155,20 @@ function mossRocks(w:World,list:readonly (readonly [number,number,number,number,
 /** Hero: a red stag listens on a mossy knoll as the first sun reaches the forest floor. */
 function stag(w:World){
  const h=(x:number,z:number)=>{const d=Math.hypot((x+.15)*.85,z*.95),top=smooth(1.45,.75,d);return .52*smooth(2.6,.75,d)+(1-top)*.10*noise(x*.9,z*.9,3)-.10*smooth(1,4,z)},R=w.rand
- const ground=w.terrain(18,24,110,(x,z)=>h(x,z-5),mossy(w),[0,0,-5]);paintGround(ground,(x,z)=>hue(0x3a4a1d,0x7f8c3a,.5+.7*fbm(x*1.4,z*1.4,3,4)).lerp(new THREE.Color(0x4f3a22),smooth(.1,.5,noise(x*.8,z*.8+4))*.7))
+ const ground=ink(w.terrain(18,24,110,(x,z)=>h(x,z-5),mossy(w),[0,0,-5]),pool(-.05,.3,2.5,4.4));paintGround(ground,(x,z)=>hue(0x3a4a1d,0x7f8c3a,.5+.7*fbm(x*1.4,z*1.4,3,4)).lerp(new THREE.Color(0x4f3a22),smooth(.1,.5,noise(x*.8,z*.8+4))*.7))
  const bark=w.mat(0xffffff,{vertexColors:true,roughness:.92,grain:'soil',grainScale:4,grainDepth:.8,side:THREE.DoubleSide})
- const near=trunkGeometry(w,1,.85);for(const [x,z,r,l,a] of [[-2.02,1.9,.50,11,0],[2.35,-.9,.58,13,2.2]] as const){const m=w.add(near,bark,[x,h(x,z)-.15,z]);m.scale.set(r,l,r);m.rotation.y=a}
- const farTrunk=trunkGeometry(w,4,.5,.8,26,26);w.scatter(26,farTrunk,bark,(o,i)=>{let z=-2.9-i*.55-R()*.6;if(Math.abs(z+6.5)<.9)z-=1.8;const s=i%2?1:-1,x=s*(.75+R()*(1.2+i*.30))+(i%5===0?s*.4:0);o.position.set(x,h(x,z+5)-.2,z);const r=.16+R()*.22;o.scale.set(r,12,r);o.rotation.set((R()-.5)*.05,R()*6,(R()-.5)*.07)})
+ /** Boles thin out into the paper before they reach the trim. */
+ const rise='1.-smoothstep(1.6,5.1,W.y+.5*inkN(W.xy*1.3+W.z))',crownFade='1.-smoothstep(5.0,6.8,W.y+.3*inkN(W.xy*1.3))',near=trunkGeometry(w,1,.85);for(const [x,z,r,l,a] of [[2.03,-1.95,.32,13,2.2]] as const){const m=ink(w.add(near,bark,[x,h(x,z)-.15,z]),'1.-smoothstep(5.8,6.7,W.y+.2*inkN(W.xy*1.3))');m.scale.set(r,l,r);m.rotation.y=a}
+ const farTrunk=trunkGeometry(w,4,.5,.8,26,26);ink(w.scatter(26,farTrunk,bark,(o,i)=>{let z=-2.9-i*.55-R()*.6;if(Math.abs(z+6.5)<.9)z-=1.8;const s=i%2?1:-1,x=s*(.75+R()*(1.2+i*.30))+(i%5===0?s*.4:0);o.position.set(x,h(x,z+5)-.2,z);const r=.16+R()*.22;o.scale.set(r,12,r);o.rotation.set((R()-.5)*.05,R()*6,(R()-.5)*.07)}),rise)
  const S=deer(w,{antlers:true,look:.25});S.root.position.set(-.28,h(-.15,.0)-.012,.0);S.root.rotation.y=-.62;S.root.scale.setScalar(1.14);w.contact(-.25,.02,1.0,.62,.42,h(-.15,0)+.02);const hoof=S.feet.map(([x,z])=>[-.28+1.14*(x*Math.cos(.62)-z*Math.sin(.62)),1.14*(x*Math.sin(.62)+z*Math.cos(.62))] as const);for(const [x,z] of hoof)w.contact(x-.03,z,.17,.10,.85,h(x,z)+.024)
  undergrowth(w,(x,z)=>h(x,z),[[-1.68,1.75,.85],[1.45,1.35,1.05],[1.05,2.4,.62],[-.95,2.75,.62],[-1.7,-.8,.9],[1.75,-1.6,1],[.9,-2.6,.8],[-1.1,-3.2,.9],[2.0,.5,.8]],[{n:1500,box:[-2.4,2.4,-2.5,3.4],h:.34,clear:(x,z)=>Math.hypot(x-.35,z-3.1)<.25||hoof.some(([a,b])=>Math.abs(x-a)<.17&&z>b-.10&&z<b+.75)},{n:260,box:[-1.1,1.0,-.7,1.0],h:.075}])
- toadstools(w,[[-.30,h(-.3,2.35)-.03,2.35,.72],[-.06,h(-.06,2.5)-.03,2.5,.46],[-.52,h(-.52,2.6)-.03,2.6,.34]]);mossRocks(w,[[.72,.05,2.35,.42,.26,.34],[1.35,.02,2.9,.3,.2,.3],[-1.4,.05,.6,.4,.3,.35]])
+ toadstools(w,[[-.30,h(-.3,2.35)-.03,2.35,.72],[-.06,h(-.06,2.5)-.03,2.5,.46],[-.52,h(-.52,2.6)-.03,2.6,.34]]);mossRocks(w,[[.72,.05,2.35,.42,.26,.34],[1.02,.02,2.55,.26,.18,.26],[-1.4,.05,.6,.4,.3,.35]])
  // Beech boughs: dark in front, sunlit behind.
  const twigs:Limb[]=[],tips:THREE.Vector3[]=[],grow=(a:THREE.Vector3,d:THREE.Vector3,len:number,r:number,k:number)=>{const b=a.clone().addScaledVector(d,len);twigs.push({a,b,ra:r,rb:r*.7,ca:0x3b2f22,cb:0x4a3b29});if(k<2)tips.push(a.clone().lerp(b,.5),b);if(!k)return;for(let i=0;i<(k>2?2:3);i++)grow(b,d.clone().add(new THREE.Vector3((R()-.5)*1.3,(R()-.42)*.9,(R()-.5)*1.1)).normalize(),len*(.62+R()*.25),r*.62,k-1)}
- grow(new THREE.Vector3(-1.95,4.75,1.7),new THREE.Vector3(.9,.35,-.2).normalize(),.75,.085,4);grow(new THREE.Vector3(2.3,4.9,.9),new THREE.Vector3(-.9,.30,.1).normalize(),.62,.08,4);grow(new THREE.Vector3(2.35,5.7,-1),new THREE.Vector3(-1,.15,0).normalize(),.8,.08,4);limbs(twigs,5,w.mat(0xffffff,{vertexColors:true,roughness:.9}),w)
- foliage(w,2400,(o,i)=>{const p=tips[i%tips.length]!;o.position.set(p.x+(R()-.5)*.42,p.y+(R()-.5)*.36,p.z+(R()-.5)*.42);o.scale.setScalar(.65+R()*.65);return .15+R()*.75},.8)
- foliage(w,1900,o=>{o.position.set((R()-.5)*9,5.5+R()*3.2-1.2*Math.abs(R()-.5),-3.5-R()*5);o.scale.setScalar(1.3+R()*1.1);return .5+R()*.5},.9)
- mist(w,-2.2,1.5,11,3.2,.55,0xe9e6bd);mist(w,-6.5,2.4,20,6,.8,0xf4e9bb,.02);mist(w,1.35,.65,8,1.5,.16,0xe6e9cd,.05);shafts(w,-1.4,9,9,1.25,.86);shafts(w,1.9,6,8,.40,.95,7)
+ grow(new THREE.Vector3(1.92,5.2,-1.9),new THREE.Vector3(-.9,.30,.1).normalize(),.62,.08,4);grow(new THREE.Vector3(1.92,5.8,-1.9),new THREE.Vector3(-1,.05,0).normalize(),.8,.08,4);ink(limbs(twigs,5,w.mat(0xffffff,{vertexColors:true,roughness:.9}),w),`(${crownFade})*(1.-.62*smoothstep(1.,1.7,W.x))`)
+ ink(foliage(w,2400,(o,i)=>{const p=tips[i%tips.length]!;o.position.set(p.x+(R()-.5)*.42,p.y+(R()-.5)*.36,p.z+(R()-.5)*.42);o.scale.setScalar(.65+R()*.65);return .15+R()*.75},.8),crownFade)
+ w.air(foliage(w,1900,o=>{o.position.set((R()-.5)*9,5.5+R()*3.2-1.2*Math.abs(R()-.5),-3.5-R()*5);o.scale.setScalar(1.3+R()*1.1);return .5+R()*.5},.9))
+ mist(w,-2.2,1.5,11,3.2,.55,0xe9e6bd);mist(w,-6.5,2.4,20,6,.8,0xf4e9bb,.02);mist(w,1.35,.65,8,1.5,.16,0xe6e9cd,.05);shafts(w,-2.4,9,9,1.25,.86);shafts(w,1.9,6,8,.40,.95,7)
  w.lamp(0xffe2a8,16,[-1.2,3.2,3.6],8)
  w.motes(90,{box:[4.2,5,4],center:[0,2.4,.8],size:.045,color:0xffe9a0,power:1.7,flow:[-.05,.04,.02],opacity:.75})
  const breath=w.steam([1.12,2.58,.8],.5,.5,0xfff6dc,.2,.5);const leaf=w.scatter(7,new THREE.CircleGeometry(.055,10).scale(.42,1,1),w.mat(0xd8b84a,{side:THREE.DoubleSide,roughness:.6}),()=>{}),o=new THREE.Object3D()
@@ -177,22 +187,22 @@ function fox(w:World){
 /** Wide: hind and fawn come down to a misty brook; a fox pauses on the fallen trunk. */
 function brook(w:World){
  const R=w.rand,bed=(x:number)=>-.15+.55*Math.sin(x*.32+.6),h=(x:number,z:number)=>.52*smooth(.35,1.8,Math.abs(z-bed(x)))-.16+.10*noise(x*.8,z*.8,3)+.35*smooth(-2,-7,z)
- const ground=w.terrain(40,24,120,h,mossy(w));paintGround(ground,(x,z)=>hue(0x3b4d20,0x86943e,.5+.7*fbm(x*1.2,z*1.4,3,4)).lerp(new THREE.Color(0x6a5a40),smooth(.75,.3,Math.abs(z-bed(x)))))
+ const ground=ink(w.terrain(40,24,120,h,mossy(w)),pool(0,-.4,9.4,5.6,.5));paintGround(ground,(x,z)=>hue(0x3b4d20,0x86943e,.5+.7*fbm(x*1.2,z*1.4,3,4)).lerp(new THREE.Color(0x6a5a40),smooth(.75,.3,Math.abs(z-bed(x)))))
  shade(w,new THREE.PlaneGeometry(40,6),`float s=W.z-(-.15+.55*sin(W.x*.32+.6));vec2 p=vec2(W.x*.9-t*.55,s*3.2);float a=fb(p*1.3),b=fb(p*vec2(2.4,3.)+a*1.5-t*.3);float refl=.5+.5*sin(W.x*2.1+a*2.4)*n1(vec2(W.x*1.4,3.));vec3 c=mix(${gl(0x1c2f24)},${gl(0xe9e2b0,1.0)},smoothstep(.25,.85,refl*.55+.45*a));c+=${gl(0xfff0c0,1.6)}*pow(smoothstep(.52,.78,b),3.);o=vec4(c,.86*smoothstep(1.05,.75,abs(s)));`,[0,.02,-.2],{rot:[-Math.PI/2,0,0],order:1})
- const bark=w.mat(0xffffff,{vertexColors:true,roughness:.92,grain:'soil',grainScale:4,grainDepth:.8,side:THREE.DoubleSide}),near=trunkGeometry(w,1,.85);for(const [x,z,r,a] of [[-7.4,.9,.62,0],[8.1,-.4,.7,2],[1.9,-2.7,.42,1]] as const){const m=w.add(near,bark,[x,h(x,z)-.15,z]);m.scale.set(r,9,r);m.rotation.y=a}
- w.scatter(44,trunkGeometry(w,4,.5,.8,26,26),bark,(o,i)=>{let z=-3.5-(i%11)*.95-R()*.6;if(Math.abs(z+7)<1)z-=2;const x=(i/44-.5)*30+(R()-.5)*2;o.position.set(x,h(x,z)-.2,z);const r=.17+R()*.26;o.scale.set(r,10,r);o.rotation.set((R()-.5)*.05,R()*6,(R()-.5)*.08)})
+ const bark=w.mat(0xffffff,{vertexColors:true,roughness:.92,grain:'soil',grainScale:4,grainDepth:.8,side:THREE.DoubleSide}),rise='1.-smoothstep(1.3,3.3,W.y+.35*inkN(W.xy*1.1+W.z))',near=trunkGeometry(w,1,.85);for(const [x,z,r,a] of [[-7.3,-.9,.44,0],[7.7,-1.3,.46,2],[1.9,-2.7,.42,1]] as const){const m=ink(w.add(near,bark,[x,h(x,z)-.15,z]),rise);m.scale.set(r,9,r);m.rotation.y=a}
+ ink(w.scatter(44,trunkGeometry(w,4,.5,.8,26,26),bark,(o,i)=>{let z=-3.5-(i%11)*.95-R()*.6;if(Math.abs(z+7)<1)z-=2;const x=(i/44-.5)*30+(R()-.5)*2;o.position.set(x,h(x,z)-.2,z);const r=.17+R()*.26;o.scale.set(r,10,r);o.rotation.set((R()-.5)*.05,R()*6,(R()-.5)*.08)}),`(${rise})*(1.-smoothstep(.53,.61,abs(W.x)/(13.7-W.z)))`)
  // Fallen trunk bridging the brook
  const log=w.add(trunkGeometry(w,9,1.0,.35),bark,[7.2,.72,-1.2],undefined,[.10,.22,1.52]);log.scale.set(.30,4.6,.30)
  const doe=deer(w,{graze:0,look:.35,slim:.84});doe.root.position.set(-3.3,h(-3.3,-1.45),-1.45);doe.root.rotation.y=-.25;doe.root.scale.setScalar(1.02);const fawn=deer(w,{spots:true,graze:.92,slim:.82});fawn.root.position.set(-1.25,h(-1.25,-1.35),-1.35);fawn.root.rotation.y=-.45;fawn.root.scale.setScalar(.64);w.contact(-3.3,-1.45,.95,.4,.45,h(-3.3,-1.45)+.03);w.contact(-1.25,-1.35,.6,.3,.45,h(-1.25,-1.35)+.03)
  const f=fox(w);f.g.position.set(4.75,.985,-.98);f.g.rotation.y=Math.PI+.35;f.g.scale.setScalar(.98)
  undergrowth(w,h,[[-6.2,1.5,.9],[-5.0,-1.6,.8],[-6.6,-1.2,1],[-.2,-2.0,.8],[1.1,-1.9,.95],[2.9,-2.1,.9],[7.1,.95,.9],[3.0,1.7,.75],[-2.1,1.9,.7],[8.4,1.2,.9],[-8.4,1.5,1]],[{n:2300,box:[-9.5,9.5,-3.2,3.6],h:.30,clear:(x,z)=>Math.abs(z-bed(x))<.72}])
  mossRocks(w,[[-4.6,.02,.35,.5,.3,.36],[-.4,-.02,.25,.36,.2,.3],[.45,-.04,-.1,.28,.17,.24],[2.4,.0,.5,.55,.3,.4],[3.3,-.02,.1,.3,.2,.3],[6.1,.06,1.3,.42,.3,.35],[-5.4,.05,1.0,.35,.22,.3]]);toadstools(w,[[-4.0,h(-4,1.55)-.03,1.55,.75],[-3.72,h(-3.72,1.75)-.03,1.75,.5],[-4.25,h(-4.25,1.8)-.03,1.8,.38]])
- foliage(w,3000,o=>{const x=(R()-.5)*22;o.position.set(x,3.05+R()*1.6+.45*Math.sin(x*1.3)+.3*Math.sin(x*3.1),-1.5-R()*5.5);o.scale.setScalar(.95+R()*.8);return .35+R()*.65},.85);foliage(w,500,o=>{const s=R()<.5?-1:1;o.position.set(s*(6.4+R()*2.8),2.9+R()*1.0,.4+R());o.scale.setScalar(.9+R()*.6);return R()*.4},.35)
+ w.air(foliage(w,3000,o=>{const x=(R()-.5)*22;o.position.set(x,3.05+R()*1.6+.45*Math.sin(x*1.3)+.3*Math.sin(x*3.1),-1.5-R()*5.5);o.scale.setScalar(.95+R()*.8);return .35+R()*.65},.85));w.air(foliage(w,500,o=>{const s=R()<.5?-1:1;o.position.set(s*(6.4+R()*2.8),2.9+R()*1.0,.4+R());o.scale.setScalar(.9+R()*.6);return R()*.4},.35))
  mist(w,-2.6,1.2,30,2.6,.55,0xeae7c0);mist(w,-7,2,40,5,.8,0xf4e9bb,.02);mist(w,.6,.35,24,.9,.22,0xe6e9cd,.05);shafts(w,-1.9,26,7,1.35,.70);shafts(w,1.2,18,5,.34,.78,7)
  w.lamp(0xffe2a8,14,[-2.6,2.4,3.4],9);w.motes(130,{box:[17,3.6,3],center:[0,1.7,.2],size:.034,color:0xffe9a0,power:1.7,flow:[-.05,.04,.02],opacity:.75})
  return(t:number)=>{doe.pose(t);fawn.pose(t*1.2,.5);f.tail.rotation.y=.35*Math.sin(t*1.1);f.tail.rotation.z=.08*Math.sin(t*.7);f.head.rotation.y=.35*smooth(-.4,.4,Math.sin(t*.45))-.2;f.head.rotation.z=.06*Math.sin(t*.9)}
 }
 export default {
  kind:'theme',id:'forest',title:'Forest',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,stag):createWorld(ctx,{...look,camera:{pos:[0,3.5,13.7],target:[0,1.28,0],fov:16,drift:.34},fog:{color:0xb7c39a,near:12,far:31},sun:{...look.sun,area:9.5}},brook)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,stag):createWorld(ctx,{...look,camera:{pos:[0,3.5,13.7],target:[0,1.28,0],fov:16,drift:.34},print:{air:.45,keep:[1.2,1.75],patch:[.5,.42,.60,.66]},fog:{color:0xb7c39a,near:12,far:31},sun:{...look.sun,area:9.5}},brook)
 } satisfies ThemeAsset

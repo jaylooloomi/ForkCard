@@ -6,13 +6,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, hash, mix, mixRGB, noise, ridge, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const strategy:Look={
- shape:'round',frame:{color:0x6b6474,rough:.3},
  sky:{top:0x3a2f78,horizon:0xe07a86,ground:0x2a2036,power:.85},fog:{color:0x5a4680,near:12,far:40},
  sun:{dir:[1.15,1.3,1.35],color:0xffd6ae,power:3.0,area:4.4},ambient:.62,
  camera:{pos:[-.2,3.05,9.6],target:[0,1.98,0],fov:33,drift:.38},
- exposure:1.06,bloom:.6,tilt:.24,focusY:.42,shadowTint:0x6c64a0,lightTint:0x90847a,saturation:1.1
+ exposure:1.06,bloom:.6,tilt:.24,focusY:.42,shadowTint:0x6c64a0,lightTint:0x90847a,saturation:1.1,print:{keep:[9,11],air:.45,patch:[.66,.5,.56,.68]}
 }
-const boardroom:Look={...strategy,camera:{pos:[.6,1.72,12.6],target:[0,1.03,0],fov:11.8,drift:.45},sun:{dir:[-1.1,1.3,1.4],color:0xffd2a8,power:2.4,area:7},tilt:.16,focusY:.42,exposure:1.16}
+const boardroom:Look={...strategy,camera:{pos:[.6,1.72,12.6],target:[0,1.03,0],fov:11.8,drift:.45},sun:{dir:[-1.1,1.3,1.4],color:0xffd2a8,power:2.4,area:7},tilt:.16,focusY:.42,exposure:1.16,print:{keep:[9,11],air:.45,patch:[.5,.4,.58,.66]}}
+/** Ink that soaks away round `at`: full up to `core`, gone at one radius `r`. Floors, counters and backdrops end in the bare stock, never at an edge. */
+function soak<M extends THREE.Material>(from:M,at:V3,r:V3,core=.35,ink=1):M{
+ const m=from.clone() as M,v=(a:V3)=>`vec3(${a.map(n=>n.toFixed(3)).join()})`
+ m.onBeforeCompile=x=>{x.vertexShader='varying vec3 vSoak;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 soakAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsoakAt=instanceMatrix*soakAt;\n#endif\nvSoak=(modelMatrix*soakAt).xyz;')
+  x.fragmentShader='varying vec3 vSoak;\n'+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\nvec3 soakQ=vSoak*2.6;gl_FragColor.a=${ink.toFixed(3)}*(1.-smoothstep(${core.toFixed(3)},1.,length((vSoak-${v(at)})/${v(r)})+.07*sin(soakQ.x+1.8*sin(soakQ.z*.8+soakQ.y))+.05*sin(soakQ.z*2.1+soakQ.x*1.7-soakQ.y)));`)}
+ m.customProgramCacheKey=()=>`soak ${v(at)}${v(r)}${core} ${ink}`;return m
+}
+/** Light without ink: beams, halos and dust brighten what is printed but never print a shape of their own on bare stock. */
+const hush=<T extends THREE.Object3D>(o:T):T=>{const k=(o as unknown as THREE.Mesh).material as THREE.Material,add=k.blending===THREE.AdditiveBlending;k.blending=THREE.CustomBlending;k.blendDst=add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return o}
 /** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
 function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
@@ -77,18 +85,18 @@ function king(w:World,p:P,m:THREE.Material,par:THREE.Object3D,x:number,z:number,
 function easel(w:World,p:P,par:THREE.Object3D){const tex=sheet(w),pg=new THREE.PlaneGeometry(1.86,2.36,1,w.seg(16));{const q=pg.getAttribute('position');for(let i=0;i<q.count;i++){const v=(q.getY(i)+1.18)/2.36;q.setZ(i,.05*(1-v)**3)}pg.computeVertexNormals()}w.box(1.98,2.56,.06,p.white,[0,0,-.05],par,.03);w.add(pg,w.mat(0xffffff,{map:tex,emissiveMap:tex,emissive:0xffffff,glow:.16,roughness:.75}),[0,-.03,.004],par);w.box(2.02,.14,.10,p.dark,[0,1.24,.02],par,.03);w.scatter(2,new THREE.SphereGeometry(.045,16,10),p.brass,(o,i)=>{o.position.set(i?.62:-.62,1.24,.08)},par);w.box(1.7,.045,.16,p.steel,[0,-1.30,.06],par,.015);w.scatter(3,new THREE.CylinderGeometry(.026,.026,.30,w.seg(12)),w.mat(0xffffff,{roughness:.35,clearcoat:.6}),(o,i)=>{o.position.set(-.5+i*.38,-1.255,.09);o.rotation.z=Math.PI/2;return[0xf0654e,0x7f74d8,0x2b2740][i]},par);for(const s of [-1,1])w.tube([[s*.62,1.2,-.09],[s*.80,-1.3,-.06],[s*.92,-3.0,.10]],.035,p.steel,par)}
 /** Hero: one bold move, with the plan on the wall behind it. */
 function hero(w:World){
- const p=palette(w);w.box(12,.34,7,p.walnut,[0,-.40,.2],undefined,.05)
- // Window
- const v=w.add(new THREE.PlaneGeometry(13,8),new THREE.MeshBasicMaterial({map:city(w,512,320,1.6),color:new THREE.Color(1.25,1.2,1.25),fog:false}),[.6,3.4,-7]);v.castShadow=false;for(let i=0;i<6;i++)w.box(.09,9,.14,p.dark,[-5+i*2.02,3,-5.2],undefined,.02);w.box(14,.09,.14,p.dark,[0,1.0,-5.2],undefined,.02);w.bokeh(18,{center:[.5,2.4,-5.0],box:[6,2.6,.3],size:.13,colors:[0xffc27a,0xff8f7a,0xa9c8ff],power:1.1})
+ const p=palette(w);w.air(w.box(12,.34,7,p.walnut,[0,-.40,.2],undefined,.05))
+ // The city beyond, no window: only its light and lit offices reach the stock
+ const v=w.add(new THREE.PlaneGeometry(13,8),new THREE.MeshBasicMaterial({map:city(w,512,320,1.6),color:new THREE.Color(1.25,1.2,1.25),fog:false}),[.6,3.4,-7]);w.air(v).castShadow=false;w.bokeh(18,{center:[.5,2.4,-5.0],box:[6,2.6,.3],size:.13,colors:[0xffc27a,0xff8f7a,0xa9c8ff],power:1.1})
  const es=w.group(w.scene,-.16,3.16,-1.75);es.rotation.set(-.05,.10,0);es.scale.setScalar(1.05);easel(w,p,es);const note=new THREE.PlaneGeometry(.30,.30,4,4);{const q=note.getAttribute('position');for(let i=0;i<q.count;i++)q.setZ(i,.05*Math.max(0,.10-q.getY(i))**1.3*2.2)}note.computeVertexNormals();const notes=w.scatter(5,note,w.mat(0xffffff,{roughness:.85,side:THREE.DoubleSide}),(o,i)=>{const q=[[.72,.93],[1.02,.66],[.98,.28],[-1.02,-.42],[-.98,-.80]][i]!;o.position.set(q[0]!,q[1]!,.055+i*.002);o.rotation.z=(w.rand()-.5)*.22;return NOTE[i]},es);notes.castShadow=false
  // Board: inlaid squares with a brass margin
- const S=.86,b=w.group(w.scene,.0,0,.62);b.rotation.y=.36;w.box(S*6+.36,.20,S*6+.36,p.walnut,[0,-.115,0],b,.04);for(const s of [-1,1]){w.box(S*6+.10,.012,.022,p.brass,[0,-.014,s*(S*3+.05)],b,.004);w.box(.022,.012,S*6+.10,p.brass,[s*(S*3+.05),-.014,0],b,.004)}
- const vein=w.paint(128,128,(u,q)=>{const k=ridge(u*3,q*3,4,6);return mixRGB(rgb(0xffffff),rgb(0xc8bccb),smooth(.86,.99,k)*.8+.2*fbm(u*5,q*5,3,1))});w.scatter(36,new RoundedBoxGeometry(S*.985,.03,S*.985,1,.008),w.mat(0xffffff,{map:vein,roughness:.12,clearcoat:1,clearcoatRoughness:.05}),(o,i)=>{const a=i%6,c=Math.floor(i/6);o.position.set((a-2.5)*S,-.014,(c-2.5)*S);return(a+c)%2?0xf6e3cd:0x5a4796},b)
+ const S=.86,b=w.group(w.scene,.0,0,.62);b.rotation.y=.36;const at:V3=[-.05,0,.65],r:V3=[2.1,9,2.5],rim=soak(p.brass,at,r);w.box(S*6+.36,.20,S*6+.36,soak(p.walnut,at,r),[0,-.115,0],b,.04);for(const s of [-1,1]){w.box(S*6+.10,.012,.022,rim,[0,-.014,s*(S*3+.05)],b,.004);w.box(.022,.012,S*6+.10,rim,[s*(S*3+.05),-.014,0],b,.004)}
+ const vein=w.paint(128,128,(u,q)=>{const k=ridge(u*3,q*3,4,6);return mixRGB(rgb(0xffffff),rgb(0xc8bccb),smooth(.86,.99,k)*.8+.2*fbm(u*5,q*5,3,1))});w.scatter(36,new RoundedBoxGeometry(S*.985,.03,S*.985,1,.008),soak(w.mat(0xffffff,{map:vein,roughness:.12,clearcoat:1,clearcoatRoughness:.05}),at,r),(o,i)=>{const a=i%6,c=Math.floor(i/6);o.position.set((a-2.5)*S,-.014,(c-2.5)*S);return(a+c)%2?0xf6e3cd:0x5a4796},b)
  // Pieces, on squares
- const sq=(i:number,j:number):[number,number]=>[(i-2.5)*S,(j-2.5)*S],kn=knight(w,p,p.bone,b);fuse(kn);const shadow=w.contact(0,0,.6,.52,.65,.008);b.add(shadow);const enemy=king(w,p,p.night,b,...sq(4,1),.92);enemy.rotation.y=.2;for(const [i,j] of [[2,0],[5,2]] as const)pawn(w,p.night,b,...sq(i,j),.92);pawn(w,p.bone,b,...sq(4,4),.92);pawn(w,p.bone,b,...sq(1,5),.92);b.traverse(o=>{if(o instanceof THREE.Mesh&&o.material instanceof THREE.ShaderMaterial)o.renderOrder=1});for(const o of w.scene.children.slice())if(o instanceof THREE.Mesh&&o.material instanceof THREE.ShaderMaterial&&o.material.uniforms.k&&o!==shadow)b.add(o)
+ const sq=(i:number,j:number):[number,number]=>[(i-2.5)*S,(j-2.5)*S],kn=knight(w,p,p.bone,b);fuse(kn);const shadow=w.contact(0,0,.6,.52,.65,.008);b.add(shadow);const enemy=king(w,p,p.night,b,...sq(4,1),.92);enemy.rotation.y=.2;for(const [i,j] of [[2,0],[5,1]] as const)pawn(w,p.night,b,...sq(i,j),.92);pawn(w,p.bone,b,...sq(1,3),.92);b.traverse(o=>{if(o instanceof THREE.Mesh&&o.material instanceof THREE.ShaderMaterial)o.renderOrder=1});for(const o of w.scene.children.slice())if(o instanceof THREE.Mesh&&o.material instanceof THREE.ShaderMaterial&&o.material.uniforms.k&&o!==shadow)b.add(o)
  // Planned route: dashes and target ring in warm light
  const mk=w.mat(0xff8a5c,{glow:1.5}),[ax,az]=sq(2,4),[bx,bz]=sq(3,2),route:V3[]=[];for(let i=0;i<9;i++){const t=i/8;route.push(t<.667?[ax,.006,mix(az,bz,t/.667)]:[mix(ax,bx,(t-.667)/.333),.006,bz])}w.scatter(route.length,new THREE.CylinderGeometry(.050,.050,.008,w.seg(16)),mk,(o,i)=>{o.position.set(...route[i]!)},b).castShadow=false;const goal=w.torus(.36,.016,mk,[bx,.010,bz],b);goal.rotation.x=Math.PI/2;goal.castShadow=false
- w.lamp(0xffcf9e,8,[1.9,3.9,2.6],7);w.lamp(0x8f7cff,12,[-1.9,1.6,1.6],5);w.lamp(0xff7a8c,7,[1.7,1.5,-2.6],5);w.motes(40,{box:[4,4.4,3],center:[0,2.5,.2],size:.022,color:0xffd6b8,power:1.1,flow:[.02,.03,0]})
+ w.lamp(0xffcf9e,8,[1.9,3.9,2.6],7);w.lamp(0x8f7cff,12,[-1.9,1.6,1.6],5);w.lamp(0xff7a8c,7,[1.7,1.5,-2.6],5);hush(w.motes(40,{box:[4,4.4,3],center:[0,2.5,.2],size:.022,color:0xffd6b8,power:1.1,flow:[.02,.03,0]}))
  fuse(b,[kn]);fuse(w.scene,[b])
  return(t:number)=>{
   // 12 s: rest, lift, travel the L, settle, admire, return.
@@ -109,9 +117,9 @@ function display(w:World){const u={uTime:{value:0}};w.clocks.push(u.uTime);retur
   gl_FragColor=vec4(c,1.);}`})}
 /** Wide: the boardroom, five minutes before the client arrives. */
 function room(w:World){
- const p=palette(w);w.box(30,.2,9,p.carpet,[0,-.10,0]);w.box(30,.10,.10,p.dark,[0,2.62,-2.4])
- // Panorama behind mullions
- const v=w.add(new THREE.PlaneGeometry(17,4.2),new THREE.MeshBasicMaterial({map:city(w,1024,256,4),color:new THREE.Color(1.2,1.15,1.2),fog:false}),[0,1.75,-6]);v.castShadow=false;for(let i=0;i<15;i++)w.box(.05,3,.10,p.dark,[(i-7)*.95,1.4,-2.5],undefined,.012);w.box(30,.06,.12,p.dark,[0,.30,-2.5],undefined,.015);w.box(30,.30,.30,w.mat(0x6a5c8c,{roughness:.6}),[0,.13,-2.4],undefined,.03)
+ const p=palette(w);w.box(30,.2,9,soak(p.carpet,[.2,0,.1],[6.3,9,2.2]),[0,-.10,0])
+ // Panorama behind the room
+ const v=w.add(new THREE.PlaneGeometry(17,4.2),new THREE.MeshBasicMaterial({map:city(w,1024,256,4),color:new THREE.Color(1.2,1.15,1.2),fog:false}),[0,1.75,-6]);w.air(v).castShadow=false;w.air(w.box(30,.30,.30,w.mat(0x6a5c8c,{roughness:.6}),[0,.13,-2.4],undefined,.03))
  // Oak fins and the wall display
  const wall=w.group(w.scene,.35,0,-2.05);w.box(3.3,2.7,.10,w.mat(0x4a3440,{roughness:.6,grain:'wood',grainScale:1}),[0,1.35,-.04],wall,.02);w.scatter(9,new RoundedBoxGeometry(.05,2.66,.07,1,.012),p.walnut,(o,i)=>{o.position.set(i<5?-1.62+i*.07:1.34+(i-5)*.09,1.34,.04)},wall);w.box(2.58,1.16,.07,p.dark,[0,1.43,.05],wall,.03);const scr=w.add(new THREE.PlaneGeometry(2.47,1.05),display(w),[0,1.43,.09],wall);scr.castShadow=scr.receiveShadow=false
  // Glass board thick with notes
@@ -129,7 +137,7 @@ function room(w:World){
  const halo=w.group(w.scene,.2,2.10,.32);const rg=w.torus(1,.028,w.mat(0xffe3c0,{glow:3.4}),[0,0,0],halo);rg.rotation.x=Math.PI/2;rg.scale.set(1.75,.34,1);rg.castShadow=false;const rm=w.torus(1,.042,p.brass,[0,.035,0],halo);rm.rotation.x=Math.PI/2;rm.scale.set(1.75,.34,1);for(const s of [-1,1])w.cyl(.004,.004,1,p.dark,[s*1.3,.52,0],halo,5)
  // Lounge corner with a tall plant
  const lx=4.65;w.box(1.35,.26,.62,grey,[lx,.30,-1.3],undefined,.10);w.box(1.35,.46,.18,grey,[lx,.58,-1.56],undefined,.08);for(const s of [-1,1])w.box(.17,.36,.64,grey,[lx+s*.66,.42,-1.3],undefined,.07);w.box(.32,.26,.11,p.coral,[lx-.36,.56,-1.36],undefined,.05).rotation.z=.18;w.lathe([[.001,0],[.17,0],[.21,.36],[.19,.38],[.001,.36]],p.brass,[3.15,0,-1.55]);const leaf=new THREE.SphereGeometry(.17,10,6);leaf.scale(.42,.06,1.7);leaf.translate(0,0,.27);const plant=w.scatter(36,leaf,w.mat(0xffffff,{roughness:.5,side:THREE.DoubleSide}),(o,i)=>{o.position.set(0,i*.022,0);o.rotation.set(-.35-w.rand()*.85,i*2.4,0,'YXZ');return[0x3f8f78,0x5fb08a,0x2f6f68][i%3]});plant.position.set(3.15,.38,-1.55);w.contact(lx,-1.25,.95,.45,.5);w.contact(3.15,-1.5,.36,.28,.5);w.cyl(.24,.24,.02,p.walnut,[lx-1.0,.44,-.72],undefined,28);w.cyl(.018,.018,.42,p.brass,[lx-1.0,.22,-.72],undefined,10);w.cyl(.15,.15,.02,p.brass,[lx-1.0,.01,-.72],undefined,24)
- w.lamp(0xffcfa0,13,[.2,1.95,.55],4.6);w.lamp(0x9b86ff,9,[-3.6,1.9,.3],4.6);w.lamp(0xffa58a,7,[4.4,1.6,.2],4);w.lamp(0x8d7bff,4,[.35,1.4,-1.3],3);w.motes(40,{box:[11,2.2,2],center:[0,1.3,.3],size:.016,color:0xffd8c0,power:.9,flow:[.02,.02,0]})
+ w.lamp(0xffcfa0,13,[.2,1.95,.55],4.6);w.lamp(0x9b86ff,9,[-3.6,1.9,.3],4.6);w.lamp(0xffa58a,7,[4.4,1.6,.2],4);w.lamp(0x8d7bff,4,[.35,1.4,-1.3],3);hush(w.motes(40,{box:[11,2.2,2],center:[0,1.3,.3],size:.016,color:0xffd8c0,power:.9,flow:[.02,.02,0]}))
  fuse(w.scene,[halo,gb,mini]);fuse(halo);fuse(gb)
  return(t:number)=>{halo.rotation.z=.008*Math.sin(t*.6);halo.rotation.y=.012*Math.sin(t*.4);plant.rotation.y=.05*Math.sin(t*.7);gb.rotation.y=.16+.008*Math.sin(t*.5);mini.rotation.y=.4*Math.sin(t*.35)}
 }

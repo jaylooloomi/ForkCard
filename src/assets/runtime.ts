@@ -1,13 +1,11 @@
 import * as THREE from 'three'
 import type { ArtworkContext, SurfaceInstance, ArtworkInstance, AssetContext, MaterialAsset, ThemeAsset, EffectAsset, Bounds } from './contract'
+import { PRINT } from './print.ts'
 
-/** Legacy artwork remains 10 × 6.25 units; mobile paints only the lower vignette. */
 export const ART_WIDTH=10, ART_HEIGHT=6.25
-export function artworkBounds(mode:AssetContext['mode'],axis:'theme'|'effect',mobile:boolean):Bounds{
-  // Themes retain their tailored bounds; effect envelopes span the canvas, with a soft print/QR mask.
-  return axis==='theme'
-    ? (mode==='front'?{minX:1.8,maxX:4.8,minY:-2.93,maxY:2.93}:{minX:-4.8,maxX:4.8,minY:-2.93,maxY:-.42})
-    : {minX:-4.98,maxX:4.98,minY:-3.1,maxY:3.1}
+/** A theme is printed on its part of the face; an effect may use the whole face, with a soft mask over text and QR code. */
+export function artworkBounds(mode:AssetContext['mode'],axis:'theme'|'effect',_mobile:boolean):Bounds{
+  return axis==='theme'?PRINT[mode]:{minX:-4.98,maxX:4.98,minY:-3.1,maxY:3.1}
 }
 /** Effects with a source/plume must keep an art-directed emission area, rather than
  * generating a huge central fire. All other effects use the broad safe envelope. */
@@ -20,7 +18,7 @@ const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
  varying vec2 vForkEffectNdc;
  float forkEffectMask(){
    vec2 p=vForkEffectNdc*.5+.5;
-   float copyMask=(1.0-smoothstep(.65,.76,p.x))*smoothstep(${mode==='front'?'.20,.33':'.36,.46'},p.y);
+   float copyMask=(1.0-smoothstep(.61,.72,p.x))*smoothstep(${mode==='front'?'.20,.33':'.36,.46'},p.y);
    float qrMask=${mode==='back'?'smoothstep(.68,.76,p.x)*smoothstep(.48,.60,p.y)':'0.0'};
    // The copy mask reaches down to the last printed line (front y 70 %, back
    // y 57 %): artwork stays visible behind the text, at under half strength.
