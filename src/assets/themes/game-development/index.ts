@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 
@@ -6,6 +7,7 @@ import type { ThemeAsset } from '../../contract'
 const theme: ThemeAsset = {
   kind:'theme', id:'game-development', title:'Game development',
   create(ctx) {
+ if(ctx.mode==='front')return createFront(ctx)
     const root = new THREE.Group(), stage = new THREE.Group()
     root.name='game-development-workbench'
     const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY

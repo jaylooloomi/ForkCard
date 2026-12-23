@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
+const createBack=ctx=>asset.create({...ctx,mode:'back'})
 const base={mode:'front',width:10,height:6.25,mobile:true,seed:237,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[base,{...base,mode:'back',bounds:{...base.bounds,maxY:.55}},
  {...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}},
@@ -15,7 +16,7 @@ const pose=i=>['astronomy:telescope-tilt','astronomy:planet-0','astronomy:planet
  const o=i.group.getObjectByName(name);assert.ok(o,name);return o.rotation.toArray().slice(0,3)})
 test('astronomy geometry, budget, five layouts and time-derived tilt/orbit',()=>{
  assert.equal(asset.id,'astronomy')
- for(const ctx of layouts){const i=asset.create(ctx);try{
+ for(const ctx of layouts){const i=createBack(ctx);try{
   const s=stats(i);assert.ok(s.draws<=75,s.draws);if(ctx.mobile)assert.ok(s.triangles<=25000,s.triangles)
   const lens=i.group.getObjectByName('astronomy:objective-lens')
   assert.ok(lens.material.isMeshPhysicalMaterial && lens.geometry.attributes.position.count>20)
@@ -28,10 +29,10 @@ test('astronomy geometry, budget, five layouts and time-derived tilt/orbit',()=>
   }
   assert.ok(changed);console.log(ctx.mode,ctx.mobile?'mobile':'desktop',s.draws,s.triangles)
  }finally{release(i)}}
- assert.equal(stats(asset.create({...base,bounds:{minX:0,maxX:0,minY:1,maxY:1}})).draws,0)
+ assert.equal(stats(createBack({...base,bounds:{minX:0,maxX:0,minY:1,maxY:1}})).draws,0)
 })
 test('astronomy determinism, reduced motion, invalid time and host disposal',()=>{
- const a=asset.create(base),b=asset.create(base),c=asset.create({...base,seed:987})
+ const a=createBack(base),b=createBack(base),c=createBack({...base,seed:987})
  try{
   for(const i of [a,b,c])i.update({time:2.6,delta:.2,motion:true})
   assert.deepEqual(pose(a),pose(b));assert.notDeepEqual(pose(a),pose(c));assert.notEqual(pose(a)[1][1],pose(a)[2][1])

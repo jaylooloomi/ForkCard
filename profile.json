@@ -24,7 +24,8 @@
         "多代理協作流程",
         "系統架構與整合",
         "工作流程自動化"
-      ]
+      ],
+      "address": "台北市範例大道 88 號"
     },
     "en": {
       "name": "Aster Forge",
@@ -37,7 +38,8 @@
         "Multi-agent workflows",
         "Systems architecture & integration",
         "Workflow automation"
-      ]
+      ],
+      "address": "88 Example Avenue, Taipei"
     },
     "ja": {
       "name": "アスター・フォージ",
@@ -50,7 +52,8 @@
         "マルチエージェント連携",
         "システム設計・統合",
         "業務プロセス自動化"
-      ]
+      ],
+      "address": "台北市 サンプル通り88番地"
     },
     "ko": {
       "name": "애스터 포지",
@@ -63,7 +66,8 @@
         "멀티 에이전트 워크플로",
         "시스템 설계 및 통합",
         "업무 프로세스 자동화"
-      ]
+      ],
+      "address": "타이베이 예시대로 88"
     },
     "de": {
       "name": "Aster Forge",
@@ -76,7 +80,8 @@
         "Multi-Agenten-Workflows",
         "Systemarchitektur und Integration",
         "Prozessautomatisierung"
-      ]
+      ],
+      "address": "Beispielallee 88, Taipeh"
     },
     "fr": {
       "name": "Aster Forge",
@@ -89,7 +94,8 @@
         "Flux multi-agents",
         "Architecture et intégration système",
         "Automatisation des processus"
-      ]
+      ],
+      "address": "88, avenue Exemple, Taipei"
     },
     "es": {
       "name": "Aster Forge",
@@ -102,7 +108,8 @@
         "Flujos multiagente",
         "Arquitectura e integración de sistemas",
         "Automatización de procesos"
-      ]
+      ],
+      "address": "Av. Ejemplo 88, Taipéi"
     },
     "pt": {
       "name": "Aster Forge",
@@ -115,12 +122,17 @@
         "Fluxos multiagente",
         "Arquitetura e integração de sistemas",
         "Automação de processos"
-      ]
+      ],
+      "address": "Av. Exemplo 88, Taipé"
     }
   },
   "expertise": [
     "Multi-agent workflows",
     "Systems architecture & integration",
     "Workflow automation"
-  ]
+  ],
+  "telephone": "+1 202-555-0142",
+  "email": "aster@example.com",
+  "address": "88 Example Avenue, Taipei",
+  "demoContact": true
 }

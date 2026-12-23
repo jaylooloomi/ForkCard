@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
+const createBack=ctx=>asset.create({...ctx,mode:'back'})
 import {artworkBounds,disposeArt} from '../../runtime.ts'
 const base={mode:'front',width:10,height:6.25,seed:46,mobile:true,bounds:artworkBounds('front','theme',true)}
 const contexts=[...['front','back'].flatMap(mode=>[true,false].map(mobile=>({...base,mode,mobile,bounds:artworkBounds(mode,'theme',mobile)}))),{...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
@@ -9,7 +10,7 @@ function inspect(i){const gs=new Set(),ms=new Set(),ts=new Set();let draws=0,tri
 const pose=i=>['courier','arm--1','arm-1','leg--1','leg-1'].map(n=>{const o=i.group.getObjectByName('cyberpunk:'+n);assert.ok(o,n);return[...o.position.toArray(),...o.rotation.toArray().slice(0,3)]})
 test('cyberpunk: layered PBR facades, actual articulated courier, safe animated geometry across five host layouts',()=>{
  assert.equal(asset.id,'cyberpunk');assert.equal(asset.kind,'theme')
- for(const c of contexts){const i=asset.create(c)
+ for(const c of contexts){const i=createBack(c)
  try{const r=inspect(i);assert.ok(r.draws<=75,r.draws);if(c.mobile)assert.ok(r.triangles<=25000,r.triangles)
  let old=pose(i),changes=Array(old.length).fill(false)
  for(let k=0;k<240;k++){i.update({time:k*.097-7,delta:.097,motion:true});const box=new THREE.Box3().setFromObject(i.group,true),b=c.bounds
@@ -20,10 +21,10 @@ test('cyberpunk: layered PBR facades, actual articulated courier, safe animated 
  assert.ok(i.group.getObjectByName('cyberpunk:fine-rain').isInstancedMesh)
  console.log(c.mode,c.mobile?'mobile':'desktop',r.draws,r.triangles)
  }finally{disposeArt(i.group)}}
- assert.equal(inspect(asset.create({...base,bounds:{minX:1,maxX:1,minY:1,maxY:1}})).draws,0)
+ assert.equal(inspect(createBack({...base,bounds:{minX:1,maxX:1,minY:1,maxY:1}})).draws,0)
 })
 test('cyberpunk: deterministic procedural brick/wetness, bounded texture, reduced-motion and exact-once disposal',()=>{
- const a=asset.create(base),b=asset.create(base),c=asset.create({...base,seed:116})
+ const a=createBack(base),b=createBack(base),c=createBack({...base,seed:116})
  try{
  const f={time:2.98,delta:.01,motion:true};a.update(f);b.update({...f,delta:226});c.update(f);assert.deepEqual(pose(a),pose(b));assert.notDeepEqual(pose(a),pose(c))
  const pavement=i=>i.group.getObjectByName('cyberpunk:rain-slick-pavement').material

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 const layouts=[
   {mode:'front',width:10,height:6.25,mobile:true,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}},
   {mode:'back',width:10,height:6.25,mobile:true,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}},
@@ -29,7 +30,7 @@ function release(i){
 }
 test('Mechanical CAD has actual hole contours, moving assembly, safe layouts and mobile limits',()=>{
   for(const c of layouts){
-    const i=theme.create(c), d=inspect(i)
+    const i=createBack(c), d=inspect(i)
     try{
       assert.ok(d.draws<70,d.draws)
       assert.ok(d.tris<(c.mobile?20000:70000),d.tris)
@@ -54,7 +55,7 @@ test('Mechanical CAD has actual hole contours, moving assembly, safe layouts and
   }
 })
 test('seeded textures, deterministic animation, reduced motion and traversal cleanup',()=>{
-  const a=theme.create(layouts[0]),b=theme.create(layouts[0]),c=theme.create({...layouts[0],seed:987})
+  const a=createBack(layouts[0]),b=createBack(layouts[0]),c=createBack({...layouts[0],seed:987})
   const A=inspect(a),B=inspect(b),C=inspect(c)
   try{
     assert.deepEqual([...A.textures][0].image.data,[...B.textures][0].image.data)
@@ -70,5 +71,5 @@ test('seeded textures, deterministic animation, reduced motion and traversal cle
     let count=0;for(const x of [...A.geos,...A.mats,...A.textures])x.addEventListener('dispose',()=>count++)
     release(a);assert.equal(count,A.geos.size+A.mats.size+A.textures.size)
   }finally{release(b);release(c)}
-  assert.equal(theme.create({...layouts[0],bounds:{minX:0,maxX:0,minY:0,maxY:0}}).group.children.length,0)
+  assert.equal(createBack({...layouts[0],bounds:{minX:0,maxX:0,minY:0,maxY:0}}).group.children.length,0)
 })

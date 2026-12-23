@@ -6,3 +6,6 @@ All meshes/textures are generated locally; no external assets or brand. Mobile u
 
 Verification: strict TypeScript against the actual architecture contract and actual Three.js Node mesh/animation tests, including 1,200 sampled layouts/frames, resource release, and mobile draw/triangle caps. Actual GPU rendering, phone performance, and camera QR scan not verified.
 
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

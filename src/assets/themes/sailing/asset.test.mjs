@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
+const createBack=ctx=>asset.create({...ctx,mode:'back'})
 const base={mode:'front',width:10,height:6.25,mobile:true,seed:237,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[base,{...base,mode:'back',bounds:{...base.bounds,maxY:.55}},
  {...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}},
@@ -22,7 +23,7 @@ const pose=i=>['sailing:boat'].map(n=>{
  const o=i.group.getObjectByName(n);assert.ok(o,n);return [...o.rotation.toArray().slice(0,3),...o.position.toArray()]})
 test('sailing: true geometry, 5 safe layouts, budget and animated motion',()=>{
  assert.equal(asset.id,'sailing');assert.equal(asset.kind,'theme')
- for(const ctx of layouts){const i=asset.create(ctx)
+ for(const ctx of layouts){const i=createBack(ctx)
   try{const s=inspect(i);assert.ok(s.draws<=75,s.draws);if(ctx.mobile)assert.ok(s.triangles<=25000,s.triangles)
    let prev=pose(i),changed=false
    for(let n=0;n<240;n++){
@@ -35,10 +36,10 @@ test('sailing: true geometry, 5 safe layouts, budget and animated motion',()=>{
    console.log(ctx.mode,ctx.mobile?'mobile':'desktop','draws',s.draws,'triangles',s.triangles)
   }finally{release(i)}
  }
- assert.equal(inspect(asset.create({...base,bounds:{minX:1,maxX:1,minY:1,maxY:1}})).draws,0)
+ assert.equal(inspect(createBack({...base,bounds:{minX:1,maxX:1,minY:1,maxY:1}})).draws,0)
 })
 test('sailing: seeded poses, reduced motion, nonfinite timers and disposal',()=>{
- const a=asset.create(base),b=asset.create(base),c=asset.create({...base,seed:921})
+ const a=createBack(base),b=createBack(base),c=createBack({...base,seed:921})
  try{
   a.update({time:3.2,delta:.02,motion:true});b.update({time:3.2,delta:99,motion:true});c.update({time:3.2,delta:.02,motion:true})
   assert.deepEqual(pose(a),pose(b));assert.notDeepEqual(pose(a),pose(c))
@@ -52,7 +53,7 @@ test('sailing: seeded poses, reduced motion, nonfinite timers and disposal',()=>
  }finally{release(b);release(c)}
 })
 test('sailing: modeled hull normals and fixed sail corners with deforming actual cloth',()=>{
- const i=asset.create(base)
+ const i=createBack(base)
  try{
   const h=i.group.getObjectByName('sailing:hull').geometry
   const s=i.group.getObjectByName('sailing:main-sail').geometry

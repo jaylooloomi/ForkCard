@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 const contexts=[
  {width:10,height:6.25,mobile:true,seed:481,mode:'front',bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}},
  {width:10,height:6.25,mobile:false,seed:481,mode:'front',bounds:{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}},
@@ -23,7 +24,7 @@ function dispose(i){const {gs,ms}=inspect(i);for(const g of gs)g.dispose();for(c
 function position(i){return get(i,'transferred-workpiece').position}
 test('three-dimensional transfer cell and animation remain inside each artwork-safe rectangle',()=>{
  for(const c of contexts){
-   const i=theme.create(c)
+   const i=createBack(c)
    try{
      for(const n of ['robot-pick-and-place','shoulder-joint','elbow-joint','wrist-joint','upper-servo-link','lower-servo-link','left-gripper-jaw','conveyor-rollers','moving-belt-treads','transferred-workpiece','cell-status-lights'])get(i,n)
      const {draws,tris}=inspect(i);assert.ok(draws<=55&&tris<12000,`draws ${draws} triangles ${tris}`)
@@ -37,7 +38,7 @@ test('three-dimensional transfer cell and animation remain inside each artwork-s
  }
 })
 test('deterministic cycle picks and transfers the actual workpiece, and wrist stays upright',()=>{
- const c=contexts[0],i=theme.create(c),same=theme.create(c),diff=theme.create({...c,seed:c.seed+12345})
+ const c=contexts[0],i=createBack(c),same=createBack(c),diff=createBack({...c,seed:c.seed+12345})
  try{
   i.update({time:1.5,delta:.03,motion:true});same.update({time:1.5,delta:.03,motion:true});diff.update({time:1.5,delta:.03,motion:true})
   assert.deepEqual(position(i).toArray(),position(same).toArray())
@@ -61,7 +62,7 @@ test('deterministic cycle picks and transfers the actual workpiece, and wrist st
  }finally{dispose(i);dispose(same);dispose(diff)}
 })
 test('all reachable resources can be disposed once by the host',()=>{
- const i=theme.create(contexts[0]),{gs,ms,draws,tris}=inspect(i);let n=0
+ const i=createBack(contexts[0]),{gs,ms,draws,tris}=inspect(i);let n=0
  for(const r of [...gs,...ms])r.addEventListener('dispose',()=>n++)
  dispose(i);assert.equal(n,gs.size+ms.size)
  console.log(`mobile estimated draw calls ${draws}; triangles ${tris}`)

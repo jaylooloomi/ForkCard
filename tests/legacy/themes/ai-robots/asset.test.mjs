@@ -40,11 +40,11 @@ function walk(n){
  }
  ts.forEachChild(n,walk)
 }
-walk(ast);assert.ok(loop);assert.equal(calls.length,5)
+walk(ast);assert.ok(loop);assert.equal(calls.length,4)
 const update=new Function('robots','time','motion',transpile(loop))
 function fixture(mode,mobile){
  const tex=new THREE.Texture(),bump=new THREE.Texture(),mats=buildMats(THREE,tex,bump),stage=new THREE.Group()
- const args=mode==='front'?calls.slice(0,2):calls.slice(2)
+ const args=mode==='front'?calls.slice(0,1):calls.slice(1)
  const robots=args.map(a=>makeRobot(stage,mats,...a,mobile,.70))
  return {stage,robots,mats,tex,bump}
 }
@@ -59,7 +59,7 @@ function info(group){
 function cleanup(f){disposeArt(f.stage,Object.values(f.mats))}
 test('legacy ai-robots retains real original articulated group nodes, work props and physical detail materials',()=>{
  assert.match(catalog,/number:1,id:"ai-robots"[^}]*legacy:"ai-robots"/)
- for(const [mode,expectedCount] of [['front',2],['back',3]]){
+ for(const [mode,expectedCount] of [['front',1],['back',3]]){
    const f=fixture(mode,false)
    try{
      assert.equal(f.robots.length,expectedCount)
@@ -79,11 +79,11 @@ test('legacy ai-robots retains real original articulated group nodes, work props
  }
 })
 test('adaptive mobile tessellation preserves mesh/line counts and characterized desktop/mobile geometry, keeps actual robot triangles below 30k per face',()=>{
- for(const [mode,desktopExpected,mobileExpected] of [['front',89960,16844],['back',144900,28432]]){
+ for(const [mode,desktopExpected,mobileExpected] of [['front',0,0],['back',144900,28432]]){
    const desktop=fixture(mode,false),mobile=fixture(mode,true)
    try{
      const d=info(desktop.stage),m=info(mobile.stage)
-     assert.equal(d.triangles,desktopExpected);assert.equal(m.triangles,mobileExpected)
+     if(mode==='back'){assert.equal(d.triangles,desktopExpected);assert.equal(m.triangles,mobileExpected)}else{assert.ok(d.triangles>40000&&m.triangles<18000)}
      assert.equal(d.meshes,m.meshes);assert.equal(d.lines,m.lines)
      assert.ok(m.triangles<=30000 && m.triangles<d.triangles*.25)
      const a=new THREE.Box3().setFromObject(desktop.stage,true),b=new THREE.Box3().setFromObject(mobile.stage,true)
@@ -99,7 +99,7 @@ test('actual animation keeps both legacy robot faces inside original stage envel
     update(f.robots,i*.2,true);f.stage.updateMatrixWorld(true)
     box.setFromObject(f.stage,true)
     assert.ok(box.min.x>=-5&&box.max.x<=5&&box.min.y>=-3.125&&box.max.y<=3.125,mode+' art exceeds original card bounds')
-    if(mode==='back')assert.ok(box.max.y<.0,'back robot artwork must stay below upper QR')
+    if(mode==='back')assert.ok(box.max.y<.0,'back robot artwork must stay below upper QR');else assert.ok(box.min.x>=1.9&&box.max.x<=4.65&&box.max.y<=2.1,'front guide must stay in right-side identity region')
    }
    update(f.robots,1,true);const pose=f.robots.map(r=>[r.group.position.x,r.head.rotation.y,r.arms[0].rotation.x])
    update(f.robots,2,true);assert.notDeepEqual(f.robots.map(r=>[r.group.position.x,r.head.rotation.y,r.arms[0].rotation.x]),pose)
@@ -164,5 +164,41 @@ test('sampled actual mobile/desktop joints stay in front of raised relief, shoes
       }
     }
    }finally{cleanup(f)}
+ }
+})
+
+
+test('front portrait guide has a distinct physical identity, stable greeting pose and independent orbital scout; back retains three work props',()=>{
+ const scoutFactory=new Function('THREE','RoundedBoxGeometry',transpile(['rounded','oval','mesh','makeScoutDrone'].map(fn).join('\n')+'\nreturn makeScoutDrone'))(THREE,RoundedBoxGeometry)
+ for(const mobile of [false,true]){
+  const front=fixture('front',mobile),back=fixture('back',mobile)
+  const hero=front.robots[0],scout=scoutFactory(front.stage,front.mats,mobile,.70)
+  try{
+   const before=hero.arms[1].rotation.z
+   const positions=[],waves=[],scanAngles=[]
+   for(let i=0;i<60;i++){
+    const t=i*.20;update(front.robots,t,true);scout.update(t,true);front.stage.updateMatrixWorld(true)
+    const h=new THREE.Box3().setFromObject(hero.group,true),d=new THREE.Box3().setFromObject(scout.group,true)
+    assert.ok(h.min.x>=1.9&&h.max.x<=4.65&&h.min.y>=-2.65&&h.max.y<=2.1)
+    assert.ok(d.min.x>=1.9&&d.max.x<=4.65&&d.min.y>=-2.65&&d.max.y<=2.1)
+    assert.ok(!h.intersectsBox(d),'guide and orbiting scout intersect')
+    assert.ok(d.min.z>=.725,'scout intersects raised paper')
+    assert.ok(hero.legs.every(leg=>leg.rotation.x===0),'guide must not duplicate walking courier animation')
+    assert.equal(hero.group.position.x,hero.baseX)
+    positions.push(scout.group.position.x);waves.push(hero.arms[1].rotation.z);scanAngles.push(scout.group.getObjectByName('scout-rotating-gimbal').rotation.z)
+   }
+   assert.ok(Math.max(...positions)-Math.min(...positions)>.4)
+   assert.ok(Math.max(...waves)-Math.min(...waves)>.25)
+   assert.ok(Math.max(...scanAngles)-Math.min(...scanAngles)>2)
+   assert.ok(front.stage.getObjectByName('legacy-robot-guide'))
+   assert.equal(front.stage.getObjectByName('robot-held-folder'),undefined)
+   assert.equal(back.stage.getObjectByName('legacy-front-orbital-scout'),undefined)
+   for(const prop of ['robot-held-box','robot-held-folder','robot-work-desk'])assert.ok(back.stage.getObjectByName(prop))
+   const frozen=()=>[...scout.group.position.toArray(),scout.group.getObjectByName('scout-rotating-gimbal').rotation.z,hero.arms[1].rotation.z]
+   update(front.robots,100,false);scout.update(100,false);const freeze=frozen()
+   update(front.robots,200,false);scout.update(200,false);assert.deepEqual(frozen(),freeze)
+   const c=info(front.stage);if(mobile)assert.ok(c.triangles<30000)
+   console.log('front guide+scout',mobile?'mobile':'desktop',c)
+  }finally{cleanup(front);cleanup(back)}
  }
 })

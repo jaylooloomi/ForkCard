@@ -16,3 +16,6 @@ Node/Three.js tests over 4 front/back mobile and desktop safe rectangles at 300
 time samples per rectangle. Computed mesh draw count 27 and triangle count
 3,360 mobile / 7,056 desktop (excluding any renderer shadow passes). Confirmed
 seeded texture/animation, reduced motion, finite input, and resource disposal.
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

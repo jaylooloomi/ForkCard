@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
+const createBack=ctx=>asset.create({...ctx,mode:'back'})
 const base={mode:'front',width:10,height:6.25,mobile:true,seed:3705,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[base,{...base,mode:'back',bounds:{...base.bounds,maxY:.55}},{...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}},{...base,mode:'back',width:6.25,height:10,bounds:{minX:-2.72,maxX:2.72,minY:-4.4,maxY:-1.14}},{...base,mobile:false,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
 function inspect(i){const geos=new Set(),materials=new Set(),textures=new Set();let draws=0,tris=0
@@ -12,7 +13,7 @@ function release(i){const r=inspect(i);for(const x of [...r.geos,...r.materials,
 const find=(i,n)=>i.group.getObjectByName('aviation:'+n)
 test('original runway, civilian jet, closed wings, true windows and engines fit both sides',()=>{
  for(const ctx of layouts){
-  const i=asset.create(ctx);const d=inspect(i)
+  const i=createBack(ctx);const d=inspect(i)
   try{
    const fuselage=find(i,'sculpted-fuselage'),wing=find(i,'left-wing')
    assert.equal(fuselage.geometry.type,'LatheGeometry');assert.ok(wing.geometry.index.count>40)
@@ -28,10 +29,10 @@ test('original runway, civilian jet, closed wings, true windows and engines fit 
    }
   }finally{release(i)}
  }
- assert.equal(inspect(asset.create({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}})).draws,0)
+ assert.equal(inspect(createBack({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}})).draws,0)
 })
 test('taxi and fan animation are seeded, time-derived, freeze with low motion, and resources follow core ownership',()=>{
- const a=asset.create(base),b=asset.create(base),c=asset.create({...base,seed:11})
+ const a=createBack(base),b=createBack(base),c=createBack({...base,seed:11})
  const state=i=>[find(i,'civil-airliner').position.x,find(i,'civil-airliner').rotation.y,find(i,'fan').rotation.x,find(i,'runway-lights').material.emissiveIntensity]
  try{
   a.update({time:5,delta:.2,motion:true});b.update({time:5,delta:.01,motion:true});c.update({time:5,delta:.2,motion:true})

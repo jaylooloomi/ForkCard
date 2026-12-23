@@ -1,12 +1,13 @@
+// Original rear-scene characterization retained; front heroes are tested in front-heroes-b.test.ts.
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import * as THREE from 'three'
 import asset from './index.ts'
 
 const layouts=[
-  {mode:'front',mobile:true,width:6,height:10,bounds:{minX:-2.70,maxX:2.70,minY:-4.3,maxY:-.40}},
+  {mode:'back',mobile:true,width:6,height:10,bounds:{minX:-2.70,maxX:2.70,minY:-4.3,maxY:-.40}},
   {mode:'back',mobile:true,width:6,height:10,bounds:{minX:-2.70,maxX:1.10,minY:-4.3,maxY:-.40}},
-  {mode:'front',mobile:false,width:10,height:6.25,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}},
+  {mode:'back',mobile:false,width:10,height:6.25,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}},
   {mode:'back',mobile:false,width:10,height:6.25,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.55}},
   {mode:'back',mobile:true,width:5,height:9,bounds:{minX:-2,maxX:-.8,minY:-2,maxY:-.2}}
 ].map(v=>({...v,seed:1701}))

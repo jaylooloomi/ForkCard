@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { paintFinishedText,paintFinishedRule } from './card-finish'
 import { curlPoint } from './curl-math'
 import { cardLocalRect } from './card-orientation'
 import { drawQrTileFrame } from './card-qr'
@@ -18,6 +19,9 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
   const ctx=canvas.getContext('2d')!
   ctx.scale(scale,scale)
   const customMaterial=document.documentElement.dataset.customMaterial==='true'
+  const finish=document.documentElement.dataset.textFinish||'ink'
+  const rootStyle=finish==='ink'&&!customMaterial?null:getComputedStyle(document.documentElement)
+  const finishPalette={ink:rootStyle?.getPropertyValue?.('--asset-ink').trim()||'#372d26',accent:rootStyle?.getPropertyValue?.('--asset-accent').trim()||'#97774e',background:rootStyle?.getPropertyValue?.('--asset-background').trim()||'#f4e5d0'}
   const paper=ctx.createLinearGradient(0,0,box.width,box.height);paper.addColorStop(0,'#fff3e1');paper.addColorStop(1,'#eddbc1')
   ctx.fillStyle=customMaterial?getComputedStyle(face).backgroundColor:paper;ctx.fillRect(0,0,box.width,box.height)
   // Match the default portrait's genuine seeded fibre layer during the turn.
@@ -39,14 +43,29 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
   for(const el of face.querySelectorAll<HTMLElement>('.foil-divider,h1,h2,p,#qr-caption,#profile-links a')){
     if(el.hidden||!el.getClientRects().length)continue
     const r=localRect(el),s=getComputedStyle(el)
-    if(el.classList.contains('foil-divider')){ctx.fillStyle=customMaterial?s.backgroundColor:'#b68d57';ctx.fillRect(r.left-box.left,r.top-box.top,r.width,r.height);continue}
+    if(el.classList.contains('foil-divider')){
+      if(finish!=='ink')paintFinishedRule(ctx,r.left-box.left,r.top-box.top,r.width,r.height,finish,finishPalette)
+      else{ctx.fillStyle=customMaterial?s.backgroundColor:'#b68d57';ctx.fillRect(r.left-box.left,r.top-box.top,r.width,r.height)}
+      continue
+    }
     if(el.id==='qr-caption')continue
     const text=el.textContent?.trim()||'';if(!text)continue
     ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textBaseline='top'
+    if('letterSpacing' in ctx)ctx.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing
+    const padding=parseFloat(s.paddingLeft)||0,x=r.left-box.left+padding,available=r.width-padding
+    const size=parseFloat(s.fontSize),step=parseFloat(s.lineHeight)||size*1.2
+    if(el.parentElement?.classList.contains('expertise')&&padding>0){
+      ctx.fillStyle=finishPalette.accent;ctx.fillRect(r.left-box.left,r.top-box.top+size*.58,box.width*.0105,Math.max(.4,box.width*.0013));ctx.fillStyle=s.color
+    }
+    const paint=(line:string,y:number)=>{
+      if(el.id==='name'||el.id==='agents'){
+        if(finish!=='ink'){paintFinishedText(ctx,line,x,y,available,size,finish,finishPalette);return}
+      }
+      ctx.fillText(line,x,y)
+    }
     let line='', y=r.top-box.top
-    const step=parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.2
-    for(const char of text){if(ctx.measureText(line+char).width>r.width&&line){ctx.fillText(line,r.left-box.left,y);line=char;y+=step}else line+=char}
-    ctx.fillText(line,r.left-box.left,y)
+    for(const char of text){if(ctx.measureText(line+char).width>available&&line){paint(line,y);line=char;y+=step}else line+=char}
+    paint(line,y)
   }
   const qr=face.querySelector<HTMLCanvasElement>('#qr-code'),tile=face.querySelector<HTMLElement>('#qr-link')
   if(qr&&tile&&!tile.hidden){const r=localRect(tile),b=localRect(qr);drawQrTileFrame(ctx,r.left-box.left,r.top-box.top,r.width,r.height,parseFloat(getComputedStyle(tile).borderTopWidth)||1);ctx.drawImage(qr,b.left-box.left,b.top-box.top,b.width,b.height);const caption=tile.querySelector<HTMLElement>('#qr-caption')!;const c=localRect(caption),s=getComputedStyle(caption);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textAlign='center';ctx.fillText(caption.textContent||'',c.left+c.width/2-box.left,c.top-box.top)}

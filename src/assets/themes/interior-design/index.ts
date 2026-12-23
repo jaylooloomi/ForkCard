@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset, AssetFrame } from '../../contract'
@@ -25,6 +26,7 @@ function tactileMap(mobile:boolean,seed:number,kind:'wood'|'cloth'|'rug'){
 const interiorDesign={
  kind:'theme',id:'interior-design',title:'Interior Design',
  create(ctx){
+    if(ctx.mode==='front')return createFront(ctx)
   const group=new THREE.Group();group.name='theme:interior-design'
   const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
   if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}

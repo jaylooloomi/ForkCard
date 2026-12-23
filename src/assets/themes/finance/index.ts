@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
@@ -28,6 +29,7 @@ function grain(seed:number,size:number) {
 const asset={
   kind:'theme',id:'finance',title:'Finance',
   create(ctx){
+    if(ctx.mode==='front')return createFront(ctx)
     const group=new THREE.Group();group.name='theme:finance'
     const b=ctx.bounds, w=b.maxX-b.minX,h=b.maxY-b.minY
     if(!Number.isFinite(w+h)||!(w>0&&h>0)){group.visible=false;return {group,update(){}}}

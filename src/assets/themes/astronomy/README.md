@@ -5,3 +5,6 @@ Original procedural miniature observatory: ivory refractor with recessed objecti
 - Mobile uses reduced segments and instanced chart stars, knurling and dial marks.
 - Actual strict TypeScript and Three.js Node tests verify geometry, safe layout fit (five layouts × 240 animation samples), deterministic/reduced motion and disposal.
 - Actual GPU appearance, mobile frame timing and QR scan not verified here.
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

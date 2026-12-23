@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset, AssetFrame } from '../../contract'
@@ -8,6 +9,7 @@ const music = {
   id: 'music',
   title: 'Music',
   create(ctx) {
+    if(ctx.mode==="front")return frontC("music",ctx)
     const group=new THREE.Group();group.name='theme:music'
     const b=ctx.bounds,w=b.maxX-b.minX,h=b.maxY-b.minY
     if (!(w>0&&h>0&&Number.isFinite(w+h))) return {group,update(){}}

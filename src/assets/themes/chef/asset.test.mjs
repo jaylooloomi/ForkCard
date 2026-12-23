@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as THREE from 'three'
 import asset from './index.ts'
-const base={mode:'front',width:10,height:6.25,mobile:true,seed:4362,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}}
+const base={mode:'back',width:10,height:6.25,mobile:true,seed:4362,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}}
 const layouts=[base,{...base,mode:'back'},{...base,mobile:false,bounds:{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}},{...base,mobile:false,mode:'back',bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7}},{...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
 function inspect(i){const geos=new Set(),materials=new Set(),textures=new Set();let draws=0,tris=0
   i.group.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of [].concat(o.material)){materials.add(m);for(const value of Object.values(m))if(value?.isTexture)textures.add(value)}if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1)}})

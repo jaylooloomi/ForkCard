@@ -4,11 +4,19 @@ import './settings.css'
 import './card-copy.css'
 import './card-qr.css'
 import './preview.css'
+import './rigid-flip.css'
+import './contact-card.css'
+import {contactRows,contactDemoLabel,contactIcons} from './contact-card'
+import {rigidPose,turnDuration,turnEase} from './rigid-flip'
 import {createLatestPreviewQueue, type PreviewRequest} from './preview-queue'
 import {previewMessage,type PreviewPhase} from './preview-copy'
 import type { Selections } from './settings-state'
 import { initialSelection, installSettings } from './settings'
-import { cardQrTarget } from './export-route'
+import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
+import './text-finish.css'
+import { cardQrTarget, cardDownloadUrl } from './export-route'
+import { showcaseCopy } from './showcase-copy'
+import './showcase-link.css'
 import { drawCardQr } from './card-qr'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
@@ -19,13 +27,12 @@ import { toggleLocaleMenu } from './menu-state'
 import { languageOptions, flagMark, localeCheck } from './locale-picker-art'
 import { loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
-import type { PageCurl } from './page-curl'
 declare const __GITHUB_OWNER__:string
 const p=profileData as Profile
 const mount=document.getElementById('app')!
 const root=document.documentElement
 const query=new URLSearchParams(location.search)
-if(query.get('view')==='download'){
+if(query.get('view')==='download'||query.get('view')==='showcase'){
  void import('./download').then(({mountDownload})=>mountDownload(mount,p,location.href,{hostname:location.hostname,buildOwner:__GITHUB_OWNER__,localDemoOwner:'jaylooloomi'}))
 }else{
 let locale:Locale=isLocale(p.locale)?p.locale:'en'
@@ -37,6 +44,9 @@ root.dataset.cardOrientation=portraitPhone.matches?'rotated':'normal'
 const preferenceKey='forkcard:preferences:v1:'+location.pathname
 let storage:Storage|undefined
 try{storage=localStorage}catch{}
+const finishKey='forkcard:finish:v1:'+location.pathname
+let textFinish=initialFinish(p.textFinish,query,storage,finishKey)
+root.dataset.textFinish=textFinish
 let selected=initialSelection(p,query,storage,preferenceKey)
 let applied={...selected}
 const localeChevron='<svg class="chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -49,13 +59,15 @@ mount.innerHTML=`
   </header>
   <section class="stage">
     <div class="card-viewport"><div class="card-shell" aria-label="Business card">
-      <div class="card" id="card">
+      <div class="card" id="card"><div class="card-body" id="card-body">
+        <div class="card-edge left" aria-hidden="true"></div><div class="card-edge right" aria-hidden="true"></div><div class="card-edge top" aria-hidden="true"></div><div class="card-edge bottom" aria-hidden="true"></div>
         <section class="face front" id="front" aria-label="Front">
           <div class="art" aria-hidden="true">${fallbackArt('front')}<canvas class="real-scene" id="front-canvas"></canvas></div>
           <div class="front-copy">
             <h1 id="name"></h1><p id="alternate"></p>
             <div class="foil-divider" aria-hidden="true"></div>
             <p id="title"></p><p id="company"></p>
+            <div id="contact-card" class="contact-card" hidden></div>
           </div>
         </section>
         <section class="face back" id="back" aria-label="Back" aria-hidden="true" inert>
@@ -65,28 +77,24 @@ mount.innerHTML=`
           <p class="qr-missing" id="qr-missing" hidden></p>
           <div id="profile-links"></div>
         </section>
-      </div>
-      <canvas id="curl-canvas" class="curl-canvas" hidden aria-hidden="true"></canvas>
+      </div></div>
     </div></div>
     <nav class="flip-controls" aria-label="Flip card">
-      <button class="arrow" id="prev" type="button" aria-label="Show front"><span aria-hidden="true">‹</span></button>
+      <button class="arrow" id="prev" type="button" aria-label="Show front"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="dot selected" id="front-dot" type="button" aria-label="Front" aria-pressed="true"></button>
       <button class="dot" id="back-dot" type="button" aria-label="Back" aria-pressed="false"></button>
-      <button class="arrow" id="next" type="button" aria-label="Show back"><span aria-hidden="true">›</span></button>
+      <button class="arrow" id="next" type="button" aria-label="Show back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
-    <p id="hint" class="hint"></p>
     <p id="fallback-label" class="fallback-label preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span class="preview-spinner" aria-hidden="true"></span><span id="preview-stage-message"></span></p>
   </section>
-  <footer><span class="edition" id="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><button id="motion" type="button"></button></footer>
+  <footer><span class="edition" id="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><div class="footer-actions"><a id="showcase-link" hidden></a><button id="motion" type="button"></button></div></footer>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
-const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;requestPreview()})
+const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;requestPreview()},textFinish,setTextFinish,normalizeFinish(p.textFinish))
 // Keep appearance beside the language button.
 mount.querySelector('.toolbar')!.insertBefore(id('appearance-toggle'),mount.querySelector('.locale-picker'))
-let curl:PageCurl|undefined
-let snapshot:((face:HTMLElement,source:HTMLCanvasElement)=>HTMLCanvasElement)|undefined
 const nativeReduced=matchMedia('(prefers-reduced-motion: reduce)')
 let previewPhase:PreviewPhase='loading',previewShown=false,loadingTimer:number|undefined
 function syncPreviewText(){
@@ -111,6 +119,12 @@ function showPreviewPhase(phase:PreviewPhase){
  settings.setRenderer(phase,scenes.length===2)
  syncPreviewText()
 }
+function setTextFinish(finish:TextFinish,reset:boolean){
+ textFinish=finish;root.dataset.textFinish=finish;persistFinish(finish,reset,storage,finishKey);
+ // Preserve explicit 3D preview params but update its independent print finish.
+ const u=new URL(location.href);if(u.searchParams.get('preview')==='1'){u.searchParams.set('finish',finish);history.replaceState(history.state,'',u)}
+ syncText()
+}
 const syncText=()=>{
   const t=copy[locale];root.lang=locale;settings.setLocale(locale)
   const info=profileForLocale(p,locale)
@@ -119,6 +133,20 @@ const syncText=()=>{
   id('alternate').hidden=!id('alternate').textContent
   id('title').textContent=info.title
   id('company').textContent=info.company
+  const contact=id('contact-card'),rows=contactRows(info,locale)
+  contact.replaceChildren()
+  contact.hidden=rows.length===0
+  if(rows.length&&info.demoContact){const label=document.createElement('span');label.className='contact-demo';label.textContent=contactDemoLabel(locale);contact.append(label)}
+  for(const row of rows){
+    const item=document.createElement('div');item.className='contact-row';item.setAttribute('aria-label',row.label+': '+row.value)
+    const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false')
+    path.setAttribute('d',contactIcons[row.id]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round')
+    icon.append(path)
+    const value=document.createElement('span');value.className='contact-value';value.textContent=row.value
+    item.append(icon,value);contact.append(item)
+  }
+
   id('agents').textContent=info.headline||t.profile
   id('tagline').textContent=info.tagline||''
   id('tagline').hidden=!info.tagline
@@ -133,7 +161,7 @@ const syncText=()=>{
   id('qr-caption').textContent=t.qr
   id('qr-link').setAttribute('aria-label',t.visit)
   id('qr-missing').textContent=t.noQr
-  id('hint').textContent=portraitPhone.matches?t.swipeRotated:t.swipe
+  card.setAttribute('aria-label',portraitPhone.matches?t.swipeRotated:t.swipe)
   syncPreviewText()
   id('motion').textContent=motions?t.motion:t.resume
   id('motion').setAttribute('aria-pressed',String(!motions))
@@ -191,7 +219,12 @@ document.addEventListener('click',e=>{if(!(e.target as Element).closest('.locale
 const anchor=id<HTMLAnchorElement>('qr-link')
 let previousQr:string|null|undefined
 function syncQr(){
- const qr=cardQrTarget(location.href,applied,p,locale)
+ const showcase=id<HTMLAnchorElement>('showcase-link')
+ showcase.textContent=showcaseCopy[locale].title
+ const exportHref=cardDownloadUrl(location.href,applied,p,locale,textFinish)
+ if(exportHref){const target=new URL(exportHref);target.searchParams.set('view','showcase');showcase.href=target.href;showcase.hidden=false}
+ else showcase.hidden=true
+ const qr=cardQrTarget(location.href,applied,p,locale,textFinish)
  if(qr===previousQr)return
  previousQr=qr
  if(qr){
@@ -208,62 +241,55 @@ for(const link of p.links||[]){
   }
 }
 function commitFace(which:0|1) {
-  face=which;card.dataset.face=String(face);front.inert=face!==0;back.inert=face!==1
+  face=which;card.dataset.face=String(face);card.style.setProperty('--flip-angle',face===0?'0deg':'180deg');front.inert=face!==0;back.inert=face!==1
   front.setAttribute('aria-hidden',String(face!==0));back.setAttribute('aria-hidden',String(face!==1))
   for(const [i,key] of ['front-dot','back-dot'].entries()){id(key).classList.toggle('selected',i===face);id(key).setAttribute('aria-pressed',String(i===face))}
   for(const [i,scene] of scenes.entries())scene.setActive(i===face)
 }
-let turning:{from:0|1,to:0|1,dir:1|-1,p:number,real:boolean}|null=null
-let finishing=false
-const getFace=(i:0|1)=>i===0?front:back
+let turning:{from:0|1,to:0|1,dir:1|-1,p:number}|null=null
+let finishing=false, animationVersion=0, finishingCommit=false
 function beginTurn(which:0|1){
   if(turning||which===face)return false
   const from=face,dir=which===1?1:-1
-  let real=false
-  if(curl&&snapshot&&scenes.length===2&&motions){
-    try {
-      curl.start(snapshot(getFace(from),scenes[from].capture()),snapshot(getFace(which),scenes[which].capture()),dir)
-      real=true
-    }catch(err){curl.clear();console.warn('Using accessible paper-turn fallback.',err)}
-  }
-  turning={from,to:which,dir,p:0,real}
-  card.dataset.face=String(which)
-  if(!real)getFace(from).classList.add('curl-fallback')
+  turning={from,to:which,dir,p:0}
+  card.dataset.turning='true'
+  // Make both live surfaces available; the rigid slab's backface culling
+  // chooses which is visible. No stale bitmap of text, QR, or 3D scene.
+  front.inert=true;back.inert=true
+  scenes[which]?.setActive(true)
+  drawTurn(0)
   return true
 }
 function drawTurn(p:number){
   if(!turning)return
   turning.p=Math.max(0,Math.min(1,p))
-  if(turning.real){curl?.show(turning.p);return}
-  const cut=Math.min(100,turning.p*108),curve=Math.sin(Math.PI*turning.p)*10
-  const shape=turning.dir===1
-    ? `polygon(0 0,${100-cut}% 0,${Math.min(100,100-cut+curve)}% 50%,${100-cut}% 100%,0 100%)`
-    : `polygon(${cut}% 0,100% 0,100% 100%,${cut}% 100%,${Math.max(0,cut-curve)}% 50%)`
-  getFace(turning.from).style.clipPath=shape
+  const pose=rigidPose(turning.from,turning.p)
+  card.style.setProperty('--flip-angle',pose.angle+'deg')
 }
 function completeTurn(commit:boolean){
   if(!turning)return
   const current=turning
-  getFace(current.from).classList.remove('curl-fallback')
-  getFace(current.from).style.clipPath=''
-  curl?.clear();turning=null;finishing=false
+  animationVersion++;turning=null;finishing=false
+  delete card.dataset.turning
   commitFace(commit?current.to:current.from)
 }
 function animateTurn(commit:boolean) {
-  if(!turning||finishing)return
-  finishing=true
+  if(!turning)return
+  finishing=true;finishingCommit=commit
   if(!motions){completeTurn(commit);return}
-  const current=turning,begin=current.p,end=commit?1:0,duration=170+420*Math.abs(end-begin),start=performance.now()
+  const current=turning,begin=current.p,end=commit?1:0,duration=turnDuration(end-begin),start=performance.now(),version=++animationVersion
   const frame=(time:number)=>{
-    if(turning!==current)return
-    const t=Math.min(1,(time-start)/duration),ease=1-Math.pow(1-t,3)
-    drawTurn(begin+(end-begin)*ease)
+    if(turning!==current||version!==animationVersion)return
+    const t=Math.min(1,(time-start)/duration)
+    drawTurn(begin+(end-begin)*turnEase(t))
     if(t<1&&turning)requestAnimationFrame(frame);else completeTurn(commit)
   }
   requestAnimationFrame(frame)
 }
 function changeFace(which:0|1) {
-  if(!motions){if(!turning&&which!==face)commitFace(which);return}
+  dragStart=null
+  if(!motions){if(turning)completeTurn(which===turning.to);else if(which!==face)commitFace(which);return}
+  if(turning){animateTurn(which===turning.to);return}
   if(beginTurn(which))animateTurn(true)
 }
 commitFace(0)
@@ -279,7 +305,7 @@ document.addEventListener('keydown',e=>{
 })
 let dragStart:{id:number,x:number,y:number,rotated:boolean,axis:SwipeAxis|null}|null=null
 card.addEventListener('pointerdown',e=>{
-  if(e.button!==0||finishing||(e.target as Element).closest('a,button'))return
+  if(e.button!==0||finishing||dragStart||(e.target as Element).closest('a,button'))return
   dragStart={id:e.pointerId,x:e.clientX,y:e.clientY,rotated:portraitPhone.matches,axis:null}
   card.setPointerCapture(e.pointerId)
 })
@@ -300,22 +326,25 @@ card.addEventListener('pointerup',e=>{
   if(turning){animateTurn(turning.p>.22||(-distance*turning.dir)>52);return}
   if(axis)changeFace(faceAfterSwipe(0,distance,face))
 })
-card.addEventListener('pointercancel',()=>{dragStart=null;if(turning&&!finishing)animateTurn(false)})
+const cancelDrag=()=>{if(!dragStart)return;dragStart=null;if(turning&&!finishing)animateTurn(false)}
+card.addEventListener('pointercancel',cancelDrag)
+card.addEventListener('lostpointercapture',cancelDrag)
+window.addEventListener('resize',()=>{if(dragStart||turning){dragStart=null;completeTurn(false)}})
 portraitPhone.addEventListener('change',()=>{
-  // Never retain a captured curl or a gesture from the wrong orientation.
+  // Never retain a captured turn or a gesture from the wrong orientation.
   dragStart=null
   if(turning)completeTurn(false)
   root.dataset.cardOrientation=portraitPhone.matches?'rotated':'normal'
   syncText()
 })
-function setMotion(v:boolean){motions=v;root.dataset.motion=motions?'on':'off';for(const s of scenes)s.setMotion(motions);syncText()}
+function setMotion(v:boolean){if(!v&&turning)completeTurn(finishing?finishingCommit:turning.p>.22);motions=v;root.dataset.motion=motions?'on':'off';for(const s of scenes)s.setMotion(motions);syncText()}
 id('motion').addEventListener('click',()=>setMotion(!motions))
 nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches))
 setMotion(motions)
 // A selection is a transaction: no active canvas or theme palette changes
 // while chunks download. Both candidate faces must render the requested IDs.
 type LoadedAssets=Awaited<ReturnType<typeof loadAssets>>
-type PreviewCandidate={canvases:HTMLCanvasElement[];scenes:PaperScene[];assets:LoadedAssets;page?:typeof import('./page-curl')}
+type PreviewCandidate={canvases:HTMLCanvasElement[];scenes:PaperScene[];assets:LoadedAssets}
 function releaseCanvas(canvas:HTMLCanvasElement){
  // Explicitly lose only retired contexts, avoiding a browser context-limit
  // eviction during repeated appearance changes. Never touch active canvases.
@@ -328,13 +357,13 @@ function retirePreview(candidate:Pick<PreviewCandidate,'canvases'|'scenes'>){
 }
 async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boolean):Promise<PreviewCandidate|null>{
  const requested=job.selection
- const [assets,sceneModule,page]=await Promise.all([loadAssets(requested),import('./scene'),import('./page-curl').catch(()=>undefined)])
+ const [assets,sceneModule]=await Promise.all([loadAssets(requested),import('./scene')])
  if(!isCurrent())return null
  // loadAssets may return a safe fallback module after a failed dynamic import.
  // That fallback must never masquerade as a successfully selected asset.
  if(assets.materialId!==requested.material||assets.themeId!==requested.theme||assets.effectId!==requested.effect)
    throw Error('The requested appearance could not be loaded')
- const next:PreviewCandidate={assets,page,canvases:[],scenes:[]}
+ const next:PreviewCandidate={assets,canvases:[],scenes:[]}
  try{
    for(const side of ['front','back'] as const){
      if(!isCurrent()){retirePreview(next);return null}
@@ -352,8 +381,8 @@ async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boole
 function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  // If a turn is actually finishing, honor its intended direction. Otherwise
  // keep the current committed face; changing style is not a card-flip input.
- if(turning)completeTurn(finishing||turning.p>.22)
- const {assets,page}=candidate
+ if(turning)completeTurn(finishing?finishingCommit:turning.p>.22)
+ const {assets}=candidate
  // Render/activate candidates before touching the current renderer. A GPU
  // error here is handled as a failed transaction with previous art intact.
  for(const [i,s] of candidate.scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
@@ -375,7 +404,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  // On initial load the old canvases are just unused placeholders.
  for(const s of oldScenes){try{s.dispose()}catch(error){console.warn('Failed to dispose previous scene.',error)}}
  oldCanvases.forEach((canvas,i)=>{if(oldScenes[i])releaseCanvas(canvas);else canvas.remove()})
- if(page){snapshot=page.snapshotFace;if(!curl){try{curl=page.createPageCurl(id<HTMLCanvasElement>('curl-canvas'))}catch(error){console.warn('Paper mesh unavailable; using accessible page reveal.',error)}}}
+
  applied={...job.selection};settings.commit(applied);showPreviewPhase('three');syncText()
 }
 const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
@@ -407,6 +436,6 @@ const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
 function requestPreview(){previewQueue.request(selected)}
 
 requestPreview()
-window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){previewQueue.close();if(loadingTimer!==undefined)window.clearTimeout(loadingTimer);for(const s of scenes)s.dispose();curl?.dispose()}})
+window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){previewQueue.close();if(loadingTimer!==undefined)window.clearTimeout(loadingTimer);for(const s of scenes)s.dispose()}})
 
 }

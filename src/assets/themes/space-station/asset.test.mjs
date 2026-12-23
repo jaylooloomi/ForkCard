@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
+const createBack=ctx=>asset.create({...ctx,mode:'back'})
 const base={mode:'front',width:10,height:6.25,mobile:true,seed:4507,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[base,{...base,mode:'back',bounds:{...base.bounds,maxY:.55}},{...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}},{...base,mode:'back',width:6.25,height:10,bounds:{minX:-2.72,maxX:2.72,minY:-4.4,maxY:-1.14}},{...base,mobile:false,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
 const find=(i,n)=>i.group.getObjectByName('space-station:'+n)
@@ -13,7 +14,7 @@ function inspect(i){
 function release(i){const r=inspect(i);for(const x of [...r.geos,...r.mats,...r.textures])x.dispose();i.dispose?.()}
 test('civilian miniature geometry and moving artwork fit reserved safe zone',()=>{
  for(const ctx of layouts){
-  const i=asset.create(ctx),d=inspect(i)
+  const i=createBack(ctx),d=inspect(i)
   try {
    assert.ok(find(i,'main-module').geometry instanceof THREE.CylinderGeometry)
    assert.ok(find(i,'civil-orbital-laboratory'));assert.ok(find(i,'radial-dock'));assert.ok(find(i,'communications-dish'))
@@ -32,10 +33,10 @@ test('civilian miniature geometry and moving artwork fit reserved safe zone',()=
    }
   } finally {release(i)}
  }
- assert.equal(inspect(asset.create({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}})).draws,0)
+ assert.equal(inspect(createBack({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}})).draws,0)
 })
 test('actual orbit, solar articulation and globe rotation are deterministic and low-motion safe; all geometry is host-owned',()=>{
- const a=asset.create(base),b=asset.create(base),c=asset.create({...base,seed:11})
+ const a=createBack(base),b=createBack(base),c=createBack({...base,seed:11})
  const state=i=>[find(i,'civil-orbital-laboratory').rotation.y,find(i,'civil-orbital-laboratory').rotation.z,find(i,'solar-hinge').rotation.x,find(i,'earth-pivot').rotation.y]
  try{
   a.update({time:5,delta:.2,motion:true});b.update({time:5,delta:.01,motion:true});c.update({time:5,delta:.2,motion:true})

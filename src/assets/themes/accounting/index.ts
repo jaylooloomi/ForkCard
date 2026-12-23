@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
@@ -252,6 +253,6 @@ const accountingTheme = {
   kind: 'theme',
   id: 'accounting',
   title: 'Accounting',
-  create: createTheme,
+  create(ctx){return ctx.mode==='front'?createFront(ctx):createTheme(ctx)},
 } satisfies ThemeAsset
 export default accountingTheme

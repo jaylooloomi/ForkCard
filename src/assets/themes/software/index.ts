@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 
@@ -10,6 +11,7 @@ const W=6.85, H=2.76
 const software = {
   kind:'theme', id:'software', title:'Software',
   create(ctx) {
+ if(ctx.mode==='front')return createFront(ctx)
     const root=new THREE.Group(), stage=new THREE.Group()
     root.name='software-studio'
     root.add(stage)

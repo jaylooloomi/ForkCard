@@ -11,3 +11,6 @@ An original miniature industrial automation bench. A rugged fanless edge compute
 - Strict typecheck against the actual module contract and 3/3 Three.js CPU runtime tests passed. Front/back portrait/landscape at 480 sampled frames, hardware presence, animation determination, disposal. GPU visual acceptance, shadows, reflectance, and live mobile FPS remain unverified.
 
 Module directory owns only these implementation, test, and README files.
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

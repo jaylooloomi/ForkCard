@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { AssetFrame, ThemeAsset } from '../../contract'
@@ -30,6 +31,7 @@ function gritTexture(seed:number,n:number){
 const climbing={
  kind:'theme',id:'climbing',title:'Climbing',
  create(ctx){
+ if(ctx.mode==='front')return createFront(ctx)
   const group=new THREE.Group();group.name='theme:climbing'
   const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
   if(!(w>0&&h>0&&[minX,maxX,minY,maxY].every(Number.isFinite)))return {group,update(){}}

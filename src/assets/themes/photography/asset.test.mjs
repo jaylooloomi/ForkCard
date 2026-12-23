@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 
 const base={mode:'front',width:10,height:6.25,mobile:true,seed:813,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[
@@ -19,7 +20,7 @@ const focus=i=>i.group.getObjectByName('photography:focus')
 const iris=i=>i.group.getObjectByName('photography:aperture')
 test('photography actual 3D safe bounds and mobile budget',()=> {
  for(const ctx of layouts){
-  const i=theme.create(ctx)
+  const i=createBack(ctx)
   try{
    const s=inspect(i);assert.ok(s.draws<=80,s.draws);if(ctx.mobile)assert.ok(s.triangles<=25000,s.triangles);
    for(let n=0;n<240;n++){
@@ -32,11 +33,11 @@ test('photography actual 3D safe bounds and mobile budget',()=> {
    console.log(ctx.mode,ctx.mobile?'mobile':'desktop','draws',s.draws,'triangles',s.triangles)
   }finally{release(i)}
  }
- const empty=theme.create({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}})
+ const empty=createBack({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}})
  assert.equal(inspect(empty).draws,0)
 })
 test('deterministic lens focus and reduced motion, proper core disposal',()=> {
- const a=theme.create(base),b=theme.create(base),c=theme.create({...base,seed:999})
+ const a=createBack(base),b=createBack(base),c=createBack({...base,seed:999})
  try{
   a.update({time:1.4,delta:.1,motion:true});b.update({time:1.4,delta:9,motion:true});c.update({time:1.4,delta:.1,motion:true})
   assert.equal(focus(a).position.z,focus(b).position.z);assert.notEqual(focus(a).position.z,focus(c).position.z)

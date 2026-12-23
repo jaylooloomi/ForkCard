@@ -68,7 +68,7 @@ test('all eight demo profile translations fit reserved horizontal print columns 
  const raw=readFileSync(new URL('../profile.json',import.meta.url),'utf8')
  // Demo-specific metrics are not a mandatory length limit for somebody else's
  // intentionally customized fork. Generic column/QR geometry is always tested.
- if(createHash('sha256').update(raw).digest('hex')!=='c9c6cf2b977854d5a7087ae5116b562d4988715702c70c765ed0a02a96a64f37'){
+ if(createHash('sha256').update(raw).digest('hex')!=='ed170384d230bc9a32b0a16fa43e2e73fe767b0e2fd3711caadf5984f4342c4f'){
    t.skip('personalized profile; manually verify its localized text fit')
    return
  }

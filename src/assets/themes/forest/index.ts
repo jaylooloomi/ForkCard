@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import type {ThemeAsset, AssetFrame} from '../../contract'
 
@@ -5,6 +6,7 @@ import type {ThemeAsset, AssetFrame} from '../../contract'
 const forest = {
   kind:'theme', id:'forest', title:'Forest',
   create(ctx){
+    if(ctx.mode==="front")return frontC("forest",ctx)
     const group=new THREE.Group();group.name='theme:forest'
     const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
     if(!(w>0&&h>0&&Number.isFinite(w+h)))return{group,update(){}}

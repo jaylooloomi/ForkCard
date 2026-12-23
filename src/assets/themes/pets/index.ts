@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
@@ -93,6 +94,7 @@ const petTheme = {
   id: 'pets',
   title: 'Pets',
   create(ctx) {
+    if(ctx.mode==="front")return frontC("pets",ctx)
     const group = new THREE.Group()
     group.name = 'Pets — studio vignette'
     const rig = new THREE.Group()

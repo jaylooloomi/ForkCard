@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
@@ -12,6 +13,7 @@ const scienceLab = {
   id: 'science-lab',
   title: 'Science lab',
   create(ctx) {
+ if(ctx.mode==='front')return createFront(ctx)
     const group = new THREE.Group()
     group.name = 'theme:science-lab'
     const rig = new THREE.Group(); group.add(rig)

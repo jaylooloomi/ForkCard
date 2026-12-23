@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import type {AssetFrame, ThemeAsset} from '../../contract'
 
@@ -78,6 +79,7 @@ function fernGeometry(seed:number,mobile:boolean){
 const asset={
  kind:'theme',id:'dinosaurs',title:'Dinosaurs',
  create(ctx){
+    if(ctx.mode==="front")return frontC("dinosaurs",ctx)
   const group=new THREE.Group();group.name='theme:dinosaurs'
   const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
   if(!(w>0&&h>0&&[minX,maxX,minY,maxY,w,h].every(Number.isFinite)))return {group,update(){}}

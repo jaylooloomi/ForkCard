@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
@@ -30,6 +31,7 @@ const mechanicalCad = {
   kind:'theme',
   title:'Mechanical CAD',
   create(ctx){
+ if(ctx.mode==='front')return createFront(ctx)
     const group = new THREE.Group(); group.name='theme:mechanical-cad'
     const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
     if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}

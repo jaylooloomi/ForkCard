@@ -99,7 +99,7 @@ test('only latest successful matching appearance commits its persistence; a fail
 test('UI changes requested state without writing storage or changing QR until successful render commit',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
  const settings=readFileSync(new URL('../src/settings.ts',import.meta.url),'utf8')
- assert.match(main,/cardQrTarget\(location.href,applied,p,locale\)/)
+ assert.match(main,/cardQrTarget\(location.href,applied,p,locale,textFinish\)/)
  assert.match(main,/s=>\{selected=s;requestPreview\(\)\}/)
  assert.match(main,/applied=\{\.\.\.job.selection\};settings.commit\(applied\)/)
  const choose=settings.slice(settings.indexOf('function choose'),settings.indexOf('function filter'))

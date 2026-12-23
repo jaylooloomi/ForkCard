@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -9,6 +10,7 @@ const photography = {
   id: 'photography',
   title: 'Photography',
   create(ctx) {
+ if(ctx.mode==='front')return createFront(ctx)
     const group = new THREE.Group(); group.name='theme:photography'
     const {minX,maxX,minY,maxY}=ctx.bounds
     const w=maxX-minX,h=maxY-minY

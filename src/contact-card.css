@@ -1,0 +1,8 @@
+/* Small printed contact details, kept on the text side (outside the hero). */
+.contact-card{display:grid;gap:.43cqw;margin-top:2cqw;max-width:92%;min-width:0;font:400 1.8cqw/1.27 var(--card-sans);color:inherit}
+.contact-card[hidden],.contact-demo[hidden]{display:none}
+.contact-demo{font:500 1.13cqw/1.24 var(--card-sans);letter-spacing:.075em;color:var(--card-rule);margin-bottom:.12cqw}
+.contact-row{display:grid;grid-template-columns:1.55cqw minmax(0,1fr);align-items:start;gap:.75cqw;min-width:0}
+.contact-row svg{display:block;width:1.45cqw;height:1.45cqw;margin-top:.34cqw;color:var(--card-rule)}
+.contact-value{overflow-wrap:anywhere;word-break:normal;min-width:0}
+:root[data-custom-material=true] .contact-row svg,:root[data-custom-material=true] .contact-demo{color:var(--asset-accent,var(--card-rule))}

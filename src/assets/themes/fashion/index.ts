@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type {ThemeAsset,AssetFrame} from '../../contract'
@@ -23,6 +24,7 @@ function panel(rings:number[][],segments:number,pleat:number){
 const fashion:ThemeAsset={
  kind:'theme',id:'fashion',title:'Fashion',
  create(ctx){
+    if(ctx.mode==="front")return frontC("fashion",ctx)
   const group=new THREE.Group();group.name='theme:fashion'
   const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
   if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}

@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import type {AssetFrame,ThemeAsset} from '../../contract'
 const tau=Math.PI*2
@@ -25,6 +26,7 @@ function pavementGeometry(){
 const asset={
  kind:'theme',id:'cyberpunk',title:'Cyberpunk',
  create(ctx){
+ if(ctx.mode==='front')return createFront(ctx)
   const group=new THREE.Group();group.name='theme:cyberpunk'
   const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
   if(!(w>0&&h>0&&[minX,maxX,minY,maxY,w,h].every(Number.isFinite)))return{group,update(){}}

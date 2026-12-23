@@ -4,3 +4,6 @@ Original Three.js miniature of an anonymous interchangeable-lens camera with mac
 
 The shared ThemeAsset contract fits all content to the reserved artwork bounds. Reduced-motion settles in a stable seeded pose; resources are reachable through the group for core disposal. Node/Three.js tests exercise device/layout geometry, 240 frames per layout, focusing and motion settings. Real GPU visuals, physical-device timing and QR camera scans are not verified.
 
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

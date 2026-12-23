@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 const base={mode:'front',width:10,height:6.25,seed:42,mobile:true,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}}
 const modes=[base,{...base,mode:'back'},{...base,mobile:false,bounds:{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}},{...base,mobile:false,mode:'back',bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7}}]
 function inspect(i){
@@ -23,7 +24,7 @@ function release(i){
 }
 test('original miniature architecture scene, geometry and texture, budgets, 4 layouts and animated safe bounds',()=>{
   for(const c of modes){
-    const i=theme.create(c),d=inspect(i)
+    const i=createBack(c),d=inspect(i)
     try{
       assert.ok(d.draws<75,d.draws)
       assert.ok(d.tris<(c.mobile?25000:80000),d.tris)
@@ -44,7 +45,7 @@ test('original miniature architecture scene, geometry and texture, budgets, 4 la
   }
 })
 test('seeded plan ink, roof/ruler animation deterministic, pause and resource lifecycle',()=>{
-  const a=theme.create(base),b=theme.create(base),c=theme.create({...base,seed:71})
+  const a=createBack(base),b=createBack(base),c=createBack({...base,seed:71})
   const A=inspect(a),B=inspect(b),C=inspect(c)
   try{
     assert.deepEqual([...A.textures][0].image.data,[...B.textures][0].image.data)
@@ -62,6 +63,6 @@ test('seeded plan ink, roof/ruler animation deterministic, pause and resource li
     release(a)
     assert.equal(disposed,A.geometries.size+A.materials.size+A.textures.size+A.instances.size)
   }finally{release(b);release(c)}
-  assert.equal(theme.create({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}}).group.children.length,0)
+  assert.equal(createBack({...base,bounds:{minX:0,maxX:0,minY:0,maxY:0}}).group.children.length,0)
 })
 

@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset, AssetFrame } from '../../contract'
@@ -6,6 +7,7 @@ import type { ThemeAsset, AssetFrame } from '../../contract'
 const dentistry = {
   kind: 'theme', id: 'dentistry', title: 'Dentistry',
   create(ctx) {
+    if(ctx.mode==='front')return createFront(ctx)
     const group = new THREE.Group(); group.name = 'theme:dentistry'
     const width = ctx.bounds.maxX - ctx.bounds.minX, height = ctx.bounds.maxY - ctx.bounds.minY
     if (!(width > 0 && height > 0 && Number.isFinite(width+height))) return {group, update() {}}

@@ -1,0 +1,43 @@
+/* A physical slab, with two live faces plus four narrow exposed stock edges.
+   Keep the gesture target stationary: the slab itself may be edge-on. */
+.card {
+ --stock-thickness:clamp(3px,.7cqw,6px);
+ --stock-half:calc(var(--stock-thickness) / 2);
+ perspective:calc(220cqw + 120px);
+ isolation:auto;
+}
+.card-body {
+ position:absolute;
+ inset:0;
+ transform-style:preserve-3d;
+ transform-origin:center;
+ transform:rotateY(var(--flip-angle,0deg));
+}
+.card-body .face {
+ backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;
+ box-shadow:inset 0 1px 0 #fff8ef,inset 0 0 0 1px #66554233;
+}
+.card-body .front{transform:translateZ(var(--stock-half))}
+.card-body .back{transform:rotateY(180deg) translateZ(var(--stock-half))}
+.card[data-turning=true] .face {visibility:visible!important;pointer-events:none}
+.card-edge{
+ position:absolute;pointer-events:none;backface-visibility:hidden;
+ background:linear-gradient(90deg,#f9e9ce,#bfa986 38%,#e9d6b7 75%,#f7ead7);
+ background-color:var(--asset-background,#e1c9a7);
+ box-shadow:inset 0 0 1px #5a47374d;
+}
+:root[data-custom-material=true] .card-edge{
+ background:linear-gradient(90deg,#fff5,transparent 38%,#0003 75%,#fff4),var(--asset-background,#e1c9a7);
+}
+.card-edge.left,.card-edge.right{top:3.4cqw;bottom:3.4cqw;width:var(--stock-thickness)}
+.card-edge.left{left:calc(-1 * var(--stock-half));transform:rotateY(-90deg)}
+.card-edge.right{right:calc(-1 * var(--stock-half));transform:rotateY(90deg)}
+.card-edge.top,.card-edge.bottom{left:3.4cqw;right:3.4cqw;height:var(--stock-thickness)}
+.card-edge.top{top:calc(-1 * var(--stock-half));transform:rotateX(90deg)}
+.card-edge.bottom{bottom:calc(-1 * var(--stock-half));transform:rotateX(-90deg)}
+.flip-controls .arrow{
+ display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
+ padding:0;line-height:1;border-radius:50%;
+}
+.flip-controls .arrow svg{display:block;width:22px;height:22px;pointer-events:none}

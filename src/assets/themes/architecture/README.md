@@ -6,3 +6,6 @@ All models and plan linework are procedural, no external assets, project names o
 
 Run `node --experimental-strip-types --test src/assets/themes/architecture/asset.test.mjs` to verify geometry, 4 safe layouts, budgets, determinism, paused state, cleanup. GPU visual acceptance and real mobile device rendering remain unverified.
 
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

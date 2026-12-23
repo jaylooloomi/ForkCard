@@ -1,8 +1,9 @@
+// Original rear-scene characterization retained; front heroes are tested in front-heroes-b.test.ts.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
-const b={mode:'front',width:10,height:6.25,mobile:true,seed:3571,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
+const b={mode:'back',width:10,height:6.25,mobile:true,seed:3571,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[b,{...b,mode:'back',bounds:{...b.bounds,maxY:.55}},{...b,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}},{...b,mode:'back',width:6.25,height:10,bounds:{minX:-2.72,maxX:2.72,minY:-4.4,maxY:-1.14}},{...b,mobile:false,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
 function inspect(i){const geos=new Set(),mats=new Set(),textures=new Set();let draws=0,tris=0
  i.group.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of [].concat(o.material)){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v)}if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1)}});return{geos,mats,textures,draws,tris}}

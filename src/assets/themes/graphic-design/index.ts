@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset, AssetFrame } from '../../contract'
@@ -24,6 +25,7 @@ function pulse(n:number){return n*n*(3-2*n)}
 const graphicDesign={
   kind:'theme',id:'graphic-design',title:'Graphic Design',
   create(ctx){
+    if(ctx.mode==='front')return createFront(ctx)
     const group=new THREE.Group();group.name='theme:graphic-design'
     const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
     if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}

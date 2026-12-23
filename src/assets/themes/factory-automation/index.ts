@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 
@@ -5,6 +6,7 @@ import type { ThemeAsset } from '../../contract'
 const factoryAutomation: ThemeAsset = {
   kind:'theme',id:'factory-automation',title:'Factory Automation',
   create(ctx) {
+ if(ctx.mode==='front')return createFront(ctx)
     const group=new THREE.Group(), scene=new THREE.Group()
     group.name='factory-automation';group.add(scene)
     const width=Math.max(0,ctx.bounds.maxX-ctx.bounds.minX)

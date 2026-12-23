@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { AssetFrame, ThemeAsset } from '../../contract'
@@ -9,6 +10,7 @@ const rand=(seed:number)=>fract(Math.sin(seed*.0183+22.813)*43758.545312)
 const cycling={
  kind:'theme',id:'cycling',title:'Cycling',
  create(ctx){
+ if(ctx.mode==='front')return createFront(ctx)
   const group=new THREE.Group();group.name='theme:cycling'
   const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
   if(!(w>0&&h>0&&[minX,maxX,minY,maxY].every(Number.isFinite)))return {group,update(){}}

@@ -8,3 +8,6 @@ Original procedural miniature of a civilian orbital science laboratory above an 
 - Real hardware GPU appearance, physical phone frame timing, and camera QR scan **not verified** here.
 
 Copy this directory as `src/assets/themes/space-station/`. It owns only its three files.
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

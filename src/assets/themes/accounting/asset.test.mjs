@@ -1,12 +1,13 @@
+// Original rear-scene characterization retained; front heroes are tested in front-heroes-b.test.ts.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import theme from './index.ts'
 
 const contexts = [
-  {mode:'front', mobile:true, seed:31,width:6,height:10,bounds:{minX:-2.7,maxX:2.7,minY:-4.3,maxY:-.4}},
+  {mode:'back', mobile:true, seed:31,width:6,height:10,bounds:{minX:-2.7,maxX:2.7,minY:-4.3,maxY:-.4}},
   {mode:'back', mobile:true, seed:32,width:6,height:10,bounds:{minX:-2.7,maxX:1.1,minY:-4.3,maxY:-.4}},
-  {mode:'front', mobile:false,seed:31,width:10,height:6.25,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}},
+  {mode:'back', mobile:false,seed:31,width:10,height:6.25,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}},
   {mode:'back', mobile:false,seed:32,width:10,height:6.25,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.55}},
 ]
 function count(group) {

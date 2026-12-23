@@ -6,7 +6,7 @@ export const ART_WIDTH=10, ART_HEIGHT=6.25
 export function artworkBounds(mode:AssetContext['mode'],axis:'theme'|'effect',mobile:boolean):Bounds{
   // Themes retain their tailored bounds; effect envelopes span the canvas, with a soft print/QR mask.
   return axis==='theme'
-    ? (mobile?{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}:mode==='front'?{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7})
+    ? (mode==='front'?{minX:1.9,maxX:4.65,minY:-2.65,maxY:2.1}:mobile?{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7})
     : {minX:-4.68,maxX:4.68,minY:-2.84,maxY:2.84}
 }
 /** Effects with a source/plume must keep an art-directed emission area, rather than

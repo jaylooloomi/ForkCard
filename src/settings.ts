@@ -1,3 +1,4 @@
+import {installFinishPicker,type TextFinish} from './text-finish'
 import { assetChoices } from './assets/loader'
 import type { Locale } from './config'
 import {previewMessage,type PreviewPhase} from './preview-copy'
@@ -22,7 +23,7 @@ const labels:Record<Locale,Labels>={
  es:['Apariencia','Personalizar','Material','Tema','Efecto','Buscar','Restablecer','Listo','Los cambios mostrados correctamente se guardan en este dispositivo.','Three.js no disponible. Vista de papel activa.','Cargando…','125.000 combinaciones'],
  pt:['Aparência','Personalizar','Material','Tema','Efeito','Pesquisar','Restaurar','Concluído','As aparências apresentadas com sucesso são guardadas neste dispositivo.','Three.js indisponível. Prévia de papel ativa.','Carregando…','125.000 combinações']
 }
-export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Selections,profile:InputSelection,key:string,onChange:(s:Selections)=>void){
+export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Selections,profile:InputSelection,key:string,onChange:(s:Selections)=>void,initialTextFinish:TextFinish,onFinish:(finish:TextFinish,reset:boolean)=>void,resetTextFinish:TextFinish){
  const draft=createAppearanceDraft(initial,profile)
  let selection=draft.requested(),locale:Locale='en',state:PreviewPhase='loading',hasPrevious=false
  const button=document.createElement('button')
@@ -122,10 +123,12 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
   filter()
   return {label,search,rail,choices,filter,scrollToSelected,i}
  })
+ let activeFinish=initialTextFinish
+ const finishPicker=installFinishPicker(el('appearance-fields'),initialTextFinish,v=>{activeFinish=v;onFinish(v,false)})
  function cleanPreviewUrl(){
    const u=new URL(location.href)
    if(u.searchParams.get('preview')==='1'){
-     for(const k of ['preview','material','theme','effect'])u.searchParams.delete(k)
+     for(const k of ['preview','material','theme','effect','finish'])u.searchParams.delete(k)
      history.replaceState(history.state,'',u)
    }
  }
@@ -133,6 +136,7 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
    const write=draft.commit(applied)
    if(!write||write==='none')return
    try{if(write==='reset')localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(applied))}catch{}
+   if(write==='save'&&new URL(location.href).searchParams.get('preview')==='1')onFinish(activeFinish,false)
    cleanPreviewUrl()
  }
  function close(restoreFocus=true){panel.hidden=true;button.setAttribute('aria-expanded','false');if(restoreFocus)button.focus()}
@@ -140,9 +144,9 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
  button.addEventListener('click',()=>panel.hidden?open():close())
  el('appearance-close').addEventListener('click',()=>close())
  panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}})
- el('appearance-reset').addEventListener('click',()=>{selection=draft.reset();for(const x of lookup){x.search.value='';x.filter();x.scrollToSelected()}onChange(selection)})
+ el('appearance-reset').addEventListener('click',()=>{activeFinish=resetTextFinish;finishPicker.setFinish(resetTextFinish);onFinish(resetTextFinish,true);selection=draft.reset();for(const x of lookup){x.search.value='';x.filter();x.scrollToSelected()}onChange(selection)})
  function renderText(){
-   const t=labels[locale]
+   const t=labels[locale];finishPicker.setLocale(locale)
    button.textContent='⚙ '+t[0];button.setAttribute('aria-label',t[0]);el('appearance-title').textContent=t[1];el('appearance-count').textContent='50 × 50 × 50 · '+t[11];el('appearance-close').textContent=t[7];el('appearance-detail').textContent=t[8];el('appearance-reset').textContent=t[6]
    for(const x of lookup){x.label.textContent=t[x.i+2]+' · '+x.choices.length;x.search.placeholder=t[5];x.search.setAttribute('aria-label',t[x.i+2]+' · '+t[5])}
    el('appearance-status').hidden=state==='three';el('appearance-status').textContent=previewMessage(locale,state,hasPrevious)

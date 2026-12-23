@@ -60,12 +60,14 @@ test('rotated screen rectangles invert to physical landscape capture coordinates
  assert.match(curl,/const r=localRect\(tile\),b=localRect\(qr\)/)
  assert.match(curl,/const c=localRect\(caption\)/)
 })
-test('the responsive wrapper includes the page-curl canvas only, controls and export stay outside',()=>{
+test('the responsive wrapper includes the rigid card body only, controls and export stay outside',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
  assert.match(main,/<div class="card-viewport"><div class="card-shell"/)
- assert.match(main,/<canvas id="curl-canvas"[^>]*><\/canvas>\s*<\/div><\/div>\s*<nav class="flip-controls"/)
+ assert.match(main,/<div class="card-body" id="card-body">/)
+ assert.doesNotMatch(main,/curl-canvas|createPageCurl|class="hint"/)
+ assert.match(main,/<nav class="flip-controls"/)
  assert.match(main,/portraitPhone\.addEventListener\('change'/)
- assert.match(main,/if\(turning!==current\)return/)
+ assert.match(main,/if\(turning!==current\|\|version!==animationVersion\)return/)
  assert.match(main,/settings\.isOpen\(\)/)
  const exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
  assert.match(exp,/const W=1500,H=900/)

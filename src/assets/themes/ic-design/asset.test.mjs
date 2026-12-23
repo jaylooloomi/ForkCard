@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 const mobile={mode:'front',width:10,height:6.25,seed:42,mobile:true,bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}}
 const modes=[mobile,{...mobile,mode:'back'},{...mobile,mobile:false,bounds:{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}},{...mobile,mobile:false,mode:'back',bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7}}]
 function inspect(i){
@@ -24,7 +25,7 @@ function release(i){
 }
 test('IC engineering bench real geometry, seeded texture, draw budget, and 4 layout-safe animation paths',()=>{
   for(const c of modes){
-    const i=theme.create(c);const d=inspect(i)
+    const i=createBack(c);const d=inspect(i)
     try{
       assert.ok(d.draws<75,d.draws)
       assert.ok(d.tris<(c.mobile?25000:80000),d.tris)
@@ -43,7 +44,7 @@ test('IC engineering bench real geometry, seeded texture, draw budget, and 4 lay
   }
 })
 test('determinism and reduced-motion, finite time, reachable resources cleanup',()=>{
-  const a=theme.create(mobile),b=theme.create(mobile),c=theme.create({...mobile,seed:77})
+  const a=createBack(mobile),b=createBack(mobile),c=createBack({...mobile,seed:77})
   try{
     const A=inspect(a),B=inspect(b),C=inspect(c)
     assert.deepEqual([...A.textures][0].image.data,[...B.textures][0].image.data)
@@ -60,5 +61,5 @@ test('determinism and reduced-motion, finite time, reachable resources cleanup',
     for(const t of A.textures)t.addEventListener('dispose',()=>disposed++)
     release(a);assert.equal(disposed,A.geometries.size+A.materials.size+A.textures.size)
   }finally{release(b);release(c)}
-  assert.equal(theme.create({...mobile,bounds:{minX:0,maxX:0,minY:0,maxY:0}}).group.children.length,0)
+  assert.equal(createBack({...mobile,bounds:{minX:0,maxX:0,minY:0,maxY:0}}).group.children.length,0)
 })

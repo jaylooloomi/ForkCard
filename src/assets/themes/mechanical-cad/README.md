@@ -14,3 +14,6 @@ No independent renderer or event loop is created.
 
 Verification: see asset.test.mjs for Three.js geometry, safe bound, seed, reduced-motion
 and disposal checks. Node geometry tests do not verify visual GPU output.
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

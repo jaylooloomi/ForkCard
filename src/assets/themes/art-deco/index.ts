@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 
@@ -5,6 +6,7 @@ import type { ThemeAsset } from '../../contract'
 const theme:ThemeAsset={
   kind:'theme',id:'art-deco',title:'Art Deco',
   create(ctx){
+    if(ctx.mode==="front")return frontC("art-deco",ctx)
     const group=new THREE.Group(), stage=new THREE.Group()
     group.name='art-deco'
     const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY

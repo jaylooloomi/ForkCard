@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { AssetFrame, ThemeAsset } from '../../contract'
@@ -81,6 +82,7 @@ function seededTimber(seed:number,size:number){
 const bakery={
   kind:'theme',id:'bakery',title:'Bakery',
   create(ctx){
+    if(ctx.mode==="front")return frontC("bakery",ctx)
     const group=new THREE.Group();group.name='theme:bakery'
     const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
     if(!(w>0&&h>0&&[minX,maxX,minY,maxY].every(Number.isFinite)))return{group,update(){}}

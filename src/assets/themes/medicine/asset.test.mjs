@@ -1,9 +1,10 @@
+// Original rear-scene characterization retained; front heroes are tested in front-heroes-b.test.ts.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
 
-const base={mode:'front',width:10,height:6.25,mobile:true,seed:813,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
+const base={mode:'back',width:10,height:6.25,mobile:true,seed:813,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const layouts=[
  base,{...base,mode:'back',bounds:{...base.bounds,maxY:.55}},
  {...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}},

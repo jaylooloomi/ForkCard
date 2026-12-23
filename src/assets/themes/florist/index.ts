@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset, AssetFrame } from '../../contract'
@@ -32,6 +33,7 @@ function leafGeometry(mobile:boolean){
 const florist={
   kind:'theme',id:'florist',title:'Florist',
   create(ctx){
+    if(ctx.mode==="front")return frontC("florist",ctx)
     const group=new THREE.Group();group.name='theme:florist'
     const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
     if(!(w>0&&h>0&&[minX,maxX,minY,maxY,w,h].every(Number.isFinite)))return {group,update(){}}

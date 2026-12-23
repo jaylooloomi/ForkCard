@@ -9,3 +9,6 @@ Original procedural Three.js miniature civil passenger aircraft at a fictional r
 
 The integration coordinator can copy this folder as `src/assets/themes/aviation/`. Run the repository's existing aggregate test/build; no changes outside this own asset directory required.
 
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

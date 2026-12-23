@@ -164,13 +164,14 @@ test('actual scene host renders legacy artwork but no effect, across two faces, 
 
 test('actual face switch routes existing scenes; locale text update does not recreate scene or select effects',()=>{
   const tree=ast('main.ts',mainSource)
-  const route=tree.statements.find(n=>ts.isIfStatement(n)&&n.expression.getText(tree)==="query.get('view')==='download'")
+  const route=tree.statements.find(n=>ts.isIfStatement(n)&&n.expression.getText(tree).includes("query.get('view')==='download'"))
   assert.ok(route?.elseStatement,'download route must isolate live viewer lifecycle in its else branch')
+  assert.match(route.expression.getText(tree),/query\.get\('view'\)==='showcase'/)
   assert.match(route.thenStatement.getText(tree),/mountDownload/)
   assert.doesNotMatch(route.thenStatement.getText(tree),/boot3d|commitFace|installSettings/)
   const viewer=route.elseStatement
   const elems=new Map(), elem=key=>{
-    if(!elems.has(key))elems.set(key,{dataset:{},attrs:{},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v}})
+    if(!elems.has(key))elems.set(key,{dataset:{},attrs:{},style:{values:{},setProperty(k,v){this.values[k]=v}},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v}})
     return elems.get(key)
   }
   const front=elem('front'),back=elem('back'),card=elem('card'),flags=[]
@@ -179,6 +180,7 @@ test('actual face switch routes existing scenes; locale text update does not rec
   for(const which of [0,1,0,1]){
     commit(which)
     assert.equal(card.dataset.face,String(which))
+    assert.equal(card.style.values['--flip-angle'],which===0?'0deg':'180deg')
     assert.deepEqual(flags,[which===0,which===1])
     assert.equal(front.inert,which!==0);assert.equal(back.inert,which!==1)
   }

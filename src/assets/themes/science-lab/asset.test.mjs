@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 
 const front={mode:'front',width:10,height:6.25,mobile:true,seed:813,bounds:{minX:-4.35,maxX:4.05,minY:-2.85,maxY:.22}}
 const stages=[front,{...front,mode:'back',bounds:{...front.bounds,maxY:.55}},
@@ -26,7 +27,7 @@ function release(i) {
 }
 test('science-lab is deterministic, bounded and mobile-efficient',()=>{
   for(const c of stages) {
-    const i=theme.create(c), summary=inspect(i)
+    const i=createBack(c), summary=inspect(i)
     try {
       assert.equal(summary.bubbles.count,7)
       assert.ok(summary.draws<=75,summary.draws)
@@ -50,7 +51,7 @@ test('science-lab is deterministic, bounded and mobile-efficient',()=>{
   }
 })
 test('science-lab seeded motion, reduced motion, desktop and resource lifecycle',()=>{
-  const a=theme.create(front),b=theme.create({...front}),desktop=theme.create({...front,mobile:false})
+  const a=createBack(front),b=createBack({...front}),desktop=createBack({...front,mobile:false})
   const aa=inspect(a),bb=inspect(b),dd=inspect(desktop)
   try{
     assert.equal(dd.bubbles.count,14);assert.ok(dd.draws<=75)
@@ -72,6 +73,6 @@ test('science-lab seeded motion, reduced motion, desktop and resource lifecycle'
     release(a);assert.equal(disposed,aa.geos.size+aa.mats.size)
     console.log('Mobile',aa.draws,aa.tris,'Desktop',dd.draws,dd.tris)
   } finally {release(b);release(desktop)}
-  const empty=theme.create({...front,bounds:{minX:0,maxX:0,minY:0,maxY:0}})
+  const empty=createBack({...front,bounds:{minX:0,maxX:0,minY:0,maxY:0}})
   assert.equal(inspect(empty).draws,0)
 })

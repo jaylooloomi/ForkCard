@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 
@@ -5,6 +6,7 @@ import type { ThemeAsset } from '../../contract'
 const industrialPc = {
   kind:'theme', id:'industrial-pc', title:'Industrial Computer',
   create(ctx) {
+ if(ctx.mode==='front')return createFront(ctx)
     const root=new THREE.Group(), scene=new THREE.Group()
     root.name='industrial-pc';root.add(scene)
     const width=Math.max(0,ctx.bounds.maxX-ctx.bounds.minX)

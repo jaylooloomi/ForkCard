@@ -13,3 +13,6 @@ Seeded phase; reduced motion holds a deterministic mid-cycle pose. All reachable
 materials and geometry are owned and disposed by the core. No independent event loop.
 See focused tests for actual Three.js geometry, end-effector contact, bounds,
 seed/reduced motion and disposal. Not a GPU appearance or device performance capture.
+
+
+Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.

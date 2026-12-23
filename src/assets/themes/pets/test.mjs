@@ -20,7 +20,7 @@ function dump(instance) {
 }
 function destroy(instance) { instance.dispose?.(); disposeArt(instance.group) }
 
-for (const mode of ['front','back']) for (const mobile of [true,false]) {
+for (const mode of ['back','back']) for (const mobile of [true,false]) {
   test(`pets ${mode} ${mobile?'mobile':'desktop'} — bounds and budget`, () => {
     const ctx = {
       mode, mobile, seed: 103,
@@ -51,7 +51,7 @@ for (const mode of ['front','back']) for (const mobile of [true,false]) {
   })
 }
 test('pets — a seeded frame is deterministic and resources are disposed',()=>{
-  const ctx={mode:'front',mobile:true,seed:17,width:6,height:10,bounds:{minX:-2.7,maxX:2.7,minY:-4.3,maxY:-.4}}
+  const ctx={mode:'back',mobile:true,seed:17,width:6,height:10,bounds:{minX:-2.7,maxX:2.7,minY:-4.3,maxY:-.4}}
   const a=theme.create(ctx),b=theme.create(ctx)
   a.update({time:2.21,delta:.1,motion:true})
   b.update({time:2.21,delta:.7,motion:true})

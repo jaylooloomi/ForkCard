@@ -70,7 +70,7 @@ function eyes(x:number,y:number,z:number,mat:THREE.Material) {
   return curveLine([new THREE.Vector3(x-.075,y,z),new THREE.Vector3(x-.05,y+.065,z),new THREE.Vector3(x,y+.085,z),new THREE.Vector3(x+.055,y+.06,z),new THREE.Vector3(x+.075,y,z)],.013,mat)
 }
 function makeRobot(
-  scene:THREE.Group, mats:Record<string,THREE.Material>, x:number,y:number,scale:number,phase:number, kind:'walker'|'box'|'computer'|'folder',mobile=false,reliefZ=.65
+  scene:THREE.Group, mats:Record<string,THREE.Material>, x:number,y:number,scale:number,phase:number, kind:'walker'|'box'|'computer'|'folder'|'guide',mobile=false,reliefZ=.65
 ):Robot {
   // Keep the original geometry sizes, detail parts and materials. Mobile reduces only tessellation.
   // The head, visor, torso and workstation props retain extra subdivisions at readable scales.
@@ -81,10 +81,20 @@ function makeRobot(
   // its origin inside the paper. Backpacks and moving heels require depth.
   const group=new THREE.Group();group.name='legacy-robot-'+kind
   group.position.set(x,y,reliefZ+.57*scale+.045);group.scale.setScalar(scale);scene.add(group)
-  const isComputer=kind==='computer'
+  const isComputer=kind==='computer',isGuide=kind==='guide'
   const torso=roval(.3,.31,.23,mats.robot);torso.position.set(0,.66,0);group.add(torso)
   const chest=rbox(.38,.29,.10,.065,mats.shell);chest.position.set(0,.72,.22);group.add(chest)
   const badge=rbox(.13,.055,.025,.012,mats.glow);badge.position.set(0,.76,.28);group.add(badge)
+  if(isGuide){
+    // A dedicated front-of-card host: fluted porcelain collar, machined
+    // circular status dial and brass shoulders unlike the back workers.
+    const collar=roval(.30,.073,.25,mats.gold);collar.position.set(0,.97,0);group.add(collar)
+    const dial=mesh(new THREE.TorusGeometry(.092,.018,8,mobile?16:28),mats.gold,0,.69,.283);group.add(dial)
+    const core=roval(.060,.060,.018,mats.glow);core.position.set(0,.69,.296);group.add(core)
+    for(const side of [-1,1]){
+      const cap=rbox(.13,.10,.16,.035,mats.gold);cap.position.set(side*.30,.88,.09);group.add(cap)
+    }
+  }
   for(const side of [-1,1]) {
     const rail=rbox(.045,.18,.035,.01,mats.copper);rail.position.set(side*.115,.66,.278);group.add(rail)
     for(let i=0;i<3;i++){const vent=rbox(.07,.018,.016,.006,mats.graphite);vent.position.set(side*.21,.57+i*.038,.18);group.add(vent)}
@@ -108,7 +118,14 @@ function makeRobot(
     const hub=cylinder(.033,.014,mats.graphite,.56*side,-.025,-.01);hub.rotation.z=Math.PI/2;head.add(hub)
   }
   const cap=rbox(.19,.026,.15,.009,mats.copper);cap.position.set(0,.32,-.05);head.add(cap)
-  if(kind==='walker'){
+  if(isGuide){
+    const browFrame=rbox(.67,.075,.075,.027,mats.gold);browFrame.position.set(0,.254,.29);head.add(browFrame)
+    // Paired radio fins make a clear guide silhouette even at phone size.
+    for(const side of [-1,1]){
+      const aerial=cylinder(.024,.17,mats.graphite,side*.24,.36,-.06);aerial.rotation.z=side*-.24;head.add(aerial)
+      const cap=roval(.039,.039,.039,mats.glow);cap.position.set(side*.26,.46,-.06);head.add(cap)
+    }
+  } else if(kind==='walker'){
     const mast=cylinder(.025,.19,mats.graphite,-.30,.37,-.06);mast.rotation.z=.20;head.add(mast)
     const beacon=roval(.05,.05,.05,mats.glow);beacon.position.set(-.32,.47,-.06);head.add(beacon)
   } else if(kind==='computer'){
@@ -164,9 +181,35 @@ function makeRobot(
     for(let i=0;i<3;i++){const bar=rbox(.4-i*.065,.028,.008,.006,mats.glow);bar.position.set(-.055,(i-1)*.075,.013);screen.add(bar)}
     group.add(desk)
   }
-  const robot={group,legs,arms,head,work:kind!=='walker',baseX:x,baseY:y,phase,travel:kind==='walker'?.24:kind==='box'||kind==='folder'?.13:0,floorSlope:kind==='walker'?.26:(kind==='folder'&&x>0&&y>-2)?.10:0,reliefZ}
-  group.rotation.y=kind==='walker'?-.38:kind==='box'?-.18:kind==='folder'?-.25:.12
+  const robot={group,legs,arms,head,work:kind!=='walker'&&kind!=='guide',baseX:x,baseY:y,phase,travel:kind==='walker'?.24:kind==='box'||kind==='folder'?.13:0,floorSlope:kind==='walker'?.26:(kind==='folder'&&x>0&&y>-2)?.10:0,reliefZ}
+  group.rotation.y=kind==='guide'?-.065:kind==='walker'?-.38:kind==='box'?-.18:kind==='folder'?-.25:.12
   return robot
+}
+
+/** A front-only autonomous survey drone, not another humanoid copy.
+ * A ceramic shell surrounds a spinning copper gimbal and separate recessed
+ * lens. Its graceful independent patrol keeps the greeting scene alive. */
+function makeScoutDrone(stage:THREE.Group,mats:Record<string,THREE.Material>,mobile:boolean,reliefZ:number){
+  const group=new THREE.Group();group.name='legacy-front-orbital-scout'
+  const shell=oval(.29,.21,.21,mats.robot,mobile?14:24,mobile?10:16);group.add(shell)
+  const band=mesh(new THREE.TorusGeometry(.215,.030,8,mobile?20:32),mats.copper,0,0,.12);group.add(band)
+  const sensor=oval(.14,.112,.04,mats.visor,mobile?12:20,mobile?8:14);sensor.position.set(0,0,.215);group.add(sensor)
+  const glow=oval(.046,.046,.021,mats.glow,mobile?9:16,mobile?6:10);glow.position.set(0,0,.255);group.add(glow)
+  const orbit=mesh(new THREE.TorusGeometry(.38,.015,6,mobile?28:44),mats.gold)
+  orbit.rotation.set(.43,-.20,.24);orbit.name='scout-rotating-gimbal';group.add(orbit)
+  for(const side of [-1,1]){
+    const fin=rounded(.16,.065,.09,.02,mats.gold,mobile?1:2);fin.position.set(side*.30,-.04,.02);fin.rotation.z=side*.23;group.add(fin)
+  }
+  group.position.set(3.65,1.53,reliefZ+.52);stage.add(group)
+  function update(time:number,motion:boolean){
+    const t=motion?time:0
+    group.position.x=3.65+.28*Math.sin(t*.68)
+    group.position.y=1.53+.13*Math.sin(t*1.04)
+    group.rotation.z=.10*Math.sin(t*.72)
+    orbit.rotation.set(.43+.15*Math.sin(t*.8),-.20+.14*Math.cos(t*.6),.24+t*.38)
+  }
+  update(0,false)
+  return {group,update}
 }
 
 // Legacy effects retain four distinct particle identities. A seeded stratified
@@ -274,6 +317,7 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   }
   const rim=rounded(9.96,6.21,.08,.14,surface?.surface??mats.base);rim.position.z=.105;substrate.add(rim)
   const robots: Robot[]=[]
+  let scout:ReturnType<typeof makeScoutDrone>|undefined
   if(customTheme){stage.add(customTheme.group)}else if(mode==='front'){
     stage.add(cutout(path(s=>{s.moveTo(2.36,.1);s.bezierCurveTo(2.45,2.02,3.65,2.48,4.94,2.43);s.lineTo(4.94,-.3);s.lineTo(2.36,-.3)}),mats.gold,.13,.10))
     stage.add(cutout(path(s=>{s.moveTo(-2.45,-3.05);s.bezierCurveTo(-.5,-2.65,.5,-2.72,1.75,-1.16);s.bezierCurveTo(2.44,-.35,3.12,1.25,4.95,1.08);s.lineTo(4.95,-3.05)}),mats.layer,.19,.135))
@@ -281,7 +325,10 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     stage.add(cutout(path(s=>{s.moveTo(1.25,-3.05);s.bezierCurveTo(2.55,-2.67,3.83,-1.51,4.96,-1.4);s.lineTo(4.96,-3.05)}),mats.clay,.42,.13))
     stage.add(cutout(path(s=>{s.moveTo(-4.96,-3.055);s.bezierCurveTo(-2.7,-3.03,-1.2,-2.99,.68,-2.37);s.bezierCurveTo(2.22,-1.85,3.9,-1.98,4.96,-1.91);s.lineTo(4.96,-2.20);s.bezierCurveTo(2.24,-2.09,1.95,-3.04,1.15,-3.06)}),mats.layer,.50,.115))
     const reliefZ=new THREE.Box3().setFromObject(stage,true).max.z
-    robots.push(makeRobot(stage,mats,.68,-2.37,.80,.2,'walker',mobile,reliefZ),makeRobot(stage,mats,2.66,-1.99,1.01,1.6,'folder',mobile,reliefZ))
+    // One confident, larger guide greets the viewer from the right. The
+    // companion survey orb has its own animation, not a duplicate worker.
+    robots.push(makeRobot(stage,mats,3.16,-2.16,1.71,.2,'guide',mobile,reliefZ))
+    scout=makeScoutDrone(stage,mats,mobile,reliefZ)
   } else {
     stage.add(cutout(path(s=>{s.moveTo(.78,-.38);s.lineTo(.78,1.0);s.bezierCurveTo(.78,2.0,1.56,2.6,2.32,2.55);s.bezierCurveTo(3.10,2.49,3.75,1.4,3.75,.49);s.lineTo(3.75,-.38)}),mats.gold,.14,.10))
     for(let i=0;i<3;i++){const b=rounded(.35,.53+(.53*i),.075,.025,mats.layer);b.position.set(1.37+i*.59,-.03+(.53+.53*i)/2,.25);stage.add(b)}
@@ -319,17 +366,24 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     const frame={time,delta,motion}
     customTheme?.update(frame);customEffect?.update(frame)
     decoration.update(time,motion)
+    scout?.update(time,motion)
     for(const r of robots){
       const t=time*2.2+r.phase
       const walk=motion?Math.sin(t):0
       const swing=motion?Math.sin(t+Math.PI):0
-      const sitting=r.travel===0
+      const guide=r.group.name==='legacy-robot-guide',sitting=r.group.name==='legacy-robot-computer'
       r.group.position.x=r.baseX+(motion?r.travel*Math.sin(time*.70+r.phase):0)
       r.head.rotation.z=motion?.034*Math.sin(t*.53):0
       r.head.rotation.y=motion?.08*Math.sin(t*.63):0
       for(let j=0;j<2;j++){
-        r.legs[j].rotation.x=sitting?-.65:(j===0?walk:swing)*.50
-        r.arms[j].rotation.x=sitting?(-.97+.035*(j===0?walk:swing)):r.work?-1.20+.075*(j===0?walk:swing):(j===0?swing:walk)*.5
+        r.legs[j].rotation.x=guide?0:sitting?-.65:(j===0?walk:swing)*.50
+        if(guide){
+          // Stationary balanced feet; right arm salutes outside the shell,
+          // left arm settles naturally. No swinging courier geometry.
+          const wave=motion?Math.sin(time*2.0+r.phase):0
+          r.arms[j].rotation.z=j===1?1.45+.20*wave:-.27
+          r.arms[j].rotation.x=j===1?-.20+.09*wave:-.13
+        }else r.arms[j].rotation.x=sitting?(-.97+.035*(j===0?walk:swing)):r.work?-1.20+.075*(j===0?walk:swing):(j===0?swing:walk)*.5
       }
       // Conservative real shoe/sole extents, transformed by the exact
       // current leg rotation. Anchor the lowest foot to the projected

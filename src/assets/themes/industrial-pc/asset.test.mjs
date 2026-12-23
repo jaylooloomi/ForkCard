@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 const contexts=[
  {width:10,height:6.25,mobile:true,seed:194,mode:'front',bounds:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}},
  {width:10,height:6.25,mobile:false,seed:194,mode:'front',bounds:{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}},
@@ -31,7 +32,7 @@ function signal(i){return Array.from(get(i,'diagnostic-waveform').geometry.attri
 function colors(i){return Array.from(get(i,'ipc-status-leds').instanceColor.array)}
 test('physical IPC hardware exists, meets budget and stays inside safe artwork bounds',()=>{
  for(const ctx of contexts){
-  const i=theme.create(ctx)
+  const i=createBack(ctx)
   try{
    for(const n of ['fanless-industrial-computer','heat-sink-ribs','din-rail','ethernet-port-shields','ethernet-port-contacts','serial-pins','diagnostic-hmi','diagnostic-waveform','ipc-status-leds'])assert.ok(get(i,n),n)
    assert.ok(get(i,'heat-sink-ribs').count>=30)
@@ -48,7 +49,7 @@ test('physical IPC hardware exists, meets budget and stays inside safe artwork b
  }
 })
 test('seeded diagnostic trace and LEDs animate, reduced motion is stable',()=>{
- const ctx=contexts[0],a=theme.create(ctx),b=theme.create(ctx),c=theme.create({...ctx,seed:360})
+ const ctx=contexts[0],a=createBack(ctx),b=createBack(ctx),c=createBack({...ctx,seed:360})
  try{
   a.update({time:3,delta:.1,motion:true});b.update({time:3,delta:.1,motion:true});c.update({time:3,delta:.1,motion:true})
   assert.deepEqual(signal(a),signal(b))
@@ -61,7 +62,7 @@ test('seeded diagnostic trace and LEDs animate, reduced motion is stable',()=>{
  }finally{dispose(a);dispose(b);dispose(c)}
 })
 test('host can dispose all reachable materials and geometries; no hidden resources',()=>{
- const i=theme.create(contexts[0]);const {geos,mats,draw,tri}=inspect(i);let disposed=0
+ const i=createBack(contexts[0]);const {geos,mats,draw,tri}=inspect(i);let disposed=0
  for(const r of [...geos,...mats])r.addEventListener('dispose',()=>disposed++)
  dispose(i)
  assert.equal(disposed,geos.size+mats.size)

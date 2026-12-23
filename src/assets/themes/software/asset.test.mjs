@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import theme from './index.ts'
+const createBack=ctx=>theme.create({...ctx,mode:'back'})
 
 const common={width:10,height:6.25,mobile:true,seed:194,mode:'front'}
 const ctxs=[
@@ -34,7 +35,7 @@ function barColors(i){return Array.from(named(i,'build-progress').instanceColor.
 function codeSignature(i){return Array.from(named(i,'procedural-code-marks').instanceMatrix.array)}
 test('studio contains physical objects and remains within visual/mobile budgets',()=>{
  for(const ctx of ctxs){
-  const i=theme.create(ctx)
+  const i=createBack(ctx)
   const {draw,tri}=inspect(i)
   try{
    assert.ok(draw<75&&tri<25000,`draw=${draw}; tris=${tri}`)
@@ -50,7 +51,7 @@ test('studio contains physical objects and remains within visual/mobile budgets'
  }
 })
 test('build pipeline animates and reduced-motion forces a deterministic static state',()=>{
- const i=theme.create(ctxs[0]);try{
+ const i=createBack(ctxs[0]);try{
   i.update({time:.5,delta:.05,motion:true});let p=named(i,'pipeline-pulse').position.x,b=barColors(i)
   i.update({time:4.8,delta:.05,motion:true});assert.notEqual(p,named(i,'pipeline-pulse').position.x);assert.notDeepEqual(b,barColors(i))
   i.update({time:18,delta:.5,motion:false});p=named(i,'pipeline-pulse').position.x;b=barColors(i)
@@ -59,7 +60,7 @@ test('build pipeline animates and reduced-motion forces a deterministic static s
  }finally{dispose(i)}
 })
 test('procedural code content is seeded, and host disposes all reachable resources',()=>{
- const a=theme.create(ctxs[0]),b=theme.create(ctxs[0]),c=theme.create({...ctxs[0],seed:345})
+ const a=createBack(ctxs[0]),b=createBack(ctxs[0]),c=createBack({...ctxs[0],seed:345})
  assert.deepEqual(codeSignature(a),codeSignature(b));assert.notDeepEqual(codeSignature(a),codeSignature(c))
  const {geos,mats}=inspect(a);let disposed=0
  for(const r of [...geos,...mats])r.addEventListener('dispose',()=>disposed++)

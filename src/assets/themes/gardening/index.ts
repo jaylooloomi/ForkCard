@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { AssetFrame, ThemeAsset } from '../../contract'
@@ -38,6 +39,7 @@ function soilTexture(seed:number, n:number) {
 const gn = {
   kind:'theme',id:'gardening',title:'Gardening',
   create(ctx) {
+    if(ctx.mode==="front")return frontC("gardening",ctx)
     const group=new THREE.Group();group.name='theme:gardening'
     const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
     if(!(w>0&&h>0&&[minX,minY,maxX,maxY,w,h].every(Number.isFinite)))return {group,update(){}}

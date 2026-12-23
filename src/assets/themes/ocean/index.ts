@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {AssetFrame, ThemeAsset} from '../../contract'
@@ -75,6 +76,7 @@ function grassGeometry(mobile:boolean,seed:number){
 const asset={
   kind:'theme',id:'ocean',title:'Ocean',
   create(ctx){
+    if(ctx.mode==="front")return frontC("ocean",ctx)
     const group=new THREE.Group();group.name='theme:ocean'
     const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
     if(!(w>0&&h>0&&[minX,maxX,minY,maxY,w,h].every(Number.isFinite)))return{group,update(){}}

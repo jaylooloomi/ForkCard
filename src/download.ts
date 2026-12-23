@@ -2,16 +2,19 @@ import './download.css'
 import type { Locale, Profile, OwnerContext } from './config'
 import { profileForLocale, githubProfileDestination, safeHttpsUrl } from './config'
 import { copy } from './locales/strings'
-import { cardQrTarget, readExportOptions } from './export-route'
+import { cardQrTarget, readExportOptions, readExportFinish } from './export-route'
 import { drawCardQr, drawQrTileFrame } from './card-qr'
 import { stackCardFaces } from './card-export'
 import { fallbackArt } from './fallback'
 import type { Selections } from './settings-state'
+import { cardTypography,prepareCardFonts,isCjkCard } from './card-fonts'
+import { showcaseCopy } from './showcase-copy'
+import { paintFinishedText,paintFinishedRule } from './card-finish'
+import { drawContactBlock } from './contact-card'
 type Side='front'|'back'
 type Palette={ink:string;accent:string;background:string}
 const W=1500,H=900
-const serif="Georgia,'Noto Serif CJK TC','Noto Serif CJK JP','Noto Serif CJK KR','Noto Serif TC',serif"
-const sans="system-ui,'Noto Sans CJK TC','Noto Sans CJK JP','Noto Sans CJK KR',sans-serif"
+const serif=cardTypography('en').serif
 const paperPalette={ink:'#392b1f',accent:'#a77a49',background:'#f4e5d0'}
 const labels:Record<Locale,[string,string,string,string,string,string,string,string]>={
  'zh-TW':['儲存名片','正面','背面','下載 PNG','上方正面、下方背面；長按這一張圖片即可儲存到相簿。','此裝置無法呈現選定的 3D 材質；以下為紙雕預覽。','返回互動名片','分享 / 儲存'],
@@ -24,10 +27,19 @@ const labels:Record<Locale,[string,string,string,string,string,string,string,str
  pt:['Guardar cartão','Frente','Verso','Baixar PNG','Frente em cima, verso embaixo. Mantenha esta única imagem pressionada para guardar nas Fotos.','O desenho 3D selecionado está indisponível; prévia em papel.','Abrir cartão interativo','Partilhar / guardar']
 }
 function createCanvas(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
-function fitLine(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,size:number,weight=600,font=serif,lineHeight=1.2){
+function fitLine(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,size:number,weight=600,font=serif,lineHeight=1.2,
+ track=0,paint?:(text:string,x:number,y:number,width:number,size:number)=>void){
  if(!value)return 0
- while(size>12){ctx.font=weight+' '+size+'px '+font;if(ctx.measureText(value).width<=width)break;size--}
- ctx.fillText(value,x,y,width);return size*lineHeight
+ ctx.save()
+ try{
+  while(size>12){
+   ctx.font=weight+' '+size+'px '+font
+   if('letterSpacing' in ctx)ctx.letterSpacing=(track*size)+'px'
+   if(ctx.measureText(value).width<=width)break;size--
+  }
+  if(paint)paint(value,x,y,width,size);else ctx.fillText(value,x,y,width)
+  return size*lineHeight
+ }finally{ctx.restore()}
 }
 function wrap(ctx:CanvasRenderingContext2D,value:string,width:number){
  const words=value.match(/\S+\s*|\s+/gu)||[],lines:string[]=[]
@@ -90,24 +102,29 @@ function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile
  if(!ctx)throw Error('Canvas unavailable')
  ctx.fillStyle=palette.background;ctx.fillRect(0,0,W,H);ctx.drawImage(art,0,0,W,H)
  const info=profileForLocale(profile,locale),x=128,max=885
+ const font=cardTypography(locale),serif=font.serif,sans=font.sans,cjk=isCjkCard(locale)
+ const finish=document.documentElement.dataset.textFinish||'ink'
  ctx.textBaseline='top';ctx.fillStyle=palette.ink
- const divider=(y:number)=>{ctx.fillStyle=palette.accent;ctx.fillRect(x,y,139,4);ctx.fillStyle=palette.ink}
+ const hero=(value:string,px:number,py:number,w:number,sz:number)=>paintFinishedText(ctx,value,px,py,w,sz,finish,palette)
+ const divider=(y:number)=>{paintFinishedRule(ctx,x,y,139,4,finish,palette);ctx.fillStyle=palette.ink}
  if(side==='front'){
   let y=108
-  y+=fitLine(ctx,info.name,x,y,max,info.name.length>16?84:98,400,serif,1.08)
+  y+=fitLine(ctx,info.name,x,y,max,info.name.length>16?84:locale==='ja'?90:98,font.headingWeight,serif,cjk?1.18:1.10,font.headingTracking,hero)
   if(info.alternateName)y+=fitLine(ctx,info.alternateName,x,y,max,info.alternateName.length>12?39:46,400,sans)
   y+=33;divider(y);y+=25
-  y+=fitLine(ctx,info.title,x,y,max,info.title.length>12?40:46,600,sans)
-  fitLine(ctx,info.company,x,y+8,max,info.company.length>16?35:38,400,sans)
+  y+=fitLine(ctx,info.title,x,y,max,info.title.length>12?40:46,700,sans)
+  y+=8+fitLine(ctx,info.company,x,y+8,max,info.company.length>16?35:38,400,sans)
+  drawContactBlock(ctx,info,locale,x,y+20,Math.min(max,770),palette.ink,palette.accent,sans)
  }else{
   let y=77
   const headline=info.headline||copy[locale].profile
-  y+=fitLine(ctx,headline,x,y,max,headline.length>20?58:65,400,serif,1.12)
+  y+=fitLine(ctx,headline,x,y,max,headline.length>20?58:68,font.headlineWeight,serif,cjk?1.18:1.14,font.headingTracking,hero)
   y+=15;divider(y);y+=19
-  y+=fitParagraph(ctx,info.tagline||'',x,y,max,(info.tagline||'').length>45?34:36,2,400,sans)
+  y+=fitParagraph(ctx,info.tagline||'',x,y,max,(info.tagline||'').length>45?34:37,2,400,sans)
   y+=16
   for(const area of (info.expertise||[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,3)){
-   y+=fitLine(ctx,area,x,y,max,32,500,sans)+8
+   ctx.fillStyle=palette.accent;ctx.fillRect(x,y+17,15.75,2);ctx.fillStyle=palette.ink
+   y+=fitLine(ctx,area,x+27,y,max-27,33,400,sans,1.27,cjk?.015:0)+9
   }
   const links=(profile.links||[]).filter(link=>safeHttpsUrl(link.url)&&link.label).slice(0,3)
   if(links.length)fitLine(ctx,links.map(link=>link.label).join(' · '),x,y+12,max,25,600,sans)
@@ -123,8 +140,21 @@ function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile
  return c
 }
 function toPng(canvas:HTMLCanvasElement){return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG conversion failed')),'image/png'))}
+export async function renderCardFaces(profile:Profile,href:string){
+ const query=new URL(href).searchParams
+ const {selection,locale}=readExportOptions(profile,query),finish=readExportFinish(profile,query)
+ document.documentElement.dataset.textFinish=finish
+ await prepareCardFonts(profile,locale)
+ const {sources,palette,fallback}=await captureArt(selection)
+ const qr=cardQrTarget(href,selection,profile,locale,finish)
+ const front=compose('front',sources[0],palette,profile,locale,qr)
+ const rear=compose('back',sources[1],palette,profile,locale,qr)
+ return {front,rear,fallback}
+}
 export async function mountDownload(mount:HTMLElement,profile:Profile,href:string,ownerContext:OwnerContext){
  const {selection,locale}=readExportOptions(profile,new URL(href).searchParams),t=labels[locale]
+ const finish=readExportFinish(profile,new URL(href).searchParams)
+ document.documentElement.dataset.textFinish=finish
  document.documentElement.lang=locale;document.documentElement.dataset.download='true'
  document.title=profileForLocale(profile,locale).name+' · '+t[0]
  const page=document.createElement('main');page.className='download-page'
@@ -134,17 +164,18 @@ export async function mountDownload(mount:HTMLElement,profile:Profile,href:strin
  const cards=document.createElement('div');cards.className='download-cards'
  const nav=document.createElement('nav'),back=document.createElement('a'),u=new URL(href);u.search='';u.hash=''
  // Interactive return uses the same public preview design and locale.
- u.searchParams.set('preview','1');u.searchParams.set('material',selection.material);u.searchParams.set('theme',selection.theme);u.searchParams.set('effect',selection.effect);u.searchParams.set('l',locale)
+ u.searchParams.set('preview','1');u.searchParams.set('material',selection.material);u.searchParams.set('theme',selection.theme);u.searchParams.set('effect',selection.effect);u.searchParams.set('l',locale);u.searchParams.set('finish',finish)
+ if(new URL(href).searchParams.get('view')==='showcase'){
+  const {mountShowcase}=await import('./showcase');await mountShowcase(mount,locale,u.href,()=>renderCardFaces(profile,href));return
+ }
  back.href=u.href;back.textContent=t[6];nav.append(back)
+ const showcase=document.createElement('a'),showcaseUrl=new URL(href);showcaseUrl.searchParams.set('view','showcase')
+ showcase.href=showcaseUrl.href;showcase.textContent=showcaseCopy[locale].title;nav.append(showcase)
  const github=githubProfileDestination({githubOwner:profile.githubOwner},ownerContext)
  if(github){const a=document.createElement('a');a.href=github;a.textContent='GitHub';a.rel='noopener noreferrer';a.target='_blank';nav.append(a)}
  page.append(title,directions,status,cards,nav);mount.replaceChildren(page)
  try{
-  await document.fonts.ready
-  const {sources,palette,fallback}=await captureArt(selection)
-  const qr=cardQrTarget(href,selection,profile,locale)
-  const front=compose('front',sources[0],palette,profile,locale,qr)
-  const rear=compose('back',sources[1],palette,profile,locale,qr)
+  const {front,rear,fallback}=await renderCardFaces(profile,href)
   const canvas=stackCardFaces(front,rear)
   const blob=await toPng(canvas),file=new File([blob],'forkcard-front-back.png',{type:'image/png'})
   const url=URL.createObjectURL(blob),fig=document.createElement('figure'),img=document.createElement('img')

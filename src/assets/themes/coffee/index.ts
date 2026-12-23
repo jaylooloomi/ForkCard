@@ -1,3 +1,4 @@
+import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { AssetFrame, ThemeAsset } from '../../contract'
@@ -45,6 +46,7 @@ function cremaTexture(seed: number, size: number) {
 const coffee = {
   kind: 'theme', id: 'coffee', title: 'Coffee',
   create(ctx) {
+    if(ctx.mode==="front")return frontC("coffee",ctx)
     const group = new THREE.Group(); group.name = 'theme:coffee'
     const { minX, maxX, minY, maxY } = ctx.bounds
     const w = maxX - minX, h = maxY - minY

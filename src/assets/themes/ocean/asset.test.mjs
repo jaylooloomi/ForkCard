@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import asset from './index.ts'
 import {artworkBounds,disposeArt} from '../../runtime.ts'
-const base={mode:'front',width:10,height:6.25,seed:375,mobile:true,bounds:artworkBounds('front','theme',true)}
-const contexts=[...['front','back'].flatMap(mode=>[true,false].map(mobile=>({...base,mode,mobile,bounds:artworkBounds(mode,'theme',mobile)}))),{...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
+const base={mode:'back',width:10,height:6.25,seed:375,mobile:true,bounds:artworkBounds('back','theme',true)}
+const contexts=[...['back','back'].flatMap(mode=>[true,false].map(mobile=>({...base,mode,mobile,bounds:artworkBounds(mode,'theme',mobile)}))),{...base,width:6.25,height:10,bounds:{minX:-2.8,maxX:2.8,minY:-4.5,maxY:-.8}}]
 function inspect(i){const gs=new Set(),ms=new Set(),ts=new Set();let draws=0,triangles=0;i.group.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of [].concat(o.material)){ms.add(m);for(const v of Object.values(m))if(v instanceof THREE.Texture)ts.add(v)}if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1)}});return{gs,ms,ts,draws,triangles}}
 const pose=i=>i.group.children.flatMap(r=>r.children.filter(o=>o.name.startsWith('ocean:fish:')).map(o=>[...o.position.toArray(),...o.rotation.toArray().slice(0,3),o.children.find(o=>o.name.startsWith('ocean:tail:')).rotation.y]))
 test('ocean: true closed fish meshes, animated school, all host-safe layouts, mobile rendering budget',()=>{

@@ -1,15 +1,16 @@
+@import './card-fonts.css';
 /* Printed identity system: a deliberately restrained editorial/letterpress
    hierarchy. All measurements are relative to the same physical 5:3 card.
    The artwork remains to the right/lower third; no text uses its hero region. */
 :root{
- --card-display:Georgia,'Times New Roman','Noto Serif TC','Noto Serif CJK TC','Songti TC',serif;
- --card-sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','Noto Sans CJK TC',sans-serif;
+ --card-display:'ForkCard Letter','ForkCard Ming TC',Georgia,'Songti TC','PMingLiU','Noto Serif CJK TC',serif;
+ --card-sans:'ForkCard Grotesk','ForkCard Sans TC','PingFang TC','Microsoft JhengHei','Noto Sans CJK TC',system-ui,sans-serif;
  --card-ink:#372d26;
  --card-rule:#97774e;
 }
-:root[lang="zh-TW"]{--card-display:Georgia,'Noto Serif CJK TC','Noto Serif TC','Songti TC','PMingLiU',serif;--card-sans:system-ui,'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
-:root[lang="ja"]{--card-display:Georgia,'Noto Serif CJK JP','Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;--card-sans:system-ui,'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif}
-:root[lang="ko"]{--card-display:Georgia,'Noto Serif CJK KR','Noto Serif KR','Batang',serif;--card-sans:system-ui,'Noto Sans CJK KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+:root[lang="zh-TW"]{--card-display:'ForkCard Letter','ForkCard Ming TC',Georgia,'Songti TC','PMingLiU','Noto Serif CJK TC',serif;--card-sans:'ForkCard Grotesk','ForkCard Sans TC','PingFang TC','Microsoft JhengHei','Noto Sans CJK TC',system-ui,sans-serif}
+:root[lang="ja"]{--card-display:'ForkCard Letter','ForkCard Ming JP',Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif;--card-sans:'ForkCard Grotesk','ForkCard Sans JP','Hiragino Sans','Yu Gothic','Noto Sans CJK JP',system-ui,sans-serif}
+:root[lang="ko"]{--card-display:'ForkCard Letter','ForkCard Ming KR',Georgia,'Batang','Noto Serif CJK KR',serif;--card-sans:'ForkCard Grotesk','ForkCard Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',system-ui,sans-serif}
 .front-copy,.back-copy{
  position:absolute;left:8.5%;right:auto;width:59%;max-width:59%;
  color:var(--card-ink);text-shadow:none;pointer-events:none;
@@ -22,7 +23,7 @@
 }
 #name,#name[data-long=true]{
  font-family:var(--card-display);font-size:clamp(13px,6.55cqw,57px);
- font-weight:400;line-height:1.08;letter-spacing:-.025em;
+ font-weight:400;line-height:1.10;letter-spacing:-.020em;
 }
 #name[data-long=true]{font-size:5.6cqw}
 #alternate,#alternate[data-long=true]{
@@ -37,7 +38,7 @@
 }
 .front-copy .foil-divider{margin:2.2cqw 0 1.65cqw}
 #title,#title[data-long=true]{
- font-family:var(--card-sans);font-size:3.05cqw;font-weight:600;line-height:1.21;
+ font-family:var(--card-sans);font-size:3.05cqw;font-weight:700;line-height:1.21;
 }
 #title[data-long=true]{font-size:2.65cqw}
 #company,#company[data-long=true]{
@@ -46,24 +47,31 @@
 }
 #company[data-long=true]{font-size:2.3cqw}
 #agents,#agents[data-long=true]{
- font-family:var(--card-display);font-size:4.35cqw;font-weight:400;
- line-height:1.12;letter-spacing:-.015em;
+ font-family:var(--card-display);font-size:4.50cqw;font-weight:700;
+ line-height:1.14;letter-spacing:-.020em;
 }
 #agents[data-long=true]{font-size:3.9cqw}
 .back-copy .foil-divider{width:8.25cqw;margin:1.15cqw 0 .85cqw}
 #tagline,#tagline[data-long=true]{
- font-family:var(--card-sans);font-size:2.4cqw;font-weight:400;
- line-height:1.25;margin-top:.1cqw;max-width:100%;
+ font-family:var(--card-sans);font-size:2.45cqw;font-weight:400;
+ line-height:1.29;margin-top:.1cqw;max-width:100%;
 }
 #tagline[data-long=true]{font-size:2.25cqw}
 #tagline[hidden]{display:none}
-.expertise{display:grid;width:100%;gap:.45cqw;margin-top:1.25cqw}
+.expertise{display:grid;width:100%;gap:.62cqw;margin-top:1.30cqw}
 .expertise[hidden]{display:none}
 .expertise p{
- font-family:var(--card-sans);font-size:2.12cqw;font-weight:500;
- line-height:1.2;color:inherit;padding:0;
+ font-family:var(--card-sans);font-size:2.18cqw;font-weight:400;
+ line-height:1.27;color:inherit;padding:0 0 0 1.8cqw;position:relative;
 }
-.expertise p::before{content:none}
+.expertise p::before{content:"";position:absolute;left:0;top:.58em;width:1.05cqw;height:.13cqw;background:var(--asset-accent,var(--card-rule));opacity:.76}
+:root:is([lang="zh-TW"],[lang="ja"],[lang="ko"]) :is(#name,#agents){
+ font-weight:700;line-height:1.18;letter-spacing:.035em;font-synthesis:none;
+}
+:root:is([lang="zh-TW"],[lang="ja"],[lang="ko"]) #agents{font-size:4.55cqw}
+:root:is([lang="zh-TW"],[lang="ja"],[lang="ko"]) #agents[data-long=true]{font-size:3.85cqw}
+:root:is([lang="zh-TW"],[lang="ja"],[lang="ko"]) .expertise p{letter-spacing:.015em}
+
 .qr-link{
  top:8%;right:7%;padding:.8cqw;gap:.45cqw;
  border:0;border-radius:0;box-shadow:none;background:#fff9f0;
@@ -126,3 +134,52 @@
  border:1px solid #fff5e8;
  box-shadow:inset 0 1px 0 #fff9f0,0 .12cqw .20cqw #654a3240;
 }
+
+/* Physical print finishes only on the large identity/title and accent line;
+   body/name alternatives, QR and specialty details keep contrast ink. */
+:root{
+ --finish-base:var(--asset-background,#f4e5d0);
+ --finish-ink:var(--asset-ink,var(--card-ink));
+ --finish-outline:color-mix(in srgb,var(--finish-ink) 67%,var(--finish-base));
+ --finish-relief-fill:color-mix(in srgb,var(--finish-ink) 54%,var(--finish-base));
+ --finish-relief-light:color-mix(in srgb,#fff 52%,var(--finish-base));
+ --finish-relief-dark:color-mix(in srgb,#20180f 55%,var(--finish-base));
+}
+:root[data-text-finish="gold-foil"]{--finish-gradient:linear-gradient(120deg,#765221 0%,#bb8737 29%,#fff0a8 43%,#c19345 57%,#7e5524 100%)}
+:root[data-text-finish="silver-foil"]{--finish-gradient:linear-gradient(120deg,#565b63 0%,#aeb4ba 29%,#fdfefe 43%,#a0a9b2 57%,#535d67 100%)}
+:root[data-text-finish="copper-foil"]{--finish-gradient:linear-gradient(120deg,#713c2a 0%,#bc7951 29%,#ffe1b1 43%,#b77b57 57%,#743c2a 100%)}
+:root[data-text-finish="rose-gold"]{--finish-gradient:linear-gradient(120deg,#713f43 0%,#b9797c 29%,#ffe3dd 43%,#c8867c 57%,#764047 100%)}
+:root[data-text-finish="spot-uv"]{
+ --finish-gradient:linear-gradient(120deg,color-mix(in srgb,var(--finish-ink) 50%,var(--finish-base)) 0%,color-mix(in srgb,var(--finish-ink) 20%,var(--finish-base)) 29%,color-mix(in srgb,#fff 72%,var(--finish-base)) 43%,color-mix(in srgb,var(--finish-ink) 44%,var(--finish-base)) 57%,color-mix(in srgb,var(--finish-ink) 52%,var(--finish-base)) 100%)
+}
+:root:is([data-text-finish="gold-foil"],[data-text-finish="silver-foil"],[data-text-finish="copper-foil"],[data-text-finish="rose-gold"],[data-text-finish="spot-uv"]) :is(#name,#agents){
+ color:var(--finish-ink);
+ background-image:var(--finish-gradient);background-size:165% 135%;background-position:40% 50%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ -webkit-text-stroke:.022em var(--finish-outline);
+ animation:foil-sheen 12s ease-in-out infinite alternate;
+}
+:root:is([data-text-finish="gold-foil"],[data-text-finish="silver-foil"],[data-text-finish="copper-foil"],[data-text-finish="rose-gold"],[data-text-finish="spot-uv"]) .foil-divider{
+ background:var(--finish-gradient);background-size:165% 135%;background-position:40% 50%;
+ animation:foil-sheen 12s ease-in-out infinite alternate
+}
+@keyframes foil-sheen{0%,18%{background-position:34% 50%}82%,100%{background-position:61% 50%}}
+:root[data-text-finish="emboss"] :is(#name,#agents){
+ color:var(--finish-relief-fill);text-shadow:-.018em -.018em 0 var(--finish-relief-light),.018em .018em .009em var(--finish-relief-dark)
+}
+:root[data-text-finish="deboss"] :is(#name,#agents){
+ color:var(--finish-relief-fill);text-shadow:-.018em -.018em .009em var(--finish-relief-dark),.018em .018em 0 var(--finish-relief-light)
+}
+:root[data-text-finish="emboss"] .foil-divider{
+ background:var(--finish-relief-fill);box-shadow:-.08cqw -.08cqw 0 var(--finish-relief-light),.08cqw .08cqw .07cqw var(--finish-relief-dark)
+}
+:root[data-text-finish="deboss"] .foil-divider{
+ background:var(--finish-relief-fill);box-shadow:-.08cqw -.08cqw .07cqw var(--finish-relief-dark),.08cqw .08cqw 0 var(--finish-relief-light)
+}
+:root[data-motion="off"] :is(#name,#agents,.foil-divider){animation:none!important}
+@media(prefers-reduced-motion:reduce){:root :is(#name,#agents,.foil-divider){animation:none!important}}
+@media(forced-colors:active){:root :is(#name,#agents){-webkit-text-fill-color:CanvasText!important;color:CanvasText!important;-webkit-text-stroke:0!important;text-shadow:none!important;background:none!important;animation:none!important}}
+
+/* The shipped nine-glyph Japanese name fits one generous printed line. */
+:root[lang="ja"] #name{font-size:6cqw}
+:root[lang="ja"] #name[data-long=true]{font-size:5.6cqw}

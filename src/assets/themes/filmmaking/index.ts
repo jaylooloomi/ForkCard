@@ -1,3 +1,4 @@
+import {createFront} from './front.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset, AssetFrame } from '../../contract'
@@ -7,6 +8,7 @@ import type { ThemeAsset, AssetFrame } from '../../contract'
 const filmmaking = {
   kind:'theme', id:'filmmaking', title:'Filmmaking',
   create(ctx) {
+    if(ctx.mode==='front')return createFront(ctx)
     const group=new THREE.Group()
     group.name='theme:filmmaking'
     const width=ctx.bounds.maxX-ctx.bounds.minX, height=ctx.bounds.maxY-ctx.bounds.minY
