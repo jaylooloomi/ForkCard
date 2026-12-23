@@ -1,7 +1,7 @@
-# 45 — Matte plastic
+# Matte plastic · 霧面塑膠
 
-Original opaque cool off-white blue-grey premium injection-molded ABS-style plastic. Fine evenly distributed but seed-varied mold-etched micropits create correlated microrelief and satin roughness, with faint curved tooling flow detail rather than rubber tread or a painted stripe. The smoother independent cutoff edge is subtly darker and traces the tool finish. The host supplies actual bevel geometry; no added depth mesh.
-
-Physical opaque nonmetal dielectric (IOR 1.53), restrained satin reflections, no transmission or textile sheen. Six bounded RGBA textures including independent edge (128² face and 64² edge on mobile, 240 KiB total before mipmaps); no external imagery. Light fallback and dark lettering maximize contrast. Core owns reachable resources. QR camera readability, GPU visual appearance and physical phone frame timing remain unverified.
-
-Verification: strict TypeScript against actual asset contract, two real Three.js tests of repeatability, texture budgets, roughness/pit correlation, subtle seam width, opaque material parameters, source-map contrast and disposal.
+- Concept: Orange injection-moulded ABS housing: spark-eroded skin, recessed panel, speaker perforations, thumb ribs.
+- Technique: All tooling details are baked distance fields sharing relief, colour and occlusion; a broad satin glow sits on top.
+- Motion: The glow follows tilt.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 1125 ms CPU on a heavily loaded machine (0.51x the walnut exemplar in the same run).
+- Provenance: original procedural work.

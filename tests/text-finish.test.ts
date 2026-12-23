@@ -41,7 +41,7 @@ test('QR compact finish selection roundtrips without device-local preference and
 test('actual maximal compact code, including finish, still decodes with 64px bitmap',()=>{
  const link=cardDownloadUrl('https://jaylooloomi.github.io/fork-card/',{material:'ice-crystal',theme:'origami',effect:'light-rays'},profile,'zh-TW','spot-uv')!
  let pixels:Uint8ClampedArray
- const canvas={width:0,height:0,getContext(){pixels=new Uint8ClampedArray(this.width*this.height*4);const w=this.width;return {fillStyle:'#000000',fillRect(x:number,y:number,width:number,height:number){const rgb=[1,3,5].map(i=>parseInt(this.fillStyle.slice(i,i+2),16));for(let row=y;row<y+height;row++)for(let col=x;col<x+width;col++)pixels.set([...rgb,255],(row*w+col)*4)}}}}
+ const canvas={width:0,height:0,getContext(){pixels=new Uint8ClampedArray(this.width*this.height*4);const w=this.width;return {fillStyle:'#000000',fillRect(x:number,y:number,width:number,height:number){const parts=this.fillStyle.startsWith('#')?[1,3,5].map(i=>parseInt(this.fillStyle.slice(i,i+2),16)).concat(1):this.fillStyle.slice(5,-1).split(',').map(Number);for(let row=y;row<y+height;row++)for(let col=x;col<x+width;col++)pixels.set([...parts.slice(0,3),Math.round(parts[3]*255)],(row*w+col)*4)}}}}
  drawCardQr(canvas as unknown as HTMLCanvasElement,link,320)
  assert.equal(jsQR(pixels!,canvas.width,canvas.height)?.data,link)
  const n=64,scaled=new Uint8ClampedArray(n*n*4)
@@ -51,8 +51,8 @@ test('actual maximal compact code, including finish, still decodes with 64px bit
 test('picker remains separate from async 3D choices, export and interactive routes retain finish',()=>{
  const main=readFileSync('src/main.ts','utf8'),settings=readFileSync('src/settings.ts','utf8'),download=readFileSync('src/download.ts','utf8')
  assert.match(main,/root\.dataset\.textFinish=textFinish/);assert.match(main,/cardQrTarget\(location.href,applied,p,locale,textFinish\)/)
- assert.match(settings,/installFinishPicker/);assert.match(settings,/activeFinish=resetTextFinish/)
+ assert.match(settings,/if\(slot==='finish'\)\{activeFinish=id as TextFinish;[^}]*onFinish\(activeFinish,false\);return\}/);assert.match(settings,/activeFinish=resetTextFinish/)
  assert.match(download,/dataset\.textFinish=finish/);assert.match(download,/set\('finish',finish\)/)
- const change=main.slice(main.indexOf('function setTextFinish('),main.indexOf('const syncText='))
+ const change=main.slice(main.indexOf('function setTextFinish('),main.indexOf('const label='))
  assert.doesNotMatch(change,/requestPreview\(/)
 })

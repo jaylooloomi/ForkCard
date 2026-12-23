@@ -1,118 +1,60 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { Mesh, ShaderMaterial } from 'three'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-const tau=Math.PI*2
-const vertexShader=/* glsl */`
-attribute float aAcross;
-attribute float aTheta;
-attribute vec3 aTint;
-varying float vAcross;
-varying float vTheta;
-varying vec3 vTint;
-void main(){
-  vAcross=aAcross;vTheta=aTheta;vTint=aTint;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-}`
-const fragmentShader=/* glsl */`
-varying float vAcross;
-varying float vTheta;
-varying vec3 vTint;
-void main(){
-  // A complete, softly lit trajectory, not a moving streak. Constant luminance
-  // and bounded opacity keep the tiny line unobtrusive on a pale card.
-  float halo=1.-smoothstep(.44,1.,abs(vAcross));
-  float core=exp(-vAcross*vAcross*22.);
-  float nuance=.88+.12*cos(vTheta);
-  gl_FragColor=vec4(mix(vTint,vec3(.88,.98,1.),.20*core),clamp((.21*halo+.23*core)*nuance,0.,.44));
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-function rng(seed:number){
-  let n=(seed^0xb2e4c186)>>>0
-  return ()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296}
-}
-type Orbit={phase:number;period:number;roll:number;tilt:number;precession:number;rx:number;ry:number;depth:number;color:THREE.Color;speed:number}
-
+/** Orbits run past the card edge, so nothing may be clamped back inside it. */
+const free=<T extends Mesh>(m:T)=>{const s=m.material as ShaderMaterial;s.vertexShader=s.vertexShader.replace('p.xy=clamp(p.xy,-lim,lim);','');return m}
+/** A ringed giant and its shepherd moons. Ring plane → card is one affine tilt, so the field, the ice
+ * and the moons share exact Keplerian orbits. */
 export default {
-  kind:'effect',id:'orbital-rings',title:'Orbital Rings',
-  create(ctx){
-    const group=new THREE.Group();group.name='orbital-rings'
-    const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
-      return {group,update(){}}
-    const random=rng(ctx.seed^(ctx.mode==='back'?0x46eab109:0))
-    const wide=w>5&&h>3,count=wide?(ctx.mobile?3:4):(ctx.mobile?2:3),steps=ctx.mobile?48:72,span=(steps+1)*2
-    const pos=new Float32Array(count*span*3),across=new Float32Array(count*span)
-    const theta=new Float32Array(count*span),tints=new Float32Array(count*span*3)
-    const indices=new Uint16Array(count*steps*6)
-    const geometry=new THREE.BufferGeometry()
-    geometry.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage))
-    geometry.setAttribute('aAcross',new THREE.BufferAttribute(across,1))
-    geometry.setAttribute('aTheta',new THREE.BufferAttribute(theta,1))
-    geometry.setAttribute('aTint',new THREE.BufferAttribute(tints,3))
-    const half=Math.min(w,h),cx=(minX+maxX)/2,cy=(minY+maxY)/2
-    const tones=['#6495bc','#b39acb','#8db6ac','#d6a26d']
-    const orbits:Orbit[]=[]
-    let ix=0
-    for(let k=0;k<count;k++){
-      const o={phase:tau*random(),period:(wide?9:13)+7*random(),roll:(k-1)*.51+.11*(random()-.5),
-        tilt:(k%2===0?1:-1)*(.52+.19*k),precession:(wide?20:29)+11*random(),rx:(wide?.41:.393)-k*.021,
-        ry:.31-k*.013,depth:.80+.028*k,color:new THREE.Color(tones[k]),speed:k%2===0?1:-1}
-      orbits.push(o)
-      for(let i=0;i<=steps;i++){
-        const j=k*span+i*2
-        across[j]=-1;across[j+1]=1;theta[j]=theta[j+1]=tau*i/steps
-        for(let n=0;n<2;n++){const v=(j+n)*3;tints[v]=o.color.r;tints[v+1]=o.color.g;tints[v+2]=o.color.b}
-        if(i<steps){indices[ix++]=j;indices[ix++]=j+2;indices[ix++]=j+1;indices[ix++]=j+1;indices[ix++]=j+2;indices[ix++]=j+3}
-      }
-    }
-    geometry.setIndex(new THREE.BufferAttribute(indices,1))
-    const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:true,
-      depthWrite:false,depthTest:true,side:THREE.DoubleSide,blending:THREE.NormalBlending,toneMapped:true})
-    material.forceSinglePass=true
-    const rings=new THREE.Mesh(geometry,material);rings.name='orbital-trajectories'
-    rings.renderOrder=7;rings.frustumCulled=false;group.add(rings)
-    const markerGeometry=new THREE.SphereGeometry(1,ctx.mobile?8:12,ctx.mobile?6:8)
-    const markerMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.70,
-      depthWrite:false,depthTest:true,blending:THREE.NormalBlending,toneMapped:true})
-    const markers=new THREE.InstancedMesh(markerGeometry,markerMaterial,count)
-    markers.name='orbital-markers';markers.frustumCulled=false;markers.renderOrder=8;group.add(markers)
-    for(let k=0;k<count;k++)markers.setColorAt(k,orbits[k].color.clone().lerp(new THREE.Color('#d6ecf1'),.30))
-    if(markers.instanceColor)markers.instanceColor.needsUpdate=true
-    const tmp=new THREE.Object3D()
-    const p=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3()
-    let lastTime=0
-    function point(o:Orbit,t:number,roll:number,tilt:number,out:THREE.Vector3){
-      // Tilt the closed ring out of the card plane before applying its
-      // in-plane orientation; the nonuniform world fit preserves safe bounds.
-      const x=o.rx*Math.cos(t),y=o.ry*Math.sin(t)
-      const yTilt=y*Math.cos(tilt),zTilt=y*Math.sin(tilt)
-      out.set(cx+w*(x*Math.cos(roll)-yTilt*Math.sin(roll)),
-        cy+h*(x*Math.sin(roll)+yTilt*Math.cos(roll)),o.depth+half*zTilt*.29)
-    }
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))lastTime=frame.time
-      for(let k=0;k<count;k++){
-        const o=orbits[k],slow=tau*(lastTime%o.precession)/o.precession+o.phase
-        const roll=o.roll+.20*Math.sin(slow),tilt=o.tilt+.14*Math.cos(slow)
-        const stroke=half*((wide?.020:.015)-.002*k)
-        for(let i=0;i<=steps;i++){
-          const t=i===steps?0:tau*i/steps
-          point(o,t,roll,tilt,p);point(o,t-.002,roll,tilt,a);point(o,t+.002,roll,tilt,b)
-          const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1
-          const nx=-dy/L*stroke,ny=dx/L*stroke
-          const j=(k*span+i*2)*3
-          pos[j]=p.x-nx;pos[j+1]=p.y-ny;pos[j+2]=p.z
-          pos[j+3]=p.x+nx;pos[j+4]=p.y+ny;pos[j+5]=p.z
-        }
-        const t=o.phase+o.speed*tau*(lastTime%o.period)/o.period
-        point(o,t,roll,tilt,p)
-        tmp.position.set(p.x,p.y,p.z+.008*half);tmp.scale.setScalar(half*(wide?.042:.031))
-        tmp.updateMatrix();markers.setMatrixAt(k,tmp.matrix)
-      }
-      geometry.getAttribute('position').needsUpdate=true;markers.instanceMatrix.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    return {group,update}
-  }
+ kind:'effect',id:'orbital-rings',title:'Orbital rings',
+ create:ctx=>createFx(ctx,'orbital-rings',fx=>{
+  const front=fx.face==='front',C=front?'vec2(-1.95,-1.88)':'vec2(.35,-.72)',RP=front?'.84':'.70',TILT=front?'.335':'.275',ROLL=front?'.40':'.235'
+  const COMMON=/* glsl */`
+  const vec2 C=${C};const float RP=${RP};const float ROLL=${ROLL};
+  float tilt(){return ${TILT}+.022*sin(uTime*.17);}
+  /* card → ring plane */ vec2 plane(vec2 p){vec2 q=rot(-ROLL)*(p-C);q.y/=tilt();return q;}
+  /* ring plane → card */ vec2 card(vec2 q){q.y*=tilt();return C+rot(ROLL)*q;}
+  float kepler(float r){return .62*pow(r/RP,-1.5);}`
+  fx.field(COMMON+/* glsl */`
+  /* Optical depth: C ring, dense B ring, Cassini gap, A ring with Encke gap, thin outer ringlets. */
+  float tau(float r){float x=r/RP,w=fwidth(x)*1.2+.002;float d=0.;
+   d+=.20*smoothstep(1.24,1.34,x)*smoothstep(1.54,1.50,x);d+=.92*smoothstep(1.52-w,1.56+w,x)*smoothstep(2.05+w,2.02-w,x);d+=.66*smoothstep(2.14-w,2.16+w,x)*smoothstep(2.62+w,2.60-w,x)*(1.-.9*smoothstep(.016+w,.008,abs(x-2.50)));
+   d+=.42*smoothstep(.018+w,.004,abs(x-2.86));d+=.55*smoothstep(.030+w,.006,abs(x-3.32));d+=.30*smoothstep(.014+w,.004,abs(x-3.46));d+=.34*smoothstep(.022+w,.004,abs(x-4.25));d+=.26*smoothstep(.016+w,.002,abs(x-5.3));d+=.24*smoothstep(.020+w,.002,abs(x-6.7));
+   float fine=mix(.5,vnoise(vec2(x*46.,3.)),smoothstep(.030,.008,w))*.6+vnoise(vec2(x*15.,9.))*.4;return clamp(d*mix(.42,1.25,fine),0.,1.);}
+  vec4 ring(vec2 p,vec2 q,float r){float t=tau(r);if(t<.004)return vec4(0.);float x=r/RP,a=atan(q.y,q.x),spin=a-uTime*kepler(r);
+   float clump=.80+.40*vnoise(vec2(cos(spin),sin(spin))*r*3.4+r*7.),spoke=smoothstep(.62,.9,vnoise(vec2(cos(spin),sin(spin))*2.2+4.))*smoothstep(1.5,1.7,x)*smoothstep(2.05,1.8,x);
+   float tone=vnoise(vec2(x*9.,1.));vec3 ice=mix(vec3(.93,.72,.47),vec3(.99,.90,.72),tone);ice=mix(ice,vec3(.55,.70,.90),smoothstep(2.4,3.6,x));
+   vec3 pig=mix(vec3(.60,.33,.18),vec3(.80,.55,.30),tone);pig=mix(pig,vec3(.16,.30,.58),smoothstep(2.4,3.6,x));
+   // Planet shadow falls across the far ring; the phase angle brightens the sun side.
+   vec2 sun=normalize(vec2(-.62,.78));float back=dot(q,sun),side=abs(dot(q,vec2(-sun.y,sun.x)));float sh=smoothstep(-.02,.12,-back)*smoothstep(RP*1.02,RP*.90,side);
+   float lit=(.72+.38*dot(q/r,sun))*clump*(1.-.35*spoke);lit*=1.-.86*sh;
+   vec3 c=mix(pig*mix(.55,1.12,lit),ice*lit*1.05,uDark);return body(min(c,1.),t*mix(mix(.92,.75,smoothstep(2.6,4.,x)),mix(.90,.62,smoothstep(2.6,4.,x)),uDark));}
+  vec4 globe(vec2 p){vec2 d=(p-C)/RP;float r=length(d),aa=fwidth(r)*1.2;vec4 o=glow(mix(vec3(.96,.62,.34),vec3(.45,.62,.98),.35),pow(max(0.,1.-(r-1.)/.55),3.)*step(1.,r)*.42*(.5+.5*dot(normalize(d+1e-4),vec2(-.55,.8))),0.);
+   if(r>1.+aa)return o;float z=sqrt(max(0.,1.-r*r));vec3 n=vec3(d,z);vec2 e=rot(-ROLL)*d;float k=tilt();vec3 m=vec3(e.x,e.y*sqrt(1.-k*k)+z*k,z*sqrt(1.-k*k)-e.y*k);float lat=m.y,lon=atan(m.x,m.z)-uTime*.10;
+   vec2 w=vec2(cos(lon),sin(lon))*1.6;float turb=fbm(vec2(lon*1.6,lat*9.)+vec2(0.,1.))-.5,b=lat*6.2+turb*.55*(1.-abs(lat));float s1=.5+.5*sin(b*2.1+.6),s2=.5+.5*sin(b*5.3+2.),s3=vnoise(vec2(b*7.,2.+w.x*.2));
+   vec3 c=mix(vec3(.80,.50,.28),vec3(.98,.86,.66),s1);c=mix(c,vec3(.62,.32,.20),s2*.34);c=mix(c,vec3(1.,.95,.84),smoothstep(.55,.9,s3)*.35);c=mix(c,vec3(.45,.52,.66),smoothstep(.62,1.,abs(lat))*.55);
+   vec2 sp=vec2(sin(lon-1.2),(lat+.32)*3.4);float storm=length(vec2(sp.x*2.4,sp.y*1.6));if(cos(lon-1.2)>0.)c=mix(c,mix(vec3(.80,.28,.16),vec3(.98,.78,.62),smoothstep(.25,.48,storm)),smoothstep(.55,.40,storm)*.85);
+   vec3 L=normalize(vec3(-.58,.62,.52));float nl=dot(n,L),day=smoothstep(-.16,.62,nl);
+   // Ring shadow bands across the cloud tops.
+   float band=smoothstep(.055,.03,abs(lat+.02-.30*nl*0.-.16))*.42+smoothstep(.028,.010,abs(lat-.27))*.28;
+   c*=mix(vec3(.10,.08,.17),vec3(1.06,1.02,.96),day)*(1.-band*day);c*=mix(1.,.62,pow(1.-z,2.2)*(1.-day*.5));c+=vec3(.55,.72,1.)*pow(1.-z,3.2)*day*.55;
+   return over(o,body(min(c,1.),smoothstep(1.+aa,1.-aa,r)));}
+  vec4 fx(vec2 p){vec2 q=plane(p);float r=length(q);vec4 g=globe(p),k=ring(p,q,r);
+   // Soft cast shadow lets the system float above pale paper.
+   vec2 qs=plane(p-vec2(.16,-.22));float rs=length(qs)/RP,sh=smoothstep(1.4,1.7,rs)*smoothstep(2.85,2.4,rs)*.26+smoothstep(1.25,.85,length(p-C-vec2(.16,-.22))/RP)*.45;vec4 o=body(vec3(.20,.13,.20),sh*(1.-uDark*.6));
+   // Dust plane haze widens the composition towards the card edge.
+   float haze=exp(-abs(r/RP-3.2)*.8)*(.35+.65*fbm(q*.9+uTime*.02));o=over(o,body(mix(vec3(.42,.52,.78),vec3(.30,.42,.75),uDark),haze*.20));
+   return q.y>0.?over(over(o,k),g):over(over(o,g),k);}`)
+  // Ice boulders: bright grains that overtake one another, inner lanes fastest.
+  free(fx.sprites(300,COMMON+/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float lane=s.x<.45?mix(1.56,2.6,s.w):s.x<.75?3.32+(s.w-.5)*.12:s.x<.9?4.25+(s.w-.5)*.16:mix(2.7,6.,s.w);float r=lane*RP,a=s.y*6.2832+uTime*kepler(r);vec2 q=vec2(cos(a),sin(a))*r;
+   pos=vec3(card(q),0.);float hide=step(0.,q.y)*step(length(pos.xy-C),RP);float near=1.-.35*sin(a);size=vec2(mix(.012,.036,s.z*s.z)*near);angle=0.;fade=(1.-hide)*(.55+.45*sin(uTime*1.6+s.z*60.));}`,
+   /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q);vec4 lite=over(body(vec3(.20,.22,.45),smoothstep(1.,.35,d)*.40*fade),body(vec3(1.,.93,.80),smoothstep(.5,.2,d)*fade));return mix(lite,glow(vec3(1.,.86,.62),pow(max(0.,1.-d),2.)*fade,smoothstep(.45,.1,d)*fade),uDark);}`))
+  // Shepherd moons with a wake of gathered dust.
+  const moons=(tail:boolean)=>free(fx.sprites(9,COMMON+/* glsl */`varying float vA;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float k=floor(i*9.),lane=k<3.?2.86:k<5.?3.9:k<7.?4.8:6.1,r=lane*RP,a=k*2.4+.5+uTime*kepler(r)*1.;vec2 q=vec2(cos(a),sin(a))*r;vec2 w=card(q);vA=a;
+   float R=mix(.055,.15,h11(k*5.+3.))*(1.-.22*sin(a));pos=vec3(w,0.);size=vec2(R*${tail?'3.2':'1.'});angle=0.;float hid=step(0.,q.y)*step(length(w-C),RP+R*.5);fade=1.-hid;}`,
+   tail?/* glsl */`varying float vA;vec4 fx(vec2 q,vec4 s,float fade){float d=length(q);return glow(vec3(.42,.62,1.),pow(max(0.,1.-d),2.4)*.55*fade,0.);}`
+   :/* glsl */`varying float vA;vec4 fx(vec2 q,vec4 s,float fade){float r=length(q),aa=fwidth(r);if(r>1.+aa)return vec4(0.);float z=sqrt(max(0.,1.-r*r));vec3 n=vec3(q,z);float cr=fbm(q*2.2+s.xy*30.),pit=smoothstep(.12,.0,abs(vnoise(q*3.4+s.zw*40.)-.62));float d=smoothstep(-.12,.7,dot(n,normalize(vec3(-.58,.62,.52)))+(cr-.5)*.35);vec3 c=mix(vec3(.13,.12,.24),mix(vec3(.70,.74,.84),vec3(.96,.88,.76),s.x),d)*(1.-pit*.22);return body(c,smoothstep(1.+aa,1.-aa,r)*fade);}`))
+  moons(true);moons(false)
+ })
 } satisfies EffectAsset

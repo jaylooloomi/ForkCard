@@ -1,140 +1,33 @@
-import * as THREE from 'three'
 import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// Quiet airborne dust photographed in a shallow beam of neutral light. Each
-// tiny mote has a soft halo and an intentionally different focus distance.
-// One procedural instanced draw, without textures, external media or bloom.
-const vertexShader = /* glsl */ `
-attribute float aVisibility;
-attribute float aDepth;
-attribute float aCoolness;
-varying vec2 vUv;
-varying float vVisibility;
-varying float vDepth;
-varying float vCoolness;
-void main(){
-  vUv=uv*2.0-1.0;
-  vVisibility=aVisibility;
-  vDepth=aDepth;
-  vCoolness=aCoolness;
-  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform vec3 pearl;
-uniform vec3 cool;
-uniform vec3 muted;
-varying vec2 vUv;
-varying float vVisibility;
-varying float vDepth;
-varying float vCoolness;
-void main(){
-  float radius=length(vUv);
-  if(radius>=1.0 || vVisibility<0.0001)discard;
-  float r2=radius*radius;
-  // Blur profiles differ by focus depth; there are no sharp star points,
-  // disco twinkles, outlines, symbols, or opaque discs.
-  float focus=1.0-abs(vDepth-0.53)*1.65;
-  float diffuse=exp(-mix(3.0,5.0,focus)*r2);
-  float core=exp(-mix(9.0,26.0,focus)*r2);
-  float edge=1.0-smoothstep(0.64,1.0,radius);
-  float alpha=vVisibility*edge*(0.34*diffuse+0.76*core);
-  // A very soft slate edge preserves visibility on white paper; cool pearly
-  // cores remain legible on dark finishes without additive overexposure.
-  vec3 halo=mix(muted,cool,vCoolness);
-  vec3 light=mix(pearl,cool,0.45*vCoolness);
-  vec3 rgb=mix(halo,light,clamp(0.22+0.75*core,0.0,1.0));
-  gl_FragColor=vec4(rgb,clamp(alpha,0.0,0.78));
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-type Mote={ phase:number; cycle:number; x:number; y:number; depth:number; radius:number; aspect:number; swing:number; heading:number; wobble:number; brightness:number }
-function seededRandom(seed:number){
-  let state=(seed^0xb4827c51)>>>0
-  return ()=>{
-    state=(Math.imul(state,1664525)+1013904223)>>>0
-    return state/4294967296
-  }
-}
-const fract=(x:number)=>((x%1)+1)%1
-const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x))
-
+/** A living particle sea: a thousand beads ride one slow swell in perspective, and the crests shed a few into the air. */
 export default {
-  kind:'effect',id:'floating-particles',title:'Floating particles',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='floating-particles'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const width=maxX-minX,height=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||width<0.06||height<0.06||ctx.width<=0||ctx.height<=0)return{group,update(){}}
-    const rand=seededRandom(ctx.seed^(ctx.mode==='back'?0x77921af3:0))
-    const count=ctx.mobile?40:64
-    const geometry=new THREE.PlaneGeometry(2,2)
-    const visibility=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
-    const depths=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    const coolness=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    geometry.setAttribute('aVisibility',visibility)
-    geometry.setAttribute('aDepth',depths)
-    geometry.setAttribute('aCoolness',coolness)
-    const material=new THREE.ShaderMaterial({
-      uniforms:{pearl:{value:new THREE.Color('#f4f8ff')},cool:{value:new THREE.Color('#a5c6dc')},muted:{value:new THREE.Color('#718097')}},
-      vertexShader,fragmentShader,transparent:true,depthTest:true,depthWrite:false,toneMapped:true,side:THREE.FrontSide
-    })
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='floating-particles-instanced';mesh.renderOrder=7;mesh.frustumCulled=false
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    group.add(mesh)
-    const motes:Mote[]=[]
-    const broad=width>6,maximum=Math.min(width*.055,height*.035,ctx.width*(broad?.0105:.0055))
-    for(let i=0;i<count;i++){
-      const depth=rand()
-      // Fine background particles dominate; occasional foreground dust is
-      // a few pixels wider, not an obvious decorative bubble or snowflake.
-      const radius=maximum*(broad?.30+.70*Math.pow(rand(),1.7):.18+.82*Math.pow(rand(),2.9))*(.68+.32*depth)
-      motes.push({phase:(i/count+rand()*.13)%1,cycle:broad?9+rand()*13:12+rand()*17,
-        x:broad?(i%8+.13+.74*rand())/8:rand(),y:broad?(Math.floor(i/8)+.13+.74*rand())/Math.ceil(count/8):rand(),depth,radius,aspect:.88+rand()*.23,
-        swing:.38+rand()*.6,heading:rand()*Math.PI*2,wobble:rand()*Math.PI*2,
-        brightness:.38+.42*rand()})
-      depths.setX(i,depth);coolness.setX(i,rand())
-    }
-    const tmp=new THREE.Object3D()
-    let lastTime=0
-    function update(frame:{time:number;delta:number;motion:boolean}){
-      // Static reduced-motion composition freezes where it was seen instead
-      // of changing the visible theme or resetting a user's position.
-      if(frame.motion)lastTime=Number.isFinite(frame.time)?frame.time:0
-      const t=lastTime
-      for(let i=0;i<count;i++){
-        const mote=motes[i]
-        const phase=fract(mote.phase+t/mote.cycle)
-        // Lateral and vertical drift are small compared with the safe strip;
-        // depth layers move at different rates and directions. No gravity-like
-        // fall or one-way bubble rise. Fade a mote before it wraps to a new age.
-        const motionScale=.45+.55*mote.depth
-        const progress=phase-.5
-        const margin=mote.radius*1.16
-        const freeWidth=width-2*margin,freeHeight=height-2*margin
-        const driftX=freeWidth*.19*motionScale*Math.cos(mote.heading)*progress
-        const driftY=freeHeight*.16*motionScale*Math.sin(mote.heading)*progress
-        const waveX=freeWidth*.038*mote.swing*Math.sin(t*.19+mote.wobble)
-        const waveY=freeHeight*.024*mote.swing*Math.cos(t*.16+mote.wobble*.83)
-        // Clamp the entire quad, not just its luminous center.
-        const x=clamp(minX+margin+mote.x*freeWidth+driftX+waveX,minX+margin,maxX-margin)
-        const y=clamp(minY+margin+mote.y*freeHeight+driftY+waveY,minY+margin,maxY-margin)
-        const fade=THREE.MathUtils.smoothstep(phase,0,.15)*(1-THREE.MathUtils.smoothstep(phase,.79,1))
-        // No pronounced flashing: this slow variation simulates crossing a
-        // diffuse beam rather than glitter or heartbeat-like pulsing.
-        const light=.88+.12*Math.sin(t*.23+mote.wobble)
-        tmp.position.set(x,y,.70+.20*mote.depth)
-        tmp.rotation.set(0,0,0)
-        tmp.scale.set(mote.radius*mote.aspect,mote.radius,1)
-        tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix)
-        visibility.setX(i,fade*light*mote.brightness)
-      }
-      mesh.instanceMatrix.needsUpdate=true;visibility.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    // The host's disposeArt releases geometry, shader and mesh once.
-    return {group,update}
-  }
+ kind:'effect',id:'floating-particles',title:'Floating particles',
+ create:ctx=>createFx(ctx,'floating-particles',fx=>{
+  const sea=/* glsl */`
+  float swell(vec2 g){float t=uTime*.42;return .52*sin(g.x*.85+g.y*1.3+t)+.30*sin(g.x*1.7-g.y*2.1-t*1.4+1.)+.16*sin(g.x*3.1+g.y*3.4+t*1.9+2.);}
+  /* u across, z depth 0 near…1 far -> card position */
+  vec3 project(float u,float z){float k=mix(1.,.34,z),X=u*mix(3.2,6.6,z);float h=swell(vec2(X,z*3.));return vec3(u*mix(5.4,5.,z),mix(-2.45,.55,pow(z,.8))+h*k*.92,h);}
+  vec3 tone(float h){vec3 c=mix(vec3(.30,.20,.82),vec3(.05,.58,.86),smoothstep(-.8,.05,h));c=mix(c,vec3(.12,.80,.74),smoothstep(-.05,.45,h));c=mix(c,vec3(.98,.80,.36),smoothstep(.36,.62,h));return mix(c,vec3(1.,.42,.34),smoothstep(.58,.92,h));}`
+  const orb=/* glsl */`varying float vH;vec3 toneP(float h){vec3 c=mix(vec3(.30,.20,.82),vec3(.05,.58,.86),smoothstep(-.8,.05,h));c=mix(c,vec3(.12,.80,.74),smoothstep(-.05,.45,h));c=mix(c,vec3(.98,.80,.36),smoothstep(.36,.62,h));return mix(c,vec3(1.,.42,.34),smoothstep(.58,.92,h));}
+  vec4 fx(vec2 q,vec4 s,float fade){float d=length(q),b=smoothstep(.62,.50,d),z=sqrt(max(0.,1.-d*d*2.6));vec3 n=vec3(q*1.6,z);float l=clamp(dot(n,normalize(vec3(-.5,.7,.6))),0.,1.);
+   vec3 c=toneP(vH);vec3 k=mix(c*.62,mix(c,vec3(1.),.35),l);k+=pow(l,14.)*.7;float halo=pow(max(0.,1.-d),2.2);
+   return over(vec4(c*halo*.55*mix(.5,1.,uDark),halo*mix(.30,.06,uDark)),body(k,b))*fade;}`
+  fx.field(sea+/* glsl */`vec4 fx(vec2 p){float n=vnoise(rot(.6)*vec2(p.x*.33+uTime*.06,p.y*.5))*.6+.4*vnoise(rot(1.1)*p*.8-uTime*.05);float band=exp(-pow((p.y+1.25-.5*sin(p.x*.55+uTime*.25))/1.25,2.));
+   vec3 c=mix(vec3(.36,.30,.90),vec3(.10,.72,.82),clamp(n*1.3+p.x*.06,0.,1.));return mix(body(c,band*n*.36),vec4(c*band*n*.42,band*n*.12),uDark);}`)
+  // Low-discrepancy scatter over the sheet: even coverage without a lattice. Far rows first.
+  fx.sprites(1500,sea+/* glsl */`varying float vH;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float n=float(gl_InstanceID),z=1.-pow(i,.62),u=fract(n*.754877666+s.x*.02+uTime*.0065*(1.+z))*2.-1.;vec3 p=project(u,z);vH=p.z;pos=vec3(p.xy,0.);
+   float r=mix(.088,.024,pow(z,.7))*mix(.7,1.25,s.y)*(1.+.35*smoothstep(.3,.9,p.z));size=vec2(r);angle=0.;fade=smoothstep(1.,.93,abs(u))*mix(1.,.62,z)*(.82+.18*sin(uTime*1.4+s.z*40.));}`,orb)
+  // Spindrift: beads lifted off the crests, slowing as they rise.
+  fx.sprites(70,sea+/* glsl */`varying float vH;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float life=uTime*mix(.05,.10,s.x)+s.y,t=fract(life),c=floor(life),z=h11(c*3.+i*311.),u=h11(c*5.+i*733.)*1.9-.95;vec3 p=project(u,z);vH=mix(p.z,.1+s.w*.9,t);
+   float up=1.-pow(1.-t,1.8);pos=vec3(p.x+.35*sin(t*5.+s.z*30.)*t+t*.5,p.y+up*mix(1.2,3.2,s.w),0.);float r=mix(.10,.034,z)*mix(.8,1.3,s.z);size=vec2(r);angle=0.;fade=smoothstep(0.,.1,t)*pow(1.-t,.7);}`,orb)
+  // Out-of-focus foreground.
+  fx.sprites(11,/* glsl */`varying float vH;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float a=uTime*mix(.05,.09,s.x)+s.y*6.28;pos=vec3(mix(-4.6,4.6,i)+.6*sin(a),mix(-2.5,1.9,s.w)+.4*cos(a*1.3),0.);size=vec2(mix(.17,.36,s.z));angle=0.;vH=s.y*1.7-.8;fade=.55+.25*sin(a*3.);}`,
+  /* glsl */`varying float vH;vec4 fx(vec2 q,vec4 s,float fade){float d=length(q),a=smoothstep(1.,.72,d),r=smoothstep(.55,.9,d)*a;vec3 c=mix(vec3(.30,.32,.92),mix(vec3(.10,.72,.80),vec3(1.,.50,.40),step(.35,vH)),step(-.2,vH));
+   return mix(body(c,(a*.20+r*.18)*fade),vec4(c*(a*.20+r*.22)*fade,a*.05*fade),uDark);}`)
+ },3.4)
 } satisfies EffectAsset

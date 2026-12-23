@@ -1,8 +1,6 @@
-# Pharmacy (`pharmacy`, theme 13)
-
-Original Three.js miniature apothecary packaging station: varied lathed amber bottles with genuine shoulder/cap shapes and radial ribbing, generic geometric labels, raised porcelain counter, precisely molded blister sheet with transparent domes and capsules, compact scale with brushed pan and animated sample tray, blank packet. Labels are abstract; the vignette depicts no real medicine, person, clinical records, or medical advice.
-
-- Reserved artwork bounds: scale/center in the supplied rectangle, independent of face and orientation; verified over desktop/mobile and front/back motion.
-- Mobile: lower geometry segmentation, instanced bottle ribs/pill capsules/blister domes; no video, downloaded textures, or external assets. Stable reduced-motion pose and seed-specific deterministic time-based motion; no per-frame geometry allocation.
-- Cleanup: group-owned geometry/material disposed by shared Three.js runtime.
-- Verification: focused Node runtime tests against actual Three.js, strict TS check against actual shared contract; GPU visual render and real device timings are not verified.
+# Pharmacy
+- Concept: Front: a marble mortar and grinding pestle among glowing carboys, porcelain jars, drying herbs and a drawer wall; emerald and brass at night. Back: a chemist shopfront in the rain with a neon cross.
+- Technique: Lathed vessels, instanced drawers and leaves, GPU rain and a shader for wet-road reflections.
+- Motion: Pestle circles, herbs sway, a passer-by walks under an umbrella, rain falls.
+- Measured cost: 54 draws / 193k tris front, 69 / 171k back (mobile 99k / 83k), before shadows.
+- Provenance: original procedural work; no external assets.

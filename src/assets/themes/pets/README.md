@@ -1,4 +1,7 @@
-# Pets — sculpted amber tabby
-Two distinct original cat poses use smooth signed-distance field blending and indexed surface nets: an alert seated portrait on the front, relaxed reclining figure on the back. Body/neck/head/haunches/paws are a continuous mesh (no intersecting sphere seams), warm satin-glazed ceramic has restrained vertex-colored under-glaze markings and cream chest, short rounded ears and curled tail are integrated into the smooth sculpture; under-glaze shading, eyes are layered almond-shaped amber iris and narrow pupil, with subtle blinking, a small modeled nose, engraved paw separation and seamless curled tapered tail. An elliptical soft contact shadow replaces the separate wooden stand. Both faces fit the protected information/QR envelope, with rear lower than copy. No external model or texture, local seeded texture. Mobile surface net spacing and geometry detail are reduced, and motion-disabled returns a stable pose.
+# Pets
 
-Test: `node --experimental-strip-types --test src/assets/themes/pets/test.mjs tests/front-c.test.mjs`. Original geometry, no external art.
+- Concept: Front: a russet puppy and a tabby on a window seat follow a butterfly. Back: a lounge with a sleeping puppy, a cat watching an aquarium, and a budgie.
+- Technique: Portal world; groomed instanced fur over sculpted bodies, glossy layered eyes, soft window light.
+- Motion: Breathing, blinking, tail and ear movement, butterfly flight, swimming fish. Every frame is a pure function of time.
+- Measured cost (desktop, whole card including shadow pass): front 127 draws / 300k triangles; back 165 / 322k.
+- Provenance: original procedural work.

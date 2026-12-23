@@ -1,12 +1,9 @@
-# Volcanic eruption · 火山噴發
+# Volcanic eruption (#40)
 
-Original procedural Three.js miniature with a faceted basalt caldera, branching emissive lava channels and cooler crust, translucent rising ash and arcing glowing embers. No external asset requests or licenses.
+A Strombolian vent: basalt cone, lava rivers and an ash column lit from below.
 
-- Deterministically seeded geometry and animation.
-- 36 airborne particles on mobile; 62 desktop; two instanced airborne draw calls.
-- Constrained to renderer-supplied text/QR-safe bounds. Reduced motion keeps the caldera still and hides airborne particles.
-- Core owns group material, geometry and texture disposal; asset disposal releases instance buffers idempotently.
+Ash billows are advected up a leaning plume and lit by a density difference. On dark stock a cold rim on the left and a lava rim on the right give the cone and plume their silhouette.
 
-Validation: strict TypeScript in-memory compile against communicated EffectAsset contract; runtime geometry bounds sampled over 720 frames in four mobile/desktop and narrow/wide cases, deterministic particle generation, motion-off and repeated disposal. GPU visual output and actual site entry point awaiting integrated WebGL-capable browser testing.
+Lava bombs follow ballistic arcs on an uneven pulse; plume and falling ash drift down-wind.
 
-Run focused tests after integration: `node --experimental-strip-types --test src/assets/effects/volcanic-eruption/verify.mjs`.
+Cost: 4 draws, 0.5k triangles. Measured on the review rig (CPU rasteriser), not on phone hardware. Original procedural work.

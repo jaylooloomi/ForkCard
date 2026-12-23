@@ -1,4 +1,7 @@
-# Embossed paper (#34)
-Original blind-die–pressed ivory paper. The repeating eight-petal interlocking rosette/guilloche motif is generated as a continuous scalar height field with a rounded crown and surrounding shallow deboss. Direct tangent-space normals are derived from that field; roughness follows pressed cellulose. No painted pattern or downloaded asset. Independent cut edge reveals compressed plies. Fine pulp variability is seeded, without changing the underlying relief layout.
+# Embossed Paper · 壓紋紙
 
-Mobile: three 256² RGBA face maps and three 64² edge maps; desktop 512² and 128². Physical matte dielectric, no transmission, extra geometry, or extra draws. Text palette is checked against every albedo sample. Core owns and releases all material maps; tests exercise dispose events. Strict actual contract TypeScript and Node/Three runtime tests cover determinism, relief/roughness correlation, deboss, map budgets, contrast and disposal. Real GPU visual quality, device frame time and QR camera scanning were not verified.
+- **Concept:** Heavy celadon cotton, blind-embossed with sculpted dahlias.
+- **Technique:** Overlapping rings of cupped, ribbed petals and veined leaves form one die height field; pressed fibres are smoother than the felt-marked stock. Colour is almost constant: relief carries the ornament.
+- **Motion:** Light sweeping the relief is the motion.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 2.0 s desktop / 1.0 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

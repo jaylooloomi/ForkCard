@@ -1,5 +1,9 @@
-# Aged brass (#07)
+# Brass
 
-Original yellow copper/zinc alloy with irregular olive-brown oxidation islands, subtle satin longitudinal machining marks, and a newly burnished metal edge. Four periodic procedural textures derive color, surface normal, roughness, and metalness from a correlated seeded field. A 128×64 studio environment produces broad specular fill; no image downloads or external textures. Dark ink and an accessible ochre fallback preserve printed identity contrast. Mobile maps are 128×256, desktop maps 256×512 (four RGBA maps with mipmaps plus the shared environment; approx. 0.70/2.70 MiB total respectively, excluding environment filtering/cache). Reachable textures and materials are disposed by the host.
+Clockmaker movement plate finished with rows of engine-turned perlage.
 
-Run `node --experimental-strip-types --test src/assets/materials/brass/asset.test.mjs` from the integrated repo. Actual Three.js runtime and deterministic procedural tests; GPU appearance and real-phone rendering remain unverified.
+- Technique: Ordered overlapping pegs with concentric grooves are baked; the same lattice in GLSL gives each peg its rotating bow-tie highlight; light tarnish at the edge.
+- Copy area: the same pegs are struck lighter behind the text and QR caption; a soft pool of light under the QR code matches its quiet area to the plate.
+- Motion: bow-ties turn together as the card tilts.
+- Cost: desktop bake about 1.1 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

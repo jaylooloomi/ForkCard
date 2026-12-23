@@ -1,7 +1,7 @@
-# Coffee (theme 31)
+# Coffee
 
-Original miniature specialty coffee bar: U-shaped enameled espresso machine with true open cup clearance, chrome group head, paired actual espresso-spout streams, pressure gauge with a moving needle, tactile controls, cup-warming rails and a slotted drip tray. The ceramic cup, saucer and milk pitcher have modeled hollow walls; the cup's glossy coffee is a seeded original tiger-crema data texture. An articulated brew cycle opens and closes both streams, moves the pressure needle, and nudges the crema and ripple. A separate coffee grinder includes a transparent hopper, instanced modeled coffee beans, dosing cup and scale; a miniature kraft bag and bean samples finish the scene.
-
-All geometry/materials/textures are procedural and original, without logos or third-party assets. Mobile LOD and instancing trim draw/triangle count. The complete miniature fits reserved face-safe bounds; actual paper card text and QR remain outside the miniature. Reduced motion disables pouring and ripple, freezes the needle to rest, and keeps the still scene present. Core owns reachable meshes, geometry, textures and materials for disposal.
-
-Run `node --experimental-strip-types --test src/assets/themes/coffee/asset.test.mjs` after integration. Geometry bounds, mobile/desktop mesh budgets, hollow vessel geometry, two-stream motion, deterministic seed, reduced motion and disposal are verified by Node/Three.js tests. GPU appearance, mobile performance, and actual QR camera scanning need real device acceptance.
+- Concept: Front: a late pour-over in an amber bar, gooseneck kettle over a ribbed dripper and glass server, with a tulip flat white and spilled beans. Back: the espresso bar mid-shift.
+- Technique: Portal world; rim-only glass shader, turned ceramics, brushed metal, bean instancing and a blue-hour city window for the cool accent.
+- Motion: The kettle circles as it pours, the brew trembles in the server, both espresso streams run, steam curls and dust drifts. Every frame is a pure function of time.
+- Measured cost (scene objects before shadows, desktop / mobile): front 54 draws, 76k / 34k triangles; back 97 draws, 157k / 67k.
+- Provenance: original procedural work.

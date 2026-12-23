@@ -1,8 +1,7 @@
-# Neon Trails / 霓虹流光 (#27)
+# Neon trails
 
-Original coloured luminous ribbons draw smooth, softly deformed nested perimeter arcs, each with a gently tapered curve and a continuous spectral hue from tail to head. Narrow luminous cores sit within a feathered glow, using normal alpha blending (opacity ≤ .42) rather than additive bloom, glare or flashes. Independent seeded lanes sweep steadily in 23–31 second periods.
-
-Two 48-segment ribbons on mobile (192 triangles), three 64-segment ribbons on desktop (384 triangles). One indexed dynamic mesh/draw; no external textures. All vertices remain within supplied reserved bounds, including compact layouts. Reduced motion freezes both geometry and hue. Host owns and disposes reachable geometry and ShaderMaterial.
-
-Validation: strict TypeScript against current EffectAsset contract; five actual Three.js/Node tests covering geometry budget and taper, 1,800 sampled layout/frame bounds, smooth movement, seeded determinism and freeze, and disposal. GPU shader compilation, rendered aesthetics, physical mobile performance and QR scan remain unverified.
-
+**Concept.** Long-exposure light trails twisting towards a vanishing point.
+**Technique.** One shader draws nine lanes on a shared road curve with slope-corrected distance, gas-tube cores, exposure tails and dark air; a sprite layer adds sparks. Pale stock gets thicker, denser tubes.
+**Motion.** Primary: heads race both ways; secondary: the ribbon breathes; ambient: sparks. Pure function of time.
+**Cost.** 2 draws, 82 triangles on desktop; 2 / 50 on mobile.
+**Provenance.** Original procedural work.

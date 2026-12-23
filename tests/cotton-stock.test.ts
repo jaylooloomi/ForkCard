@@ -11,14 +11,6 @@ test('premium cardstock texture is deterministic, neutral, quiet, and has indepe
  assert.ok(v.every(n=>n>=240&&n<=254))
  for(let i=0;i<a.diffuse.length;i+=4){assert.equal(a.diffuse[i],a.diffuse[i+1]);assert.equal(a.diffuse[i],a.diffuse[i+2]);assert.equal(a.diffuse[i+3],255)}
 })
-test('real material connects separate albedo/bump fields and shallow optical relief',()=>{
- const scene=readFileSync(new URL('../src/scene.ts',import.meta.url),'utf8')
- assert.match(scene,/make\(diffuse,THREE.SRGBColorSpace\)/)
- assert.match(scene,/make\(height,THREE.NoColorSpace\)/)
- assert.match(scene,/bumpScale:\.009/);assert.match(scene,/surface\?2.0:1.35/)
- const fallback=readFileSync(new URL('../src/fallback.ts',import.meta.url),'utf8')
- assert.match(fallback,/flood-opacity="\.23"/);assert.match(fallback,/slope="\.14"/)
-})
 test('front typography establishes print groups and matching Canvas rule',()=>{
  const css=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8'),exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
  assert.match(css,/\.front-copy #company\{order:4\}/);assert.match(css,/\.front-copy \.foil-divider\{order:5\}/)

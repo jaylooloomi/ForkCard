@@ -1,10 +1,7 @@
-# Interior Design (theme 27)
+# Interior design
 
-Original unbranded, miniature Three.js cutaway of a Scandinavian-inspired lounge: oak floor and low wooden furniture, textile-padded sofa with pillows, woven rug, ceramic vessel, warm floor lamp and tiny succulent. Four finish samples in a framed wall display have a slowly sliding brass selector; lamp emission shifts softly as a lighting-mood sample.
-
-- Three original seeded pigment/texture maps (timber, cloth, rug); no external artwork. Texture maps 128 × 128 on mobile, 256 × 256 desktop.
-- True three-dimensional rounded and lathed geometry, low-poly detailing, instanced floor joints and plant leaves.
-- Uses caller artwork rectangle in either face/orientation without clipping text/QR; time-based motion, static reduced-motion state, no per-frame allocations or flashes.
-- Core owns group-reachable resources. Tests cover actual Three.js bounds, draw/triangle budgets, deterministic procedural geometry/textures and motion, cleanup.
-- Real GPU appearance, mobile frame time and physical QR camera scan not verified.
-
+**Concept** Front: a reading corner built around one lounge chair, sun crossing terrazzo. Back: a doll-house section at dusk, four rooms with four palettes.
+**Technique** Crowned upholstery blocks, bent-ply shells, split-leaf plant shapes, painted terrazzo, tile and wallpaper, one practical lamp per room.
+**Motion** Sheer curtain breathes (primary), leaves, arc lamp and chair swivel (secondary), dust in the sun. Back: hearth, pendants, study chair. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 74 draws / 56 k tris; front mobile 71 draws / 23 k tris; back desktop 110 draws / 67 k tris; back mobile 110 draws / 37 k tris.
+**Provenance** Original procedural work.

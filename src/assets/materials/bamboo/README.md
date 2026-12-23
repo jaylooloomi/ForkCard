@@ -1,7 +1,7 @@
-# Bamboo (#22)
+# Bamboo · 竹
 
-Original light amber edge-laminated bamboo, a natural dielectric distinct from open-grained oak/walnut and woven rattan. Nine individually seeded vertical strips carry longitudinal vascular fibers, faint seams, staggered curved double culm nodes, and fine pores. Color, roughness and finite-difference normal derive from the same features; the separate cut-edge texture shows compressed elliptical vascular bundles. A subtle physical clearcoat gives a satin natural finish.
-
-Mobile budgets: 3 × 128² RGBA surface maps and 2 × 64² edge maps, no external texture or transmission pass. Desktop: 3 × 256² plus 2 × 128² maps. The shared scene owns reachable material/texture disposal. Accessible dark brown ink and darker accent on honey-toned fallback.
-
-Tests check reproducible seeds, darker/rougher nodes, staggered layout, anisotropic natural fibre structure, true Three.js dielectric maps, mobile bounds, color-space correctness, contrast and disposal. GPU visual, device performance, and real phone QR validation remain pending.
+- **Concept:** Edge-laminated bamboo board: narrow culm strips with staggered nodes.
+- **Technique:** Per-strip tone and node positions, bowed diaphragm scar with raised lip and blush, fibres pinching through the node, vascular bundles, recessed glue seams, satin lacquer.
+- **Motion:** Studio reflections only.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 1.6 s desktop / 0.8 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

@@ -1,138 +1,44 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-/** A small scattering of real, bevelled silver-foil fragments. Their specular
- * highlights follow the facet normals as each fragment turns, rather than a
- * frame-dependent randomized flash or sprite swap. */
-const vertexShader = /* glsl */ `
-attribute float aPolish;
-varying vec3 vNormalView;
-varying vec3 vPositionView;
-varying float vPolish;
-void main(){
-  vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.0);
-  vPositionView=mv.xyz;
-  // Uniform instance scale preserves this transformed normal.
-  vNormalView=normalize(normalMatrix*mat3(instanceMatrix)*normal);
-  vPolish=aPolish;
-  gl_Position=projectionMatrix*mv;
-}`
-const fragmentShader = /* glsl */ `
-varying vec3 vNormalView;
-varying vec3 vPositionView;
-varying float vPolish;
-void main(){
-  vec3 n=normalize(vNormalView);
-  vec3 v=normalize(-vPositionView);
-  vec3 r=reflect(-v,n);
-  // Two broad, virtual studio softboxes in view space; cold silver reflects
-  // their angles gradually. There is no additive bloom or randomized strobe.
-  float panel1=pow(max(0.0,dot(r,normalize(vec3(-.42,.65,.78)))),6.0);
-  float panel2=pow(max(0.0,dot(r,normalize(vec3(.61,-.32,.97)))),9.0);
-  float highlight=clamp(.58*panel1+.42*panel2,0.0,1.0);
-  float facing=abs(dot(n,v));
-  float environment=.17+.15*facing;
-  vec3 silver=mix(vec3(.28,.36,.45),vec3(.88,.93,.98),environment+highlight*.53);
-  silver*=.82+.18*vPolish;
-  gl_FragColor=vec4(silver,.76+.10*facing);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-// An elongated broken-foil hexagon, with a shallow bevel and a slightly
-// asymmetric crown. Every triangle is a physical facet; back face is closed.
-function foilGeometry(){
-  const outline=[
-    [-.90,-.12],[-.49,-.45],[.38,-.37],[.93,.09],[.45,.45],[-.29,.36]
-  ]
-  type Point=[number,number,number]
-  const ring=(scale:number,z:number):Point[]=>outline.map(([x,y])=>[x*scale,y*scale,z])
-  const edge=ring(1,0), upper=ring(.72,.105), lower=ring(.76,-.075)
-  const positions:number[]=[]
-  const tri=(a:Point,b:Point,c:Point)=>positions.push(...a,...b,...c)
-  for(let i=0;i<edge.length;i++){
-    const j=(i+1)%edge.length
-    tri(edge[i],edge[j],upper[j]);tri(edge[i],upper[j],upper[i])
-    tri(upper[i],upper[j],[.042,-.012,.155])
-    tri(edge[j],edge[i],lower[i]);tri(edge[j],lower[i],lower[j])
-    tri(lower[j],lower[i],[-.027,.018,-.11])
-  }
-  const geom=new THREE.BufferGeometry()
-  geom.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
-  geom.computeVertexNormals()
-  geom.computeBoundingSphere()
-  return geom
-}
-function rng(seed:number){
-  let n=(seed^0x1a8e4b71)>>>0
-  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
-}
-type Flake={
-  cx:number;cy:number;ax:number;ay:number;
-  px:number;py:number;rz:number;rx:number;ry:number;
-  speed:number;phase:number;size:number;depth:number
-}
-const tau=2*Math.PI
-
+/** Two sheets of drawn silver wire undulating through each other; light runs along every filament where the wave faces the lamp. */
+const WAVE=/* glsl */`uniform float uBack;
+/* Sheet geometry at x: centre, half width (it pinches and turns over, going negative), crest phase. */
+vec3 sheet(float x,float k){float t=uTime*.17+k*2.7,base=mix(-1.95,-1.62,uBack)+(k*2.-1.)*.12;
+ float mid=base+.40*sin(x*.62+t+k*1.6)+.13*sin(x*1.45-t*1.4)+.055*x,wide=(.30+.62*cos(x*.47-t*.8+k*2.1+.5))*mix(1.,.8,uBack);
+ return vec3(mid,wide,x*.9-t*1.8+k*2.);}
+`
 export default {
-  kind:'effect',id:'silver-shimmer',title:'Silver Shimmer',
-  create(ctx){
-    const group=new THREE.Group();group.name='silver-shimmer'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
-      return {group,update(){}}
-    const rand=rng(ctx.seed^(ctx.mode==='back'?0x2c75b3cd:0))
-    const count=ctx.mobile?16:26
-    const geom=foilGeometry()
-    const polish=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    geom.setAttribute('aPolish',polish)
-    const material=new THREE.ShaderMaterial({
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,depthTest:true,
-      blending:THREE.NormalBlending,toneMapped:true,side:THREE.FrontSide
-    })
-    const mesh=new THREE.InstancedMesh(geom,material,count)
-    mesh.name='bevelled-silver-foil';mesh.renderOrder=7;mesh.frustumCulled=false
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    const flakes:Flake[]=[]
-    const broad=w>6,maxSize=Math.min(ctx.width*(broad?.025:.016),w*.095,h*.085)
-    for(let i=0;i<count;i++){
-      // Stratified height with seeded jitter reduces random bunching.
-      const cy=(i+.25+.5*rand())/count, ax=.05+.085*rand()
-      const ay=Math.min(cy,1-cy,.045+.06*rand())
-      flakes.push({
-        cx:broad?((i*7)%count+.07+.86*rand())/count:ax+(1-2*ax)*rand(),cy,ax,ay,
-        px:rand()*tau,py:rand()*tau,rz:rand()*tau,rx:rand()*tau,ry:rand()*tau,
-        speed:(.22+.16*rand())*(broad?1.30:1),phase:tau*rand(),size:maxSize*(.47+.53*rand()),depth:rand()
-      })
-      polish.setX(i,.57+.43*rand())
-    }
-    const pose=new THREE.Object3D()
-    let lastTime=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))lastTime=frame.time
-      const t=lastTime
-      for(let i=0;i<count;i++){
-        const f=flakes[i]
-        const phase=f.phase+t*f.speed
-        // Analytic, slow periodic drift; no jumps or random per-frame change.
-        const nx=f.cx+f.ax*(.71*Math.sin(.37*phase+f.px)+.29*Math.sin(.77*phase+f.py))
-        const ny=f.cy+f.ay*Math.cos(.42*phase+f.py)
-        // All vertices lie within the radius-1.0 unit sphere. The margin
-        // therefore bounds every rotated foil facet, not just the center.
-        const margin=f.size*1.05
-        pose.position.set(minX+margin+(w-2*margin)*THREE.MathUtils.clamp(nx,0,1),
-          minY+margin+(h-2*margin)*THREE.MathUtils.clamp(ny,0,1),.71+.15*f.depth)
-        pose.rotation.set(.95*Math.sin(phase+f.rx),1.05*Math.cos(.81*phase+f.ry),
-          f.rz+.58*Math.sin(.63*phase+f.px))
-        // Uniform scale is assumed by the vertex normal transform.
-        pose.scale.setScalar(f.size)
-        pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
-      }
-      mesh.instanceMatrix.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    // Shared host traverses and disposes instancing buffer, geometry/material.
-    return {group,update}
-  }
+ kind:'effect',id:'silver-shimmer',title:'Silver shimmer',
+ create:ctx=>{
+  const uBack={value:ctx.mode==='back'?1:0}
+  return createFx(ctx,'silver-shimmer',fx=>{
+  fx.field(WAVE+/* glsl */`
+  vec4 wires(vec2 p,float k,float count){
+   vec3 g=sheet(p.x,k);float w=abs(g.y)+.05,v=(p.y-g.x)/(g.y<0.?-w:w);if(abs(v)>1.35)return vec4(0.);
+   /* wires bow inside the sheet so spacing is never mechanical */
+   float a=v+.11*sin(v*3.+p.x*.8+uTime*.2),u=a*count*.5,id=floor(u),f=abs(fract(u)-.5)*2.,aa=clamp(fwidth(u)*2.,.02,2.);
+   float r=h11(id+k*50.),thick=mix(.30,.62,r),line=smoothstep(thick+aa,thick-aa*.6,f);line=mix(line,.42,smoothstep(.7,1.5,aa));
+   float inside=smoothstep(1.,.90,abs(v));
+   /* Cylindrical highlight per wire × broad sheet reflection × a pulse of light travelling along it */
+   float turn=sin(g.z+v*1.5),broad=smoothstep(-.35,.95,turn),hot=pow(max(0.,sin(g.z*1.35+v*2.2+.6*r+uLook.x*1.2)),9.);
+   float run=pow(.5+.5*sin(p.x*1.7-uTime*mix(.7,1.5,r)+r*40.),14.),round=1.-f*f*.75;
+   float l=clamp((.10+.55*broad)*round+hot*.75+run*.40,0.,1.);
+   vec3 c=mix(vec3(.20,.24,.33),vec3(.70,.76,.85),smoothstep(0.,.55,l));c=mix(c,vec3(1.),smoothstep(.55,.95,l));
+   float veil=inside*(.10+.16*broad);
+   vec4 o=body(mix(vec3(.46,.51,.62),vec3(.30,.36,.48),uDark),veil*mix(1.,.8,uDark));
+   return over(o,body(c,line*inside*mix(.94,.35+.65*l,uDark)));}
+  vec4 fx(vec2 p){
+   vec4 c=vec4(0.);
+   for(float k=0.;k<2.;k++){vec3 g=sheet(p.x-.08,k);float w=abs(g.y)+.05,d=abs(p.y+.17-g.x)-w;c=over(c,body(vec3(.18,.20,.30),mix(.26,.34,uDark)*smoothstep(.22,-.20,d)));}
+   c=over(c,wires(p,0.,15.));c=over(c,wires(p,1.,19.));
+   float win=mix(smoothstep(1.5,2.3,p.x)*.32,.38,uBack);return c*(1.-win);}`,{uBack})
+  /* needle glints ride the crests */
+  fx.sprites(58,WAVE+/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float rate=mix(.26,.60,s.z),n=floor(uTime*rate+s.x),t=fract(uTime*rate+s.x),x=mix(-4.6,4.6,fract(s.y+n*.618));
+   vec3 g=sheet(x,step(.5,s.w));pos=vec3(x,g.x+g.y*(h11(n*3.1+s.w*77.)*2.-1.)*.92,0.);
+   float crest=smoothstep(.1,.9,sin(g.z*1.35));size=vec2(mix(.10,.50,pow(fract(s.w*7.),4.)));angle=.10;fade=pow(sin(t*3.1416),4.)*(.25+.75*crest);}`,
+  /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){vec2 a=abs(q);float d=length(q),x=exp(-a.y*36.)*pow(max(0.,1.-a.x),2.)+exp(-a.x*36.)*pow(max(0.,1.-a.y),2.),core=exp(-d*d*120.);
+   vec4 c=body(vec3(.24,.30,.44),(1.-uDark)*.40*pow(max(0.,1.-d),2.)*fade);return over(c,glow(vec3(.72,.82,1.),(x*.55+pow(max(0.,1.-d),3.)*.35)*fade*uDark,(core+x*.9)*fade));}`,{uBack})
+ },4)}
 } satisfies EffectAsset

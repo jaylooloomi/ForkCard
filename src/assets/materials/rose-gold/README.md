@@ -1,7 +1,8 @@
-# 10 — Rose gold
+# Rose gold
 
-Polished blush-gold alloy with off-axis elliptical satin polishing arcs, physically metallic Three.js conductor response, a mapped tangent field (anisotropy), correlated micro-relief/roughness, neutral studio highlights, and a smoother polished metal bevel. Bright blush rather than the more saturated yellow of brushed gold or raw orange copper. No external textures.
+Watch-dial sunray brushing that radiates from behind the die-cut window on each face.
 
-Four deterministic 128² mobile or 256² desktop maps and one 128×64 shared reflection texture. All GPU resources are reachable from the returned materials and released by the host. Card ink and accent contrast against the explicit fallback; QR quiet zone remains host-owned.
-
-Verification: strict TypeScript, independent Three.js runtime and numerical tests for metallic properties, texture size, arc direction, deterministic generation, contrast and disposal. Real GPU appearance and device-specific performance are not verified.
+- Technique: Polar brushing whose angular frequency steps with radius keeps the ray width constant; opposed light wedges in GLSL; thin lacquer clearcoat.
+- Motion: the wedges rotate around the hidden hub.
+- Cost: desktop bake about 1.1 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

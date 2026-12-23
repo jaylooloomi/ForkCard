@@ -1,10 +1,7 @@
-# Rainbow Prism · 彩虹稜鏡 (#20)
+# Rainbow prism
 
-Original miniature optical dispersion: a soft incoming light ray meets a transparent triangular edge, turns at the exit, then fans into seven feathered spectral lines (five on mobile). A seeded, slow 57-second refraction-angle drift gives coherent movement with no flash or strobe. Unlike auroral curtains or holographic sparks, colors diverge from one common origin and have directional, airy tails.
-
-- One real Three.js ShaderMaterial plane, two triangles, no images or other textures; one draw at each device tier.
-- Normal alpha blending with opacity capped at 0.46; edge feathering and the reserved context bounds keep the beam off the name/contact or QR regions.
-- Deterministic variation for seed/face; phase freezes under reduced motion. Host disposal reaches geometry and material.
-- Strict TypeScript plus five real Three.js Node tests: device budget, 1,800 layout/frame bounds samples, seed/period, reduced-motion/invalid input, disposal.
-
-Actual GPU shader compilation, visual quality, physical mobile frame rate and QR camera scan remain unverified.
+**Concept.** A cut-glass prism splits one white ray into a spectral fan.
+**Technique.** One full-card shader: SDF glass with facets, contact shadow and hot exit point; seven-stop spectrum laid as transparent ink on pale stock and as light on dark stock; curved crystal flecks.
+**Motion.** Primary: the fan swings with the glass; secondary: flecks glide; ambient: dust in the beam. Pure function of time.
+**Cost.** 1 draw, 2 triangles on desktop; 1 / 2 on mobile.
+**Provenance.** Original procedural work.

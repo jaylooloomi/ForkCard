@@ -1,7 +1,7 @@
-# Rattan (#25)
+# Rattan · 藤編
 
-Original procedural warm honey rattan/cane weave, rather than plain wood or a fine cloth check. Wide flattened split ribbons cross in an eight-by-eight plain weave, alternating actual visible over/under layers at every intersection. Long vascular fibers, torn-edge feathering, pores, rounded strand crests and recessed cane backing provide correlated color, relief normals and roughness; a separate cut-edge map suggests compressed interlaced layers. The card remains opaque, with high-contrast dark ink and a warm fallback. The rough natural dielectric has a restrained clearcoat rather than metal reflections.
-
-Mobile: three 128² RGBA surface maps plus two 64² edge maps; desktop 256² and 128² respectively. No external textures or transmission pass. All resources remain reachable from the two materials for the core's disposal process.
-
-Tests exercise deterministic seeds, genuine visible-layer alternation at all 64 crossing centers, recessed holes, normal and luminance contrast, original Three.js materials, texture bounds/color spaces, WCAG fallback contrast and disposal. Actual GPU visual quality, phone timing and real QR scanning remain pending.
+- **Concept:** A caned chair seat: open six-way caning at the left edge and base, a lashed bentwood reed, and a flat close-woven panel of the same cane behind all type.
+- **Technique:** Analytic strand heights weave the open caning over cloth and cut octagonal holes; the reed is one rounded-corner distance curve with wrap ties; inside it, packed splints in 2/2 herringbone carry their own fibre, seams and dives.
+- **Motion:** Studio reflections only.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 1.3 s desktop / 0.8 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 78 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

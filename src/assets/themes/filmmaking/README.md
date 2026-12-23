@@ -1,7 +1,7 @@
-# Filmmaking (theme 22)
+# Filmmaking
 
-An original Three.js miniature motion-picture production set: raised wooden soundstage, two polished dolly rails with physical ties, flanged wheels on a translating camera platform, detailed professional cinema camera with open top-handle, matte-box aperture, layered focus barrel, 32 modeled gear ridges, optical front element, articulated monitor and physical controls. A warm continuous practical light on a braced support has separate barn doors and cooling fins. A freestanding clap slate has physical inlays and a seeded hinged open/close animation.
-
-The camera moves along the track slowly and makes fine focus adjustments; the slate closes and reopens gently. Lighting is a low, continuous emissive material—not a strobe or expensive extra shadow pass. The whole set scales into the supplied reserved artwork bounds. No logos, external assets or user-specific information. No extra textures. Mobile geometry is 60 estimated draw calls / 5,592 triangles; desktop is 60 / 12,504. Reduced-motion resolves to a stable pose, and all owned geometry, materials and instanced objects are reachable by the core disposal traversal.
-
-Run npm's standard asset tests, or `node --experimental-strip-types --test src/assets/themes/filmmaking/asset.test.mjs`. The focused test suite checks the complete real Three.js object graph, five representative front/back and landscape/portrait layout envelopes over 1,200 sampled frames, deterministic dolly/focus/slate motion, reduced motion, and resource-disposal events. The strict TypeScript contract and Node tests do not certify actual WebGL rendering, physical phone frame rate or QR scan behavior.
+**Concept** Front: a studio film camera on a dolly in a night backlot, slate in the foreground, prop moon on wires. Back: the same production's plaster-moon stage with rocket and an actor on a wire.
+**Technique** Profile camera with cut-out reels, painted slate and facades with separate light maps, Fresnel lamps with aimed haze shafts.
+**Motion** Clap every 7 s, running reels, panning head. Back: low-gravity jump and wave, tracking dolly, live flag cloth. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 71 draws / 52 k tris; front mobile 71 draws / 23 k tris; back desktop 88 draws / 82 k tris; back mobile 88 draws / 35 k tris.
+**Provenance** Original procedural work.

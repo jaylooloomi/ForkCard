@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'vite'
+import {fileURLToPath} from 'node:url'
 test('curl capture uses selected material background/accent; default keeps warm paper',async()=>{
- const vite=await createServer({configFile:false,root:new URL('../',import.meta.url).pathname,server:{middlewareMode:true,watch:null,hmr:false,ws:false},appType:'custom'})
+ const vite=await createServer({configFile:false,root:fileURLToPath(new URL('../',import.meta.url)),server:{middlewareMode:true,watch:null,hmr:false,ws:false},appType:'custom'})
  try{
   const savedImage=globalThis.Image
   globalThis.Image=class Image {complete=true;naturalWidth=384;src=''}
@@ -38,7 +39,7 @@ test('curl capture uses selected material background/accent; default keeps warm 
 })
 
 test('rotated portrait display captures a landscape curl texture with correct art and QR coordinates',async()=>{
- const vite=await createServer({configFile:false,root:new URL('../',import.meta.url).pathname,server:{middlewareMode:true,watch:null,hmr:false,ws:false},appType:'custom'})
+ const vite=await createServer({configFile:false,root:fileURLToPath(new URL('../',import.meta.url)),server:{middlewareMode:true,watch:null,hmr:false,ws:false},appType:'custom'})
  const savedDocument=globalThis.document,savedStyle=globalThis.getComputedStyle,savedImage=globalThis.Image
  try{
   globalThis.Image=class Image {complete=true;naturalWidth=384;src=''}

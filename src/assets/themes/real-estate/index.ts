@@ -1,132 +1,130 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { ThemeAsset, AssetFrame } from '../../contract'
+import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { clamp, fbm, hash, mix, mixRGB, rgb, smooth, TAU } from '../../kit/noise.ts'
 
-/** Original miniature property presentation; floor plan and map are fictional. */
-const realEstate = {
-  kind:'theme',
-  id:'real-estate',
-  title:'Real Estate',
-  create(ctx) {
-    if(ctx.mode==='front')return createFront(ctx)
-    const group=new THREE.Group();group.name='theme:real-estate'
-    const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
-    if(!(w>0&&h>0&&Number.isFinite(w+h)))return{group,update(){}}
-    const desk=new THREE.Group();group.add(desk)
-    const segments=ctx.mobile?12:24,round=ctx.mobile?1:2
-    const mat=(color:number,roughness=.64,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness})
-    const timber=mat(0xc3a683,.79),ivory=mat(0xf5e9d5,.65),stucco=mat(0xe8e5dd,.88)
-    const slate=mat(0x3d5359,.69),brass=mat(0xbb9260,.32,.76),frame=mat(0x263e42,.45,.41)
-    const glass=new THREE.MeshPhysicalMaterial({color:0x86b7c1,roughness:.20,metalness:.12,clearcoat:.9,clearcoatRoughness:.17})
-    const lawns=mat(0x79936d,.99),foliage=mat(0x506c53,.93),concrete=mat(0xb0b1a8,.89)
-    const white=mat(0xf6f2e9,.88),paper=mat(0xf2ece0,.97),print=mat(0x527774,.83)
-    const muted=mat(0xb4c5b7,.83),pinMat=new THREE.MeshPhysicalMaterial({color:0xb85840,roughness:.39,clearcoat:.5})
-    const shade=mat(0x926f52,.84),dark=mat(0x273332,.82),goldWax=mat(0xcea777,.38,.72)
-    const mesh=(p:THREE.Group,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0)=>{
-      const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!m.transparent;o.receiveShadow=true;p.add(o);return o
-    }
-    const box=(p:THREE.Group,x:number,y:number,z:number,a:number,b:number,c:number,r:number,m:THREE.Material)=>
-      mesh(p,new RoundedBoxGeometry(a,b,c,round,r),m,x,y,z)
-    const cyl=(p:THREE.Group,x:number,y:number,z:number,r:number,H:number,m:THREE.Material)=>
-      mesh(p,new THREE.CylinderGeometry(r,r,H,segments),m,x,y,z)
-    // A single walnut display tray with a fine gold edge; no branding or actual property details.
-    box(desk,0,.13,0,5.45,.26,1.62,.075,timber)
-    box(desk,0,.265,.015,5.38,.062,1.56,.022,ivory)
-    box(desk,0,.18,.824,4.95,.035,.022,.008,brass)
-    const home=new THREE.Group();home.name='real-estate:home';home.position.set(-1.13,.31,-.045);desk.add(home)
-    box(home,0,.07,0,2.81,.14,1.42,.055,concrete)
-    box(home,0,.158,-.025,2.69,.05,1.28,.016,lawns)
-    // Modern home, left-hand entry and right-hand picture window, in a shallow physical diorama.
-    const floor=box(home,0,.23,-.075,2.08,.13,.95,.024,ivory)
-    box(home,0,.81,-.50,2.10,1.16,.10,.016,stucco)
-    box(home,-1.008,.80,-.077,.095,1.14,.84,.017,stucco)
-    box(home,1.008,.80,-.077,.095,1.14,.84,.017,stucco)
-    box(home,0,.83,.36,.11,1.12,.11,.012,stucco)
-    box(home,-.68,1.265,.365,.57,.26,.12,.018,stucco)
-    box(home,.55,1.265,.365,.96,.26,.12,.018,stucco)
-    box(home,.54,.405,.365,.96,.34,.12,.018,stucco)
-    box(home,-.90,.81,.365,.18,1.12,.12,.018,stucco)
-    box(home,.99,.81,.365,.15,1.12,.12,.018,stucco)
-    const f=box(home,.55,.86,.415,.86,.59,.070,.012,frame)
-    box(home,.55,.86,.454,.77,.50,.022,.006,glass)
-    box(home,.55,.86,.476,.035,.50,.022,.006,frame)
-    // A side window, dark reveal and cool glazing on solid wall.
-    box(home,1.062,.86,-.085,.043,.52,.54,.012,frame)
-    box(home,1.088,.86,-.085,.015,.44,.46,.006,glass)
-    // Flat contemporary roof and asymmetrical canopy; roof line stays fixed to the walls.
-    box(home,0,1.435,-.07,2.26,.17,1.13,.032,slate)
-    box(home,0,1.527,-.07,2.15,.028,1.02,.012,concrete)
-    box(home,-.61,1.20,.482,.77,.073,.34,.015,slate)
-    // Step and distinct, hinged entrance door. Door rotation is bounded in front of the model.
-    box(home,-.55,.204,.53,.75,.07,.37,.014,concrete)
-    box(home,-.55,.285,.465,.67,.085,.24,.012,ivory)
-    const hinge=new THREE.Group();hinge.name='real-estate:door-hinge';hinge.position.set(-.80,.285,.435);home.add(hinge)
-    box(hinge,.275,.45,0,.535,.89,.063,.014,shade)
-    box(hinge,.275,.67,.037,.39,.226,.021,.005,glass)
-    box(hinge,.46,.425,.047,.095,.030,.031,.008,brass)
-    // Warm cedar cladding with physically discrete battens.
-    const dummy=new THREE.Object3D()
-    const sideBattens=new THREE.InstancedMesh(new THREE.BoxGeometry(.024,.72,.045),shade,7)
-    for(let k=0;k<7;k++){dummy.position.set(-1.066,.79,-.349+k*.105);dummy.updateMatrix();sideBattens.setMatrixAt(k,dummy.matrix)}
-    sideBattens.castShadow=true;sideBattens.receiveShadow=true;home.add(sideBattens)
-    // Two miniature shrubs establish the property boundary; repeated foliage geometry is shared.
-    const shrubGeo=new THREE.IcosahedronGeometry(.15,ctx.mobile?1:2)
-    for(const sign of [-1,1]){
-      const x=sign*1.20
-      cyl(home,x,.26,.43,.12,.13,ivory)
-      const shrub=mesh(home,shrubGeo,foliage,x,.44,.43);shrub.scale.set(.88,1.15,.88)
-    }
-    // Upright framed fictional lot diagram: no coordinates, price, address, or names.
-    const map=new THREE.Group();map.name='real-estate:property-plan';map.position.set(1.46,1.02,-.27);map.rotation.z=-.025;desk.add(map)
-    box(map,0,0,0,1.61,1.26,.13,.045,slate)
-    box(map,0,0,.079,1.47,1.12,.026,.018,paper)
-    // Floor-plan strokes and schematic street grid composed of real line geometry.
-    const pts:number[][]=[]
-    function seg(x1:number,y1:number,x2:number,y2:number){pts.push([x1,y1,.099],[x2,y2,.099])}
-    function rect(x1:number,y1:number,x2:number,y2:number){seg(x1,y1,x2,y1);seg(x2,y1,x2,y2);seg(x2,y2,x1,y2);seg(x1,y2,x1,y1)}
-    rect(-.60,-.34,.56,.40);seg(-.18,-.34,-.18,.40);seg(-.60,.02,-.18,.02);seg(.18,-.34,.18,.11);seg(-.18,.11,.56,.11)
-    rect(.30,.21,.44,.31);rect(-.50,.13,-.34,.29);rect(-.52,-.25,-.31,-.12)
-    const planGeo=new THREE.BufferGeometry().setFromPoints(pts.map(v=>new THREE.Vector3(v[0],v[1],v[2])))
-    const planLines=new THREE.LineSegments(planGeo,new THREE.LineBasicMaterial({color:0x527774}));map.add(planLines)
-    box(map,0,-.45,.102,1.30,.045,.012,.003,muted)
-    box(map,-.35,-.505,.102,.59,.018,.012,.003,print)
-    // Schematic location pin: extruded negative space around a small center hole.
-    const pinShape=new THREE.Shape();pinShape.moveTo(0,-.24)
-    pinShape.bezierCurveTo(-.045,-.125,-.155,-.01,-.155,.08)
-    pinShape.absarc(0,.08,.155,Math.PI,0,true)
-    pinShape.bezierCurveTo(.155,-.01,.045,-.125,0,-.24)
-    const pinHole=new THREE.Path();pinHole.absarc(0,.08,.056,0,Math.PI*2,true);pinShape.holes.push(pinHole)
-    const pin=new THREE.Group();pin.name='real-estate:pin';pin.position.set(.20,.18,.145);map.add(pin)
-    mesh(pin,new THREE.ExtrudeGeometry(pinShape,{depth:.038,bevelEnabled:true,bevelThickness:.012,bevelSize:.010,bevelSegments:round,steps:1,curveSegments:segments}),pinMat)
-    // Brass house key and actual ring on an independent presentation pedestal.
-    const pedestal=new THREE.Group();pedestal.position.set(1.50,.33,.45);desk.add(pedestal)
-    box(pedestal,0,.06,0,1.57,.12,.59,.053,slate)
-    box(pedestal,0,.128,0,1.47,.023,.53,.014,timber)
-    const keyRig=new THREE.Group();keyRig.name='real-estate:key';keyRig.position.set(0,.155,.015);keyRig.rotation.x=-Math.PI/2;pedestal.add(keyRig)
-    const keyShape=new THREE.Shape()
-    keyShape.moveTo(-.58,-.075);keyShape.lineTo(.18,-.075);keyShape.lineTo(.18,-.15)
-    keyShape.lineTo(.33,-.15);keyShape.lineTo(.33,-.075);keyShape.lineTo(.44,-.075);keyShape.lineTo(.44,-.12);keyShape.lineTo(.56,-.12);keyShape.lineTo(.62,-.015)
-    keyShape.lineTo(.56,.075);keyShape.lineTo(-.25,.075)
-    keyShape.lineTo(-.29,.21);keyShape.lineTo(-.58,.21);keyShape.lineTo(-.69,.075);keyShape.lineTo(-.69,-.06);keyShape.lineTo(-.58,-.075)
-    const keyHole=new THREE.Path();keyHole.absarc(-.50,.076,.066,0,Math.PI*2,true);keyShape.holes.push(keyHole)
-    mesh(keyRig,new THREE.ExtrudeGeometry(keyShape,{depth:.027,bevelEnabled:true,bevelThickness:.009,bevelSize:.008,bevelSegments:round,steps:1,curveSegments:segments}),goldWax)
-    const ring=mesh(keyRig,new THREE.TorusGeometry(.12,.015,ctx.mobile?6:10,segments),brass,-.59,.13,.035);ring.rotation.y=.25
-    // A cut-edge highlight on the key blade; avoid faux text.
-    box(keyRig,.12,.032,.041,.58,.016,.009,.003,goldWax)
-    const scale=.94*Math.min(w/5.56,h/2.07)
-    group.scale.set(scale,scale,Math.min(scale,.53))
-    group.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2,(ctx.bounds.minY+ctx.bounds.maxY)/2-.90*scale,.53)
-    const phase=((ctx.seed>>>0)%997)/997*Math.PI*2
-    function update({time,motion}:AssetFrame){
-      const t=motion&&Number.isFinite(time)?time:0
-      const q=.5-.5*Math.cos(t*.92+phase)
-      hinge.rotation.y=-.18-.70*q
-      keyRig.rotation.z=.11*Math.sin(t*.67+phase)
-      pin.position.y=.16+.035*Math.sin(t*.94+phase)
-    }
-    update({time:0,delta:0,motion:false})
-    return {group,update}
-  }
+const spring:Look={
+ shape:'arch',frame:{color:0xcf8a62,rough:.26},
+ sky:{top:0x2f8fea,horizon:0xc4e6fa,ground:0x9ab07a,power:1.05},fog:{color:0xcfe6f2,near:14,far:50},
+ sun:{dir:[-1.3,1.35,1.25],color:0xfff0d2,power:4.4,area:5},ambient:.62,
+ camera:{pos:[1.5,2.0,10.6],target:[0,2.42,0],fov:33,drift:.4},
+ exposure:.98,bloom:.3,tilt:.18,focusY:.42,shadowTint:0x74849c,lightTint:0x8a8678,saturation:1.12,vignette:.16
+}
+const evening:Look={
+ shape:'round',frame:{color:0xcf8a62,rough:.26},
+ sky:{top:0x3f86c8,horizon:0xa4dcf6,ground:0x8a9468,power:1.15},fog:{color:0xdce8dc,near:15,far:60},
+ sun:{dir:[-1.7,.72,1.0],color:0xffc476,power:5.4,area:7},ambient:.62,
+ camera:{pos:[-.8,1.45,12.6],target:[0,1.02,0],fov:12.7,drift:.45},
+ exposure:1.0,bloom:.45,tilt:.15,focusY:.42,shadowTint:0x707fa0,lightTint:0x928468,saturation:1.12,vignette:.2
+}
+/** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
+function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
+ root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
+ const walk=(o:THREE.Object3D)=>{if(live.includes(o))return;for(const c of o.children)walk(c);if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.children.length&&o.material instanceof THREE.MeshPhysicalMaterial){const k=o.material.uuid+o.castShadow+o.renderOrder;sets.set(k,[...(sets.get(k)??[]),o])}}
+ walk(root)
+ for(const list of sets.values()){if(list.length<2)continue
+  const first=list[0]!,parts=list.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));m.removeFromParent();m.geometry.dispose();return g})
+  const m=new THREE.Mesh(mergeGeometries(parts),first.material);m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.renderOrder=first.renderOrder;root.add(m)}
+}
+const brickMap=(w:World,a:number,b:number,m:number,cols=16,rows=44)=>w.paint(224,320,(u,v)=>{const r=Math.floor(v*rows),x=u*cols+(r%2)*.5,f=x-Math.floor(x),g=v*rows-r,j=Math.max(smooth(.09,.03,Math.min(f,1-f)),smooth(.2,.08,Math.min(g,1-g))),k=hash(Math.floor(x),r,3)*.85+.15*hash(u*300,v*400,2);return mixRGB(mixRGB(rgb(a),rgb(b),k),rgb(m),j*.9)})
+type P=ReturnType<typeof palette>
+const palette=(w:World)=>({
+ trim:w.mat(0xfffaf0,{roughness:.5,clearcoat:.25}),slate:w.mat(0x55606e,{roughness:.6}),stone:w.mat(0xdccfb8,{roughness:.85,grain:'stone',grainScale:3,grainDepth:.4}),iron:w.mat(0x20262c,{roughness:.4,metalness:.5}),brass:w.mat(0xf0bd55,{metalness:1,roughness:.2}),
+ pane:w.mat(0x5f8db0,{roughness:.05,clearcoat:1,envMapIntensity:1.6}),lit:w.mat(0xffd48c,{glow:.9,roughness:.4}),oak:w.mat(0xa9713f,{roughness:.6,grain:'wood',grainScale:1}),leaf:w.mat(0xffffff,{roughness:.8}),dark:w.mat(0x33291f,{roughness:.8})})
+/** Sash window: reveal, frame, glazing bars, sill, lintel, half-drawn blind. */
+function sash(w:World,p:P,par:THREE.Object3D,x:number,y:number,z:number,b:number,h:number,o:{lit?:boolean;lintel?:THREE.Material;bars?:number;box?:boolean}={}){
+ w.box(b+.10,h+.10,.07,p.trim,[x,y,z+.005],par,.015);w.box(b,h,.05,o.lit?p.lit:p.pane,[x,y,z+.026],par,.006).castShadow=false;const c=o.bars??2;for(let i=1;i<c;i++)w.box(.018,h,.03,p.trim,[x-b/2+b*i/c,y,z+.045],par,.004);w.box(b,.028,.035,p.trim,[x,y,z+.048],par,.005);w.box(b+.20,.05,.14,p.trim,[x,y-h/2-.07,z+.05],par,.012);if(o.lintel)w.box(b+.22,.10,.09,o.lintel,[x,y+h/2+.10,z+.02],par,.015)
+ if(o.box){w.box(b+.10,.11,.13,p.oak,[x,y-h/2+.01,z+.13],par,.015)}
+}
+/** Flowers and foliage tumbling out of planters. */
+const blooms=(w:World,n:number,r:number,place:()=>V3,tints:readonly number[],par?:THREE.Object3D)=>w.scatter(w.mobile?Math.ceil(n*.55):n,new THREE.IcosahedronGeometry(r,1),w.mat(0xffffff,{roughness:.75}),(o,i)=>{o.position.set(...place());o.scale.setScalar(.7+.6*w.rand());return new THREE.Color(tints[i%tints.length]!).multiplyScalar(.85+.3*w.rand())},par)
+/** Broadleaf crown built from overlapping leaf clusters, lighter toward the sun. */
+function tree(w:World,p:P,x:number,z:number,h:number,r:number,tints:readonly number[],n:number,foliage=p.leaf,trunk=p.dark){w.tube([[x,0,z],[x+.04*h,h*.35,z],[x-.02,h*.68,z]],r*.10,trunk);const g=new THREE.IcosahedronGeometry(r*(w.face==='front'&&!w.mobile?.080:.115),0),c=w.group(w.scene,x,0,z);w.scatter(w.mobile?Math.ceil(n*.8):n*(w.face==='front'?3.4:2),g,foliage,(o,i)=>{const k=i%6,a=k*1.256,cx=k?Math.cos(a)*r*.52:0,cy=k?h*.72+Math.sin(a*2+x)*r*.22:h*.72+r*.42,cz=k?Math.sin(a)*r*.46:0,u=w.rand()*TAU,v=Math.acos(2*w.rand()-1),q=r*.56*Math.cbrt(.35+.65*w.rand());o.position.set(cx+q*Math.sin(v)*Math.cos(u),cy+q*Math.cos(v)*.86,cz+q*Math.sin(v)*Math.sin(u));o.rotation.set(w.rand()*3,w.rand()*3,0);o.scale.setScalar(.65+w.rand()*.75);return new THREE.Color(tints[Math.floor(w.rand()*tints.length)]!).multiplyScalar(.72+.36*smooth(h*.5,h*.72+r,o.position.y))},c);return c}
+/** Agent's post: hanging board with a house glyph, and a tick rider. */
+function sign(w:World,p:P,par:THREE.Object3D,scale:number){
+ const g=w.group(par);g.scale.setScalar(scale);w.box(.10,2.1,.10,p.trim,[0,1.05,0],g,.02);w.box(1.12,.09,.09,p.trim,[.48,1.88,0],g,.02);w.lathe([[.001,0],[.075,0],[.05,.05],[.075,.11],[.001,.18]],p.trim,[0,2.10,0],g);const b=w.group(g,.54,1.80,0),blue=w.mat(0x1f6f8c,{roughness:.3,clearcoat:.7});for(const x of [-.30,.30])w.scatter(3,new THREE.TorusGeometry(.022,.006,6,12),p.iron,(o,i)=>{o.position.set(x,-.02-i*.032,0);o.rotation.y=i%2*Math.PI/2},b);w.box(.86,.72,.05,p.trim,[0,-.47,0],b,.02);w.box(.78,.64,.06,blue,[0,-.47,0],b,.015)
+ const s=new THREE.Shape();([[-.24,-.02],[0,.20],[.24,-.02],[.17,-.02],[.17,-.22],[.05,-.22],[.05,-.09],[-.05,-.09],[-.05,-.22],[-.17,-.22],[-.17,-.02]] as const).forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));w.extrude(s,.012,p.trim,[0,-.45,.030],b,.004)
+ const r=w.group(b,0,-.95,0);w.box(.86,.20,.045,w.mat(0xf0573c,{roughness:.35,clearcoat:.6}),[0,0,0],r,.02);w.tube([[-.075,.005,.03],[-.02,-.05,.03],[.09,.06,.03]],.016,p.trim,r);for(const x of [-.30,.30])w.box(.012,.07,.012,p.iron,[x,.12,0],r,.003);fuse(r);fuse(b,[r]);return{g,b,r}
+}
+/** Bunch of keys on a split ring with a leather house fob. */
+function keys(w:World,p:P,par:THREE.Object3D){
+ const ring=w.torus(.15,.014,p.brass,[0,-.15,0],par);ring.rotation.y=.5;const make=(rot:number,len:number,m:THREE.Material)=>{const k=w.group(par,.02*rot,-.28,.02);k.rotation.z=rot;const bow=new THREE.Shape();bow.absarc(0,-.10,.115,0,TAU,false);const hole=new THREE.Path();hole.absarc(0,-.07,.050,0,TAU,true);bow.holes.push(hole);w.extrude(bow,.024,m,[0,0,-.012],k,.008);const s=new THREE.Shape(),y=-.20;([[-.035,y],[.035,y],[.035,y-len],[0,y-len-.04],[-.035,y-len],[-.035,y-len*.86],[-.062,y-len*.80],[-.035,y-len*.74],[-.035,y-len*.62],[-.070,y-len*.55],[-.035,y-len*.48],[-.035,y-len*.36],[-.055,y-len*.30],[-.035,y-len*.24]] as const).forEach(([a,b],i)=>s[i?'lineTo':'moveTo'](a,b));w.extrude(s,.016,m,[0,0,-.008],k,.005);return k};make(.34,.36,p.brass);make(-.10,.42,w.mat(0xe4e8ec,{metalness:1,roughness:.2}))
+ const f=w.group(par,-.03,-.28,-.03);f.rotation.z=-.62;const s=new THREE.Shape();([[0,-.02],[.13,-.13],[.13,-.36],[-.13,-.36],[-.13,-.13]] as const).forEach(([a,b],i)=>s[i?'lineTo':'moveTo'](a,b));w.extrude(s,.03,w.mat(0xd8492f,{roughness:.5,grain:'leather',grainScale:2,grainDepth:.3}),[0,0,-.015],f,.012);w.add(new THREE.CircleGeometry(.045,w.seg(18)),p.brass,[0,-.23,.028],f);fuse(par)
+}
+const butterfly=(w:World,c:number)=>{const g=w.group(),s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(.02,.09,.13,.12,.12,.04);s.bezierCurveTo(.12,.0,.08,-.01,.05,-.01);s.bezierCurveTo(.10,-.03,.08,-.10,.03,-.08);s.lineTo(0,0);const geo=new THREE.ShapeGeometry(s,w.seg(8)),m=w.mat(c,{side:THREE.DoubleSide,roughness:.6}),wings=[-1,1].map(q=>{const h=w.group(g);h.scale.x=q;w.add(geo,m,[0,0,0],h);return h});w.add(new THREE.CapsuleGeometry(.007,.08,3,6),w.mat(0x2a221c),[0,0,0],g);return{g,wings}}
+/** Hero: a town house on the first warm day of the year, freshly spoken for. */
+function hero(w:World){
+ const p=palette(w),lawn=w.mat(0x7fb354,{roughness:.95,grain:'foliage',grainScale:12}),pave=w.mat(0xe6dac6,{roughness:.8,grain:'stone',grainScale:3,grainDepth:.3})
+ w.box(30,.3,12,lawn,[0,-.16,-2.4]);w.box(30,.14,1.6,pave,[0,-.04,3.0],undefined,.03);w.scatter(14,new THREE.BoxGeometry(.015,.006,1.5),p.stone,(o,i)=>{o.position.set((i-7)*.72,.033,3.0)})
+ const h=w.group(w.scene,-.05,0,-.75),brick=w.mat(0xffffff,{map:brickMap(w,0xc85a40,0xe0805a,0xf0dcc4),roughness:.85})
+ // Three storeys and a slate mansard
+ const B=2.02,D=1.9,H=3.5;w.box(B,H,D,brick,[0,H/2+.18,-D/2],h,.015);w.box(B+.14,.30,D+.1,p.stone,[0,.15,-D/2+.04],h,.02);for(const s of [-1,1])w.scatter(12,new RoundedBoxGeometry(.18,.18,.08,1,.012),p.trim,(o,i)=>{o.position.set(s*(B/2-.05),.45+i*.285,.01);o.scale.x=i%2?1:1.45},h);for(const y of [1.42,2.55])w.box(B+.06,.07,.07,p.trim,[0,y,.02],h,.015)
+ w.box(B+.24,.09,D+.24,p.trim,[0,H+.20,-D/2],h,.02);w.box(B+.34,.07,D+.34,p.trim,[0,H+.30,-D/2],h,.02);w.scatter(15,new RoundedBoxGeometry(.055,.10,.10,1,.012),p.trim,(o,i)=>{o.position.set((i-7)*.148,H+.12,.06)},h)
+ const roof=new THREE.CylinderGeometry(.62*Math.SQRT2,.74*Math.SQRT2,.78,4,1);roof.rotateY(Math.PI/4);const rm=w.add(roof,w.mat(0xffffff,{map:brickMap(w,0x4c5a6c,0x6f7f92,0x36424f,11,9),roughness:.55}),[0,H+.70,-D/2],h);rm.scale.set(1.46,1,1.36);w.box(1.86,.07,1.72,p.trim,[0,H+1.12,-D/2],h,.02)
+ for(const x of [-.47,.47]){w.box(.44,.52,.34,p.trim,[x,H+.66,-.13],h,.02);sash(w,p,h,x,H+.66,.045,.24,.32);const c=w.add(new THREE.CylinderGeometry(.27,.27,.40,w.seg(24),1,false,-Math.PI/2,Math.PI),p.slate,[x,H+.90,-.12],h,[-Math.PI/2,0,0]);c.scale.y=1;c.scale.z=.46}
+ const ch=w.group(h,.66,H+1.30,-1.25);w.box(.34,.74,.34,brick,[0,0,0],ch,.012);w.box(.42,.08,.42,p.stone,[0,.38,0],ch,.015);for(const x of [-.08,.08])w.cyl(.05,.06,.18,w.mat(0xd8704c,{roughness:.8}),[x,.50,0],ch,14)
+ // Openings
+ const lin={lintel:p.trim};for(const x of [-.55,.05,.65])sash(w,p,h,x,3.02,0,.34,.62,{...lin});for(const x of [.05,.65])sash(w,p,h,x,1.94,0,.34,.70,{...lin,box:true});sash(w,p,h,-.55,1.94,0,.34,.70,{...lin,box:true})
+ // Bay window
+ const bay=w.group(h,.40,.0,.02);const bayGeo=new THREE.CylinderGeometry(.54,.54,.66,6,1,false,-Math.PI/2,Math.PI);w.add(new THREE.CylinderGeometry(.56,.58,.42,w.seg(8),1,false,-Math.PI/2,Math.PI),p.trim,[0,.39,0],bay);w.add(bayGeo,p.pane,[0,.92,0],bay);for(let i=0;i<=6;i++){const a=-Math.PI/2+i/6*Math.PI;w.box(.042,.68,.042,p.trim,[Math.sin(a)*.545,.92,Math.cos(a)*.545],bay,.008)}w.torus(.55,.022,p.trim,[0,.95,0],bay).rotation.x=Math.PI/2;w.add(new THREE.CylinderGeometry(.62,.62,.07,w.seg(20),1,false,-Math.PI/2,Math.PI),p.trim,[0,.62,0],bay);w.add(new THREE.CylinderGeometry(.40,.64,.16,w.seg(20),1,false,-Math.PI/2,Math.PI),p.slate,[0,1.35,0],bay);w.add(new THREE.CylinderGeometry(.64,.64,.05,w.seg(20),1,false,-Math.PI/2,Math.PI),p.trim,[0,1.26,0],bay)
+ // Door case; the door eases open onto a lit hall
+ const dx=-.56,dy=.18;w.box(.62,1.16,.10,p.trim,[dx,dy+.62,.02],h,.02);w.box(.46,.96,.06,w.mat(0xffc878,{glow:1.3}),[dx,dy+.50,.045],h,.004).castShadow=false;const fan=w.add(new THREE.CircleGeometry(.23,w.seg(24),0,Math.PI),p.lit,[dx,dy+1.02,.085],h);fan.castShadow=false;for(let i=1;i<4;i++){const a=i/4*Math.PI;w.box(.20,.012,.012,p.trim,[dx+Math.cos(a)*.11,dy+1.02+Math.sin(a)*.11,.092],h,.002).rotation.z=a}w.torus(.24,.026,p.trim,[dx,dy+1.02,.085],h,Math.PI);for(const s of [-1,1]){w.box(.09,1.12,.13,p.trim,[dx+s*.32,dy+.56,.08],h,.02);w.box(.12,.07,.17,p.trim,[dx+s*.32,dy+1.12,.09],h,.015)}w.box(.86,.08,.24,p.trim,[dx,dy+1.32,.10],h,.02)
+ const door=w.group(h,dx-.23,dy+.02,.09),blue=w.mat(0x1c7a86,{roughness:.18,clearcoat:1,clearcoatRoughness:.06});w.box(.46,.96,.045,blue,[.23,.48,0],door,.012);w.scatter(4,new RoundedBoxGeometry(.15,.30,.02,1,.008),blue,(o,i)=>{o.position.set(i%2?.335:.125,i<2?.24:.68,.028);o.scale.y=i<2?.9:1.05},door);w.torus(.035,.009,p.brass,[.23,.60,.045],door);w.ball(.026,p.brass,[.41,.46,.05],door,14);w.box(.13,.026,.012,p.brass,[.23,.43,.03],door,.004);fuse(door)
+ for(let i=0;i<3;i++)w.box(.88,.09,.26,p.stone,[dx,.045+(2-i)*.085,.17+i*.24],h,.015)
+ for(const s of [-1,1]){w.tube([[dx+s*.42,.85,.14],[dx+s*.42,.62,.60],[dx+s*.42,.54,.70]],.016,p.iron,h);w.scatter(5,new THREE.CylinderGeometry(.009,.009,.60,6),p.iron,(o,i)=>{o.position.set(dx+s*.42,.54-i*.045,.18+i*.125)},h);w.ball(.03,p.brass,[dx+s*.42,.575,.71],h,12)}w.box(.075,.15,.075,p.lit,[dx+.44,1.32,.12],h,.01);w.box(.10,.03,.10,p.iron,[dx+.44,1.41,.12],h,.006)
+ const pinks=[0xff7f9a,0xffb0c0,0xfff2e8,0x5f9f4a,0x7cbb5a,0xff5f6f];for(const x of [-.55,.05,.65])blooms(w,34,.036,()=>[-.05+x+(w.rand()-.5)*.42,1.70+.10*w.rand(),-.60+.06*w.rand()],pinks)
+ // Path, hedges and flower beds
+ w.box(.86,.05,2.0,pave,[dx-.05,.01,1.15],undefined,.015);const hedge=[0x4f8f3f,0x6fae4e,0x3f7a38];for(const [x0,x1] of [[-.02,1.9],[-2.2,-1.16]] as const){blooms(w,150,.085,()=>{const x=mix(x0,x1,w.rand());return[x,.06+.34*w.rand(),1.62+(w.rand()-.5)*.24]},hedge);blooms(w,46,.045,()=>[mix(x0,x1,w.rand()),.10+.14*w.rand(),2.0+(w.rand()-.5)*.18],[0xffd34a,0xffffff,0xff7f9a,0x6fae4e,0xb58cf0])}
+ const post=new THREE.Shape();([[-.035,0],[.035,0],[.035,.42],[0,.48],[-.035,.42]] as const).forEach(([a,b],i)=>post[i?'lineTo':'moveTo'](a,b));const picket=new THREE.ExtrudeGeometry(post,{depth:.02,bevelEnabled:false}),xs:number[]=[];for(let x=-2.3;x<2.3;x+=.125)if(x<-1.12||x>-.10)xs.push(x);w.scatter(xs.length,picket,p.trim,(o,i)=>{o.position.set(xs[i]!,.02,2.16)});for(const [a,b] of [[-2.35,-1.12],[-.10,2.3]] as const)for(const y of [.14,.33])w.box(b-a,.035,.025,p.trim,[(a+b)/2,y,2.15],undefined,.006)
+ // Sign and swinging keys in the foreground
+ const s=sign(w,p,w.scene,1.02);s.g.position.set(.42,.02,2.55);s.g.rotation.y=-.03;const bunch=w.group(s.g,.0,0,0);bunch.position.set(-.085,1.86,.10);w.tube([[0,.06,-.10],[0,.07,.0],[0,.0,.03],[0,-.03,-.02]],.012,p.iron,s.g).position.set(-.085,1.84,.05);keys(w,p,bunch);bunch.scale.setScalar(1.12);w.contact(.42,2.55,.22,.18,.5,.036)
+ // Cherry in blossom, street behind
+ const pinkTree=tree(w,p,-1.62,.35,3.1,.95,[0xffb3c6,0xffcfda,0xff94b2,0xfff0f2],420,w.mat(0xffffff,{roughness:.8,emissive:0xff7f9c,glow:.16}));const green=tree(w,p,1.95,-.9,2.6,.95,[0x6fae4a,0x8fc85e,0x4f9040],260);for(const [x,c,hh] of [[-2.7,0xf2d9a4,3.0],[2.6,0xa9c6c8,3.3]] as const){w.box(1.9,hh,1.6,w.mat(c,{roughness:.85}),[x,hh/2,-2.6],undefined,.02);w.box(2.05,.12,1.75,p.trim,[x,hh+.05,-2.6],undefined,.02);for(let i=0;i<6;i++)sash(w,p,w.scene,x-.5+(i%3)*.5,1.0+Math.floor(i/3)*1.1,-1.79,.26,.5)}
+ const cloud=[[-1.6,8.6,-24,1.5],[3.4,10.6,-26,1.7],[-4.2,12.4,-26,1.2]].map(([x,y,z,k])=>{const g=w.group(w.scene,x!,y!,z!),m=w.scatter(18,new THREE.SphereGeometry(.8,w.seg(18),w.seg(12)),w.mat(0xffffff,{roughness:1,emissive:0xdcebfa,glow:.6,fog:false}),(o)=>{const a=(w.rand()-.5)*2;o.position.set(a*2.3*k!,(.75*(1-a*a)*w.rand())*k!,w.rand());o.scale.set(k!*(1.15-.55*a*a),k!*(.72-.36*a*a),k!)},g);m.castShadow=m.receiveShadow=false;return g})
+ const flies=[butterfly(w,0xffc83a),butterfly(w,0xffffff)],n=w.mobile?16:30,petal=w.scatter(n,new THREE.CircleGeometry(.030,6),w.mat(0xffc4d2,{side:THREE.DoubleSide,roughness:.7}),()=>{}),sd=Array.from({length:n},()=>[w.rand(),w.rand(),w.rand()] as const),o=new THREE.Object3D();w.steam([.60,H+1.85,-2.0],.8,1.5,0xffffff,.35,.28);const hall=w.lamp(0xffc070,2,[-.6,.8,-.1],2.4);w.contact(-.05,-.3,1.7,1.3,.35,.012)
+ fuse(w.scene,[door,s.b,bunch,pinkTree,green,...cloud,...flies.map(f=>f.g)])
+ return(t:number)=>{
+  const c=(t+2.2)%14,open=smooth(1.5,4,c)*(1-smooth(9.5,12.5,c));door.rotation.y=-1.25*open;hall.intensity=1+5*open;s.b.rotation.x=.07*Math.sin(t*1.35);s.r.rotation.x=.05*Math.sin(t*1.35-.7);bunch.rotation.z=.11*Math.sin(t*1.9);bunch.rotation.y=.35*Math.sin(t*.8);pinkTree.rotation.z=.010*Math.sin(t*.8);green.rotation.z=.012*Math.sin(t*.7+1);cloud.forEach((g,i)=>{g.position.x=[-1.6,3.4,-4.2][i]!+1.5*Math.sin(t*.025+i*1.7)})
+  flies.forEach((f,i)=>{const a=t*(.5+.12*i)+i*2.6;f.g.position.set((i?.55:-.3)+.75*Math.sin(a),1.15+i*.45+.28*Math.sin(a*1.7+i)+.03*Math.sin(t*9),2.35+.25*Math.cos(a));f.g.rotation.set(-.5,Math.cos(a)*1.1,.2);f.wings.forEach((q,k)=>{q.rotation.y=(k?-1:1)*(.55+.65*Math.sin(t*13+i))})})
+  for(let i=0;i<n;i++){const q=sd[i]!,f=(q[0]+t*(.05+.03*q[1]))%1;o.position.set(-2.0+q[1]*1.4+1.7*f+.14*Math.sin(t*1.5+q[2]*30),mix(3.0,.05,f),.6+q[2]*1.6);o.rotation.set(t*1.9+i,t*1.2,i);o.scale.setScalar(Math.max(.001,smooth(0,.08,f)*smooth(1,.95,f)));o.updateMatrix();petal.setMatrixAt(i,o.matrix)}petal.instanceMatrix.needsUpdate=true
+ }
+}
+/** Detached house. Front faces +Z, origin at the ground. */
+function house(w:World,p:P,x:number,z:number,b:number,h:number,d:number,wall:THREE.Material,roof:THREE.Material,door:THREE.Material,kind:number){
+ const g=w.group(w.scene,x,0,z);w.box(b,h,d,wall,[0,h/2+.06,-d/2],g,.015);w.box(b+.08,.12,d+.08,p.stone,[0,.06,-d/2],g,.015);const rh=[.62,.50,.72,.42,.58][kind]!;
+ if(kind%2===0){const s=new THREE.Shape();s.moveTo(-b/2,0);s.lineTo(b/2,0);s.lineTo(0,rh);w.extrude(s,d-.02,wall,[0,h+.06,-d+.01],g,0);for(const q of [-1,1]){const l=Math.hypot(b/2,rh)+.16,m=w.box(l,.06,d+.24,roof,[q*(b/4+.04),h+.06+rh/2+.015,-d/2],g,.012);m.rotation.z=-q*Math.atan2(rh,b/2)}for(const q of [-1,1]){const l=Math.hypot(b/2,rh)+.16,m=w.box(l,.09,.04,p.trim,[q*(b/4+.04),h+.03+rh/2,.12],g,.01);m.rotation.z=-q*Math.atan2(rh,b/2)}w.add(new THREE.CircleGeometry(.12,w.seg(20)),p.lit,[0,h+rh*.42,.02],g).castShadow=false;w.torus(.125,.022,p.trim,[0,h+rh*.42,.02],g)}
+ else{const q=new THREE.CylinderGeometry(.12,1,rh,4,1);q.rotateY(Math.PI/4);const m=w.add(q,roof,[0,h+.06+rh/2,-d/2],g);m.scale.set((b+.26)/Math.SQRT2,1,(d+.26)/Math.SQRT2);w.box(b+.24,.05,d+.24,p.trim,[0,h+.07,-d/2],g,.01)}
+ const cols=b>1.35?3:2,dx=kind%2?-b*.30:cols===2?-b*.24:0;for(let i=0;i<cols;i++){const q=(i-(cols-1)/2)*b/cols*.98;sash(w,p,g,q,h*.76,0,.22,.32,{lit:(i+kind)%3===0,lintel:p.trim});if(Math.abs(q-dx)>.12)sash(w,p,g,q,h*.31,0,.26,.34,{lit:(i+kind)%2===0,box:true})}w.box(.34,.62,.06,p.trim,[dx,.37,.01],g,.012);w.box(.26,.54,.05,door,[dx,.35,.03],g,.01);w.ball(.014,p.brass,[dx+.09,.34,.06],g,8);w.box(.46,.05,.26,roof,[dx,.75,.12],g,.01);for(const s of [-1,1])w.box(.03,.62,.03,p.trim,[dx+s*.19,.40,.21],g,.006);w.box(.48,.06,.32,p.stone,[dx,.03,.17],g,.01);const c=w.group(g,b*.28,h+rh*.72,-d*.62);w.box(.17,.46,.17,wall,[0,0,0],c,.01);w.box(.21,.05,.21,p.stone,[0,.23,0],c,.01);return g
+}
+/** Wide: moving day on Maple Row, last hour of sun. */
+function row(w:World){
+ const p=palette(w),lawn=w.mat(0x8fb85a,{roughness:.95,grain:'foliage',grainScale:16}),asphalt=w.mat(0x6a6c78,{roughness:.75,grain:'soil',grainScale:14,grainDepth:.3}),pave=w.mat(0xe4d6bf,{roughness:.8,grain:'stone',grainScale:8,grainDepth:.3})
+ w.box(40,.3,14,lawn,[0,-.15,-6.2]);w.box(40,.06,.60,pave,[0,.0,.78],undefined,.02);w.box(40,.2,3,asphalt,[0,-.13,2.6]);w.scatter(16,new THREE.BoxGeometry(.6,.005,.05),p.trim,(o,i)=>{o.position.set(i*1.15-8.6,-.027,1.95)})
+ const tile=(c:number,e:number,m:number)=>w.mat(0xffffff,{map:brickMap(w,c,e,m,14,12),roughness:.7}),clad=(c:number)=>w.mat(0xffffff,{map:w.paint(8,128,(_,v)=>{const k=v*22%1;return mixRGB(rgb(c),[0,0,0],k<.12?.26:.05*k)}),roughness:.7}),terra=tile(0xb8553a,0xd97a50,0x8a3a28),slate=tile(0x4c5a6c,0x708296,0x36424f),moss=tile(0x6a5a4c,0x8e7a64,0x4a3e34)
+ const red=w.mat(0xd8492f,{roughness:.3,clearcoat:.8}),teal=w.mat(0x1c7a86,{roughness:.3,clearcoat:.8}),mustard=w.mat(0xe9a92f,{roughness:.3,clearcoat:.8});house(w,p,-4.75,-.75,1.30,1.22,1.4,clad(0xf6cf72),slate,teal,0);house(w,p,-2.95,-.85,1.62,1.12,1.4,clad(0xf3ede0),terra,red,1);house(w,p,-.75,-.70,1.62,1.30,1.5,w.mat(0xffffff,{map:brickMap(w,0xc25a42,0xdd7e5a,0xf0dcc4,14,22),roughness:.85}),slate,mustard,2);house(w,p,1.50,-.85,1.60,1.14,1.4,clad(0x9fc6c4),moss,red,3);house(w,p,3.60,-.78,1.34,1.26,1.4,clad(0xf0a48c),slate,teal,4);house(w,p,5.45,-.88,1.55,1.10,1.4,clad(0xdfe6c8),terra,mustard,1)
+ // Second row and hills
+ w.scatter(11,new THREE.BoxGeometry(1.1,1,1),w.mat(0xffffff,{roughness:.9}),(o,i)=>{o.position.set((i-5)*1.75+.8,.95,-7.5-(i%2));o.scale.y=1.3+(i%3)*.2;return[0xf2d8a4,0xe8b49c,0xd8dcc6][i%3]});const gable=new THREE.CylinderGeometry(.68,.68,1.12,3,1);gable.rotateX(-Math.PI/2);gable.rotateY(Math.PI/2);w.scatter(11,gable,w.mat(0xffffff,{roughness:.9}),(o,i)=>{o.position.set((i-5)*1.75+.8,1.78+(i%3)*.1,-7.5-(i%2));o.scale.y=.85;return[0xa8674e,0x77808c][i%2]});for(const [hh,z,c,s] of [[2.1,-26,0x9dbf9a,3],[1.7,-18,0x86b06a,8]] as const){const g=new THREE.PlaneGeometry(60,6,w.seg(110),1),q=g.getAttribute('position');for(let i=0;i<q.count;i++)if(q.getY(i)>0)q.setY(i,-3+hh+1.4*fbm(q.getX(i)*.12,s,4,s));w.add(g,new THREE.MeshBasicMaterial({color:c}),[0,3,z]).castShadow=false}
+ const greens=[0x7fae48,0xa4c85a,0x5f9040],gold=[0xf0b84a,0xffd070,0xd99a3a],crowns=[tree(w,p,-3.88,-.25,1.35,.42,greens,150),tree(w,p,.40,-.35,1.45,.44,[0xffb3c6,0xffcfda,0xff94b2],170),tree(w,p,2.58,-.3,1.30,.40,greens,150),tree(w,p,4.55,-.2,1.42,.42,gold,150),tree(w,p,-5.75,-.1,1.5,.5,gold,170)]
+ // Hedges, fences, post boxes
+ blooms(w,220,.07,()=>{const x=(w.rand()-.5)*11.4;return[Math.abs(x+.95)<.45?x+1.1:x,.05+.12*w.rand(),.26+(w.rand()-.5)*.16]},[0x5f9a40,0x7fb850,0x4d8236]);blooms(w,90,.032,()=>[(w.rand()-.5)*11.4,.06+.10*w.rand(),.42+(w.rand()-.5)*.08],[0xffd34a,0xffffff,0xff7f9a,0xb58cf0]);for(const x of [-2.1,2.05]){w.cyl(.014,.014,.40,p.trim,[x,.20,.62],undefined,8);w.add(new THREE.CapsuleGeometry(.055,.12,5,w.seg(14)),x<0?red:teal,[x,.43,.62],undefined,[Math.PI/2,0,0])}
+ const s=sign(w,p,w.scene,.47);s.g.position.set(-.18,.02,.58);w.contact(-.18,.58,.14,.1,.5,.034)
+ // Street lamps
+ for(const x of [-4.2,1.05,4.95]){w.lathe([[.045,0],[.045,.05],[.02,.10],[.013,.2],[.011,1.18]],p.iron,[x,.03,.90],undefined,false);w.lathe([[.03,1.18],[.055,1.21],[.07,1.34],[.001,1.35]],p.lit,[x,.03,.90],undefined,false).castShadow=false;w.lathe([[.085,1.35],[.05,1.40],[.001,1.46]],p.iron,[x,.03,.90],undefined,false)}
+ // Removal van, tailgate down, boxes on the pavement
+ const v=w.group(w.scene,-2.35,-.03,1.62),white=w.mat(0xfff8ec,{roughness:.25,clearcoat:.9}),glassy=w.mat(0x243646,{roughness:.06,clearcoat:1}),tyre=w.mat(0x1c1c20,{roughness:.85}),chrome=w.mat(0xd6dade,{metalness:1,roughness:.2});w.box(1.30,.74,.58,white,[-.18,.60,0],v,.035);w.box(1.30,.10,.60,teal,[-.18,.36,0],v,.015);const cab=new THREE.Shape();cab.moveTo(.48,.0);cab.lineTo(1.02,.0);cab.lineTo(1.02,.24);cab.lineTo(.86,.30);cab.lineTo(.74,.56);cab.lineTo(.48,.56);cab.closePath();w.extrude(cab,.50,teal,[0,.18,-.25],v,.03);for(const z of [-.284,.284]){const q=new THREE.Shape();q.moveTo(.56,.32);q.lineTo(.80,.32);q.lineTo(.71,.51);q.lineTo(.56,.51);w.extrude(q,.006,glassy,[0,.18,z-.003],v,.004)}const ws=w.box(.02,.26,.44,glassy,[.832,.62,0],v,.008);ws.rotation.z=.44;for(const x of [-.56,.74])for(const z of [-.24,.24]){w.add(new THREE.CylinderGeometry(.13,.13,.11,w.seg(24)),tyre,[x,.13,z],v,[Math.PI/2,0,0]);w.add(new THREE.CylinderGeometry(.06,.06,.118,w.seg(16)),chrome,[x,.13,z],v,[Math.PI/2,0,0])}for(const z of [-.18,.18])w.box(.025,.05,.08,w.mat(0xfff0c8,{glow:2.6}),[1.05,.32,z],v,.01)
+ const hs=new THREE.Shape();([[-.24,-.02],[0,.20],[.24,-.02],[.17,-.02],[.17,-.20],[-.17,-.20],[-.17,-.02]] as const).forEach(([a,b],i)=>hs[i?'lineTo':'moveTo'](a,b));w.extrude(hs,.008,red,[-.20,.68,.293],v,.003);fuse(v);w.contact(-2.25,1.62,1.05,.42,.6,-.022);const card=w.mat(0xd2a066,{roughness:.9,grain:'plaster'}),tape=w.mat(0xf0dcae,{roughness:.5});for(const [x,y,z,k,r] of [[-3.55,.03,.88,.26,.1],[-3.82,.03,.95,.20,-.2],[-3.53,.29,.88,.18,.4],[-1.10,.03,.92,.22,.3]] as const){const g=w.group(w.scene,x,y,z);g.rotation.y=r;w.box(k,k*.86,k,card,[0,k*.43,0],g,.008);w.box(k*.20,k*.87,k*1.006,tape,[0,k*.434,0],g,.004)}
+ // Balloons on the gate
+ const bal=w.group(w.scene,-.60,.62,.52);for(const [x,y,c] of [[0,.42,0xf0573c],[-.12,.32,0xffc83a],[.12,.30,0x35a0b0]] as const){const b=w.ball(.085,w.mat(c,{roughness:.15,clearcoat:1}),[x,y,0],bal,22);b.scale.y=1.18;w.tube([[x,y-.10,0],[x*.5,y-.26,0],[0,-.12,0]],.0025,p.trim,bal)}fuse(bal)
+ const cloud=[[-6,5.4,-34,1.2],[3.5,6.0,-34,1.5],[10,5.2,-34,1.1]].map(([x,y,z,k])=>{const g=w.group(w.scene,x!,y!,z!),m=w.scatter(16,new THREE.SphereGeometry(.8,w.seg(16),w.seg(10)),w.mat(0xfff0d8,{roughness:1,emissive:0xffd9b0,glow:.6,fog:false}),(o)=>{const a=(w.rand()-.5)*2;o.position.set(a*2.8*k!,(.55*(1-a*a)*w.rand())*k!,w.rand());o.scale.set(k!*(1.2-.6*a*a),k!*(.5-.26*a*a),k!)},g);m.castShadow=m.receiveShadow=false;return g})
+ // A car heading home
+ const car=w.group(w.scene,0,-.03,2.12);car.scale.setScalar(.92);const cs=new THREE.Shape();([[-.62,.10],[.62,.10],[.64,.26],[.42,.32],[.24,.50],[-.24,.50],[-.46,.31],[-.63,.28]] as const).forEach(([a,b],i)=>cs[i?'lineTo':'moveTo'](a,b));w.extrude(cs,.38,mustard,[0,0,-.19],car,.035);for(const z of [-.232,.226]){const q=new THREE.Shape();q.moveTo(-.38,.33);q.lineTo(.34,.33);q.lineTo(.21,.465);q.lineTo(-.21,.465);w.extrude(q,.004,glassy,[0,0,z],car,.003);w.box(.022,.15,.012,mustard,[-.02,.395,z+.004],car,.002)}for(const x of [-.38,.38])for(const z of [-.20,.20]){w.add(new THREE.CylinderGeometry(.105,.105,.08,w.seg(20)),tyre,[x,.105,z],car,[Math.PI/2,0,0]);w.add(new THREE.CylinderGeometry(.05,.05,.088,w.seg(14)),chrome,[x,.105,z],car,[Math.PI/2,0,0])}for(const z of [-.14,.14])w.box(.02,.045,.07,w.mat(0xfff0c8,{glow:3}),[-.665,.23,z],car,.008);fuse(car)
+ w.steam([-.30,2.02,-1.6],.35,.7,0xfff2e0,.35,.3);w.steam([3.98,2.0,-1.6],.35,.6,0xfff2e0,.3,.3);w.lamp(0xffcf88,2.5,[-1.2,.7,.4],2.2);w.lamp(0xffcf88,4,[3.4,.9,.5],2.6);w.motes(60,{box:[11,2,2],center:[0,1,.6],size:.018,color:0xffe0a0,power:1.3,flow:[.04,.03,0]})
+ fuse(w.scene,[s.b,bal,car,...crowns,...cloud])
+ return(t:number)=>{s.b.rotation.x=.09*Math.sin(t*1.4);s.r.rotation.x=.06*Math.sin(t*1.4-.7);bal.rotation.z=.10*Math.sin(t*1.1);bal.rotation.x=.06*Math.sin(t*.9+1);crowns.forEach((c,i)=>{c.rotation.z=.014*Math.sin(t*.9+i*1.7)});cloud.forEach((g,i)=>{g.position.x=[-6,3.5,10][i]!+1.6*Math.sin(t*.03+i*1.9)});const f=(t+13)/26%1;car.position.x=mix(7.4,-7.4,f);car.position.y=-.03+.004*Math.sin(t*8);car.rotation.z=.004*Math.sin(t*6)}
+}
+export default {
+ kind:'theme',id:'real-estate',title:'Real estate',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,spring,hero):createWorld(ctx,evening,row)
 } satisfies ThemeAsset
-export default realEstate

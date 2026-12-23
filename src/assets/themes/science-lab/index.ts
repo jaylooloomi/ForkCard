@@ -1,142 +1,80 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { clamp, hash, smooth, mixRGB, rgb, TAU } from '../../kit/noise.ts'
 
-const TAU = Math.PI * 2
-const fract = (v: number) => v - Math.floor(v)
-
-// Original miniature: anodized microscope, wet chemistry bench and a monitoring station.
-// Coordinates are local to the authored 5.3 × 2.8 envelope. No text or QR content here.
-const scienceLab = {
-  kind: 'theme',
-  id: 'science-lab',
-  title: 'Science lab',
-  create(ctx) {
- if(ctx.mode==='front')return createFront(ctx)
-    const group = new THREE.Group()
-    group.name = 'theme:science-lab'
-    const rig = new THREE.Group(); group.add(rig)
-    const w = ctx.bounds.maxX - ctx.bounds.minX, h = ctx.bounds.maxY - ctx.bounds.minY
-    if (!(w > 0 && h > 0 && Number.isFinite(w + h))) return { group, update() {} }
-    const segments = ctx.mobile ? 16 : 30
-    const mat = (hex: number, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({color:hex, roughness, metalness})
-    const enamel = new THREE.MeshPhysicalMaterial({color:0xeeeae0,roughness:.27,metalness:.08,clearcoat:.55,clearcoatRoughness:.28})
-    const steel = mat(0xa9bac0,.38,.67), dark = mat(0x253d43,.38,.42), rubber = mat(0x233438,.77), bronze = mat(0xb77843,.35,.44)
-    const bench = mat(0xe1d7c2,.76), teal = mat(0x307d86,.34,.18)
-    const screen = new THREE.MeshPhysicalMaterial({color:0x142b32,metalness:.25,roughness:.3,clearcoat:.9})
-    const status = new THREE.MeshStandardMaterial({color:0x92f5dd,emissive:0x50ceb4,emissiveIntensity:.65,roughness:.45})
-    // Transparent thin-walled glass. Single pass to keep mobile performance predictable.
-    const glass = new THREE.MeshPhysicalMaterial({color:0xc1e9f3,roughness:.065,metalness:0,ior:1.46,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true})
-    const liquid = new THREE.MeshPhysicalMaterial({color:0x258e98,roughness:.15,metalness:0,clearcoat:.75,transparent:true,opacity:.8,depthWrite:false})
-    const amber = new THREE.MeshPhysicalMaterial({color:0xe0a148,roughness:.16,clearcoat:.65})
-    const bubbleMat = new THREE.MeshPhysicalMaterial({color:0xe1fff6,roughness:.06,metalness:.08,clearcoat:1,transparent:true,opacity:.72,depthWrite:false})
-    const box = (parent:THREE.Group,x:number,y:number,z:number,ww:number,hh:number,dd:number,rr:number,material:THREE.Material) => add(parent,new RoundedBoxGeometry(ww,hh,dd,ctx.mobile?1:2,rr),material,x,y,z)
-    function add(parent:THREE.Group,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0) {
-      const mesh = new THREE.Mesh(g,m); mesh.position.set(x,y,z); mesh.castShadow=!m.transparent; mesh.receiveShadow=true; parent.add(mesh); return mesh
-    }
-    const cylinder = (p:THREE.Group,r:number,r2:number,hh:number,x:number,y:number,z:number,m:THREE.Material) => add(p,new THREE.CylinderGeometry(r,r2,hh,segments),m,x,y,z)
-    const torus = (p:THREE.Group,r:number,t:number,x:number,y:number,z:number,m:THREE.Material) => add(p,new THREE.TorusGeometry(r,t,ctx.mobile?6:10,segments),m,x,y,z)
-    const lathe = (p:THREE.Group,pts:[number,number][],m:THREE.Material,x:number,y:number,z:number) => add(p,new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),segments),m,x,y,z)
-    // Continuous benchtop and a thin anodized trim. The objects sit on the same surface.
-    box(rig,0,.11,0,4.84,.22,1.36,.09,bench)
-    box(rig,0,.245,.02,4.78,.07,1.30,.028,steel)
-    box(rig,0,.065,.675,4.44,.055,.06,.018,teal)
-    // Left: recognisable optical microscope silhouette, curved arm + working stage.
-    const scope = new THREE.Group(); scope.position.set(-1.51,.30,.02); rig.add(scope); scope.rotation.y=-.15
-    box(scope,0,.12,0,1.43,.24,.98,.10,enamel)
-    box(scope,0,.03,0,1.34,.08,.90,.03,rubber)
-    const armPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-.41,.24,-.18), new THREE.Vector3(-.54,.74,-.23),
-      new THREE.Vector3(-.50,1.34,-.23),new THREE.Vector3(-.27,1.71,-.1),
-      new THREE.Vector3(.16,1.72,.02)
-    ])
-    add(scope,new THREE.TubeGeometry(armPath,ctx.mobile?16:28,.18,ctx.mobile?8:12,false),enamel)
-    box(scope,.05,.83,.10,.83,.104,.68,.025,dark)
-    box(scope,.08,.897,.19,.54,.018,.23,.007,glass)
-    box(scope,.08,.908,.22,.14,.013,.11,.007,amber)
-    const focus = cylinder(scope,.16,.16,.19,-.49,1.06,.24,steel);focus.rotation.x=Math.PI/2
-    const focusCap = cylinder(scope,.12,.12,.07,-.49,1.06,.36,dark);focusCap.rotation.x=Math.PI/2
-    const focusMarker = box(scope,-.49,1.16,.409,.031,.071,.021,.009,bronze)
-    const head = new THREE.Group();head.position.set(.16,1.68,.12);scope.add(head)
-    box(head,0,.09,0,.68,.37,.51,.10,dark)
-    const eyepiece = new THREE.Group();eyepiece.position.set(.03,.18,-.02);eyepiece.rotation.z=-.43;head.add(eyepiece)
-    cylinder(eyepiece,.125,.16,.42,0,.20,.02,steel)
-    cylinder(eyepiece,.15,.15,.11,0,.45,.02,rubber)
-    cylinder(eyepiece,.108,.108,.018,0,.513,.02,glass)
-    cylinder(head,.28,.24,.12,0,-.15,.02,steel)
-    for(const j of [-1,0,1]){
-      const objective = new THREE.Group();objective.position.set(j*.155,-.24,.06-Math.abs(j)*.12);objective.rotation.z=j*.18;head.add(objective)
-      cylinder(objective,.068,.056,j===0?.255:.18,0,-.07,0,dark)
-      cylinder(objective,.063,.063,.055,0,j===0?-.184:-.137,0,j===0?bronze:steel)
-    }
-    const lamp = cylinder(scope,.13,.13,.08,.08,.70,.13,status)
-    // Center: glass flasks with separate transparent glass skin and liquid.
-    const wet = new THREE.Group();wet.position.set(.02,.30,.20);rig.add(wet)
-    box(wet,-.17,.06,0,.88,.12,.75,.05,dark)
-    box(wet,-.17,.12,0,.82,.045,.69,.018,steel)
-    const beaker = new THREE.Group();beaker.position.set(-.21,.15,.04);wet.add(beaker)
-    lathe(beaker,[[0,0],[.32,0],[.365,.055],[.365,.81],[.385,.85],[.385,.9],[.347,.9],[.338,.85],[.338,.08],[0,.08]],glass,0,0,0).renderOrder=4
-    lathe(beaker,[[0,.082],[.328,.082],[.329,.56],[0,.56]],liquid,0,0,0).renderOrder=2
-    const meniscus = torus(beaker,.325,.015,0,.562,0,liquid);meniscus.rotation.x=Math.PI/2;meniscus.renderOrder=3
-    for(let i=0;i<4;i++) box(beaker,.23,.24+i*.14,.294,i%2===0?.16:.085,.018,.012,.004,steel)
-    // Distinct Erlenmeyer flask silhouette, warm reagent, tapered neck and thick lip.
-    const flask = new THREE.Group();flask.position.set(.60,0,-.18);wet.add(flask)
-    lathe(flask,[[0,.025],[.30,.025],[.34,.075],[.12,.72],[.115,.99],[.152,1.00],[.152,1.06],[.10,1.06],[.095,.72],[.30,.09],[0,.09]],glass,0,0,0).renderOrder=4
-    lathe(flask,[[0,.095],[.29,.095],[.215,.29],[0,.29]],amber,0,0,0)
-    // Bubbles in actual liquid, not a sprite. Instanced to save mobile draw calls.
-    const amount = ctx.mobile? 7:14
-    const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1,ctx.mobile?8:12,ctx.mobile?6:8),bubbleMat,amount)
-    bubbles.frustumCulled=false;bubbles.renderOrder=3;beaker.add(bubbles)
-    const particles=Array.from({length:amount},(_,i)=> {
-      const seed=(ctx.seed>>>0) + i*1777
-      const r=fract(Math.sin(seed*12.9898+1)*43758.5453)
-      return {phase:fract(r+i*.6180339),angle:r*TAU, radius:.02+r*.035, drift:.06+.13*fract(r*21.93),speed:.16+.13*r}
-    })
-    // Right: rack of 3 tubes and a real geometry measurement display with trace and LEDs.
-    const rack = new THREE.Group();rack.position.set(1.22,.30,-.37);rig.add(rack)
-    box(rack,0,.085,0,.89,.17,.53,.035,teal)
-    box(rack,0,.47,0,.89,.095,.47,.025,steel)
-    for(let i=0;i<3;i++){
-      const tubeX=(i-1)*.27
-      lathe(rack,[[0,.135],[.07,.155],[.10,.25],[.10,.91],[.12,.94],[.12,.98],[.085,.98],[.085,.28],[.058,.19],[0,.17]],glass,tubeX,0,0).renderOrder=4
-      cylinder(rack,.073,.073,.20+i*.095,tubeX,.26+i*.047,0,i===1?amber:liquid)
-    }
-    const meter = new THREE.Group();meter.position.set(1.82,.30,.37);meter.rotation.y=-.14;rig.add(meter)
-    box(meter,0,.30,0,1.04,.60,.64,.095,enamel)
-    box(meter,0,.34,.335,.85,.40,.04,.045,screen)
-    const trace = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-      [-.32,-.06,0],[-.25,-.04,0],[-.19,-.06,0],[-.12,.04,0],[-.055,-.09,0],[.03,.12,0],[.12,-.04,0],[.18,-.015,0],[.30,.06,0]
-    ].map(p=>new THREE.Vector3(p[0],p[1],p[2]))),new THREE.LineBasicMaterial({color:0x96e8c5}))
-    trace.position.set(0,.35,.364);meter.add(trace)
-    box(meter,-.31,.092,.335,.19,.048,.035,.014,bronze)
-    const led = box(meter,.30,.092,.335,.065,.045,.025,.014,status)
-    // Fit caller's reserved area, including conservative margins for animation and projection.
-    const scale = Math.min(w/5.30,h/2.80)
-    group.scale.set(scale,scale,Math.min(scale,.54))
-    group.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2, (ctx.bounds.minY+ctx.bounds.maxY)/2-1.31*scale,.55)
-    const dummy = new THREE.Object3D()
-    const update = ({time,motion}:{time:number,motion:boolean}) => {
-      const t=motion&&Number.isFinite(time)?time:0
-      for(let i=0;i<amount;i++){
-        const p=particles[i], f=fract(p.phase+t*p.speed)
-        const r=p.drift*(.83+.17*Math.cos(t*.66+i))
-        dummy.position.set(Math.cos(p.angle+t*.31)*r,.129+f*.376,Math.sin(p.angle+t*.31)*r)
-        dummy.scale.setScalar(p.radius*(.52+.48*Math.sin(Math.PI*f)))
-        dummy.updateMatrix();bubbles.setMatrixAt(i,dummy.matrix)
-      }
-      bubbles.instanceMatrix.needsUpdate=true
-      // The indicator and focus wheel make a gentle adjustment; reduced-motion freezes every element.
-      const angle=.35*Math.sin(t*.66)
-      focusMarker.position.x=-.49+.10*Math.sin(angle);focusMarker.position.y=1.06+.10*Math.cos(angle)
-      focusMarker.rotation.z=-angle
-      lamp.scale.setScalar(1+.035*Math.sin(t*1.1))
-      led.scale.setScalar(1+.08*Math.sin(t*2.3))
-      trace.scale.y=1+.055*Math.sin(t*1.3)
-    }
-    update({time:0,motion:false})
-    return {group,update}
-  }
+const look:Look={
+ shape:'round',frame:{color:0xdfe3ea,rough:.16},
+ sky:{top:0x9a8fd0,horizon:0xf3dfee,ground:0x6a6396,power:.72},fog:{color:0xa79bd0,near:12,far:40},
+ sun:{dir:[-1.9,2.1,1.7],color:0xfff0e2,power:3.0,area:4.2},ambient:.62,
+ camera:{pos:[-.9,2.95,11.2],target:[.02,2.18,0],fov:28.6,drift:.42},
+ exposure:.96,bloom:.4,bloomThreshold:1.3,tilt:.2,focusY:.45,vignette:.28,shadowTint:0x77709c,lightTint:0x8d8486,saturation:1.1
+}
+/** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
+const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
+const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
+function weld(root:THREE.Object3D){
+ root.updateMatrixWorld(true);const sets=new Map<string,{home:THREE.Object3D;mat:THREE.Material;cast:boolean;list:THREE.Mesh[]}>()
+ const walk=(o:THREE.Object3D,home:THREE.Object3D)=>{if(o.userData.joint)home=o;if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.userData.live&&o.material instanceof THREE.MeshPhysicalMaterial&&!o.material.transparent){const k=home.uuid+o.material.uuid+o.castShadow,s=sets.get(k)??{home,mat:o.material,cast:o.castShadow,list:[]};s.list.push(o);sets.set(k,s)}for(const c of o.children)walk(c,home)}
+ walk(root,root)
+ for(const {home,mat,cast,list} of sets.values()){if(list.length<2)continue;const inv=home.matrixWorld.clone().invert(),g=mergeGeometries(list.map(m=>(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld))));for(const m of list)m.removeFromParent();const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;home.add(m)}
+}
+function palette(w:World){return{
+ bench:w.mat(0xeef0f4,{roughness:.22,clearcoat:.8,clearcoatRoughness:.12}),wall:w.mat(0x9187c4,{roughness:.9,grain:'plaster',grainScale:3,grainDepth:.35}),panel:w.mat(0x6f66a6,{roughness:.55}),white:w.mat(0xf6f4f8,{roughness:.32,clearcoat:.6}),steel:w.mat(0xd3d8e0,{metalness:1,roughness:.2}),brass:w.mat(0xe3b266,{metalness:1,roughness:.24}),
+ dark:w.mat(0x33304d,{roughness:.45,clearcoat:.4}),teal:w.mat(0x159a9c,{roughness:.35,clearcoat:.6}),coral:w.mat(0xff6f5e,{roughness:.35,clearcoat:.6}),cork:w.mat(0xb8804f,{roughness:.95,grain:'soil',grainScale:2}),
+ glass:w.glass(0xf4f8ff,.27,{envMapIntensity:2.6}),
+ pink:w.mat(0xf2185c,{roughness:.12,clearcoat:1,glow:.5,transparent:true,opacity:.93,depthWrite:false}),cyan:w.mat(0x18c6d8,{roughness:.12,clearcoat:1,glow:.34}),lime:w.mat(0xb9e04a,{roughness:.12,clearcoat:1,glow:.3}),gold:w.mat(0xffb52e,{roughness:.12,clearcoat:1,glow:.42}),amber:w.mat(0xff9d0a,{roughness:.12,clearcoat:1,glow:.45,transparent:true,opacity:.90,depthWrite:false}),violet:w.mat(0x7a4be0,{roughness:.12,clearcoat:1,glow:.4})}}
+type P=ReturnType<typeof palette>
+const upright=(o:THREE.Object3D)=>{o.renderOrder=3;o.castShadow=false;return o}
+/** Lower part of a sphere filled to `level` (−1..1), with its meniscus. */
+function fill(w:World,r:number,level:number,mat:THREE.Material,pos:V3,parent?:THREE.Object3D){const a=Math.acos(level);w.add(new THREE.SphereGeometry(r,w.seg(40),w.seg(24),0,TAU,a,Math.PI-a),mat,pos,parent);const top=w.add(new THREE.CircleGeometry(r*Math.sin(a),w.seg(40)),mat,[pos[0],pos[1]+r*level,pos[2]],parent,[-Math.PI/2,0,0]);top.castShadow=false;return r*level}
+function roundFlask(w:World,p:P,pos:V3,r:number,level:number,liquid:THREE.Material,parent?:THREE.Object3D,neck=.7){const prof:[number,number][]=[];for(let i=0;i<=14;i++){const a=Math.PI*(1-i/14*.885);prof.push([Math.max(.001,Math.sin(a)*r),Math.cos(a)*r])}const n=prof.at(-1)!;prof.push([n[0]*.82,n[1]+r*.12],[n[0]*.80,n[1]+r*neck],[n[0]*1.05,n[1]+r*neck+.03],[n[0]*1.05,n[1]+r*neck+.07]);upright(w.lathe(prof,p.glass,pos,parent,false));fill(w,r*.93,level,liquid,pos,parent);return{top:pos[1]+n[1]+r*neck,neck:n[0]*.8}}
+function erlenmeyer(w:World,p:P,pos:V3,s:number,liquid:THREE.Material,h=.42,parent?:THREE.Object3D){const g=w.group(parent??w.scene,...pos);g.scale.setScalar(s);upright(w.lathe([[.001,.01],[.50,.01],[.56,.05],[.55,.12],[.20,.86],[.17,.95],[.17,1.22],[.215,1.26],[.215,1.29],[.18,1.28]],p.glass,[0,0,0],g,false));const r=(y:number)=>.53-(y-.10)*.46;w.lathe([[.001,.03],[.49,.03],[.53,.07],[.53,.12],[r(h),h],[.001,h]],liquid,[0,0,0],g,false);for(let i=0;i<4;i++){const q=w.torus(r(.22+i*.12)+.028,.0045,p.white,[0,.22+i*.12,0],g,.7);q.rotation.set(Math.PI/2,0,1.2);q.castShadow=false}if(!parent)w.contact(pos[0],pos[2],.85*s,.7*s,.4,pos[1]+.008);return g}
+const tubeGeo=(w:World)=>new THREE.LatheGeometry([[.001,0],[.05,.012],[.082,.05],[.095,.10],[.095,.86],[.112,.88],[.112,.90],[.088,.90]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(20))
+const fillGeo=(w:World)=>new THREE.LatheGeometry([[.001,.014],[.045,.024],[.074,.055],[.084,.10],[.084,1],[.001,1]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(16))
+function rackOf(w:World,p:P,pos:V3,n:number,s:number,colors:readonly number[],levels:(i:number)=>number,parent?:THREE.Object3D){const g=w.group(parent??w.scene,...pos),W=n*.27+.16;g.scale.setScalar(s);for(const y of [.05,.56])w.box(W,.05,.34,p.white,[0,y,0],g,.018);for(const d of [-1,1])w.box(.06,.62,.34,p.white,[d*(W/2-.03),.30,0],g,.018);const liquids=live(w.scatter(n,fillGeo(w),w.mat(0xffffff,{roughness:.15,clearcoat:1,emissive:0xffffff,emissiveIntensity:.0}),(o,i)=>{o.position.set((i-(n-1)/2)*.27,.09,0);o.scale.y=levels(i);return colors[i%colors.length]!},g));upright(w.scatter(n,tubeGeo(w),p.glass,(o,i)=>{o.position.set((i-(n-1)/2)*.27,.075,0)},g));if(!parent)w.contact(pos[0],pos[2],W*.62*s,.4*s,.45,pos[1]+.008);return{g,liquids,W}}
+/** Two-cone gas flame, breathing. */
+function flame(w:World,pos:V3,s:number,parent?:THREE.Object3D){const g=joint(w,parent??w.scene,...pos);g.scale.setScalar(s);const cone=(r:number,h:number,c:number,k:number)=>{const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c).multiplyScalar(k)}},vertexShader:'varying vec2 q;varying float f;void main(){q=uv;vec4 v=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec2 q;varying float f;uniform vec3 c;void main(){gl_FragColor=vec4(c,smoothstep(0.,.18,q.y)*smoothstep(1.02,.45,q.y)*(.35+.65*pow(f,1.3)));}'}),geo=new THREE.LatheGeometry([[.5,0],[.95,.18],[1,.34],[.72,.62],[.32,.86],[.001,1]].map(([a,b])=>new THREE.Vector2(a!*r,b!*h)),w.seg(28)),o=live(w.add(geo,m,[0,0,0],g));o.castShadow=o.receiveShadow=false;o.renderOrder=2;return o};return{g,outer:cone(.17,.80,0x5f8cff,1.5),inner:cone(.085,.42,0x9fe6ff,3.2)}}
+function bubbles(w:World,n:number,r:number,mat:THREE.Material){const m=live(w.scatter(n,new THREE.SphereGeometry(1,w.seg(10),w.seg(7)),mat,()=>{}));m.castShadow=false;const o=new THREE.Object3D();return(t:number,c:V3,floor:number,top:number,speed=.45)=>{for(let i=0;i<n;i++){const k=(t*speed*(.6+.8*hash(i,1))+hash(i,2))%1,a=hash(i,3)*TAU+Math.sin(t*2+i)*.2,q=r*Math.sqrt(hash(i,4))*(.35+.6*k);o.position.set(c[0]+Math.cos(a)*q,c[1]+floor+(top-floor)*k,c[2]+Math.sin(a)*q);o.scale.setScalar((.012+.030*hash(i,5))*(.4+.8*k)*smooth(0,.1,k)*(1-smooth(.96,1,k))+1e-4);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.instanceMatrix.needsUpdate=true}}
+/** Element chart as pure colour architecture. */
+function chart(w:World,W:number,H:number,pos:V3){const tone=[0xff7f6e,0xffb757,0xf6d976,0x7fd6c2,0x6fb7e8,0xa68cf0,0xf3a6cf].map(rgb),t=w.paint(384,216,(u,v)=>{const x=u*19-.5,y=(1-v)*10.6-.8,c=Math.floor(x),r=Math.floor(y),fx=x-c,fy=y-r,paper=rgb(0xf7f3fb);if(c<0||c>17||r<0||r>8)return paper;const on=r===0?c===0||c===17:r<3?c<2||c>11:r<7?true:c>2&&c<17&&r<9;if(!on||r===7&&fy<.35||fx<.06||fx>.94||fy<.06||fy>.94)return paper;const k=r>=7?6:c<1?0:c<2?1:c<12?2:c<14?3:c<16?4:c<17?5:6;let q=tone[k]!;if(fy>.32&&fy<.66&&fx>.26&&fx<.26+.42*(.5+.5*hash(c,r)))q=mixRGB(q,rgb(0x33304d),.75);return q});w.box(W+.1,H+.1,.05,w.mat(0x4d477a,{roughness:.5}),pos,undefined,.02);const m=w.add(new THREE.PlaneGeometry(W,H),w.mat(0xffffff,{map:t,roughness:.75}),[pos[0],pos[1],pos[2]+.028]);m.castShadow=false}
+/** Ring structures, drawn like a lecture chart. */
+function molecule(w:World,W:number,H:number,pos:V3){const c:[number,number][]=[[.62,.60],[.953,.41],[1.287,.60],[1.62,.41]],hex=c.map(([x,y])=>Array.from({length:6},(_,i)=>[x+.193*Math.cos((i+.5)/6*TAU),y+.193*Math.sin((i+.5)/6*TAU)] as [number,number])),seg:[number,number,number,number,number][]=[];hex.forEach((h,k)=>h.forEach((a,i)=>{const b=h[(i+1)%6]!;seg.push([...a,...b,0]);if((i+k)%2)seg.push([c[k]![0]+(a[0]-c[k]![0])*.78,c[k]![1]+(a[1]-c[k]![1])*.78,c[k]![0]+(b[0]-c[k]![0])*.78,c[k]![1]+(b[1]-c[k]![1])*.78,1])}));seg.push([.45,.70,.30,.79,0],[1.787,.31,1.90,.24,0],[1.287,.793,1.287,.89,0]);const dots:[number,number,number][]=[[.28,.80,0],[1.92,.23,1],[1.287,.91,2]],tone=[0xff7f6e,0xffd23f,0x7fd6c2].map(rgb);const t=w.paint(320,160,(u,v)=>{const x=u*2.2,y=v*1.1;let q=rgb(0x2a7f8c);const g=Math.max(Math.abs(x*10%1-.5),Math.abs(y*10%1-.5));q=mixRGB(q,rgb(0xffffff),g>.47?.08:0);let d=9;for(const [ax,ay,bx,by] of seg){const dx=bx-ax,dy=by-ay,k=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));d=Math.min(d,Math.hypot(x-ax-dx*k,y-ay-dy*k))}q=mixRGB(q,rgb(0xf7f3fb),smooth(.017,.008,d));for(const [a,b,k] of dots)q=mixRGB(q,tone[k]!,smooth(.062,.054,Math.hypot(x-a,y-b)));return q});w.box(W+.1,H+.1,.05,w.mat(0x4d477a,{roughness:.5}),pos,undefined,.02);w.add(new THREE.PlaneGeometry(W,H),w.mat(0xffffff,{map:t,roughness:.75}),[pos[0],pos[1],pos[2]+.028]).castShadow=false}
+function reagents(w:World,p:P,width:number,y:number,z:number,n:number){w.box(width,.07,.62,p.white,[0,y,z],undefined,.02);const g=new THREE.LatheGeometry([[.001,0],[.17,0],[.185,.03],[.185,.40],[.15,.50],[.08,.55],[.08,.63],[.001,.63]].map(([r,h])=>new THREE.Vector2(r,h)),w.seg(20)),cap=new THREE.CylinderGeometry(.095,.095,.10,w.seg(18)),tag=new THREE.CylinderGeometry(.188,.188,.20,w.seg(18),1,true,-.85,1.7),pose=(o:THREE.Object3D,i:number)=>{o.position.set(((i+.5)/n-.5)*(width-.3)+(hash(i,3)-.5)*.1,y+.035,z);o.scale.set(.85+.3*hash(i,4),.8+.45*hash(i,5),.85+.3*hash(i,4))};w.scatter(n,g,w.mat(0xffffff,{roughness:.12,clearcoat:1}),(o,i)=>{pose(o,i);return[0x8a4f22,0x2f8f97,0x7a4a20,0x5a52a8,0xd8dcea][Math.floor(hash(i,6)*5)]!});w.scatter(n,cap,p.dark,(o,i)=>{pose(o,i);o.position.y+=.67*o.scale.y;o.scale.y=1});w.scatter(n,tag,p.white,(o,i)=>{pose(o,i);o.position.y+=.22*o.scale.y})}
+/** Hero: a distillation at a rolling boil. */
+function hero(w:World){
+ const p=palette(w);w.box(9,.4,5,p.bench,[0,-.2,.7],undefined,.06);w.box(12,12,.3,p.wall,[0,4,-3.3]);w.scatter(60,new THREE.BoxGeometry(.98,.48,.02),w.mat(0xd9d2f0,{roughness:.2,clearcoat:.9}),(o,i)=>{o.position.set((i%10-4.5)*1.0,.26+Math.floor(i/10)*.5-.0,-3.14);return new THREE.Color().setScalar(.92+w.rand()*.1)});chart(w,2.7,1.56,[.10,4.62,-3.1]);reagents(w,p,5.2,3.28,-2.75,11)
+ // Stand, ring and clamp
+ w.box(1.45,.10,.95,p.dark,[-.42,.05,-.38],undefined,.04);w.cyl(.034,.034,4.15,p.steel,[-1.02,2.1,-.55],undefined,16);w.ball(.05,p.steel,[-1.02,4.19,-.55],undefined,14);const ring=w.torus(.40,.028,p.steel,[-.36,1.16,-.05]);ring.rotation.x=Math.PI/2;w.tube([[-1.02,1.16,-.55],[-.72,1.16,-.28]],.026,p.steel);w.box(.15,.15,.15,p.brass,[-1.02,1.16,-.55],undefined,.03);w.box(.15,.15,.15,p.brass,[-1.02,2.86,-.55],undefined,.03);w.tube([[-1.02,2.86,-.55],[-.62,2.86,-.18]],.026,p.steel);w.torus(.17,.026,p.brass,[-.36,2.86,-.05]).rotation.x=Math.PI/2
+ // Burner
+ w.lathe([[.001,0],[.30,0],[.31,.04],[.12,.10],[.075,.16],[.075,.60],[.09,.62],[.09,.68],[.06,.68]],p.brass,[-.36,.10,-.05],undefined,false);w.torus(.092,.022,p.steel,[-.36,.36,-.05]).rotation.x=Math.PI/2;w.tube([[-.28,.20,.02],[-.02,.17,.45],[.2,.06,1.0],[.7,.05,1.35],[1.7,.05,1.15]],.042,p.coral);const fire=flame(w,[-.36,.78,-.05],.72);
+ // Boiling flask, still head, coil condenser
+ const f=roundFlask(w,p,[-.36,1.86,-.05],.68,.10,p.pink,undefined,.62),boil=bubbles(w,44,.52,w.mat(0xffe0ea,{roughness:.1,glow:1.6}));const y=f.top;upright(w.tube([[-.36,y-.1,-.05],[-.36,y+.42,-.05],[-.24,y+.72,-.05],[.05,y+.74,-.05],[.42,y+.52,-.05],[.72,y+.24,-.05]],.085,p.glass));w.cyl(.12,.14,.16,p.cork,[-.36,y+.03,-.05],undefined,22);w.cyl(.018,.018,1.0,p.white,[-.36,y+.92,-.05],undefined,10);w.cyl(.011,.011,.62,p.coral,[-.36,y+.74,-.03],undefined,8);w.ball(.032,p.coral,[-.36,y+1.42,-.05],undefined,12);
+ const cx=.78,cz=-.05,jac=w.cyl(.255,.255,1.35,p.glass,[cx,2.55,cz],undefined,32);upright(jac);for(const h of [1.87,3.23])w.lathe([[.26,-.04],[.275,0],[.26,.04]],p.steel,[cx,h,cz]);const coil:V3[]=[];for(let i=0;i<=80;i++){const k=i/80;coil.push([cx+Math.cos(k*TAU*6.5)*.155,3.18-k*1.28,cz+Math.sin(k*TAU*6.5)*.155])}w.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil.map(c=>new THREE.Vector3(...c))),w.seg(170),.030,w.seg(8)),p.violet);upright(w.tube([[cx,1.90,cz],[cx,1.62,cz],[cx,1.42,cz]],.055,p.glass));w.tube([[cx+.25,2.05,cz],[cx+.52,1.95,.1],[cx+.75,1.3,.2],[cx+.95,.4,.3]],.036,p.teal);w.tube([[cx+.25,3.05,cz],[cx+.55,3.2,0],[cx+.95,2.9,.1]],.036,p.teal)
+ erlenmeyer(w,p,[cx,0,cz],.86,p.violet,.44);const drop=live(w.ball(.035,p.violet,[cx,1.3,cz],undefined,14));const ripple=live(w.torus(.10,.006,w.mat(0xc9b2ff,{glow:.7}),[cx,.392,cz]));ripple.rotation.x=Math.PI/2;ripple.castShadow=false
+ erlenmeyer(w,p,[-1.02,0,1.28],.62,p.cyan,.52);const tubes=rackOf(w,p,[.52,0,1.50],5,.80,[0xff3f7f,0xff8a3d,0xffd23f,0x35c9a0,0x4b8bff],i=>.30+.10*((i*3)%5)/2);tubes.g.rotation.y=-.12;const dish=w.lathe([[.001,0],[.26,0],[.27,.07],[.255,.07],[.25,.015],[.001,.015]],p.glass,[-.34,.004,1.74],undefined,false);upright(dish);w.cyl(.24,.24,.02,p.lime,[-.34,.022,1.74]);
+ w.steam([.02,y+.62,.3],.7,1.1,0xffffff,.30);w.lamp(0x7fa8ff,3.6,[-.36,1.02,.35],2.6);w.lamp(0xff5f95,1.5,[-.36,2.2,1.1],2.8);w.lamp(0xffe0b8,6,[1.9,4.6,-1.4],6);w.motes(30,{box:[4,5,3],center:[0,2.5,.4],size:.03,color:0xffffff,power:1.0,flow:[.02,.03,0]});weld(w.scene)
+ return(t:number)=>{boil(t,[-.36,1.86,-.05],-.52,.05,.55);const a=1+.07*Math.sin(t*11)+.05*Math.sin(t*17.3);fire.outer.scale.set(1+.05*Math.sin(t*9),a,1+.05*Math.cos(t*8));fire.inner.scale.set(1,1+.06*Math.sin(t*13+1),1);const k=t*.62%1,fall=smooth(.0,.45,k),y0=1.40,y1=.39,g=clamp((k-.45)/.30);drop.position.y=y0-(y0-y1)*g*g;drop.scale.set(fall*(1-.2*g),fall*(1+.35*g),fall*(1-.2*g)).multiplyScalar(k<.75?1:.001);const q=clamp((k-.75)/.25);ripple.scale.setScalar(.2+2.4*q);ripple.visible=k>.75&&q<.98;tubes.liquids.rotation.y=0;tubes.g.position.x=.52}
+}
+function microscope(w:World,p:P,pos:V3,s:number){const g=w.group(w.scene,...pos);g.scale.setScalar(s);w.box(1.05,.16,1.35,p.white,[0,.08,0],g,.07);w.box(.34,.05,.5,p.dark,[0,.17,.25],g,.02);const arm=new THREE.Shape();arm.moveTo(-.60,.1);arm.lineTo(-.22,.1);arm.bezierCurveTo(-.30,.9,-.40,1.3,-.10,1.72);arm.lineTo(.12,1.95);arm.lineTo(-.12,2.15);arm.bezierCurveTo(-.65,1.8,-.78,.9,-.60,.1);const a=w.extrude(arm,.30,p.white,[.15,0,-.02],g,.05);a.rotation.y=-Math.PI/2;w.box(.92,.06,.86,p.dark,[0,.82,.22],g,.025);w.box(.30,.012,.12,p.glass,[0,.86,.24],g,.004);w.cyl(.13,.10,.16,p.steel,[0,.70,.24],g,24);w.cyl(.09,.12,.10,w.mat(0xfff0c8,{glow:3}),[0,.22,.26],g,24);const tube=w.group(g,0,1.52,.24);w.cyl(.19,.22,.16,p.dark,[0,0,0],tube,30);for(const [r,h,c] of [[0,.34,p.steel],[1.0,.26,p.brass],[-1.0,.26,p.coral]] as const){const q=w.group(tube,Math.sin(r)*.10,-.08,Math.cos(r)*.02);q.rotation.z=r*.45;w.cyl(.062,.075,h,c,[0,-h/2,0],q,20)}w.cyl(.15,.17,.42,p.white,[0,.27,-.02],tube,30);const eye=w.group(tube,0,.44,-.02);eye.rotation.x=.72;w.box(.46,.26,.28,p.white,[0,.10,0],eye,.09);for(const d of [-1,1]){w.cyl(.082,.082,.36,p.dark,[d*.13,.38,0],eye,24);w.cyl(.098,.092,.08,p.dark,[d*.13,.56,0],eye,24)}const knob=joint(w,g,.0,.62,-.34);for(const d of [-1,1]){w.cyl(.15,.15,.10,p.dark,[d*.25,0,0],knob,28).rotation.z=Math.PI/2;w.cyl(.09,.09,.08,p.steel,[d*.33,0,0],knob,24).rotation.z=Math.PI/2}w.contact(pos[0],pos[2],.95*s,.95*s,.5);return knob}
+/** Wide: the morning bench, from microscope to double helix. */
+function bench(w:World){
+ const p=palette(w);w.box(24,.4,3.6,p.bench,[0,-.2,.25],undefined,.05);w.box(26,8,.3,p.wall,[0,3,-2.9]);w.scatter(18,new THREE.BoxGeometry(1.14,.98,.03),w.mat(0xd9d2f0,{roughness:.2,clearcoat:.9}),(o,i)=>{o.position.set((i-8.5)*1.16,.52,-2.73);return new THREE.Color().setScalar(.92+w.rand()*.1)});reagents(w,p,5.0,1.42,-2.45,12);chart(w,2.5,1.24,[-4.05,1.72,-2.70]);molecule(w,2.5,1.24,[4.6,1.72,-2.70])
+ const knob=microscope(w,p,[-3.15,0,.05],.88)
+ // Glassware run
+ erlenmeyer(w,p,[-4.62,0,.35],.92,p.cyan,.50);erlenmeyer(w,p,[-4.05,0,.95],.58,p.gold,.42);const rack=rackOf(w,p,[-1.52,0,.62],7,.92,[0xff3f7f,0xff6a4a,0xffa03a,0xffd23f,0x7fd05a,0x26b9b0,0x4b7dff],i=>.24+.42*(.5+.5*Math.sin(i*1.05)))
+ // Double helix in a bell of light
+ w.lathe([[.001,0],[.62,0],[.64,.05],[.50,.12],[.001,.13]],p.dark,[.42,0,-.15]);w.torus(.50,.016,w.mat(0x9fe6ff,{glow:2.4}),[.42,.125,-.15]).rotation.x=Math.PI/2;const dna=joint(w,w.scene,.42,.24,-.15),N=26,strand=(phase:number,mat:THREE.Material)=>{w.tube(Array.from({length:21},(_,i)=>{const k=i/20,a=k*TAU*1.35+phase;return[Math.cos(a)*.34,k*1.72,Math.sin(a)*.34] as V3}),.036,mat,dna);w.scatter(N,new THREE.SphereGeometry(.070,w.seg(16),w.seg(10)),mat,(o,i)=>{const k=(i+.5)/N,a=k*TAU*1.35+phase;o.position.set(Math.cos(a)*.34,k*1.72,Math.sin(a)*.34)},dna)};strand(0,p.coral);strand(Math.PI*.82,p.teal);for(const half of [0,1])w.scatter(N,new THREE.CylinderGeometry(.022,.022,1,8),w.mat(0xffffff,{roughness:.35,clearcoat:.5}),(o,i)=>{const k=(i+.5)/N,a=k*TAU*1.35,b=a+Math.PI*.82,p0=new THREE.Vector3(Math.cos(a)*.34,k*1.72,Math.sin(a)*.34),p1=new THREE.Vector3(Math.cos(b)*.34,k*1.72,Math.sin(b)*.34),mid=p0.clone().lerp(p1,.5),q=half?p1:p0;o.position.copy(q).lerp(mid,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),mid.clone().sub(q).normalize());o.scale.y=q.distanceTo(mid);return half?[0xffd23f,0xa68cf0][i%2]!:[0x6fb7e8,0xf6a0c8][i%2]!},dna);w.contact(.42,-.15,.95,.75,.45)
+ // Analyser with a travelling spectrum
+ const an=w.group(w.scene,2.72,0,-.30);w.box(1.95,1.28,1.05,p.white,[0,.66,0],an,.10);w.box(1.26,.78,.04,p.dark,[-.24,.78,.53],an,.03);const back=w.paint(256,160,(u,v)=>{const g=Math.max(Math.abs(u*10%1-.5),Math.abs(v*6%1-.5))>.475?.22:0,peak=(c:number,q:number,h:number)=>h*Math.exp(-(((u-c)/q)**2)),y=.12+peak(.2,.025,.55)+peak(.36,.04,.28)+peak(.55,.02,.72)+peak(.62,.05,.24)+peak(.84,.03,.42)+.012*Math.sin(u*90),d=v-y;let c=mixRGB(rgb(0x14182f),rgb(0x4a64a0),g);if(d<0&&v>.05)c=mixRGB(c,mixRGB(rgb(0xff5f95),rgb(0x37d3e0),u),.30+.3*v);return mixRGB(c,rgb(0xfff2c8),smooth(.018,.006,Math.abs(d)))}),scr=w.add(new THREE.PlaneGeometry(1.18,.70),new THREE.MeshBasicMaterial({map:back,color:new THREE.Color(1.2,1.2,1.2)}),[-.24,.78,.552],an);scr.castShadow=false;const scan=live(w.add(new THREE.PlaneGeometry(.014,.66),new THREE.MeshBasicMaterial({color:new THREE.Color(1.8,2.6,2.6),transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),[-.24,.78,.556],an));scan.castShadow=false;for(let i=0;i<3;i++)w.cyl(.075,.075,.05,i?p.teal:p.coral,[.68,1.0-i*.24,.545],an,24).rotation.x=Math.PI/2;w.box(1.5,.04,.05,p.panel,[0,.24,.53],an,.01);w.contact(2.72,-.15,1.4,.8,.5)
+ // Magnetic stirrer: a vortex with a spinning bar
+ w.box(.85,.18,.80,p.dark,[4.42,.09,.30],undefined,.05);w.cyl(.33,.33,.02,p.white,[4.42,.19,.24]);upright(w.lathe([[.001,.01],[.32,.01],[.34,.05],[.34,.84],[.37,.90],[.335,.86]],p.glass,[4.42,.20,.24],undefined,false));const vortex=live(w.lathe([[.001,.02],[.31,.02],[.325,.06],[.325,.60],[.25,.53],[.13,.42],[.001,.30]],p.amber,[4.42,.20,.24],undefined,false)),bar=live(w.add(new THREE.CapsuleGeometry(.028,.2,6,12),p.white,[4.42,.245,.24],undefined,[0,0,Math.PI/2]));const boil=bubbles(w,18,.22,w.mat(0xfff0b8,{glow:.6}));w.contact(4.42,.3,.75,.6,.45)
+ for(const [i,x] of [1.18,1.62,-.42].entries()){upright(w.lathe([[.001,0],[.24,0],[.25,.07],[.235,.07],[.23,.015],[.001,.015]],p.glass,[x,.004,1.02+.12*(i%2)],undefined,false));w.cyl(.22,.22,.018,[p.lime,p.pink,p.cyan][i]!,[x,.022,1.02+.12*(i%2)])}
+ w.lamp(0xffe6c8,6,[-3.0,2.6,.9],5);w.lamp(0x8fd8ff,3.4,[.42,1.1,.8],3);w.lamp(0xffe0b8,5,[4.0,2.6,.6],5);w.beam(0xffffff,.10,.5,2.2,5,[-1.3,2.3,-1.4],[0,0,-.75]).renderOrder=4;w.motes(60,{box:[11,2.4,2],center:[0,1.2,.6],size:.022,color:0xffffff,power:1,flow:[.02,.02,0]});weld(w.scene)
+ return(t:number)=>{dna.rotation.y=t*.45;dna.position.y=.24+.018*Math.sin(t*1.1);knob.rotation.x=.9*Math.sin(t*.6)*smooth(-.2,.4,Math.sin(t*.31));const k=t*.22%1;scan.position.x=-.24-.57+1.14*k;(scan.material as THREE.MeshBasicMaterial).opacity=.8*smooth(0,.05,k)*(1-smooth(.95,1,k));bar.rotation.set(0,t*13,Math.PI/2,'YXZ');vortex.rotation.y=t*2;vortex.scale.set(1,1+.03*Math.sin(t*5),1);boil(t,[4.42,.24,.24],.03,.42,.5);rack.liquids.position.y=0}
+}
+export default {
+ kind:'theme',id:'science-lab',title:'Science lab',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.95,10],target:[0,1.02,0],fov:15.2,drift:.4},sun:{...look.sun,area:7}},bench)
 } satisfies ThemeAsset
-
-export default scienceLab

@@ -1,131 +1,40 @@
 import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-const tau=Math.PI*2
-function seeded(n:number){
-  let s=(n^0x6eac17d9)>>>0
-  return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296}
-}
-const smooth=(a:number,b:number,x:number)=>{
-  const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1)
-  return t*t*(3-2*t)
-}
-type XY=[number,number]
-type Route={point:(u:number)=>XY;tint:THREE.Color;period:number;phase:number;fraction:number}
-
+/** Braided optical trunk: every fibre orbits a common spine, so depth, thickness and light all agree. */
+const TRUNK=(front:boolean)=>/* glsl */`
+vec3 fibre(float x,vec4 s){float u=x/5.2;
+ float spine=${front?'-1.72-.62*sin(x*.52+.75)+.16*sin(x*1.1-uTime*.22)+.16*smoothstep(1.,5.,x)':'-.92-.26*sin(x*.55+.4)+.10*sin(x*1.05-uTime*.22)'};
+ float waist=${front?'.46+.72*pow(abs(u+.28),1.4)+.10*sin(x*.9+uTime*.3)':'.40+.55*pow(abs(u-.10),1.6)+.08*sin(x*.9+uTime*.3)'};
+ float r=mix(.35,1.,sqrt(s.y)),a=s.x*6.2832+x*(.92+.18*(s.z-.5))+uTime*.16;return vec3(x,spine+waist*r*cos(a)+.05*sin(x*2.3+s.w*30.+uTime*.5)*r,sin(a)*r);}`
 export default {
-  kind:'effect', id:'data-streams', title:'Data Streams',
-  create(ctx){
-    const group=new THREE.Group();group.name='data-streams'
-    const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-      w<.06||h<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const vertical=h>=w,long=vertical?h:w,cross=vertical?w:h
-    const rng=seeded(ctx.seed^(ctx.mode==='back'?0x563c18b7:0))
-    const wide=w>5&&h>3,count=wide?(ctx.mobile?5:7):(ctx.mobile?3:4)
-    const route:Route[]=[]
-    // Normalized path positions are rounded, flowing rather than circuit's
-    // orthogonal traces. A branching link leaves a lane and rejoins it.
-    function surface(along:number,across:number):XY{
-      return vertical?[minX+w*across,minY+h*along]:[minX+w*along,minY+h*across]
-    }
-    const cyan=new THREE.Color('#58b8bf'),amber=new THREE.Color('#d0a66b')
-    for(let lane=0;lane<count;lane++){
-      const c=(wide?.13:.19)+(wide?.74:.62)*lane/(count-1),phase=tau*rng()
-      const wave=.022+.012*rng()
-      const point=(u:number):XY=>surface(.095+.81*u,c+wave*Math.sin(tau*u+phase)+.012*Math.sin(tau*.5*u-phase))
-      const tint=cyan.clone().lerp(amber,lane===count-1?.84:.10+.20*rng())
-      route.push({point,tint,period:(wide?10:18)+(wide?6:9)*rng(),phase:rng(),fraction:1})
-      if(lane===0||(!ctx.mobile&&lane===2)){
-        const branch=(u:number):XY=>{
-          const t=.29+.51*u
-          return surface(.095+.81*t,c+wave*Math.sin(tau*t+phase)+.012*Math.sin(tau*.5*t-phase)+
-            .118*Math.pow(Math.sin(Math.PI*u),2))
-        }
-        route.push({point:branch,tint:tint.clone().lerp(amber,.26),period:(wide?7:11)+6*rng(),phase:rng(),fraction:.51})
-      }
-    }
-    function tangent(r:Route,t:number):XY{
-      const a=r.point(Math.max(0,t-.002)),b=r.point(Math.min(1,t+.002))
-      const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1
-      return [dx/len,dy/len]
-    }
-    // All traces in one indexed mesh, with softer edges and a low opacity.
-    const vertices:number[]=[],colors:number[]=[],indices:number[]=[]
-    const traceWidth=Math.min(cross*.010,long*.008,wide?.025:.014)
-    const n=ctx.mobile?24:40
-    for(const r of route){
-      const start=vertices.length/3
-      for(let i=0;i<=n;i++){
-        const t=i/n,p=r.point(t),d=tangent(r,t)
-        const end=.25+.75*smooth(0,.12,t)*(1-smooth(.88,1,t))
-        for(const [edge,weight] of [[-1,.46],[0,1],[1,.46]]){
-          vertices.push(p[0]-d[1]*traceWidth*edge,p[1]+d[0]*traceWidth*edge,.745)
-          colors.push(r.tint.r*weight*end,r.tint.g*weight*end,r.tint.b*weight*end)
-        }
-        if(i<n){const j=start+i*3;indices.push(j,j+1,j+3,j+1,j+4,j+3,j+1,j+2,j+4,j+2,j+5,j+4)}
-      }
-    }
-    const traceGeo=new THREE.BufferGeometry()
-    traceGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3))
-    traceGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-    traceGeo.setIndex(indices)
-    const traceMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:wide?.37:.23,
-      depthWrite:false,depthTest:true,side:THREE.DoubleSide})
-    traceMat.forceSinglePass=true
-    const trace=new THREE.Mesh(traceGeo,traceMat);trace.name='data-link-curves';trace.renderOrder=6
-    group.add(trace)
-
-    // Each packet is a train of 3 separated chamfered rectangular symbols;
-    // their orientation follows the tangent and their tails get smaller.
-    const packetGeo=new THREE.BufferGeometry()
-    packetGeo.setAttribute('position',new THREE.Float32BufferAttribute([
-      -.50,-.31,0,-.31,-.50,0,.31,-.50,0,.50,-.31,0,.50,.31,0,.31,.50,0,-.31,.50,0,-.50,.31,0,0,0,0
-    ],3))
-    packetGeo.setIndex([8,0,1,8,1,2,8,2,3,8,3,4,8,4,5,8,5,6,8,6,7,8,7,0])
-    const packetMat=new THREE.MeshBasicMaterial({color:0xffffff,opacity:wide?.78:.59,transparent:true,
-      depthWrite:false,depthTest:true,side:THREE.DoubleSide})
-    packetMat.forceSinglePass=true
-    const trains=wide?3:2,segments=3
-    const packets=new THREE.InstancedMesh(packetGeo,packetMat,route.length*trains*segments)
-    packets.name='segmented-moving-data-packets';packets.renderOrder=7;packets.frustumCulled=false
-    packets.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    group.add(packets)
-    const dummy=new THREE.Object3D(),color=new THREE.Color()
-    let retained=0
-    function update(f:AssetFrame){
-      if(f.motion&&Number.isFinite(f.time))retained=f.time
-      let index=0
-      for(const r of route){
-        for(let train=0;train<trains;train++){
-          const u=((retained/r.period+r.phase+train/trains)%1+1)%1
-          for(let part=0;part<segments;part++){
-            // Fade to nearly zero before wrapping onto beginning of path.
-            const raw=((u-part*.039/r.fraction)%1+1)%1
-            const fade=smooth(.015,.135,raw)*(1-smooth(.865,.985,raw))
-            const p=r.point(raw),d=tangent(r,raw)
-            const size=[1,.78,.53][part]
-            const l=Math.min(long*.026,cross*.108,wide?.17:.12)*size
-            const width=Math.min(cross*.046,long*.030,wide?.095:.072)*size
-            dummy.position.set(p[0],p[1],.759)
-            dummy.rotation.set(0,0,Math.atan2(d[1],d[0]))
-            // Scaling + color decreases luminance and size smoothly along
-            // each tail, with no periodic flash or sudden path teleports.
-            const scale=.001+.999*fade
-            dummy.scale.set(l*scale,width*scale,1)
-            dummy.updateMatrix()
-            packets.setMatrixAt(index,dummy.matrix)
-            color.copy(r.tint).lerp(new THREE.Color('#d7e6df'),part===0?.39:.12).multiplyScalar((.36+.64*fade)*(1-.22*part))
-            packets.setColorAt(index,color)
-            index++
-          }
-        }
-      }
-      packets.instanceMatrix.needsUpdate=true
-      if(packets.instanceColor)packets.instanceColor.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    return {group,update}
+ kind:'effect',id:'data-streams',title:'Data streams',
+ create:ctx=>createFx(ctx,'data-streams',fx=>{
+  const front=fx.face==='front',n=fx.mobile?36:60,segs=fx.mobile?60:96,seeds:number[][]=[]
+  for(let i=0;i<n;i++)seeds.push([(i+.6*fx.rand())/n,fx.rand(),fx.rand(),fx.rand()])
+  // One continuous twist means the far half of the braid is the half with a negative sine.
+  const strip=new THREE.PlaneGeometry(2,2,segs,1)
+  for(const near of [0,1]){
+   const g=new THREE.InstancedBufferGeometry();g.index=strip.index;g.setAttribute('position',strip.getAttribute('position'));g.setAttribute('aSeed',new THREE.InstancedBufferAttribute(new Float32Array(seeds.flat()),4));g.instanceCount=n
+   const m=new THREE.Mesh(g,fx.material(TRUNK(front)+/* glsl */`attribute vec4 aSeed;varying vec4 vS;varying vec3 vL;void main(){float x=position.x*5.7;vec3 a=fibre(x,aSeed),b=fibre(x+.05,aSeed);vec2 d=normalize(b.xy-a.xy);float w=mix(.022,.060,a.z*.5+.5)*mix(.8,1.25,aSeed.w);vS=aSeed;vL=vec3(x,position.y,a.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(a.xy+vec2(-d.y,d.x)*w*position.y,0.,1.);}`,
+   /* glsl */`uniform float uNear;varying vec4 vS;varying vec3 vL;void main(){if((vL.z>0.)!=(uNear>.5))discard;
+    float x=vL.x,y=abs(vL.y),z=vL.z*.5+.5,aa=fwidth(vL.y)*1.1,speed=mix(.55,1.9,vS.z)*(vS.w<.86?1.:-1.),trail=x-uTime*speed+vS.x*40.;
+    vec3 c=mix(vec3(.10,.38,.95),vec3(.44,.22,.92),smoothstep(-3.5,3.5,x+2.*sin(vS.w*20.)));c=mix(c,vec3(.02,.72,.80),step(.62,vS.y)*.8);if(vS.w>.86)c=vec3(1.,.45,.20);c=mix(c,min(c*1.25+.08,1.),uDark);
+    float core=smoothstep(.30+aa,.30-aa,y),soft=pow(max(0.,1.-y),2.);
+    float hush=mix(1.,.62,uDark);vec4 o=glow(c,(soft*.22+core*.30)*mix(.35,1.,z)*hush,0.);
+    // Long light packets with a soft wake.
+    float per=mix(2.6,5.2,vS.y),f=fract(trail/per)*per,dir=per-f;if(speed<0.)dir=f;float wake=exp(-dir*2.6)*smoothstep(0.,.05,dir);
+    o=over(o,glow(c,(soft*.5+core)*wake*mix(.4,1.,z)*hush,core*exp(-dir*9.)*smoothstep(0.,.04,dir)*mix(.3,.9,z)));
+    // Digital payload: runs of literal bits on every third fibre.
+    if(fract(vS.x*float(${n})/3.)<.40){float cell=trail/.085,id=floor(cell),run=step(.50,vnoise(vec2(id*.06,vS.w*50.))),bit=step(.42,h21(vec2(id,vS.z*90.)))*run,e=abs(fract(cell)-.5),bx=smoothstep(.40,.32,e)*smoothstep(.72+aa,.72-aa,y);o=over(o,glow(c,bx*bit*mix(.4,1.,z)*mix(1.,.8,uDark),bx*bit*smoothstep(.45,1.,z)*.42));}
+    float ends=smoothstep(5.7,5.2,abs(x));o*=ends*mix(.62,1.,z)*mix(.74,1.,uDark);if(o.a+o.r+o.g+o.b<.004)discard;gl_FragColor=o;}`,{uNear:{value:near}}));m.position.z=1.05;m.frustumCulled=false;m.name=near?'near-fibres':'far-fibres';fx.group.add(m)
+   // The far half sinks into a coloured haze, which gives the braid its volume.
+   if(!near)fx.field(TRUNK(front)+/* glsl */`vec4 fx(vec2 p){vec3 c=fibre(p.x,vec4(0.,0.,.5,0.));float s=${front?'-1.72-.62*sin(p.x*.52+.75)+.16*sin(p.x*1.1-uTime*.22)+.16*smoothstep(1.,5.,p.x)':'-.92-.26*sin(p.x*.55+.4)+.10*sin(p.x*1.05-uTime*.22)'},w=${front?'.62+.85*pow(abs(p.x/5.2+.28),1.5)':'.52+.6*pow(abs(p.x/5.2-.10),1.6)'};float d=(p.y-s)/w,h=exp(-d*d*1.6);h*=.75+.4*vnoise(vec2(p.x*1.1-uTime*.7,p.y*2.));return glow(mix(vec3(.12,.36,.92),vec3(.42,.22,.90),smoothstep(-3.5,3.5,p.x)),h*mix(.10,.17,uDark),0.)+c.x*0.;}`)
   }
+  strip.dispose()
+  // Loose bits shaken off the trunk: squares, because they are data.
+  fx.sprites(90,TRUNK(front)+/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float t=fract(s.y+uTime*mix(.03,.075,s.x));float x=mix(-4.95,4.95,t);vec3 f=fibre(x,vec4(s.z,1.,s.x,s.w));float out_=1.+.85*s.w*s.w,c=fibre(x,vec4(s.z+.5,1.,s.x,s.w)).y*.5+f.y*.5;pos=vec3(x,c+(f.y-c)*out_*1.15,0.);size=vec2(mix(.014,.042,s.w*s.w)*(.7+.5*f.z));angle=0.;fade=smoothstep(0.,.08,t)*smoothstep(1.,.92,t)*(.45+.55*step(.25,fract(uTime*.35*(1.+s.x)+s.z*7.)))*(.6+.4*f.z);}`,
+  /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=max(abs(q.x),abs(q.y)),b=smoothstep(.62,.50,d);vec3 c=s.x>.82?vec3(1.,.45,.20):mix(vec3(.10,.42,.98),vec3(.02,.74,.82),s.z);return glow(c,(b*.9+pow(max(0.,1.-d),2.)*.4)*fade,b*fade*.45*uDark);}`)
+ })
 } satisfies EffectAsset
-

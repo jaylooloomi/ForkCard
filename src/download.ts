@@ -1,4 +1,3 @@
-import './download.css'
 import type { Locale, Profile, OwnerContext } from './config'
 import { profileForLocale, githubProfileDestination, safeHttpsUrl } from './config'
 import { copy } from './locales/strings'
@@ -8,23 +7,27 @@ import { stackCardFaces } from './card-export'
 import { fallbackArt } from './fallback'
 import type { Selections } from './settings-state'
 import { cardTypography,prepareCardFonts,isCjkCard } from './card-fonts'
-import { showcaseCopy } from './showcase-copy'
+import { siteCopy } from './site-copy'
+import { openPage, pageLink, solidLink } from './site/page'
+import { icons } from './site/shell'
 import { paintFinishedText,paintFinishedRule } from './card-finish'
 import { drawContactBlock, CONTACT_LAYOUT } from './contact-card'
+import { assertRenderedContext } from './cold-start'
 type Side='front'|'back'
 type Palette={ink:string;accent:string;background:string}
 const W=1500,H=900
 const serif=cardTypography('en').serif
 const paperPalette={...PAPER_QR_PALETTE,accent:'#a77a49'}
-const labels:Record<Locale,[string,string,string,string,string,string,string,string]>={
- 'zh-TW':['儲存名片','正面','背面','下載 PNG','上方正面、下方背面；長按這一張圖片即可儲存到相簿。','此裝置無法呈現選定的 3D 材質；以下為紙雕預覽。','返回互動名片','分享 / 儲存'],
- en:['Save business card','Front','Back','Download PNG','Front above, back below. Touch and hold this single image to save it to Photos.','The selected 3D artwork could not render on this device; showing the paper preview.','Open interactive card','Share / save'],
- ja:['名刺を保存','表面','裏面','PNGを保存','上が表面、下が裏面。この1枚の画像を長押しして写真に保存できます。','選択した3D素材を描画できないため、紙のプレビューを表示します。','名刺を開く','共有・保存'],
- ko:['명함 저장','앞면','뒷면','PNG 다운로드','위는 앞면, 아래는 뒷면입니다. 이 이미지 한 장을 길게 눌러 사진에 저장하세요.','선택한 3D 소재를 표시할 수 없어 종이 미리보기를 표시합니다.','명함 열기','공유 / 저장'],
- de:['Visitenkarte speichern','Vorderseite','Rückseite','PNG laden','Vorderseite oben, Rückseite unten. Dieses eine Bild gedrückt halten, um es in Fotos zu speichern.','Die gewählte 3D-Ansicht ist nicht verfügbar; Papiervorschau.','Interaktive Karte öffnen','Teilen / speichern'],
- fr:['Enregistrer la carte','Recto','Verso','Télécharger PNG','Recto en haut, verso en bas. Maintenez cette image unique pour l’enregistrer dans Photos.','Le rendu 3D sélectionné est indisponible ; aperçu papier.','Ouvrir la carte interactive','Partager / enregistrer'],
- es:['Guardar tarjeta','Anverso','Reverso','Descargar PNG','Anverso arriba, reverso abajo. Mantén pulsada esta única imagen para guardarla en Fotos.','El diseño 3D elegido no está disponible; vista de papel.','Abrir tarjeta interactiva','Compartir / guardar'],
- pt:['Guardar cartão','Frente','Verso','Baixar PNG','Frente em cima, verso embaixo. Mantenha esta única imagem pressionada para guardar nas Fotos.','O desenho 3D selecionado está indisponível; prévia em papel.','Abrir cartão interativo','Partilhar / guardar']
+/** Said when the picture had to be made without WebGL. */
+const paperNote:Record<Locale,string>={
+ 'zh-TW':'此裝置無法呈現選定的 3D 材質；以下為紙雕預覽。',
+ en:'The selected 3D artwork could not render on this device; showing the paper preview.',
+ ja:'選択した3D素材を描画できないため、紙のプレビューを表示します。',
+ ko:'선택한 3D 소재를 표시할 수 없어 종이 미리보기를 표시합니다.',
+ de:'Die gewählte 3D-Ansicht ist nicht verfügbar; Papiervorschau.',
+ fr:'Le rendu 3D sélectionné est indisponible ; aperçu papier.',
+ es:'El diseño 3D elegido no está disponible; vista de papel.',
+ pt:'O desenho 3D selecionado está indisponível; prévia em papel.'
 }
 function createCanvas(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
 function fitLine(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,size:number,weight=600,font=serif,lineHeight=1.2,
@@ -77,7 +80,7 @@ async function svgArtwork(side:Side){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
  try{const img=new Image();img.src=url;await img.decode();return img}finally{URL.revokeObjectURL(url)}
 }
-async function captureArt(selection:Selections){
+async function captureArt(selection:Selections,step:(done:number)=>void){
  const sources:HTMLCanvasElement[]=[]
  const palette:Palette={...paperPalette}
  const work=document.createElement('div')
@@ -87,16 +90,18 @@ async function captureArt(selection:Selections){
   if(!test)throw Error('WebGL2 unavailable')
   test.getExtension('WEBGL_lose_context')?.loseContext()
   const [{loadAssets},{createPaperScene}]=await Promise.all([import('./assets/loader'),import('./scene')])
-  const assets=await loadAssets(selection)
+  const assets=await loadAssets(selection);step(.35)
   if(assets.materialId!==selection.material||assets.themeId!==selection.theme||assets.effectId!==selection.effect)throw Error('A selected asset did not load')
   for(const side of ['front','back'] as const){
    const c=document.createElement('canvas');work.append(c)
    let scene:ReturnType<typeof createPaperScene>|undefined
    try{
-    scene=createPaperScene(c,side,assets)
+    scene=createPaperScene(c,side,assets,{width:W,height:H})
     if((assets.material&&!scene.renderedMaterial)||(assets.theme&&!scene.renderedTheme)||(assets.effect&&!scene.renderedEffect))throw Error('A selected asset could not render')
-    scene.setMotion(false);scene.setActive(true);sources.push(scene.capture())
+    await scene.prepare()
+    scene.setMotion(false);scene.setActive(true);assertRenderedContext(c,true);sources.push(scene.capture())
     if(scene.palette)Object.assign(palette,scene.palette)
+    step(side==='front'?.65:.9)
    }finally{scene?.dispose();c.remove()}
   }
   return {sources,palette,fallback:false}
@@ -148,55 +153,50 @@ function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile
  return c
 }
 function toPng(canvas:HTMLCanvasElement){return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG conversion failed')),'image/png'))}
-export async function renderCardFaces(profile:Profile,href:string){
+export async function renderCardFaces(profile:Profile,href:string,step:(done:number)=>void=()=>{}){
  const query=new URL(href).searchParams
  const {selection,locale}=readExportOptions(profile,query),finish=readExportFinish(profile,query)
  document.documentElement.dataset.textFinish=finish
- await prepareCardFonts(profile,locale)
- const {sources,palette,fallback}=await captureArt(selection)
+ await prepareCardFonts(profile,locale);step(.15)
+ const {sources,palette,fallback}=await captureArt(selection,step)
  const qr=cardQrTarget(href,selection,profile,locale,finish)
  const front=compose('front',sources[0],palette,profile,locale,qr)
  const rear=compose('back',sources[1],palette,profile,locale,qr)
  return {front,rear,fallback}
 }
 export async function mountDownload(mount:HTMLElement,profile:Profile,href:string,ownerContext:OwnerContext){
- const {selection,locale}=readExportOptions(profile,new URL(href).searchParams),t=labels[locale]
+ const {selection,locale}=readExportOptions(profile,new URL(href).searchParams),words=siteCopy[locale]
  const finish=readExportFinish(profile,new URL(href).searchParams)
  document.documentElement.dataset.textFinish=finish
- document.documentElement.lang=locale;document.documentElement.dataset.download='true'
- document.title=profileForLocale(profile,locale).name+' · '+t[0]
- const page=document.createElement('main');page.className='download-page'
- const title=document.createElement('h1');title.textContent=t[0]
- const directions=document.createElement('p');directions.textContent=t[4]
- const status=document.createElement('p');status.setAttribute('role','status');status.textContent='…'
- const cards=document.createElement('div');cards.className='download-cards'
- const nav=document.createElement('nav'),back=document.createElement('a'),u=new URL(href);u.search='';u.hash=''
  // Interactive return uses the same public preview design and locale.
+ const u=new URL(href);u.search='';u.hash=''
  u.searchParams.set('preview','1');u.searchParams.set('material',selection.material);u.searchParams.set('theme',selection.theme);u.searchParams.set('effect',selection.effect);u.searchParams.set('l',locale);u.searchParams.set('finish',finish)
- if(new URL(href).searchParams.get('view')==='showcase'){
-  const {mountShowcase}=await import('./showcase');await mountShowcase(mount,locale,u.href,()=>renderCardFaces(profile,href));return
+ const other=new URL(href)
+ if(other.searchParams.get('view')==='showcase'){
+  other.searchParams.set('view','download')
+  const {mountShowcase}=await import('./showcase');await mountShowcase(mount,{locale,selection,back:u.href,save:other.href},step=>renderCardFaces(profile,href,step));return
  }
- back.href=u.href;back.textContent=t[6];nav.append(back)
- const showcase=document.createElement('a'),showcaseUrl=new URL(href);showcaseUrl.searchParams.set('view','showcase')
- showcase.href=showcaseUrl.href;showcase.textContent=showcaseCopy[locale].title;nav.append(showcase)
+ other.searchParams.set('view','showcase')
+ document.title=profileForLocale(profile,locale).name+' · '+words.save+' | ForkCard'
  const github=githubProfileDestination({githubOwner:profile.githubOwner},ownerContext)
- if(github){const a=document.createElement('a');a.href=github;a.textContent='GitHub';a.rel='noopener noreferrer';a.target='_blank';nav.append(a)}
- page.append(title,directions,status,cards,nav);mount.replaceChildren(page)
+ const page=openPage(mount,{kind:'save',locale,selection,title:words.saveTitle,text:words.saveText,back:u.href,links:[{href:other.href,label:words.showcase,icon:icons.photo}]})
+ page.say(words.rendering)
  try{
-  const {front,rear,fallback}=await renderCardFaces(profile,href)
+  const {front,rear,fallback}=await renderCardFaces(profile,href,page.progress)
   const canvas=stackCardFaces(front,rear)
   const blob=await toPng(canvas),file=new File([blob],'forkcard-front-back.png',{type:'image/png'})
-  const url=URL.createObjectURL(blob),fig=document.createElement('figure'),img=document.createElement('img')
-  img.src=url;img.width=W;img.height=2*H;img.alt=t[1]+' / '+t[2];img.draggable=false
-  const actions=document.createElement('figcaption'),download=document.createElement('a')
-  download.download=file.name;download.href=url;download.textContent=t[3];actions.append(download)
+  const url=URL.createObjectURL(blob),img=document.createElement('img')
+  img.src=url;img.width=W;img.height=2*H;img.alt=copy[locale].front+' / '+copy[locale].back;img.draggable=false
+  const download=solidLink(words.download,icons.save)
+  download.download=file.name;download.href=url;page.acts.append(download)
   if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
-   const share=document.createElement('button');share.type='button';share.textContent=t[7]
+   const share=document.createElement('button');share.type='button';share.className='btn';share.innerHTML=icons.share+'<span></span>';share.querySelector('span')!.textContent=words.share
    share.addEventListener('click',()=>{navigator.share({files:[file]}).catch(()=>{/* user cancelled or OS share unavailable */})})
-   actions.append(share)
+   page.acts.append(share)
   }
-  fig.append(img,actions);cards.append(fig)
+  if(github)page.acts.append(pageLink(github,'GitHub','',true))
+  page.progress(1);await img.decode().catch(()=>{});page.show(img);page.say('')
   window.addEventListener('pagehide',event=>{if(!(event as PageTransitionEvent).persisted)URL.revokeObjectURL(url)},{once:true})
-  status.textContent=fallback?t[5]:'';status.hidden=!fallback
- }catch(error){status.textContent='PNG unavailable · '+String(error);console.error(error)}
+  if(fallback)page.note(paperNote[locale])
+ }catch(error){page.say(words.failed,true);console.error(error)}
 }

@@ -1,165 +1,39 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// A small nocturnal swarm: each insect has a winged silhouette, a soft
-// bioluminescent abdomen, and its own rhythm. One instanced draw, procedural
-// GLSL, no image assets, no bloom pass and no additional scene lights.
-const vertexShader = /* glsl */ `
-attribute float aPulse;
-attribute float aTemperature;
-attribute float aFlutter;
-varying vec2 vUv;
-varying float vPulse;
-varying float vTemperature;
-varying float vFlutter;
-void main(){
-  vUv=uv*2.0-1.0;
-  vPulse=aPulse;
-  vTemperature=aTemperature;
-  vFlutter=aFlutter;
-  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform vec3 lime;
-uniform vec3 golden;
-uniform vec3 ivory;
-uniform vec3 shell;
-varying vec2 vUv;
-varying float vPulse;
-varying float vTemperature;
-varying float vFlutter;
-float oval(vec2 p,vec2 center,vec2 axes){
-  return 1.0-smoothstep(0.85,1.0,length((p-center)/axes));
-}
-void main(){
-  vec2 p=vUv;
-  float r=length(p-vec2(0.0,-0.09));
-  if(r>=0.91)discard;
-  vec3 biolume=mix(lime,golden,vTemperature);
-  // Diffuse halo is almost absent in the dark beat of the pulse;
-  // smoother than flashing a point light and brighter only at the abdomen.
-  float halo=(0.15*exp(-5.4*r*r)+0.40*exp(-28.0*r*r))
-       *vPulse*(1.0-smoothstep(0.68,0.91,r));
-  float head=oval(p,vec2(0.0,0.235),vec2(0.073,0.068));
-  float thorax=oval(p,vec2(0.0,0.085),vec2(0.091,0.125));
-  float abdomen=oval(p,vec2(0.0,-0.096),vec2(0.096,0.157));
-  float lantern=oval(p,vec2(0.0,-0.15),vec2(0.078,0.075));
-  float wingReach=0.11+0.085*vFlutter;
-  float wing=oval(p,vec2(-wingReach,0.045),vec2(0.12,0.055))
-           +oval(p,vec2(wingReach,0.045),vec2(0.12,0.055));
-  float body=max(max(head,thorax),abdomen)*0.78;
-  float wingAlpha=min(wing,1.0)*(0.12+0.08*vFlutter);
-  float glow=lantern*(0.15+0.84*vPulse);
-  float wingOver=wingAlpha*(1.0-halo);
-  float bodyOver=body*(1.0-glow);
-  float preAlpha=halo*(1.0-wingAlpha)*(1.0-body)*(1.0-glow)+wingOver*(1.0-body)*(1.0-glow)+bodyOver+glow;
-  vec3 premul=biolume*halo*(1.0-wingAlpha)*(1.0-body)*(1.0-glow)
-       +mix(shell,ivory,0.64)*wingOver*(1.0-body)*(1.0-glow)
-       +shell*bodyOver+mix(biolume,ivory,0.31*vPulse)*glow;
-  if(preAlpha<0.0001)discard;
-  gl_FragColor=vec4(premul/preAlpha,clamp(preAlpha,0.0,0.97));
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-type Fly={
-  phase:number;period:number;double:boolean;gap:number;
-  cx:number;cy:number;ax:number;ay:number;vx:number;vy:number;
-  px:number;py:number;radius:number;depth:number;wing:number
-}
-function rng(seed:number){
-  let n=(seed^0x7bb34219)>>>0
-  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
-}
-const tau=2*Math.PI
-const fract=(x:number)=>((x%1)+1)%1
-const clamp=THREE.MathUtils.clamp
-const smooth=THREE.MathUtils.smoothstep
-function pulse(phase:number,start:number,duration:number){
-  const a=fract(phase-start)
-  return smooth(a,0,duration*.32)*(1-smooth(a,duration*.55,duration))
-}
-
+/** The meadow at blue hour: fireflies wander above swaying grass, each breathing its own slow lamp. */
 export default {
-  kind:'effect',id:'fireflies',title:'Fireflies',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='fireflies'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const rand=rng(ctx.seed^(ctx.mode==='back'?0x1bc7da33:0))
-    const count=ctx.mobile?14:22
-    const geometry=new THREE.PlaneGeometry(2,2)
-    const pulses=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
-    const temperatures=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    const flutters=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
-    geometry.setAttribute('aPulse',pulses)
-    geometry.setAttribute('aTemperature',temperatures)
-    geometry.setAttribute('aFlutter',flutters)
-    const material=new THREE.ShaderMaterial({
-      uniforms:{
-        lime:{value:new THREE.Color('#a7de47')},
-        golden:{value:new THREE.Color('#eedb70')},
-        ivory:{value:new THREE.Color('#ffffe2')},
-        shell:{value:new THREE.Color('#363a22')}
-      },
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,
-      depthTest:true,toneMapped:true,side:THREE.FrontSide
-    })
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='firefly-swarm';mesh.frustumCulled=false;mesh.renderOrder=7
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    group.add(mesh)
-    const flies:Fly[]=[]
-    const broad=w>6,maxR=Math.min(w*.092,h*.072,ctx.width*(broad?.019:.012))
-    for(let i=0;i<count;i++){
-      const depth=rand()
-      const ax=.09+.12*rand(),ay=.08+.12*rand()
-      const cols=4,rows=Math.ceil(count/cols),cx=(i%cols+.12+.76*rand())/cols,cy=(Math.floor(i/cols)+.12+.76*rand())/rows
-      flies.push({
-        phase:fract(i/count+rand()*.17),period:4.6+3.8*rand(),
-        double:rand()<.4,gap:.22+.07*rand(),cx:broad?cx:ax+(1-2*ax)*rand(),cy:broad?cy:ay+(1-2*ay)*rand(),
-        ax,ay,vx:(.28+.31*rand())*(broad?1.25:1),vy:(.21+.29*rand())*(broad?1.25:1),px:tau*rand(),py:tau*rand(),
-        radius:maxR*(.52+.48*depth),depth,wing:tau*rand()
-      })
-      temperatures.setX(i,rand())
-    }
-    const obj=new THREE.Object3D()
-    let lastTime=0
-    function update(frame:AssetFrame){
-      // A reduced-motion request freezes all positions, orientations and
-      // lantern phases; it does not replace the effect with a strobing preset.
-      if(frame.motion&&Number.isFinite(frame.time))lastTime=frame.time
-      const t=lastTime
-      for(let i=0;i<count;i++){
-        const f=flies[i]
-        const phase=fract(f.phase+t/f.period)
-        const main=pulse(phase,.08,.17)
-        const echo=f.double?.65*pulse(phase,.08+f.gap,.14):0
-        const intensity=(broad?.16:.055)+(broad?.84:.945)*Math.max(main,echo)
-        // Two incommensurate harmonic paths and bounded amplitude form a
-        // hover/loop meander. Curvature is continuous with no wrap teleport.
-        const a=t*f.vx+f.px,b=t*f.vy+f.py
-        const nx=f.cx+f.ax*(.69*Math.sin(a)+.31*Math.sin(.47*a+f.py))
-        const ny=f.cy+f.ay*(.72*Math.cos(b)+.28*Math.sin(.63*b+f.px))
-        const dx=f.ax*f.vx*(.69*Math.cos(a)+.31*.47*Math.cos(.47*a+f.py))
-        const dy=f.ay*f.vy*(-.72*Math.sin(b)+.28*.63*Math.cos(.63*b+f.px))
-        // 1.42 radii contains all four corners of a rotated unit quad.
-        const margin=1.42*f.radius
-        const safeW=w-2*margin,safeH=h-2*margin
-        obj.position.set(minX+margin+safeW*clamp(nx,0,1),minY+margin+safeH*clamp(ny,0,1),.70+.19*f.depth)
-        const heading=Math.atan2(dy*safeH,dx*safeW)-Math.PI/2
-        obj.rotation.set(0,0,heading+.18*Math.sin(t*1.17+f.wing))
-        obj.scale.set(f.radius,f.radius,1)
-        obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix)
-        pulses.setX(i,intensity)
-        flutters.setX(i,.5+.5*Math.sin(t*(7.4+2.6*f.depth)+f.wing))
-      }
-      mesh.instanceMatrix.needsUpdate=true;pulses.needsUpdate=true;flutters.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    // Geometry, material and instancing buffer are disposed by host disposeArt.
-    return {group,update}
-  }
+ kind:'effect',id:'fireflies',title:'Fireflies',
+ create:ctx=>createFx(ctx,'fireflies',fx=>{
+  const BLINK=/* glsl */`float lamp(vec4 s){float t=fract(uTime*mix(.16,.27,s.x)+s.y);return .10+.90*smoothstep(0.,.16,t)*pow(1.-smoothstep(.22,.92,t),1.6);}`
+  const WANDER=/* glsl */`vec2 wander(vec4 s,float t){float a=t*mix(.22,.42,s.z),b=s.w*40.;return vec2(sin(a+b)*.75+.34*sin(a*2.3+b*1.7)+.10*sin(a*6.1+b),.42*sin(a*1.3+b*2.1)+.22*sin(a*2.9+b)+.06*sin(a*7.3+b*3.));}`
+  fx.field(/* glsl */`vec4 fx(vec2 p){float y=p.y+3.1,n=fbm(rot(.5)*vec2(p.x*.3+uTime*.04,y*.45));float a=smoothstep(4.4,.2,y)*(.35+.9*n);
+   float low=exp(-y*.9)*(.6+.8*n);return over(body(mix(vec3(.30,.58,.50),vec3(.04,.15,.16),uDark),a*mix(.42,.55,uDark)),mix(body(vec3(.14,.34,.20),low*.42),vec4(vec3(.16,.34,.08)*low*.5,low*.3),uDark));}`)
+  // Grass grows to the very edge: jittered blades evaluated per column, taller and paler behind.
+  const grass=(back:boolean)=>/* glsl */`vec4 fx(vec2 p){float y=p.y+3.1;if(y>1.75)return vec4(0);vec4 c=vec4(0);float e=fwidth(p.x)*.9+.002;
+   for(int r=0;r<2;r++){float sd=float(r)*31.+${back?'3.':'71.'},cell=${back?'.125':'.115'},g=p.x/cell+float(r)*.5+200.,c0=floor(g);
+    for(int k=-4;k<5;k++){float id=c0+float(k),h1=h11(id*1.37+sd),h2=h11(id*2.71+sd),h3=h11(id*4.13+sd);if(h3<.22)continue;
+     float x0=(id+.2+.6*h2-float(r)*.5-200.)*cell,H=mix(.50,1.52,h1*h1)*(.66+.34*sin(x0*1.9+sd)*sin(x0*.7+1.))*${back?'1.06':'.80'},v=y/H;if(v>1.)continue;
+     float wind=.055*sin(uTime*.8+x0*1.1+h2)+.016*sin(uTime*2.1+h1*20.),x=p.x-x0-((h2-.5)*.42+wind)*v*v*H,w=mix(.030,.046,h3)*pow(1.-v,.62)*(.5+.5*smoothstep(0.,.3,v)),a=smoothstep(w+e,w-e,abs(x));if(a<=0.)continue;
+     vec3 lo=${back?'mix(vec3(.30,.48,.42),vec3(.03,.10,.09),uDark)':'mix(vec3(.10,.26,.19),vec3(.012,.045,.035),uDark)'},hi=${back?'mix(vec3(.50,.66,.48),vec3(.09,.22,.14),uDark)':'mix(vec3(.38,.56,.24),vec3(.16,.30,.09),uDark)'};
+     vec3 k3=mix(lo,hi,v*(.55+.45*step(0.,x)))+vec3(.42,.46,.06)*pow(.5+.5*sin(uTime*.7+h1*30.),3.)*v*v*${back?'.25':'.55'};c=over(c,body(k3,a*${back?'.86':'1.'}));}}
+   return c;}`
+  fx.field(grass(true))
+  const glowFx=(core:string)=>/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q),h=pow(max(0.,1.-d),2.6),m=smoothstep(.40,.0,d);vec3 c=mix(vec3(.62,.86,.10),vec3(1.,.86,.18),m);
+   vec4 light=over(body(mix(vec3(.66,.74,.05),vec3(.98,.80,.08),m),h*.85*fade),body(vec3(1.,.98,.62),smoothstep(${core})*fade));
+   vec4 dark=vec4(c*h*.95+vec3(1.,1.,.78)*smoothstep(${core}),h*.2)*fade;return mix(light,dark,uDark);}`
+  fx.sprites(46,BLINK+WANDER+/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){vec2 w=wander(s,uTime+90.);pos=vec3(mix(-4.5,4.5,fract(i+s.x*.12))+w.x*.6,mix(-2.3,1.6,pow(s.w,1.5))+w.y*.7,0.);size=vec2(mix(.09,.17,s.z));angle=0.;fade=lamp(s)*.9;}`,glowFx('.16,.04,d'))
+  fx.field(grass(false)).position.z=1.1
+  // Near insects: warm pool of light, then a tiny body with beating wings, facing its flight.
+  const near=/* glsl */`vec3 fly(vec4 s,float i){vec2 h=vec2(mix(-4.1,4.1,i),mix(-1.9,.7,fract(i*3.7+s.y*.35)));vec2 a=wander(s,uTime+50.),b=wander(s,uTime+50.12);return vec3(h+a*.9,atan(b.y-a.y,b.x-a.x));}`
+  const lampMesh=fx.sprites(13,BLINK+WANDER+near+/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){vec3 f=fly(s,i);pos=vec3(f.xy,0.);size=vec2(mix(.38,.62,s.x));angle=0.;fade=lamp(s);}`,glowFx('.10,.02,d'))
+  const bodyMesh=fx.sprites(13,BLINK+WANDER+near+/* glsl */`varying float vL;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){vec3 f=fly(s,i);pos=vec3(f.xy,0.);size=vec2(mix(.15,.22,s.x));pos.x+=cos(f.z)*size.x*.42;pos.y+=sin(f.z)*size.x*.42;angle=f.z;fade=1.;vL=lamp(s);}`,
+  /* glsl */`varying float vL;float el(vec2 q,vec2 c,vec2 r){return (length((q-c)/r)-1.)*min(r.x,r.y);}
+  vec4 fx(vec2 q,vec4 s,float fade){float e=fwidth(q.x)+.01,beat=.75+.25*sin(uTime*23.+s.y*9.);vec4 c=vec4(0);
+   for(int k=0;k<2;k++){float g=k==0?1.:-1.;vec2 w=rot(-g*(1.05+.35*beat))*(q-vec2(.10,g*.05));c=over(c,body(mix(vec3(.45,.55,.50),vec3(.70,.85,.70),uDark),smoothstep(e,-e,el(w,vec2(-.02,0.)+vec2(.36,0.),vec2(.36,.13)))*.34));}
+   vec3 shell=mix(vec3(.13,.09,.05),vec3(.20,.15,.09),uDark);c=over(c,body(mix(shell*1.4,vec3(1.,.93,.32),.25+.75*vL),smoothstep(e,-e,el(q,vec2(-.36,0.),vec2(.26,.15)))));
+   c=over(c,body(shell,smoothstep(e,-e,el(q,vec2(.0,0.),vec2(.26,.135)))));c=over(c,body(vec3(.72,.24,.08),smoothstep(e,-e,el(q,vec2(.27,0.),vec2(.10,.11)))));c=over(c,body(shell*.7,smoothstep(e,-e,el(q,vec2(.39,0.),vec2(.065,.07)))));
+   return c;}`)
+  bodyMesh.geometry.setAttribute('aSeed',lampMesh.geometry.getAttribute('aSeed'))
+ },3.6)
 } satisfies EffectAsset

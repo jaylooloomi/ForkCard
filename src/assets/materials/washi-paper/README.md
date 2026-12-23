@@ -1,9 +1,7 @@
-# Washi paper / 和紙 (Material #33)
+# Washi Paper · 和紙
 
-A kozo-inspired handmade Japanese paper: long, tapered cubic Bézier bast fibres with softly antialiased coverage are laid into uneven ivory pulp. Overlaps drive both pigment and physical microrelief; the dry matte sheet uses restrained specular and a subtly fibrous sheen. A separate cut-edge map suggests thin sheet layers and compressed long fibres. This is opaque paper with translucent-looking fibre pigment rather than expensive full-surface optical transmission.
-
-- Original procedural maps, no external assets.
-- Seeded face maps 128² mobile / 256² desktop; edge maps 64² mobile / 128² desktop. Three mipmapped RGBA maps per surface.
-- Dark charcoal type, muted moss accent and ivory fallback. Source-map contrast measured; text/QR contrast on a real lit GPU, camera scanning and mobile performance remain unverified.
-- Resources reachable through materials for core-owned disposal.
-- Tests: strict TypeScript against shared asset contract and node --experimental-strip-types --test asset.test.mjs using actual Three.js. GPU visual acceptance pending.
+- **Concept:** Handmade kozo sheet with floated gold leaf.
+- **Technique:** Very long swirling bast fibres raised in relief over cloudy translucent formation, bark specks, and metallic leaf that thins toward the writing space.
+- **Motion:** Gold leaf glints with the light tent.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 2.1 s desktop / 1.5 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

@@ -1,6 +1,7 @@
-# 48 Japanese Zen — 日式禪意庭園
-Original, quiet Three.js miniature of raked sand around asymmetrically balanced natural stone, moss cushions, timber shelter, and gently swaying segmented bamboo. Procedural sand pigment, actual indexed curved relief ridges, independently irregular stone profiles, plank deck, tapered curved roof and narrow bamboo leaf geometry. No external textures, brand or cultural claims.
+# Japanese zen
 
-The ThemeAsset contract supplies the reserved artwork bounds; entire scene is fitted with an animation margin on both face types. A seeded generator determines texture and geometry, reduced motion returns to a fixed rest pose, and the host disposes all reachable resources. Mobile uses lower tessellation and a bounded grain texture. Tests exercise actual Three.js geometry, safe layouts, seed and exact-once resource disposal. No actual GPU rendering/phone visual, FPS, or camera-QR verification is claimed.
-
-Verification: strict TypeScript against the actual shared contract passed. Both real Three.js Node tests passed; 27 draw calls and 8,992 mobile triangles, 17,420 desktop triangles; 5 layouts × 240 sampled frames and deterministic motion/texture, low motion, bounds and disposal tested.
+- Concept: High-key garden morning in celadon and vermilion. Front: a raked garden, stone lantern and bamboo spout seen from a tea veranda under a maple. Back: cranes wade a pond by an arched bridge and pagoda, with a snow peak beyond.
+- Technique: Displaced mossy stone, branching maple with instanced leaves, joinery merged per material, raked gravel in shader; pond reflections are real mirrored geometry under translucent water.
+- Motion: The spout fills and tips, leaves fall, bamboo sways, cranes dip to drink, koi circle, mist and ripples move.
+- Cost: 41 / 74 draws, 177k / 255k triangles (front / back, before shadows); phones 73k / 112k.
+- Provenance: original procedural work.

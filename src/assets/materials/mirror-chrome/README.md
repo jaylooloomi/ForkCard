@@ -1,9 +1,9 @@
-# Mirror chrome · 鏡面鉻
+# Mirror chrome
 
-Original procedural Three.js material #04. True metallic reflection rather than a static silver gradient. The equirectangular studio map has broad neutral panels, crisp softbox edges, a dark flag, and cool reflections. Low roughness and an isotropic circular micro-polish map distinguish this finish from #01 brushed titanium's rough directional grain; the edge is even more polished.
+Show-car chrome carrying a white studio cove, black flag and razor horizon.
 
-- Mobile maps: 256×128 RGBA studio and 128×128 RGBA polishing map; desktop: 512×256 and 256×256.
-- Real MeshPhysicalMaterial with metalness 1, low roughness, environment reflection, slight clearcoat. No third-party textures, runtime network IO or canvas dependencies.
-- Graphite ink, subtle cobalt accent and bright silver backing supply the non-WebGL fallback palette. The darker studio flag is intentionally narrow; actual varying reflection contrast requires GPU visual QA.
-- On disposal the integration's core resource traversal owns both materials and the two reachable textures (surface and edge share one environment texture). No separate dispose callback.
-- Focused deterministic map, dimensions, reflection contrast, physical-material contract and disposal tests included. Real GPU visual acceptance remains necessary and is not claimed.
+- Technique: An analytic studio (sky, slanted softbox, flag, horizon, floor) is looked up through long panel-beaten swells; four mitred lip facets each mirror a different light.
+- Faces: the front carries the black flag and white strip; the back swaps them for an even silver field behind the QR code and a thin dark sweep round the top-right rim.
+- Motion: the whole reflection glides with the viewer.
+- Cost: desktop bake about 0.85 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass. The two faces bake separately.
+- Provenance: original procedural work.

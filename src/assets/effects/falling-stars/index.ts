@@ -1,136 +1,37 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// A small, staggered meteor shower. Each quad has a luminous leading point,
-// a narrowing, softly dissipating tail, and a faint warm/cool outer halo.
-const vertexShader = /* glsl */ `
-attribute float aLight;
-attribute float aTint;
-varying vec2 vPoint;
-varying float vLight;
-varying float vTint;
-void main(){
-  vPoint=uv*2.0-1.0;
-  vLight=aLight;
-  vTint=aTint;
-  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform vec3 whiteLight;
-uniform vec3 blueLight;
-uniform vec3 goldLight;
-uniform vec3 softEdge;
-varying vec2 vPoint;
-varying float vLight;
-varying float vTint;
-void main(){
-  if(vLight<0.0001)discard;
-  float x=vPoint.x;
-  float y=vPoint.y;
-  float distanceBehind=clamp((0.68-x)/1.68,0.0,1.0);
-  float neck=0.11+0.20*distanceBehind;
-  float beam=exp(-pow(y/neck,2.0));
-  float trail=beam*pow(1.0-distanceBehind,2.2)
-    *smoothstep(-0.99,-0.68,x)*(1.0-smoothstep(0.68,0.82,x));
-  // The round, small head stays at the forward end, not the quad center.
-  vec2 h=vec2((x-0.68)/0.10,y/0.54);
-  float r=dot(h,h);
-  float head=exp(-r*2.2);
-  float halo=exp(-r*0.56)*0.24;
-  float feather=(1.0-smoothstep(0.77,1.0,abs(y)))
-    *smoothstep(-1.0,-0.92,x)*(1.0-smoothstep(0.92,1.0,x));
-  float alpha=clamp((0.68*trail+0.95*head+halo)*feather*vLight,0.0,0.92);
-  vec3 hue=mix(blueLight,goldLight,vTint);
-  // A soft cool perimeter remains visible even above ivory paper.
-  vec3 rgb=mix(softEdge,hue,clamp(0.50+0.42*trail,0.0,1.0));
-  rgb=mix(rgb,whiteLight,clamp(head+0.2*trail,0.0,1.0));
-  gl_FragColor=vec4(rgb,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-type Meteor={
-  cycle:number; flight:number; offset:number; depth:number;
-  rotation:number; length:number; thickness:number; left:number; right:number;
-  bottom:number; top:number; startX:number; endX:number; startY:number; endY:number;
-  brightness:number
-}
-const unit=(x:number)=>((x%1)+1)%1
-function randomFrom(seed:number){
-  let state=(seed^0x8c7c34d2)>>>0
-  return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
-}
-
+/** A meteor shower from one radiant: bright heads burn in, leave tapering wakes, and cool over a quiet star field. */
 export default {
-  kind:'effect',id:'falling-stars',title:'Falling stars',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='falling-stars'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const width=maxX-minX,height=maxY-minY
-    if(![minX,maxX,minY,maxY,width,height,ctx.width,ctx.height].every(Number.isFinite)
-     || width<.06||height<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const rng=randomFrom(ctx.seed^(ctx.mode==='back'?0xc2c79b43:0))
-    const count=ctx.mobile?10:16
-    const geometry=new THREE.PlaneGeometry(2,2)
-    const illumination=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
-    const tint=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    geometry.setAttribute('aLight',illumination);geometry.setAttribute('aTint',tint)
-    const material=new THREE.ShaderMaterial({
-      uniforms:{whiteLight:{value:new THREE.Color('#fffdf4')},blueLight:{value:new THREE.Color('#a9cbff')},
-        goldLight:{value:new THREE.Color('#fdd4a2')},softEdge:{value:new THREE.Color('#7085ab')}},
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,depthTest:true,toneMapped:true,side:THREE.FrontSide
-    })
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='falling-stars-shower'
-    mesh.frustumCulled=false;mesh.renderOrder=7
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    group.add(mesh)
-    const meteors:Meteor[]=[]
-    // Cap the entire streak relative to its safe strip, not just card size.
-    // A mixture of short background glints and nearby, longer streaks.
-    const broad=width>6,size=Math.min(width*.21,height*.16,ctx.width*(broad?.067:.045))
-    for(let i=0;i<count;i++){
-      const depth=rng()
-      const rotation=-Math.PI*.75+(rng()-.5)*.25
-      const length=size*(.36+.64*depth)*(.83+.17*rng())
-      const thickness=length*(.075+.023*rng())
-      const extentX=Math.abs(Math.cos(rotation))*length+Math.abs(Math.sin(rotation))*thickness
-      const extentY=Math.abs(Math.sin(rotation))*length+Math.abs(Math.cos(rotation))*thickness
-      const left=minX+extentX,right=maxX-extentX,bottom=minY+extentY,top=maxY-extentY
-      const travelX=(right-left)*(broad?.23+.46*rng():.38+.45*rng())*(.64+.36*depth)
-      const travelY=(top-bottom)*(broad?.24+.48*rng():.30+.46*rng())*(.67+.33*depth)
-      const startX=left+travelX+(broad?(i+.3+.4*rng())/count:rng())*(right-left-travelX)
-      const startY=bottom+travelY+(broad?((i*3)%count+.25+.5*rng())/count:rng())*(top-bottom-travelY)
-      const cycle=broad?3.8+4.8*rng():4.6+6.0*rng()
-      const flight=(1.9-.7*depth)*(.86+.26*rng())*(broad?1.62:1)
-      meteors.push({cycle,flight,offset:(i/count+rng()*.09)%1,depth,rotation,length,thickness,left,right,bottom,top,
-        startX,startY,endX:startX-travelX,endY:startY-travelY,brightness:.56+.38*rng()})
-      tint.setX(i,rng()*.7)
-    }
-    const pose=new THREE.Object3D()
-    let time=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))time=frame.time
-      for(let i=0;i<count;i++){
-        const m=meteors[i]
-        const elapsed=unit(m.offset+time/m.cycle)*m.cycle
-        // All instances remain within their reserved area even while invisible.
-        const phase=THREE.MathUtils.clamp(elapsed/m.flight,0,1)
-        const x=THREE.MathUtils.lerp(m.startX,m.endX,phase)
-        const y=THREE.MathUtils.lerp(m.startY,m.endY,phase)
-        pose.position.set(x,y,.72+.18*m.depth)
-        pose.rotation.set(0,0,m.rotation)
-        pose.scale.set(m.length,m.thickness,1)
-        pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
-        const envelope=THREE.MathUtils.smoothstep(phase,0,.16)*(1-THREE.MathUtils.smoothstep(phase,.74,1))
-        illumination.setX(i,envelope*m.brightness)
-      }
-      mesh.instanceMatrix.needsUpdate=true;illumination.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    // Host cleanup owns all reachable mesh, geometry and material resources.
-    return {group,update}
-  }
+ kind:'effect',id:'falling-stars',title:'Falling stars',
+ create:ctx=>createFx(ctx,'falling-stars',fx=>{
+  fx.field(/* glsl */`vec4 fx(vec2 p){
+   vec2 w=rot(.55)*p;float a=fbm(w*vec2(.34,.62)+vec2(uTime*.02,0.)),b=fbm(w*vec2(.5,1.)*1.4+a*1.8-vec2(uTime*.03,0.));
+   float sky=smoothstep(mix(1.5,2.6,uDark),-2.4,p.y+(a-.5)*2.6);
+   float band=exp(-pow((dot(p,vec2(-.42,.91))+1.15+(a-.5)*1.3)/.85,2.));
+   vec3 night=mix(vec3(.12,.20,.62),vec3(.40,.26,.80),smoothstep(.30,.75,b));
+   vec4 pale=body(night,clamp(sky*sky*.62+band*b*.26,0.,.72)),dark=vec4(mix(vec3(.10,.16,.42),vec3(.42,.26,.62),b)*(sky*.30+band*b*.85),(sky*.3+band*.1));
+   return mix(pale,dark,uDark);}`)
+  const STAR=/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q),core=smoothstep(.17,.03,d),h=pow(max(0.,1.-d),3.);
+   float spike=(smoothstep(.055*(1.-abs(q.y)),0.,abs(q.x))*pow(1.-abs(q.y),2.)+smoothstep(.055*(1.-abs(q.x)),0.,abs(q.y))*pow(1.-abs(q.x),2.));
+   vec3 c=mix(vec3(.55,.70,1.),vec3(1.,.78,.42),step(.55,s.w));float k=clamp(core+spike*.85,0.,1.);
+   return mix(over(body(mix(vec3(.24,.24,.62),c*.8,.35),h*.38*fade),body(mix(c,vec3(1.,.99,.92),.55),k*fade)),vec4(c*h*.5+mix(c,vec3(1.),.6)*k,k*.6)*fade,uDark);}`
+  fx.sprites(150,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float b=pow(s.z,7.);
+   pos=vec3(mix(-4.7,4.7,fract(i*92.7+s.x*.4)),mix(-2.75,2.8,pow(s.y,1.35)),0.);size=vec2(mix(.030,.24,b)+.025*s.w);angle=.12;fade=(.52+.48*sin(uTime*mix(.7,1.7,s.x)+s.w*50.))*mix(.75,1.,b);}`,STAR)
+  // Each quad is one whole flight path; the fragment runs the head along it and lets the wake cool behind.
+  const meteor=(near:boolean)=>[/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float life=uTime/${near?'mix(7.,10.,s.x)':'mix(4.5,7.5,s.x)'}+i+s.y*.12,c=floor(life);vec2 r=h22(vec2(c*1.7+i*97.,s.z*40.));
+   float len=${near?'mix(1.7,2.1,r.y)':'mix(.75,1.35,r.y)'};angle=-1.02+(r.x-.5)*.10;size=vec2(${near?'.34':'.15'},len);
+   pos=vec3(mix(-3.4,4.2,fract(r.x+i*3.)),${near?'mix(-1.3,.3,r.y)':'mix(-2.1,2.2,h11(r.x*90.+c))'},0.);fade=fract(life);}`,/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){
+   float t=fade*${near?'5.2':'4.2'};if(t>2.6)return vec4(0);float run=min(t,1.),hp=-1.06*(1.-pow(1.-run,1.7))*1.9+.92;hp=max(hp,-.90);
+   float back=(q.y-hp),alive=smoothstep(1.02,.90,t),ago=clamp(back*.55,0.,1.);
+   float w=mix(mix(.30,.13,uDark),.03,clamp(back*.55,0.,1.))*(1.+.5*vnoise(vec2(q.y*9.,s.w*30.))),along=smoothstep(-.03,.02,back)*exp(-back*mix(1.1,3.4,smoothstep(.5,2.2,t)))*smoothstep(1.,.75,q.y);
+   float cool=smoothstep(2.5,.7,t),core=smoothstep(w,0.,abs(q.x))*along*cool,halo=exp(-abs(q.x)*${near?'5.2':'4.6'})*along*cool*smoothstep(1.,.6,abs(q.x));
+   vec2 hd=vec2(q.x,back*${near?'5.6':'8.'});float hl=length(hd),head=smoothstep(${near?'.24,.07':'.30,.08'},hl)*alive*smoothstep(0.,.06,t),bloom=pow(max(0.,1.-hl),2.4)*alive;
+   float cell=floor(q.y*34.),h=h11(cell+s.w*77.),grit=step(.62,h)*smoothstep(.36,.10,length(vec2((q.x-(h11(cell*3.1+s.z*50.)-.5)*.9*min(1.,.25+back)),(fract(q.y*34.)-.5)*${near?'.16':'.2'}))*3.)*along*cool;
+   vec3 hot=mix(vec3(1.,.62,.20),vec3(1.,.90,.62),exp(-back*2.2)),tail=mix(vec3(.96,.46,.24),vec3(.45,.50,1.),smoothstep(.1,.95,back));
+   vec4 pale=over(body(mix(vec3(.96,.55,.14),vec3(.34,.30,.80),smoothstep(.1,.9,back)),clamp(halo*.62+bloom*.6,0.,1.)),body(mix(hot,vec3(1.,.97,.86),head),clamp(core*.95+head+grit,0.,1.)));
+   vec4 dark=vec4(tail*(halo*.62)+vec3(1.,.72,.36)*bloom*.8+hot*(core+grit)+vec3(1.,.98,.92)*head,clamp(core*.5+head,0.,1.));return mix(pale,dark,uDark);}`] as const
+  fx.sprites(17,...meteor(false));fx.sprites(7,...meteor(true))
+ },3.4)
 } satisfies EffectAsset
-

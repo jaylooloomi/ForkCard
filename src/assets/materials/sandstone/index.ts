@@ -1,90 +1,57 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { clamp, fbm, mix, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
 
-// Original fine-grained sedimentary sandstone, formed from a warped sequence
-// of bedding strata, sand grains, intergranular pores and cement binder.
-const clamp=(x:number,min=0,max=1)=>Math.min(max,Math.max(min,x))
-const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
-const smooth=(x:number)=>x*x*(3-2*x)
-function hash(x:number,y:number,s:number){
-  let h=Math.imul(x+109,0x9e3779b1)^Math.imul(y+667,0x85ebca6b)^s
-  h=Math.imul(h^(h>>>16),0x7feb352d); h=Math.imul(h^(h>>>15),0x846ca68b)
-  return ((h^(h>>>16))>>>0)/4294967296
-}
-function noise(u:number,v:number,nx:number,ny:number,s:number){
-  const x=u*nx,y=v*ny,ix=Math.floor(x),iy=Math.floor(y),a=smooth(x-ix),b=smooth(y-iy)
-  return lerp(lerp(hash(ix,iy,s),hash(ix+1,iy,s),a),lerp(hash(ix,iy+1,s),hash(ix+1,iy+1,s),a),b)
-}
-function sandField(u:number,v:number,count:number,seed:number){
-  const x=u*count,y=v*count,ix=Math.floor(x),iy=Math.floor(y)
-  let closest=Infinity,next=Infinity,gx=0,gy=0
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
-    const cx=ix+i,cy=iy+j
-    const dx=x-(cx+.12+.76*hash(cx,cy,seed)),dy=y-(cy+.12+.76*hash(cx,cy,seed^0x2839))
-    const d=dx*dx+dy*dy
-    if(d<closest){next=closest;closest=d;gx=cx;gy=cy}else if(d<next){next=d}
-  }
-  const boundary=Math.max(0,Math.sqrt(next)-Math.sqrt(closest))
-  const pore=(1-smooth(clamp(boundary/.105)))*Math.max(0,hash(gx,gy,seed^0x9a65)-.25)*1.333
-  // Value and mineral tint vary with each sand grain, not each pixel.
-  return {pore,grain:hash(gx,gy,seed^0x5671)-.5,quartz:hash(gx,gy,seed^0xac13)}
-}
-function put(out:Uint8Array,i:number,r:number,g=r,b=r){
-  out[i]=Math.round(clamp(r,0,255));out[i+1]=Math.round(clamp(g,0,255));out[i+2]=Math.round(clamp(b,0,255));out[i+3]=255
-}
-export function sandstoneMaps(seed:number,mobile:boolean,edge=false){
-  const size=edge?(mobile?64:128):(mobile?128:256),n=size*size
-  const body=new Uint8Array(n*4),rough=new Uint8Array(n*4),normal=new Uint8Array(n*4)
-  const height=new Float32Array(n),pores=new Float32Array(n),strata=new Float32Array(n)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const k=y*size+x,i=k*4,u=(x+.5)/size,v=(y+.5)/size
-    // Thin, irregular bedding follows a shared continuous undulation field.
-    const warped=v+.019*Math.sin(u*6.283+seed*.002)+.009*Math.sin(u*16.4+v*7.2)+.014*(noise(u,v,3,5,seed^0xfaa3)-.5)
-    const layer=warped*(edge?19:15)
-    const layerId=Math.floor(layer),phase=layer-layerId
-    const lamina=hash(0,layerId,seed^0xa87b)-.5
-    const saltation=1-smooth(clamp(Math.min(phase,1-phase)/(.07+.08*hash(0,layerId,seed^0x8af2))))
-    const subBeds=Math.sin(layer*Math.PI*4+.9*Math.sin(u*11.5+layerId*.27))
-    const bed=.74*lamina + .12*subBeds - .19*saltation
-    strata[k]=bed
-    const cloud=noise(u,v,7,5,seed^0x8d76)-.5
-    const g=sandField(u,v,edge?31:65,seed^0x7bb1)
-    const mineral=(g.quartz>.67?1:g.quartz<.13?-.9:0)*4
-    const micro=noise(u,v,111,103,seed^0xbb4e)-.5
-    pores[k]=g.pore
-    const tone=(edge?179:201)+bed*25+g.grain*13+mineral+cloud*12+micro*5-20*g.pore
-    const ochre=lamina*3.4+cloud*4.5
-    put(body,i,clamp(tone+7+ochre,145,231),clamp(tone-3,138,219),clamp(tone-19-ochre,119,203))
-    put(rough,i,clamp((edge?243:220)+g.pore*20-g.quartz*12+micro*10+bed*9,185,255))
-    height[k]=bed*.045 + cloud*.01 + g.grain*.038 + micro*.019-g.pore*(edge?.14:.103)
-  }
-  const at=(x:number,y:number)=>height[clamp(y,0,size-1)*size+clamp(x,0,size-1)]
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const dx=(at(x-1,y)-at(x+1,y))*3.7,dy=(at(x,y-1)-at(x,y+1))*3.7,d=Math.hypot(dx,dy,1)
-    put(normal,(y*size+x)*4,127.5*(1+dx/d),127.5*(1+dy/d),127.5*(1+1/d))
-  }
-  return {size,body,rough,normal,height,pores,strata}
-}
-function texture(data:Uint8Array,size:number,srgb=false){
-  const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.name=srgb?'Sandstone mineral pigment':'Sandstone linear microstructure'
-  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter
-  t.generateMipmaps=true;t.needsUpdate=true;return t
-}
-const sandstone={
-  id:'sandstone',kind:'material',title:'Sandstone',
-  create(ctx){
-    const face=sandstoneMaps(ctx.seed,ctx.mobile),cut=sandstoneMaps(ctx.seed^0x5743,ctx.mobile,true)
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#ffffff',map:texture(face.body,face.size,true),roughnessMap:texture(face.rough,face.size),normalMap:texture(face.normal,face.size),
-      metalness:0,roughness:1,normalScale:new THREE.Vector2(.8,.8),ior:1.48,specularIntensity:.29,envMapIntensity:.32,clearcoat:0
-    })
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#ffffff',map:texture(cut.body,cut.size,true),roughnessMap:texture(cut.rough,cut.size),normalMap:texture(cut.normal,cut.size),
-      metalness:0,roughness:1,normalScale:new THREE.Vector2(1,1),ior:1.46,specularIntensity:.16,envMapIntensity:.24,clearcoat:0
-    })
-    return {surface,edge,ink:'#211a13',accent:'#69411e',background:'#d4c4a8'}
-  }
+const strata=['#843b28','#ad664c','#cc997c','#e0c29f','#efe2cc'].map(rgb)
+/** Dune sets, youngest first. Each erosion surface (y at x=0, slope) cuts whatever lies beneath it, so beds end in wedges.
+ * dir = way the dune advanced, reach = length of a foreset, tone = mineral colour, amp = layering contrast. */
+const sets=[
+ {y:5.12,m:-.215,dir:1,reach:1.9,tone:.75,amp:1},
+ {y:2.72,m:.165,dir:-1,reach:1.35,tone:.635,amp:1},
+ {y:1.70,m:-.060,dir:1,reach:1.7,tone:.80,amp:.9},
+ {y:.96,m:.045,dir:-1,reach:.55,tone:.27,amp:.8},
+ {y:.60,m:.012,dir:1,reach:.6,tone:.78,amp:1.1},
+ {y:-9,m:0,dir:-1,reach:4,tone:.46,amp:1}
+]
+const STEP=64
+/** Contacts depend on x only: tabulated once, planar at large scale and broken at small scale. */
+const contact=sets.map((s,k)=>Float32Array.from({length:10*STEP+3},(_,i)=>{const x=i/STEP;return s.y+s.m*x+(k<2?.17:.07)*noise(x*.42,k*3.7,2)+(k>1?.050*noise(x*2.1,k*5.1,4)+.030*noise(x*6.3,k*2.9,6):.010*noise(x*2.6,k*5.1,4))}))
+const at=(k:number,x:number)=>{const u=x*STEP,i=Math.floor(u),c=contact[k]!;return c[i]!+(c[i+1]!-c[i]!)*(u-i)}
+/** Canyon wall: cross-bedded dune sets meeting at angled contacts, an iron-red band, and eroded shelves
+ * that throw shadow low on the card. Quartz grains flash in the shader as the light moves. */
+export default {
+ kind:'material',id:'sandstone',title:'Sandstone',
+ create:ctx=>surface(ctx,{
+  id:'sandstone',ink:'#2f1409',accent:'#87341a',background:'#eabf99',relief:1,
+  material:{metalness:0,specularIntensity:.3},edge:{color:0xc68f5e,roughness:1},
+  paint(x,y,o){
+   let k=0,above=9;for(;k<sets.length-1;k++){const c=at(k,x);if(y>c)break;if(c<above)above=c}
+   const s=sets[k]!,h=y-(k<5?at(k,x):-.6),under=above-y,bold=smooth(1.90,1.50,y)
+   // Tangential foresets: flat toes on the lower contact, steepening until the next surface cuts them off.
+   const f0=s.dir*x-s.reach*Math.log(1+h/.20),wob=.05*noise(x*1.7,y*1.7,11),p=(f0+wob)*4.1+.7*noise(f0*1.1,k*2.3,7),i=Math.floor(p),e=p-i
+   const layer=noise(i*1.37+k*9.1,.5,14),hair=noise(p*3.1,k*4.3,16),toe=smooth(.02,.34,h),ledge=smooth(0,.7,e)*(1-smooth(.84,1,e))
+   // Desert varnish runs straight down the wall, across every bed.
+   const varnish=Math.max(0,noise(x*1.5+.25*noise(x,y*.6,3),y*.16,19)),stain=fbm(x*.42+4,y*.5,3,21)
+   const grain=noise(x*46,y*46,24),coarse=noise(x*23,y*23,26),rough=noise(x*9,y*9,28)
+   // Shelves: the bed above overhangs in places; its lip is chewed and its shadow has a real edge.
+   const over=under<.6?bold*smooth(-.22,.18,noise(x*.62,k*7.7,31)):0,deep=.075+.05*noise(x*3.3,k,33)
+   const shade=over?over*clamp(.62*smooth(deep*1.25,deep*.7,under)+.38*Math.exp(-under/.14)):0
+   const hang=h<.2&&k>1&&k<5?bold*smooth(-.22,.18,noise(x*.62,(k+1)*7.7,31)):0,lip=hang*Math.exp(-h/.030),crest=hang*Math.exp(-Math.pow((h-.075)/.045,2))
+   const seam=k>0?Math.exp(-under/.022)*(.07+.08*bold):0
+   const t=clamp(s.tone+toe*s.amp*((.115+.155*bold)*layer+(.05+.07*bold)*hair+(.02+.05*bold)*(ledge-.5))+(.085+.035*bold)*grain+.075*coarse+.03*bold*rough-.17*varnish-.09*stain-seam+.13*crest)
+   const c=ramp(strata,t),d=(1-.74*shade)*(1-.30*lip)
+   o.r=c[0]*d;o.g=c[1]*d*(1-.05*shade);o.b=c[2]*d*(1-.02*shade)
+   o.h=.007*grain+(.007+.004*bold)*coarse+(.004+.016*bold)*rough+toe*(.004+.030*bold)*ledge*(.6+.5*layer)-.085*lip+.022*crest-.05*shade
+   o.rough=.96;o.ao=1-.75*shade-.3*lip;o.metal=(.30+.70*bold)*(1-shade)
+  },
+  glsl:{head:/* glsl */`
+   vec4 qH(vec2 p){vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}`,
+  body:/* glsl */`
+   // Quartz grains: each has one polished facet, so only a few fire at any tilt.
+   float lit=texture2D(metalnessMap,vMetalnessMapUv).b;vec3 h=normalize(vec3(-.20+uLook.x*.6+.08*sin(uTime*.4),.28+uLook.y*.6+.07*cos(uTime*.33),1.));vec3 glint=vec3(0.);
+   for(int i=0;i<2;i++){float size=i==0?.038:.061;vec2 q=mat2(.88,.475,-.475,.88)*vCard/size+float(i)*17.3,c=floor(q),f=fract(q)-.5;vec4 r=qH(c+float(i)*41.);
+    float px=fwidth(q.x),dotR=.20+.14*r.w,m=smoothstep(dotR+px*.5,dotR-px*.5,length(f-(r.xy-.5)*.4))*min(1.,.55/max(px,.001));
+    float on=pow(max(0.,dot(normalize(vec3((qH(c+91.).xy-.5)*1.1,1.)),h)),60.);glint+=mix(vec3(1.,.90,.74),vec3(1.),r.z)*m*on*step(r.z,.55);}
+   totalEmissiveRadiance+=glint*lit*.62;`}
+ })
 } satisfies MaterialAsset
-export default sandstone

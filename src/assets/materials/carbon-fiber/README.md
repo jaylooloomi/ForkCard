@@ -1,6 +1,7 @@
-# Carbon Fiber (#41)
+# Carbon fiber · 碳纖維
 
-Original dark carbon-fiber laminate: 16×16 continuous tow weave follows genuine 2/2 right-hand twill (each tow crosses over two then under two transverse bundles, shifting a pick each row). Procedural elliptical tow height, fine aligned filaments, compressed resin gutters and directional fibre placement generate correlated pigment, tangent-normal, roughness and anisotropy maps. The anisotropy vector changes with the exposed tow direction; a smooth clear epoxy coat and neutral stripbox reflections emphasize the crossed grain. An independent eight-ply polished cut-edge texture reveals alternating cross-sections and resin seams. No external images.
-
-Mobile uses four 256² RGBA face maps, two 64² edge maps and one 128×64 reflection texture (~1.06 MiB without mips), with desktop larger. The core owns all reachable textures/materials. Tests check all 256 interlacings, exact 128:128 directions, tow relief, directional anisotropy, seed, source-map contrast, bounded texture sizes, material settings and resource disposal. Real rendered GPU picture, phone performance and QR camera scan have not been verified; contrast checks use source map colors rather than tone-mapped reflections.
-
+- Concept: 2x2 twill of 3K tows under a deep wet clear coat.
+- Technique: Tow topology, crown and filaments are baked; tow direction is stored in ORM blue and lit with a strand lobe per bundle. The lit side is the right and lower edge; toward the copy both tow families settle to one tone.
+- Motion: Warp and weft trade brightness across the card with tilt and time.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 782 ms CPU on a heavily loaded machine (0.44x the walnut exemplar in the same run).
+- Provenance: original procedural work.

@@ -1,38 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-const ts=readFileSync(new URL('../src/settings.ts',import.meta.url),'utf8')
-const css=readFileSync(new URL('../src/settings.css',import.meta.url),'utf8')
-test('appearance close is an accessible centered SVG icon in a separate fixed header, with only one body scroller',()=>{
- assert.match(ts,/<header class="appearance-header">.*id="appearance-close".*<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false".*<\/svg><\/button><\/header><div class="appearance-scroll">/)
- assert.match(ts,/M6\.5 6\.5l11 11m0-11-11 11/)
- assert.match(ts,/appearance-close'\)\.setAttribute\('aria-label',t\[7\]\)/)
- assert.doesNotMatch(ts,/appearance-close'\)\.textContent/)
- for(const label of ['關閉外觀設定','Close appearance settings','外観設定を閉じる','외관 설정 닫기','Design-Einstellungen schließen','Fermer les réglages d’apparence','Cerrar ajustes de apariencia','Fechar definições de aparência'])assert.ok(ts.includes(label),label)
- assert.match(ts,/appearance-close'\)\.addEventListener\('click',\(\)=>close\(\)\)/)
- assert.match(ts,/e\.key==='Escape'.*close\(\)/)
- assert.match(ts,/if\(restoreFocus\)button\.focus\(\)/)
- assert.match(css,/\.appearance-panel\{[^}]*display:flex;flex-direction:column;overflow:hidden;[^}]*padding:0/)
- assert.match(css,/\.appearance-header\{[^}]*flex:0 0 auto;[^}]*z-index:2/)
- assert.match(css,/\.appearance-scroll\{[^}]*min-height:0;overflow:auto;overflow-x:hidden/)
- assert.match(css,/\.appearance-panel \.appearance-close\{display:grid;place-items:center;[^}]*inline-size:44px;block-size:44px;min-inline-size:44px;min-block-size:44px/)
- assert.match(css,/\.appearance-close:focus-visible\{[^}]*outline:2px/)
- assert.match(css,/\.swatch-rail\{[^}]*overflow-x:auto;overflow-y:hidden/)
+import {siteCopy} from '../src/site-copy.ts'
+import {locales} from '../src/config.ts'
+const read=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8')
+const settings=read('../src/settings.ts'),main=read('../src/main.ts'),css=read('../src/site.css')
+test('changing the look can be left by its own button, by Escape and by the languages, and gives the focus back',()=>{
+ assert.match(settings,/done\.addEventListener\('click',\(\)=>close\(\)\)/)
+ assert.match(settings,/if\(restoreFocus\)button\.focus\(\)/)
+ // Escape goes back one step at a time: the search, the wall of fifty, the tools.
+ assert.match(settings,/e\.key==='Escape'\)\{e\.preventDefault\(\);if\(e\.target===search&&search\.value\)\{search\.value='';sift\(\)\}else if\(spread\)setSpread\(false\);else close\(\)\}/)
+ for(const locale of locales){const words=siteCopy[locale];assert.ok(words.done&&words.reset&&words.customise);assert.notEqual(words.done,words.reset)}
+ assert.match(settings,/done\.textContent=t\.done/);assert.match(settings,/reset\.setAttribute\('aria-label',t\.reset\)/)
+ // The two buttons are there only while the tools are.
+ assert.match(css,/#appearance-reset,#appearance-close\{display:none\}\s*\[data-view=customise\] :is\(#appearance-reset,#appearance-close\)\{display:inline-flex\}/)
 })
-
-test('preview phase notice is centered in the exact physical viewport and outside the rotating shell; no duplicate status under arrows',()=>{
- const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
- const preview=readFileSync(new URL('../src/preview.css',import.meta.url),'utf8')
- const portrait=readFileSync(new URL('../src/portrait.css',import.meta.url),'utf8')
+test('the card is never covered: each view keeps its own place for it, and the four slots are tabs of one film',()=>{
+ assert.match(main,/opened:\(\)=>\{closeMenu\(\);setView\('customise'\)\}/)
+ assert.match(settings,/role="tablist" aria-labelledby="appearance-title"/);assert.match(settings,/role="tab" class="slot"[^`]*aria-controls="film"/)
+ assert.match(settings,/tab\.setAttribute\('aria-selected',String\(mine\)\);tab\.tabIndex=mine\?0:-1/)
+ assert.match(css,/\.spot\[data-for=customise\]\{[^}]*bottom:calc\(var\(--film\)/)
+})
+test('one status line says how the preview is; it stands outside the turning card and waits before it speaks',()=>{
  assert.equal((main.match(/id="fallback-label"/g)||[]).length,1)
- assert.match(main,/<\/div><\/div>\s*<\/div>\s*<p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite"[^>]*hidden>.*<\/p>\s*<\/div>\s*<nav class="flip-controls"/s)
- assert.match(preview,/\.card-viewport\{display:block;position:relative;flex:0 0 auto\}/)
- assert.match(preview,/\.preview-stage-status\{[^}]*position:absolute;left:50%;top:50%;transform:translate\(-50%,-50%\);[^}]*pointer-events:none;/s)
- assert.match(preview,/\.preview-stage-status\[hidden\]\{display:none\}/)
- assert.match(preview,/data-state="fallback".*data-state="failed".*\{\s*top:auto;bottom:10px;transform:translateX\(-50%\)/s)
- assert.match(portrait,/\.card-viewport\{display:block;position:relative;flex:0 0 auto;width:calc\(var\(--rotated-long-side\) \* \.6\);height:var\(--rotated-long-side\)\}/)
+ assert.match(main,/<\/div>\s*<p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite"[^>]*hidden>/)
  assert.match(main,/label\.hidden=previewPhase==='three'\|\|\(previewPhase==='loading'&&!previewShown\)/)
  assert.match(main,/card\.setAttribute\('aria-busy',String\(previewPhase==='loading'\)\)/)
  assert.match(main,/if\(previewPhase==='loading'\)\{previewShown=true;syncPreviewText\(\)\}\s*\},120\)/s)
  assert.match(main,/if\(loadingTimer!==undefined\)window\.clearTimeout\(loadingTimer\)\s*loadingTimer=undefined;previewShown=false/s)
+ // Inside the tools the same news stands beside the slots, once.
+ assert.match(settings,/id="appearance-status" role="status" hidden/)
+ assert.match(css,/\[data-view=customise\] \.preview-stage-status:not\(\[data-state=loading\]\)\{visibility:hidden\}/)
 })

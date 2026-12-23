@@ -1,141 +1,33 @@
-import * as THREE from 'three'
-import type { AssetFrame, EffectAsset } from '../../contract'
+import type { Mesh, ShaderMaterial } from 'three'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// A photograph's defocused highlights are *discs of confusion*, not glowing
-// particles. This plane composites a few broad, gently polygonal aperture
-// images in linear light, with a shallow rim and progressively defocused core.
-const vertexShader = /* glsl */ `
-varying vec2 vUv;
-void main() {
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform vec2 uScale;
-uniform vec4 uDiscs[DISC_COUNT]; // center, radius, softness/depth
-uniform vec3 uTints[DISC_COUNT];
-uniform vec2 uLens[DISC_COUNT]; // blade count, aperture angle
-varying vec2 vUv;
-const float PI=3.141592653589793;
-void main() {
-  // Coordinates preserve optical aspect ratio even in tall margin rectangles.
-  vec2 q=vUv*uScale;
-  vec3 premul=vec3(0.);
-  float coverage=0.;
-  for(int i=0;i<DISC_COUNT;i++){
-    vec4 d=uDiscs[i];
-    vec2 p=(q-d.xy)/d.z;
-    float r=length(p);
-    // Blend circular blur towards a rotated rounded iris (6–8 blades).
-    float blades=uLens[i].x;
-    float stepAngle=2.*PI/blades;
-    float angle=atan(p.y,p.x)-uLens[i].y;
-    float radial=cos(mod(angle+stepAngle*.5,stepAngle)-stepAngle*.5);
-    float aperture=mix(r,r*radial/cos(PI/blades),.23+.13*(1.-d.w));
-    // Nearer out-of-focus regions are softer and broad; distant highlights
-    // retain a faint aperture rim. Never form a hard circle or additive glow.
-    float blur=mix(.16,.36,d.w);
-    float edge=1.-smoothstep(1.-blur,1.,aperture);
-    float core=1.-smoothstep(.04,.97,aperture);
-    float rim=exp(-pow((aperture-.79)/(.10+blur*.24),2.));
-    float vignette=.88+.12*sin(dot(p,vec2(2.4,-1.7))+.5);
-    float alpha=edge*(.105+.073*core+.053*rim)*vignette;
-    alpha*=mix(.95,.76,d.w);
-    vec3 tint=uTints[i];
-    // A proper normal-alpha over composite. Accumulated alpha is capped
-    // below so overlapping discs never overwhelm the printed card.
-    premul=tint*alpha+premul*(1.-alpha);
-    coverage=alpha+coverage*(1.-alpha);
-  }
-  float edgeFade=smoothstep(0.,.04,min(vUv.x,1.-vUv.x))*
-                 smoothstep(0.,.04,min(vUv.y,1.-vUv.y));
-  float alpha=min(coverage,.38)*edgeFade;
-  if(alpha<.002) discard;
-  gl_FragColor=vec4(premul/max(coverage,.0001),alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-const TAU=Math.PI*2
-const PERIOD=96
-const PALETTE=['#efcda2','#f2e4c9','#c6dce6','#e8d0d5','#b9d8d3','#dfd9f0']
-function rng(seed:number,back:boolean){
-  let s=((seed>>>0)^(back?0x7c450dcf:0xd58722d1))>>>0
-  return ()=>{
-    s=(s+0x6d2b79f5)>>>0
-    let t=s
-    t=Math.imul(t^(t>>>15),t|1)
-    t^=t+Math.imul(t^(t>>>7),t|61)
-    return ((t^(t>>>14))>>>0)/4294967296
-  }
-}
-
+/** A fast lens wide open: garlands of bulbs run from soft foreground into focus. Discs have a seven-blade
+ * iris, a bright spherical-aberration rim, onion rings, and cat-eye clipping towards the card edge. */
+const DISC=/* glsl */`varying vec2 vC;varying float vB;
+vec4 fx(vec2 q,vec4 s,float fade){
+ float a=atan(q.y,q.x)+.35,k=6.2832/7.,poly=cos(mod(a,k)-k*.5)/cos(k*.5),r=length(q)*mix(1.,poly*.955,mix(.55,.30,vB))*1.08,cat=length(q+vC*.55)*.90;r=max(r,cat);
+ float px=fwidth(r)*1.3+.012+.075*vB*vB;float disc=smoothstep(1.,1.-px*1.6,r);if(disc<.004)return vec4(0.);
+ float rim=smoothstep(.70,.965,r)*disc,onion=.5+.5*cos(r*34.),warm=s.w;
+ vec3 c=warm<.52?mix(vec3(1.,.62,.20),vec3(1.,.44,.18),s.x):warm<.80?mix(vec3(.98,.30,.40),vec3(.92,.40,.68),s.x):mix(vec3(.12,.66,.72),vec3(.28,.50,.92),s.x);
+ // Longitudinal colour: the rim of a foreground disc leans magenta, of a background disc cyan.
+ vec3 rc=mix(c,mix(vec3(1.,.55,.85),vec3(.55,1.,.95),step(.5,s.z)),.28);
+ float body_=(.36+.05*onion+.10*(1.-r)+.10*(q.y*.5+.2))*disc;
+ // Bulbs near focus concentrate the same energy into a smaller, whiter disc.
+ float hot=smoothstep(.42,.04,vB)*disc;vec4 dk=vec4(c*body_*(.92+1.5*hot)+rc*rim*.50+vec3(1.,.86,.66)*hot*smoothstep(1.,.1,r)*.55,body_*.10)*fade;
+ vec3 deep=mix(c*c*.92,c,.62);vec4 lt=body(mix(deep,mix(rc*rc,vec3(1.),.10),rim*.55),clamp(body_*mix(.78+.42*r,1.7,hot)+rim*.30,0.,.94)*fade);lt=over(lt,body(vec3(1.),smoothstep(.75,.0,length(q-vec2(-.12,.16)))*mix(.10,.75,hot)*fade));
+ return mix(lt,dk,uDark);}`
+const cat=`vC=pos.xy/vec2(4.98,3.1);vC=vC*dot(vC,vC)*.62;`
 export default {
-  kind:'effect',id:'soft-bokeh',title:'Soft bokeh',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='soft-bokeh'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-       w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const pad=Math.min(w,h)*.025
-    const width=w-2*pad,height=h-2*pad
-    const short=Math.min(width,height)
-    const scale=new THREE.Vector2(width/short,height/short)
-    const count=ctx.mobile?10:16
-    const random=rng(ctx.seed,ctx.mode==='back')
-    const discs:THREE.Vector4[]=[],tints:THREE.Color[]=[],lens:THREE.Vector2[]=[]
-    const parameters:{depth:number;radius:number;fx:number;fy:number;phase:number;spin:number;frequency:number;angle:number}[]=[]
-    const tall=scale.y>=scale.x
-    // Stagger across the long axis and split cross-axis lanes, so the
-    // defocused aperture images are spaced rather than piling into a blob.
-    for(let i=0;i<count;i++){
-      const depth=.12+random()*.83
-      const radius=.105+.17*depth+random()*.025
-      const longFrac=(i+.25+random()*.5)/count
-      const across=.24+(i%2)*.44+(random()-.5)*.13
-      const fx=tall?across:longFrac,fy=tall?longFrac:across
-      parameters.push({depth,radius,fx,fy,phase:random()*TAU,spin:random()*TAU,
-        frequency:random()<.7?1:2,angle:random()*TAU})
-      discs.push(new THREE.Vector4())
-      tints.push(new THREE.Color(PALETTE[Math.floor(random()*PALETTE.length)]))
-      lens.push(new THREE.Vector2(6+Math.floor(random()*3),0))
-    }
-    // Analytic time, periodic and deterministic; reduced motion freezes
-    // existing proportions. No animation scheduler or orphaned resources.
-    let phase=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))
-        phase=(((frame.time%PERIOD)+PERIOD)%PERIOD)/PERIOD*TAU
-      for(let i=0;i<count;i++){
-        const d=parameters[i]
-        const t=phase*d.frequency+d.phase
-        const radius=d.radius*(1+.04*Math.sin(t+d.spin))
-        const margin=d.radius*1.04+.045
-        const fx=d.fx+.047*Math.sin(t)
-        const fy=d.fy+.034*Math.cos(t+d.spin)
-        const cx=margin+(scale.x-2*margin)*THREE.MathUtils.clamp(fx,0,1)
-        const cy=margin+(scale.y-2*margin)*THREE.MathUtils.clamp(fy,0,1)
-        discs[i].set(cx,cy,radius,d.depth)
-        lens[i].y=d.angle+.11*Math.sin(t+d.spin)
-      }
-    }
-    const geometry=new THREE.PlaneGeometry(width,height)
-    const material=new THREE.ShaderMaterial({
-      defines:{DISC_COUNT:count},
-      uniforms:{uScale:{value:scale},uDiscs:{value:discs},uTints:{value:tints},uLens:{value:lens}},
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,depthTest:true,
-      blending:THREE.NormalBlending,side:THREE.FrontSide
-    })
-    const plane=new THREE.Mesh(geometry,material)
-    plane.name='defocused-aperture-discs'
-    plane.position.set((minX+maxX)/2,(minY+maxY)/2,.78)
-    plane.renderOrder=5
-    group.add(plane)
-    update({time:0,delta:0,motion:false})
-    // Mesh traversal owns the plane and material; the optical field needs no
-    // textures, timers, extra buffer allocations or subscriptions.
-    return {group,update}
-  }
+ kind:'effect',id:'soft-bokeh',title:'Soft bokeh',
+ create:ctx=>createFx(ctx,'soft-bokeh',fx=>{
+  const front=fx.face==='front',lens=(count:number,place:string)=>{const m=fx.sprites(count,`varying vec2 vC;varying float vB;float focus(){return .5+.5*sin(uTime*.33-.4);}\n`+place,DISC) as Mesh,s=m.material as ShaderMaterial;s.vertexShader=s.vertexShader.replace('p.xy=clamp(p.xy,-lim,lim);','');return m}
+  // Ambient bloom behind the lights: the scene that was too far out of focus to resolve.
+  fx.field(/* glsl */`vec4 fx(vec2 p){float d=${front?'(p.y+1.7-.30*p.x*.6)':'(p.y+.9)'};float n=fbm(p*.42+uTime*.02),b=exp(-d*d*.42)*(.35+.9*n);return glow(mix(vec3(.98,.46,.20),vec3(.80,.30,.55),smoothstep(-3.,4.,p.x+3.*(n-.5))),b*mix(.05,.22,uDark),0.);}`)
+  lens(16,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float r=mix(.42,.92,s.y)*(1.+.10*focus());float x=mix(-5.,5.,fract(i*3.618+.1*s.x));pos=vec3(x+.22*sin(uTime*.13+s.z*30.),${front?'-1.9+.42*x*.4':'-1.1'}+(s.z-.5)*2.6+.14*sin(uTime*.17+s.x*20.),0.);size=vec2(r);angle=.1*s.x;vB=1.;fade=mix(.26,.55,s.w)*(.72+.28*sin(uTime*.45+s.y*40.));${cat}}`)
+  // Two garlands sag through the depth of field; radius is the circle of confusion at that depth.
+  const string=(count:number,curve:string,depth:string)=>lens(count,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float u=i;vec2 p=${curve};p+=.05*vec2(sin(uTime*.5+u*5.),cos(uTime*.62+u*6.));float z=${depth};float coc=abs(z-mix(.72,.90,focus()));pos=vec3(p,0.);size=vec2(.085+.62*coc*coc+.16*coc)*mix(.9,1.1,s.y);angle=.35;vB=coc*.6;fade=mix(.98,.62,clamp(coc*1.5,0.,1.))*(.80+.20*sin(uTime*mix(.7,1.6,s.x)+s.z*50.));${cat}}`)
+  if(front){string(21,'vec2(mix(-5.1,5.1,u),mix(-2.55,2.9,u*u)-.62*sin(u*3.1416)+.10*sin(u*47.))','u');string(17,'vec2(mix(-5.0,5.2,u),mix(-.95,-2.4,u)-.85*sin(u*3.1416)+.10*sin(u*41.))','1.-u*.85')}
+  else{string(21,'vec2(mix(-5.1,5.1,u),mix(.15,-.9,u)-1.0*sin(u*3.1416)+.10*sin(u*47.))','u');string(17,'vec2(mix(-5.1,5.1,u),mix(-2.5,-.2,u)-.35*sin(u*3.1416)+.10*sin(u*41.))','1.-u*.85')}
+ })
 } satisfies EffectAsset

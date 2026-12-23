@@ -1,9 +1,7 @@
-# Florist / 花藝師 — catalog theme #34
+# Florist
 
-Original real Three.js florist's counter: hollow lathed ivory ceramic vase, five individual curved green stems, pairs of sculpted elongated leaves, ten concentric layers of concave procedural petals with raised central vein and rippled lip, visible pollen centers, tied ribbon and real beveled open shears with ring handles. All geometry is generated locally. Restrained natural branch sway is deterministic from the supplied seed and time; reduced-motion and nonfinite time settle at the same fixed initial pose.
-
-- Asset contract: `ThemeAsset`, ID `florist`, default export.
-- Tested with actual Three.js 0.188.0, strict TypeScript 5.9.3, actual shared contract.
-- Mobile: 46 draws, 16,738 triangles. Desktop: 46 draws, 42,090 triangles. Petal and leaf meshes are instanced; no external textures or models.
-- 2/2 automated tests pass: each of five mobile/desktop front/back layouts over 240 sampled frames (1,200 total), geometry inventory, empty bounds, seeded deterministic motion, freeze, core-owned resource disposal.
-- GPU rendering/visual fidelity, physical phone frame time and real camera QR scanning have not been verified.
+- Concept: Front: the morning bouquet in an enamel jug on a stool at a sage shopfront. Back: a tiered flower stall sorted from white to violet under a striped awning.
+- Technique: Portal world; roses and peonies built petal by petal on a golden-angle spiral, tulips and daisies from whorls, instanced leaves and cobbles.
+- Motion: Petals fall, a white butterfly circles, the bouquet breathes, the sign swings and a sparrow pecks, turns and hops by the stall. Every frame is a pure function of time.
+- Measured cost (scene objects before shadows, desktop / mobile): front 70 draws, 132k / 48k triangles; back 54 draws, 207k / 94k.
+- Provenance: original procedural work.

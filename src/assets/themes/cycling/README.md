@@ -1,8 +1,7 @@
-# Cycling (#40)
+# Cycling
 
-An original miniature road-bicycle display entirely built in Three.js, without external images or brand marks. Painted diamond-frame metal tubes, paired chainstays and seatstays, sculpted fork, toroidal rubber tires, individually instanced crossed steel spokes, machined flanged hubs, layered saddle, drop handlebars/brake routing and water bottle. True toothed chainring and cassette geometry, crankarms, self-leveling pedals, and a moving chain loop routed around common external tangents. Wheel/cassette/crank rotation is synchronized through the decorative 14:32 ratio. The miniature asphalt road has dashed lane markings and a rounded display plinth. The model is an illustrative display, not a riding or assembly instruction.
-
-Host-reserved layout fit, seeded motion, static reduced-motion and nonfinite-time handling, bounded mobile geometry and host-owned resources. Strict TypeScript against the actual contract and 3/3 tests on actual Three.js pass: five safe layout configurations x 240 sampled poses; 57 estimated draws, 10,200 mobile and 22,572 desktop triangles (shadow passes excluded); verifies true cylindrical frame/toroidal tires, 24 mobile spokes per wheel, chain movements and drive ratio, world-space tire contact, static reduced motion, and exactly-once geometry/material disposal. Actual GPU rendering, device frame rate, visual fidelity and physical QR scan are not verified.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+- Concept: Front: a rider in yellow climbing alpine hairpins past pines and a chapel. Back: a four-rider break rolling past lavender, cypresses and a stone farmhouse.
+- Technique: Portal world; one instanced bicycle and rider rig with solved legs and arms, painted kits, draped road ribbons and tufted lavender rows.
+- Motion: Cranks, legs and wheels turn with the passing road, bodies rock, verges stream past and a kite circles. Every frame is a pure function of time.
+- Measured cost (scene objects before shadows, desktop / mobile): front 45 draws, 171k / 83k triangles; back 51 draws, 257k / 108k.
+- Provenance: original procedural work.

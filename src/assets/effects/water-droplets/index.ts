@@ -1,154 +1,45 @@
 import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
+import { mix, random } from '../../kit/noise.ts'
 
-// Surface-attached water beads with an analytic curved-water normal and optical reflection.
-// The backdrop is not sampled: highlights and the compressed bright/dark bands are a
-// deliberately economical approximation of the bent light inside a millimetric droplet.
-const vertexShader = /* glsl */ `
-attribute float aVisibility;
-attribute float aSlide;
-varying vec2 vUv;
-varying float vVisibility;
-varying float vSlide;
-void main() {
-  vUv=uv*2.0-1.0;
-  vVisibility=aVisibility;
-  vSlide=aSlide;
-  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);
-}
-`
-const fragmentShader = /* glsl */ `
-varying vec2 vUv;
-varying float vVisibility;
-varying float vSlide;
-uniform vec3 uIce;
-uniform vec3 uDark;
-uniform vec3 uLamp;
-void main() {
-  // A hanging drop narrows above the large rounded lower body during a slip.
-  vec2 p=vUv;
-  float taper=1.0-.20*vSlide*smoothstep(-.10,.92,p.y);
-  p.x/=taper;
-  float r2=dot(p,p);
-  if(r2>=1.0||vVisibility<.001) discard;
-  float r=sqrt(r2);
-  float nz=sqrt(max(0.0,1.0-r2));
-  vec3 n=normalize(vec3(p,nz));
-  float edge=1.0-smoothstep(.96,1.0,r);
-  float fresnel=.02+.98*pow(1.0-nz,4.0);
-  float rim=smoothstep(.72,.92,r)*(1.0-smoothstep(.94,1.0,r));
-  vec3 key=normalize(vec3(-.45,.56,.69));
-  float soft=pow(max(0.0,dot(n,key)),9.0);
-  float pin=pow(max(0.0,dot(n,key)),85.0);
-  // Two curved studio reflections and a narrow lower caustic: unlike an air
-  // bubble, the drop has a compressed bright belly and a substantial dark rim.
-  float topStripe=exp(-pow((p.y-.51+.15*p.x*p.x)/.072,2.0))
-    * exp(-pow((p.x+.21)/.43,4.0));
-  float lowerArc=exp(-pow((p.y+.57-.18*p.x*p.x)/.10,2.0))
-    * (1.0-smoothstep(.22,.67,abs(p.x)));
-  float darkBelly=exp(-pow((p.y+.20)/.24,2.0))*(1.0-smoothstep(.13,.8,abs(p.x)));
-  float lowerRim=rim*(1.0-smoothstep(-.82,-.12,p.y));
-  float bright=min(1.0,.30*soft+.88*pin+.58*topStripe+.66*lowerArc);
-  vec3 rgb=mix(uIce,uDark,min(.92,.31*darkBelly+.72*lowerRim+.34*fresnel));
-  rgb=mix(rgb,uLamp,bright);
-  float alpha=edge*vVisibility*clamp(.035+.19*darkBelly+.46*rim+
-     .23*fresnel+.64*bright,0.0,.90);
-  gl_FragColor=vec4(rgb,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}
-`
-
-type Pair={x:number;y:number;radius:number;upperRadius:number;phase:number;speed:number;travel:number;lean:number}
-const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v))
-const smooth=THREE.MathUtils.smoothstep
-const wrap=(n:number)=>((n%1)+1)%1
-function rng(seed:number) {
-  let state=(seed^0xa7a6c458)>>>0
-  return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
-}
-
-const waterDroplets={
-  kind:'effect',id:'water-droplets',title:'Water droplets',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='water-droplets'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const sx=maxX-minX,sy=maxY-minY
-    if(![minX,maxX,minY,maxY].every(Number.isFinite)||sx<.10||sy<.10)return {group,update(){}}
-    const cols=ctx.mobile?3:4,rows=ctx.mobile?6:7
-    const pairCount=cols*rows,count=pairCount*2
-    const cw=sx/cols,ch=sy/rows
-    const rand=rng(ctx.seed^(ctx.mode==='back'?0x9a4af314:0x33a24b9f))
-    const geometry=new THREE.PlaneGeometry(2,2)
-    const visibility=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    const slide=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    visibility.setUsage(THREE.DynamicDrawUsage)
-    slide.setUsage(THREE.DynamicDrawUsage)
-    geometry.setAttribute('aVisibility',visibility)
-    geometry.setAttribute('aSlide',slide)
-    const material=new THREE.ShaderMaterial({
-      vertexShader,fragmentShader,
-      uniforms:{uIce:{value:new THREE.Color('#c8e6e9')},uDark:{value:new THREE.Color('#49666d')},uLamp:{value:new THREE.Color('#fffaf0')}},
-      transparent:true,depthWrite:false,depthTest:true,side:THREE.FrontSide,
-      blending:THREE.NormalBlending,toneMapped:true
-    })
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='condensation-paired-beads'
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    mesh.frustumCulled=false
-    mesh.renderOrder=8
-    group.add(mesh)
-    const pairs:Pair[]=[]
-    const maxR=Math.min(cw*.23,ch*.19,ctx.width*.028)
-    for(let i=0;i<pairCount;i++){
-      const col=i%cols,row=Math.floor(i/cols)
-      const radius=maxR*(.43+.57*Math.pow(rand(),.72))
-      pairs.push({
-        x:minX+(col+.50+(rand()-.5)*.18)*cw,
-        y:minY+(row+.36+(rand()-.5)*.12)*ch,
-        radius,upperRadius:radius*(.55+.17*rand()),
-        phase:wrap(i/pairCount+rand()*.24),speed:1/(10+5*rand()),
-        travel:ch*(.27+.08*rand()),lean:(rand()-.5)*.18*cw
-      })
-    }
-    const o=new THREE.Object3D()
-    function place(i:number,x:number,y:number,rx:number,ry:number,z:number,alpha:number,slip:number){
-      // No rotation: exact quad bounds stay inside the host's assigned safe strip.
-      o.position.set(clamp(x,minX+rx,maxX-rx),clamp(y,minY+ry,maxY-ry),z)
-      o.scale.set(rx,ry,1)
-      o.updateMatrix()
-      mesh.setMatrixAt(i,o.matrix)
-      visibility.setX(i,alpha)
-      slide.setX(i,slip)
-    }
-    function update(frame:AssetFrame){
-      // Reduced motion freezes the current pose instead of running a hidden timer.
-      if(!frame.motion||!Number.isFinite(frame.time))return
-      const time=frame.time
-      for(let i=0;i<pairCount;i++){
-        const b=pairs[i],phase=wrap(b.phase+time*b.speed)
-        const appear=smooth(phase,0,.14)*(1-smooth(phase,.90,1))
-        const approach=smooth(phase,.41,.72)
-        const joined=smooth(phase,.64,.78)
-        // Both beads cling to a stable location; only the small upper bead slides
-        // during roughly one third of its cycle. Its volume enlarges the lower bead.
-        const lowerR=b.radius*Math.sqrt(1+joined*(b.upperRadius/b.radius)**2)
-        const lowerY=b.y-.017*ch*joined
-        const sliding=smooth(phase,.39,.50)*(1-smooth(phase,.67,.77))
-        const upperRx=b.upperRadius*(1-.20*sliding)*(1-.28*joined)
-        const upperRy=b.upperRadius*(1+.33*sliding)*(1-.28*joined)
-        const upperY=lowerY+(1-approach)*b.travel
-        const upperX=b.x+(1-approach)*b.lean
-        place(i*2,b.x,lowerY,lowerR,lowerR*(1+.045*joined),.77,appear*.88,.14)
-        place(i*2+1,upperX,upperY,upperRx,upperRy,.79,appear*(1-joined)*.9,sliding)
-      }
-      visibility.needsUpdate=true
-      slide.needsUpdate=true
-      mesh.instanceMatrix.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    return {group,update}
-  }
+/** Morning condensation: domed beads refract the card beneath them, merge their neighbours, and a few run. */
+export default {
+ kind:'effect',id:'water-droplets',title:'Water droplets',
+ create:ctx=>createFx(ctx,'water-droplets',fx=>{
+  // Size-aware dart throwing: beads never overlap and big ones clear space around themselves.
+  const rand=random(ctx.seed*7+3),spots:number[][]=[]
+  const scatter=(n:number,min:number,max:number,power:number)=>{const out:number[][]=[];for(let k=0;k<n*30&&out.length<n;k++){const r=mix(max,min,Math.pow(out.length/n,power)),x=mix(-4.8,4.8,rand()),y=mix(-2.95,2.95,rand());if(spots.every(s=>Math.hypot(s[0]!-x,s[1]!-y)>(s[2]!+r)*1.12)){const s=[x,y,r,rand()];spots.push(s);out.push(s)}}return out}
+  const LENS=/* glsl */`
+  vec4 bead(vec2 q,vec4 s,float e){
+   float a0=atan(q.y,q.x),lump=1.+.07*sin(a0*2.+s.w*40.)+.045*sin(a0*3.+s.w*90.),d=length(q)*lump*1.32;vec4 c=vec4(0);
+   float sh=smoothstep(1.28,.72,length(q-vec2(.10,-.15))*lump*1.32);c=body(mix(vec3(.16,.20,.25),vec3(0.),uDark),sh*mix(.36,.55,uDark));
+   float a=smoothstep(1.,1.-e,d);if(a<=0.)return c;c*=1.-a*.65;vec2 n=q/max(length(q),.001)*pow(min(d,1.),1.7);float g=dot(n,normalize(vec2(-.5,.86)));
+   /* light enters top-left, focuses bottom-right */
+   vec3 dim=mix(vec3(.34,.42,.47),vec3(.03,.05,.07),uDark),lit=mix(vec3(1.),vec3(.80,.92,1.),uDark);
+   c=over(c,body(dim,a*smoothstep(-.05,1.,g)*mix(.62,.80,uDark)));c=over(c,body(lit,a*pow(smoothstep(.05,.95,-g),1.6)*smoothstep(1.02,.86,d)*mix(.92,.62,uDark)));
+   c=over(c,body(mix(vec3(.22,.29,.35),vec3(.62,.78,.88),uDark),a*smoothstep(.84,.99,d)*(.30+.25*g)));
+   vec2 w=rot(.52)*(q-vec2(-.26,.33));float win=smoothstep(1.,.62,max(abs(w.x)/.155,abs(w.y)/.095));c=over(c,body(vec3(1.),win));
+   return over(c,body(vec3(1.),smoothstep(.055,.02,length(q-vec2(.30,-.36)))*.8));}`
+  const drops=(list:number[][],salt:number)=>{
+   const m=fx.sprites(list.length,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+    float t=fract(uTime*mix(.016,.030,fract(s.w*7.))+s.w*3.7+${salt.toFixed(1)}),grow=smoothstep(0.,.55,t),tremble=.012*sin(uTime*2.2+s.w*60.);
+    pos=vec3(s.xy,0.);size=s.z*1.42*mix(.35,1.,sqrt(grow))*vec2(1.+tremble,1.-tremble);angle=0.;fade=smoothstep(0.,.06,t)*smoothstep(1.,.90,t);}`,
+    LENS+/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){return bead(q,s,fwidth(q.x)*2.+.02)*fade;}`)
+   const n=m.geometry.getAttribute('aSeed').count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(list[i]!,i*4);m.geometry.setAttribute('aSeed',new THREE.InstancedBufferAttribute(a,4))}
+  const big=scatter(30,.12,.36,.55),mid=scatter(190,.045,.12,.8),fine=scatter(420,.016,.042,1)
+  // A breath of fog on the glass, so droplets read as condensation.
+  fx.field(/* glsl */`vec4 fx(vec2 p){float n=fbm(rot(.5)*p*vec2(.45,.6)+3.),a=smoothstep(.22,.8,n)*(.8+.2*sin(uTime*.2+p.x*.4));return body(mix(vec3(.62,.76,.82),vec3(.38,.50,.58),uDark),a*mix(.30,.20,uDark)*smoothstep(3.1,-1.5,p.y));}`)
+  drops(fine,.1);drops(mid,.4)
+  // Runners: stick, swell, slide; the wake breaks into beads.
+  fx.sprites(9,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float life=uTime*mix(.030,.052,s.x)+i*2.7+s.y*.2,t=fract(life),c=floor(life);float hold=t*6.,u=(floor(hold)+smoothstep(.35,1.,fract(hold)))/6.;
+   float r=mix(.13,.20,s.z);size=vec2(r*1.42,r*6.);pos=vec3(mix(-4.5,4.5,fract(h11(c*7.+3.)+i*5.618)),2.6-u*4.1,0.);angle=0.;fade=smoothstep(0.,.06,t)*smoothstep(1.,.95,t);}`,
+  LENS+/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){
+   float cx=.10*sin(q.y*5.+s.w*30.),v=(q.y+.70)/1.7;vec4 c=vec4(0);
+   float wake=smoothstep(.40,.16,abs(q.x-cx))*smoothstep(0.,.06,v)*pow(max(0.,1.-v),1.2);c=body(mix(vec3(.40,.50,.56),vec3(.60,.74,.82),uDark),wake*.16);c=over(c,body(vec3(1.),smoothstep(.07,.0,abs(abs(q.x-cx)-.30))*wake*.45));
+   if(v>.07){float k=floor(q.y*9.),h=h11(k+s.w*51.);vec2 b=vec2(q.x-cx-(h-.5)*.2,(fract(q.y*9.)-.5)*.47)/mix(.10,.24,h)*(1.+v*.8);if(h>.25)c=over(c,bead(b*.72,vec4(h),.12)*smoothstep(1.,.8,v));}
+   vec2 b=vec2(q.x,(q.y+.745)*4.23);if(b.y>0.)b.y*=.80;return over(c,bead(b,s,fwidth(q.x)*2.+.02))*fade;}`)
+  drops(big,.7)
+ },5)
 } satisfies EffectAsset
-export default waterDroplets

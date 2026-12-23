@@ -1,4 +1,9 @@
-# Hammered copper / 槌紋銅（#06）
-Original procedural Three.js MeshPhysicalMaterial. Irregular rotated overlapping shallow hammer marks, rose-brown copper albedo, correlated normal and burnished roughness, studio reflection, polished copper edge. Dark bronze background and pale cream ink/accent. Compared to mirror chrome, marks make reflected strips break into rounded highlights; compared to titanium/aluminum, it is warm red-brown with non-directional hammered contours.
+# Hammered copper
 
-Maps: 128×256 each (mobile), 256×512 each (desktop), 128×64 equirectangular reflection. All generated from seed; no external textures, canvas, network, or frame allocations. Host core owns all reachable resources; no separate cleanup or global state. Test with actual Three.js using `node --experimental-strip-types --test <path>/asset.test.mjs` after integration; type check using project build. GPU visual acceptance requires device render; Node tests only verify material and map properties, determinism, geometry cues in the maps, budget and disposal.
+Deep red-brown planished sheet. Every hammer mark is a shallow concave mirror with its own dark floor, climbing light and soft crescent.
+
+- Technique: dishes are solved per pixel as a lower envelope of paraboloid blows, so slopes are free of normal-map stepping; an authored studio is looked up by dish slope, ridges carry a hairline of light, and repeated bounces redden the shadows. The bake holds only tarnish, plum oxide and a trace of verdigris in the corners.
+- Copy area: light ink; the softbox is dimmed and the dishes are shallower there and behind the QR caption, while every dish keeps its gradient. Full-depth blows stay at the right, the edges and below.
+- Motion: crescents roll round their dishes as the light and viewer move.
+- Cost: desktop bake about 1.2 s CPU on a fully loaded review machine (walnut exemplar 1.9 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

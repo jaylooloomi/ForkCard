@@ -1,9 +1,7 @@
-# Graphic Design (`graphic-design`, theme 25)
+# Graphic design
 
-Original unbranded Three.js miniature typography studio: measured grid board with procedural drafting-grid pigment, raised clamp/ruler registration details, beveled sculptural letter-like forms with real openings, asymmetrical abstract print proof, and fan of physical color swatches. Typographic forms ease into aligned positions, dwell, and glide out again, then settle into a measured proof in reduced motion.
-
-- Scales to the actual reserved artwork rectangle in either face or orientation.
-- Mobile: 256 × 192 procedural grid map, reduced geometry subdivisions and instanced ruler marks, swatch geometry and print registration marks; desktop 512 × 384 grid.
-- Seeded time-based animation, zero per-frame geometry allocations; core owns all group-reachable resources.
-- Actual Three.js and strict TypeScript tests cover motion, bounds, mobile mesh budget, deterministic grid and disposal. No external asset or actual brand/logo.
-- Real GPU rendering, physical phone timing and camera-based QR acceptance remain unverified.
+**Concept** Front: a glossy ampersand sculpture with its live bezier path on a cobalt sweep. Back: a print studio with a layout on screen and a poster rolling off the press.
+**Technique** One centreline drives the solid, the vector path and the anchors; modernist posters, swatch leaves and editor UI are painted textures.
+**Motion** Cursor drags a handle (primary), fan deck and solids drift (secondary). Back: print carriage, continuous sheet, cursor. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 45 draws / 29 k tris; front mobile 43 draws / 12 k tris; back desktop 68 draws / 39 k tris; back mobile 66 draws / 18 k tris.
+**Provenance** Original procedural work.

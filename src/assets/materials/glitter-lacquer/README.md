@@ -1,5 +1,7 @@
-# Glitter lacquer (#47)
+# Glitter lacquer · 亮粉漆
 
-Deep petrol-blue polished lacquer over embedded, static reflective platelets. The original seeded flake field uses flattened irregular hexagonal profiles with individually oriented normals, teal, copper and violet pigments, and correlated pigment/roughness/metalness. An optically smooth physical clearcoat over the rougher buried platelets separates this finish from an animated glitter effect or a rainbow holographic foil. A separate polished edge texture and a compact studio reflection map add depth. Three 128² RGBA maps (one shared roughness/metalness texture), 64² edge and 128×64 environment on mobile total 240 KiB before mipmaps. All resources reachable from materials, so host owns disposal. The pale ink and opaque QR contrast panel are intended to preserve readability.
-
-Run `node --experimental-strip-types --test src/assets/materials/glitter-lacquer/asset.test.mjs`. Checks cover reproducibility, correlated flake fields, actual Three.js physical properties, source-map contrast, texture budgets and disposal. Real GPU reflections, phone visuals/performance and QR camera scanning require a separate verification; no GPU render is claimed.
+- Concept: Ultraviolet nail lacquer with rose, lilac and aqua hexagonal glitter settled toward the lower right.
+- Technique: Four rotated flake layers with random mirror normals at different parallax depths, derivative-filtered, under a clear coat. Heavy film has sunk to the bottom, right side and rim; only dim dust-fine mica floats behind copy and QR.
+- Motion: Tilt and time decide which flakes fire.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 734 ms CPU on a heavily loaded machine (0.42x the walnut exemplar in the same run).
+- Provenance: original procedural work.

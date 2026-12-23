@@ -1,9 +1,7 @@
-# Recycled paper / 再生紙 (Material #32)
+# Recycled Paper · 再生紙
 
-An original pressed gray-beige sheet with curved, overlapping long and short cellulose fibres plus sparse fragments of recovered blue, gray-green, earthy and rust-colored paper. The same fibre coverage drives physical relief, pigment and roughness; a distinct compressed cut-edge field exposes horizontal strata. Matte dielectric with restrained specular and dry fibrous sheen, no clearcoat or transmission.
-
-- No external assets.
-- Mobile face 128² / edge 64²; desktop face 256² / edge 128². Three mipmapped RGBA maps per surface.
-- Deterministic seed; resources reachable through the two materials for core-owned disposal.
-- Dark umber text and warm gray fallback. Source-map contrast measured; actual GPU appearance, device performance and physical QR scan not verified.
-- Tests: strict TypeScript against shared asset contract; node --experimental-strip-types --test asset.test.mjs with actual Three.js.
+- **Concept:** Grey de-inked pulp that still shows its past lives.
+- **Technique:** Half-sunk torn scraps with illegible print and halftone, confetti flecks of eight muted inks, stray coloured fibres and felt tooth.
+- **Motion:** Static matte surface under the moving light.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 2.6 s desktop / 1.5 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

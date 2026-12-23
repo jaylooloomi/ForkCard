@@ -1,120 +1,43 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { fbm, hash, mix, mixRGB, noise, rgb, smooth } from '../../kit/noise.ts'
 
-/**
- * Aged satin brass: a yellow copper/zinc alloy whose shallow brushed finish
- * reveals uneven olive-brown atmospheric tarnish. All four maps come from
- * one correlated procedural field, avoiding painted-on/specular highlights.
- * No external texture, image download or canvas dependency.
- */
-const clamp=(n:number,min=0,max=1)=>Math.min(max,Math.max(min,n))
-const wrap=(n:number,period:number)=>(n%period+period)%period
-const mix=(a:number,b:number,t:number)=>a+(b-a)*t
-const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t)}
-function hash(x:number,y:number,seed:number){
-  let n=Math.imul(x+31,0x4b1d5d29)^Math.imul(y+593,0x27d4eb2d)^seed
-  n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b)
-  return ((n^(n>>>16))>>>0)/4294967296
-}
-function field(u:number,v:number,cols:number,rows:number,seed:number){
-  const x=u*cols,y=v*rows,ix=Math.floor(x),iy=Math.floor(y)
-  const fx=smooth(x-ix),fy=smooth(y-iy)
-  const n=(x:number,y:number)=>hash(wrap(x,cols),wrap(y,rows),seed)
-  return mix(mix(n(ix,iy),n(ix+1,iy),fx),mix(n(ix,iy+1),n(ix+1,iy+1),fx),fy)
-}
-function rgba(a:Uint8Array,i:number,r:number,g:number,b:number){
-  a[i]=Math.round(clamp(r,0,255));a[i+1]=Math.round(clamp(g,0,255));a[i+2]=Math.round(clamp(b,0,255));a[i+3]=255
-}
-
-export function buildBrassMaps(seed:number,mobile:boolean){
-  const width=mobile?128:256,height=mobile?256:512,n=width*height,s=seed|0
-  const albedo=new Uint8Array(n*4),roughness=new Uint8Array(n*4),metalness=new Uint8Array(n*4),normal=new Uint8Array(n*4)
-  const relief=new Float32Array(n),tarnish=new Float32Array(n)
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=y*width+x,u=x/width,v=y/height
-    // Three independent scales form irregular islands of oxidation with
-    // feathered boundaries, not spots in an obvious grid. Most alloy remains.
-    const warpU=(field(u,v,8,14,s^0x6c11)-.5)*.085
-    const warpV=(field(u,v,9,12,s^0x41a5)-.5)*.085
-    const broad=field(u+warpU,v+warpV,5,8,s^0x4041)
-    const mottled=field(u,v,21,35,s^0x7154)
-    const micro=field(u,v,43,81,s^0x1649)
-    const age=smooth((.67*broad+.24*mottled+.09*micro-.52)/.29)
-    // Oxide film remains shallow. Fine satin machining tracks and subtle
-    // streaks run along the long vertical card edge; exposed brass is smoother.
-    const grain=(field(u,v,95,9,s^0x2a35)-.5)*.062
-    const pitting=-Math.pow(micro,3)*age*.018
-    const haze=(field(u,v,12,20,s^0x1e93)-.5)*.009
-    relief[i]=grain*(1-.35*age)+pitting+haze
-    tarnish[i]=age
-  }
-  const sample=(x:number,y:number)=>relief[wrap(y,height)*width+wrap(x,width)]
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const i=y*width+x,j=i*4,age=tarnish[i],h=relief[i]
-    // Measured-style yellow brass base, with olive-brown oxide and very
-    // subdued warmth variation. A real normal map provides the light response.
-    const mottling=field(x/width,y/height,28,16,s^0x2f71)-.5
-    const tone=h*90+mottling*12
-    rgba(albedo,j,mix(211,129,age)+tone,mix(179,130,age)+tone,mix(96,77,age)+tone)
-    // Tarnish lowers effective conductor exposure and increases roughness.
-    // Same age signal drives color, roughness and metalness.
-    const r=mix(125,212,age)+mottling*10
-    const m=mix(255,96,age)
-    rgba(roughness,j,r,r,r);rgba(metalness,j,m,m,m)
-    const dx=(sample(x-1,y)-sample(x+1,y))*width/18
-    const dy=(sample(x,y-1)-sample(x,y+1))*height/36
-    const l=Math.hypot(dx,dy,1)
-    rgba(normal,j,(dx/l*.5+.5)*255,(dy/l*.5+.5)*255,(1/l*.5+.5)*255)
-  }
-  return {width,height,albedo,roughness,metalness,normal,tarnish}
-}
-function texture(data:Uint8Array,w:number,h:number,srgb=false){
-  const t=new THREE.DataTexture(data,w,h,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.RepeatWrapping
-  t.generateMipmaps=true
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter
-  t.needsUpdate=true;return t
-}
-// Bright diffuse studio fill preserves paper-like contrast for the printed
-// dark ink; a long right strip reveals satin sheen without a mirror surface.
-function studio(){
-  const w=128,h=64,data=new Uint8Array(w*h*4)
-  const d=(a:number,b:number)=>Math.min(Math.abs(a-b),1-Math.abs(a-b))
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const u=(x+.5)/w,v=(y+.5)/h
-    const base=106+38*Math.sin(Math.PI*v)
-    const key=105*Math.exp(-((d(u,.22)/.18)**4)-(((v-.30)/.22)**4))
-    const strip=94*Math.exp(-((d(u,.72)/.07)**4)-(((v-.39)/.30)**4))
-    const bounce=31*Math.exp(-((d(u,.47)/.22)**2)-(((v-.67)/.17)**2))
-    const l=base+key+strip+bounce
-    rgba(data,(y*w+x)*4,l*1.022,l,l*.96)
-  }
-  const env=new THREE.DataTexture(data,w,h,THREE.RGBAFormat)
-  env.mapping=THREE.EquirectangularReflectionMapping;env.colorSpace=THREE.SRGBColorSpace
-  env.minFilter=env.magFilter=THREE.LinearFilter;env.needsUpdate=true
-  return env
-}
-const brass={
-  kind:'material',id:'brass',title:'Aged brass',
-  create(ctx){
-    const p=buildBrassMaps(ctx.seed,ctx.mobile)
-    const env=studio()
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#ffffff',map:texture(p.albedo,p.width,p.height,true),
-      metalness:.95,metalnessMap:texture(p.metalness,p.width,p.height),
-      roughness:.63,roughnessMap:texture(p.roughness,p.width,p.height),
-      normalMap:texture(p.normal,p.width,p.height),normalScale:new THREE.Vector2(.64,.64),
-      anisotropy:.32,anisotropyRotation:Math.PI*.5,
-      envMap:env,envMapIntensity:1.4
-    })
-    // Recently burnished edge exposes the underlying alloy, free of oxidation.
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#dbb65d',metalness:.97,roughness:.24,
-      envMap:env,envMapIntensity:1.45
-    })
-    // Host core owns reachable textures/materials. No detached resources.
-    return {surface,edge,ink:'#241a0a',accent:'#51391a',background:'#c2a65b'}
-  }
+const PX=.62,PY=.54,R=.43
+const brass=rgb('#c6a866'),tarnish=rgb('#97824d'),bright=rgb('#e6d093')
+/** Clockmaker's movement plate: overlapping rows of engine-turned perlage under a trace of tarnish. */
+export default {
+ kind:'material',id:'brass',title:'Brass',
+ create:ctx=>surface(ctx,{
+  id:'brass',ink:'#1b1505',accent:'#5a3b06',background:'#c59f51',relief:.6,
+  edge:{color:0x9c8340,metalness:1,roughness:.32},
+  paint(x,y,o){
+   // The last abrasive peg to touch the plate owns the texel, exactly like real spotting.
+   let rr=1,id=0
+   for(let j=Math.floor(y/PY)+2;j>=Math.floor(y/PY)-1&&rr===1;j--)for(let i=Math.floor(x/PX)+2;i>=Math.floor(x/PX)-1;i--){
+    const dx=x-(i+.5*(j&1))*PX,dy=y-j*PY;if(dx*dx+dy*dy<R*R){id=hash(i,j,3);const wx=dx-.02*(id-.5),wy=dy-.02*(hash(i,j,2)-.5);rr=Math.min(.999,Math.sqrt(wx*wx+wy*wy)/R);break}
+   }
+   const calm=smooth(.35,.95,x)*(1-smooth(6.55,7.3,x))*smooth(1.25,1.85,y),rings=(noise(rr*26,id*9,3)+.6*noise(rr*43,id*17,5))*(1-.35*calm),lip=smooth(.86,.99,rr)*(1-.45*calm),cloud=fbm(x*.6,y*.6,3,12),fine=noise(x*40,y*40,19)
+   const edge=Math.min(x,10-x,y,6.25-y),age=smooth(.0,.6,.42*cloud+.55*(1-smooth(0,.75,edge)))
+   let c=mixRGB(brass,tarnish,.75*age+.1*(id-.5));c=mixRGB(c,bright,.35*lip*(1-age)*.7)
+   const l=1+.085*rings+.02*fine;o.r=c[0]*l;o.g=c[1]*l;o.b=c[2]*l
+   o.metal=1;o.rough=mix(.30,.42,age)+.06*rings;o.h=.0011*rings+.0022*lip
+  },
+  glsl:{head:`
+   vec3 peg(vec2 p){
+    vec2 g=floor(p/vec2(${PX},${PY}));
+    for(int j=2;j>=-1;j--){float y=(g.y+float(j)),odd=mod(y,2.);for(int i=2;i>=-1;i--){vec2 c=vec2((g.x+float(i)+.5*odd)*${PX},y*${PY}),d=p-c;float l=length(d);if(l<${R})return vec3(d,l/${R});}}
+    return vec3(0,0,1);}`,
+   body:`
+   vec3 k=peg(vCard+vec2(5.,3.125));
+   // Concentric grooves reflect a bow-tie that turns as the plate is tilted.
+   vec2 a=normalize(k.xy+1e-4),l=normalize(vec2(-.62,.78)+vec2(uLook.x*1.3,uLook.y*.9));
+   float bow=pow(abs(dot(a,l)),5.)*smoothstep(.02,.35,k.z);
+   float sweep=exp(-pow((vCard.x*.8+vCard.y*.6+1.6-uLook.x*2.)/2.6,2.));
+   // Same pegs behind the text, struck with a lighter hand.
+   float calm=smoothstep(-4.65,-4.05,vCard.x)*(1.-smoothstep(1.55,2.3,vCard.x))*smoothstep(-1.87,-1.27,vCard.y);
+   // On the back a pool of light sits under the QR code and its caption; the front window covers the same spot.
+   float pool=smoothstep(1.2,2.0,vCard.x)*smoothstep(5.1,4.35,vCard.x)*smoothstep(-1.1,-.3,vCard.y)*smoothstep(3.2,2.6,vCard.y);
+   calm=max(calm,smoothstep(1.35,.75,abs(vCard.x-3.2))*smoothstep(.52,.24,abs(vCard.y+.18)));
+   diffuseColor.rgb*=(mix(.84+.50*bow,.93+.31*bow,calm)+.24*sweep)*(1.+.36*pool);`}
+ })
 } satisfies MaterialAsset
-export default brass

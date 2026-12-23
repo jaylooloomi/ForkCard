@@ -1,19 +1,7 @@
-# Mechanical CAD / 機械 CAD
+# Mechanical CAD
 
-Original Three.js mechanical engineering vignette. A miniature technical blueprint grid,
-orthographic dimension arrows, machined aluminum L-bracket with three true beveled
-through-holes and stiffening gusset, independently modeled bolts and washers, a physically
-moving vernier caliper complete with graduation marks. Seeded milling texture and small
-analytical exploded-view / caliper measurement cycle, rather than a flat image or a renamed
-generic workstation. No logos, downloaded media, or external assets.
-
-The theme uses only the supplied artwork bounds and generic asset contract. Mobile limits
-texture resolution and curve segments. Reduced motion holds a stable inspection pose.
-The core owns all reachable geometry, materials and textures and disposes each once.
-No independent renderer or event loop is created.
-
-Verification: see asset.test.mjs for Three.js geometry, safe bound, seed, reduced-motion
-and disposal checks. Node geometry tests do not verify visual GPU output.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+- Concept: Front: an exploded planetary gearbox above its drawing. Back: a gear train, an inline-four crank with pistons, and a machining centre cutting a pocket in an orange bracket.
+- Technique: Portal world; generated gear profiles with matching mesh phase, machined metal and a drafting grid.
+- Motion: The assembly opens and closes while the gears mesh at true ratios; crank, pistons and cam run together, and the mill follows its glowing toolpath. Every frame is a pure function of time.
+- Measured cost (desktop, whole card including shadow pass): front 84 draws / 163k triangles; back 121 / 258k.
+- Provenance: original procedural work.

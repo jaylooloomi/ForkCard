@@ -1,155 +1,65 @@
 import * as THREE from 'three'
 import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
+import { clamp, fbm, fract, hash, mix } from '../../kit/noise.ts'
 
-/** Paper-scale Japanese maple: actual serrated, curled palmate leaf geometry,
- * not a flat particle circle or downloaded image. All dimensions use artwork space. */
-const outline: [number, number][] = [
-  [0,1], [.09,.79],[.15,.68],[.23,.72],[.19,.50],[.31,.38],
-  [.48,.55],[.47,.64],[.70,.77],[.65,.57],[.77,.62],[.67,.43],
-  [.80,.48],[.69,.25],[.56,.12],[.72,.14],[.80,.26],[.83,.15],
-  [1,.12],[.88,.02],[.93,-.09],[.75,-.12],[.81,-.23],[.61,-.27],
-  [.53,-.42],[.28,-.43],[.08,-.50],[.04,-.90],[-.015,-.95],
-  [-.05,-.52],[-.28,-.44],[-.49,-.48],[-.59,-.31],[-.72,-.32],
-  [-.70,-.20],[-.89,-.14],[-.84,-.04],[-1,.05],[-.83,.14],
-  [-.82,.25],[-.68,.15],[-.53,.08],[-.68,.27],[-.77,.48],
-  [-.63,.42],[-.73,.64],[-.60,.56],[-.67,.77],[-.46,.66],
-  [-.46,.56],[-.31,.37],[-.20,.51],[-.22,.69],[-.13,.65],[-.08,.82],
-]
-const palette = ['#bb3527','#db6332','#d99a36','#a84925','#c64a30','#e0b247','#932b24']
-const clamp=(x:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,x))
-const unit=(x:number)=>((x%1)+1)%1
-function random(seed:number){
-  let s=(seed^0x72d819ab)>>>0
-  return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
+/** Right half of a sugar-maple blade, tip to stem, and its primary veins. */
+const RIM=[0,1,.05,.85,.16,.77,.125,.67,.20,.58,.13,.34,.29,.42,.33,.55,.44,.50,.57,.61,.79,.64,.71,.48,.78,.37,.62,.29,.61,.19,.38,.05,.55,.03,.66,.08,.92,-.07,.75,-.15,.71,-.26,.48,-.23,.53,-.34,.55,-.48,.39,-.42,.25,-.47,.03,-.38]
+const VEINS=[[0,.95],[.72,.59],[.84,-.075],[.49,-.43]] as const
+const ROOT=-.385
+const seg=(x:number,y:number,ax:number,ay:number,bx:number,by:number)=>{const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));return[Math.hypot(x-ax-dx*t,y-ay-dy*t),t] as const}
+/** R signed distance, G vein relief, B stem mask, A mottling. */
+const baked=new Map<number,Uint8Array<ArrayBuffer>>()
+function paint(size:number){
+ const ready=baked.get(size);if(ready)return ready
+ const d=new Uint8Array(size*size*4);baked.set(size,d)
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const u=(i+.5)/size*2-1,v=(j+.5)/size*2-1,x=u+.035*Math.sin(v*5+1),y=v+.03*Math.sin(u*4),X=Math.abs(x);let m=9,inside=false
+  for(let k=0;k<RIM.length;k+=2){const n=(k+2)%RIM.length,ax=RIM[k]!,ay=RIM[k+1]!,bx=k+2<RIM.length?RIM[n]!:0,by=k+2<RIM.length?RIM[n+1]!:ROOT;m=Math.min(m,seg(X,y,ax,ay,bx,by)[0]);if((ay>y)!==(by>y)&&X<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}
+  let vein=0;if(inside)for(const [tx,ty] of VEINS){const [q,t]=seg(X,y,0,ROOT,tx,ty);vein=Math.max(vein,Math.exp(-((q/(.021*(1.15-t)))**2)))
+   const len=Math.hypot(tx,ty-ROOT),nx=tx/len,ny=(ty-ROOT)/len
+   for(let b=1;b<5;b++)for(const side of tx?[1,-1]:[1]){const s=(b*.19+(side>0?0:.07))*len,l=.30*(1-s/len)+.05,ox=nx*s,oy=ROOT+ny*s,dx=nx*.72+ny*.69*side,dy=ny*.72-nx*.69*side,[z,p]=seg(X,y,ox,oy,ox+dx*l,oy+dy*l);vein=Math.max(vein,.62*Math.exp(-((z/(.012*(1.2-p)))**2)))}}
+  const stem=seg(x,y,0,ROOT,.10,-.97),st=clamp((.026-.008*stem[1]-stem[0])*60+.5),o=(j*size+i)*4
+  d[o]=clamp(.5+(inside?-m:m)*1.2)*255;d[o+1]=vein*255;d[o+2]=st*255;d[o+3]=clamp(.5+.8*fbm(u*3.2,v*3.2,4,12))*255
+ }
+ return d
 }
-function leafGeometry() {
-  const points=outline.map(([x,y])=>new THREE.Vector2(x,y))
-  const faces=THREE.ShapeUtils.triangulateShape(points,[])
-  const positions:number[]=[],uv:number[]=[],normals:number[]=[]
-  // A gentle three-dimensional curl down the midrib and two bowed shoulders.
-  // Analytic normals are continuous through subdivided ear-clipped triangles.
-  function vertex(x:number,y:number) {
-    const z=.09*x*x+.09*Math.sin(y*2.5)+.065*x*y
-    const normal=new THREE.Vector3(-(.18*x+.065*y),-(.225*Math.cos(y*2.5)+.065*x),1).normalize()
-    positions.push(x,y,z);uv.push((x+1)/2,(y+1)/2);normals.push(normal.x,normal.y,normal.z)
-  }
-  const div=3
-  for(const [ia,ib,ic] of faces){
-    const a=points[ia],b=points[ib],c=points[ic]
-    function p(i:number,j:number){
-      const u=i/div,v=j/div
-      return [a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v] as const
-    }
-    function tri(i:number,j:number,ii:number,jj:number,iii:number,jjj:number){
-      const [x1,y1]=p(i,j),[x2,y2]=p(ii,jj),[x3,y3]=p(iii,jjj)
-      vertex(x1,y1)
-      if((x2-x1)*(y3-y1)-(y2-y1)*(x3-x1)>0){vertex(x2,y2);vertex(x3,y3)}
-      else {vertex(x3,y3);vertex(x2,y2)}
-    }
-    for(let i=0;i<div;i++) for(let j=0;j<div-i;j++){
-      tri(i,j,i+1,j,i,j+1)
-      if(i+j<div-1)tri(i+1,j,i+1,j+1,i,j+1)
-    }
-  }
-  const g=new THREE.BufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
-  g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3))
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
-  g.computeBoundingSphere()
-  return g
+// Both faces share one painted leaf; each card still owns and frees its own texture.
+function bake(size:number){
+ const t=new THREE.DataTexture(paint(size),size,size);t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t
 }
-type Vein=[number,number,number,number,number]
-function distanceToSegment(x:number,y:number,v:Vein){
-  const [x1,y1,x2,y2]=v,dx=x2-x1,dy=y2-y1
-  const t=clamp(((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy),0,1)
-  return Math.hypot(x-x1-t*dx,y-y1-t*dy)
-}
-function leafTexture(seed:number,mobile:boolean){
-  const size=mobile?96:128, data=new Uint8Array(size*size*4),rand=random(seed)
-  const veins:Vein[]=[[0,-.91,0,-.38,.017]]
-  const tips:[[number,number],number][]=[[[0,.94],.019],[[.67,.69],.018],[[.93,.115],.017],[[-.65,.70],.018],[[-.92,.055],.017]]
-  const bx=.012,by=-.43
-  for(const [[tx,ty],weight] of tips) {
-    veins.push([bx,by,tx,ty,weight])
-    // Branches split off the radiating primary veins into the five lobes.
-    for(const t of [.34,.56,.73]){
-      const x=bx+(tx-bx)*t,y=by+(ty-by)*t
-      const length=Math.hypot(tx-bx,ty-by)
-      const nx=-(ty-by)/length,ny=(tx-bx)/length
-      const breadth=(.19-.13*t)*(tx===0? .9:1)
-      for(const side of [-1,1])veins.push([x,y,x+side*nx*breadth+(tx-x)*.14,y+side*ny*breadth+(ty-y)*.14,.0055])
-    }
-  }
-  for(let row=0;row<size;row++)for(let col=0;col<size;col++){
-    const x=2*(col+.5)/size-1,y=2*(row+.5)/size-1
-    let ridge=0
-    for(const v of veins) {
-      const d=distanceToSegment(x,y,v)
-      ridge=Math.max(ridge,Math.exp(-Math.pow(d/v[4],2)))
-    }
-    const speck=rand()-.5, mottling=Math.sin(x*18+y*13)*Math.sin(y*20-x*4)*.035
-    const v=clamp(.87-ridge*.29+mottling+speck*.048,0,1)
-    const offset=(row*size+col)*4
-    data[offset]=Math.round(v*255);data[offset+1]=Math.round(v*250);data[offset+2]=Math.round(v*240);data[offset+3]=255
-  }
-  const texture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat)
-  texture.colorSpace=THREE.SRGBColorSpace
-  texture.magFilter=THREE.LinearFilter
-  texture.minFilter=THREE.LinearMipmapLinearFilter
-  texture.generateMipmaps=true
-  texture.needsUpdate=true
-  return texture
-}
+const VERT=(shadow:boolean)=>/* glsl */`varying vec2 vU;varying vec3 vN;varying float vF,vId;
+void main(){vec3 c=instanceMatrix[3].xyz;float k=length(instanceMatrix[0].xyz);vU=uv;vId=float(gl_InstanceID);vN=normalize(mat3(instanceMatrix)*normal);
+ vec2 room=vec2(4.98,3.1)-1.62*k-abs(c.xy);vF=smoothstep(.0,.3,min(room.x,room.y));
+ vec4 w=instanceMatrix*vec4(position,1.);${shadow?'w.xy+=vec2(.20,-.32)*k+vec2(.02,-.03);':''}gl_Position=projectionMatrix*modelViewMatrix*w;}`
+const HEAD=/* glsl */`varying vec2 vU;varying vec3 vN;varying float vF,vId;uniform sampler2D uLeaf;uniform float uNear;\n`
 
-type Flier={phase:number;speed:number;lane:number;radius:number;drift:number;spin:number;depth:number;tilt:number;offset:number}
-const mapleLeaves = {
-  kind:'effect',id:'maple-leaves',title:'Maple Leaves',
-  create(ctx) {
-    const group=new THREE.Group();group.name='maple-leaves'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const spanX=maxX-minX,spanY=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||spanX<.08||spanY<.08||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const rng=random(ctx.seed^(ctx.mode==='back'?0x92aa45:0))
-    const count=ctx.mobile?11:18, geometry=leafGeometry()
-    const material=new THREE.MeshStandardMaterial({color:0xffffff,map:leafTexture(ctx.seed,ctx.mobile),roughness:.83,metalness:0,side:THREE.DoubleSide})
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='curled-five-lobe-maple-leaves'
-    mesh.frustumCulled=false
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    mesh.renderOrder=7
-    group.add(mesh)
-    const shell=geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length()
-    const broad=spanX>6,limit=Math.min(spanX*.19,spanY*.12,ctx.width*(broad?.037:.021))
-    const fliers:Flier[]=[]
-    for(let i=0;i<count;i++){
-      const depth=.18+.82*rng()
-      const radius=limit*(.55+.45*depth)*(.76+.24*rng())
-      fliers.push({phase:unit((i+.3*rng())/count),speed:(.075+.036*depth+.018*rng())*(broad?1.18:1),lane:broad?(i+.1+.8*rng())/count:rng(),radius,drift:Math.min(spanX*.17,radius*(broad?3.05:2.2))*(.55+.45*rng()),spin:(rng()>.5?1:-1)*(.48+.60*rng()),depth,tilt:rng()*Math.PI*2,offset:rng()*Math.PI*2})
-      mesh.setColorAt(i,new THREE.Color(palette[Math.floor(rng()*palette.length)]))
-    }
-    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
-    const pose=new THREE.Object3D()
-    function update(frame:{time:number;delta:number;motion:boolean}){
-      const t=frame.motion&&Number.isFinite(frame.time)?frame.time:2.4
-      for(let i=0;i<count;i++) {
-        const f=fliers[i]
-        const phase=unit(f.phase+t*f.speed)
-        const margin=f.radius*shell*1.08
-        const edgeIn=THREE.MathUtils.smoothstep(phase,0,.10)
-        const edgeOut=1-THREE.MathUtils.smoothstep(phase,.87,1)
-        const size=f.radius*Math.max(.001,edgeIn*edgeOut)
-        const baseline=minX+margin+f.lane*(spanX-2*margin)
-        const breeze=f.drift*(.76*Math.sin(t*(.70+.22*f.depth)+f.offset)+.24*Math.cos(t*1.35+f.tilt))
-        pose.position.set(clamp(baseline+breeze,minX+margin,maxX-margin),maxY-margin-phase*(spanY-2*margin),.8+.2*f.depth)
-        pose.rotation.set(.75*Math.sin(t*f.spin+f.tilt),.92*Math.sin(t*f.spin*.79+f.offset),f.offset+t*f.spin+.32*Math.sin(t*.9+f.tilt))
-        pose.scale.setScalar(size)
-        pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
-      }
-      mesh.instanceMatrix.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    // Core owns all reachable geometry, material, texture and instance buffers.
-    return {group,update}
-  }
+/** October in Kyoto: veined maple leaves turning over in a cool cross-wind, lit through by a low sun. */
+export default {
+ kind:'effect',id:'maple-leaves',title:'Maple leaves',
+ create:ctx=>createFx(ctx,'maple-leaves',fx=>{
+  const g=new THREE.PlaneGeometry(2,2,12,12),p=g.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),r=x*x+y*y;p.setZ(i,.30*x*x*(.4+y)+.16*y*y+.10*Math.sin(x*4+y*2)*r-.1)}g.computeVertexNormals()
+  const total=fx.mobile?Math.ceil(54*.65):54,u={uLeaf:{value:bake(fx.mobile?144:192)},uNear:{value:total-3}}
+  fx.field(/* glsl */`vec4 fx(vec2 p){float n=fbm(rot(.5)*vec2(p.x*.3-uTime*.04,p.y*.5+uTime*.03));float a=smoothstep(3.,-3.1,p.y)*(.3+n);
+   return body(mix(vec3(.98,.70,.36),vec3(.42,.17,.05),uDark),a*mix(.40,.42,uDark));}`)
+  const pose=(o:THREE.Object3D,i:number,t:number)=>{
+   const h=(k:number)=>hash(i,k,31),q=i/total,big=i>=total-3,size=big?mix(.60,.72,h(0)):mix(.15,.43,q)*mix(.85,1.15,h(0)),life=t*mix(.05,.082,q)*mix(.8,1.2,h(1))*(big?1.3:1)+h(2),n=fract(life),c=Math.floor(life),s=n*mix(6,10,h(4))+h(3)*40+c
+   o.position.set(mix(-5.4,4.8,hash(i,c,77))+n*1.3+.7*Math.sin(t*.27)*(.5+q)+.62*Math.sin(s),3.4-6.8*n+.17*Math.cos(s*2),0)
+   // The blade banks into each swing, then flips over once or twice on the way down.
+   o.rotation.set(.62*Math.cos(s)+(h(5)>.72?n*6.283*Math.round(mix(1,2,h(6))):.35*Math.sin(t*.6+i)),.70*Math.sin(s+.6)+(h(7)>.5?.35:-.35),h(8)*6.283+t*mix(-.42,.42,h(9))+.45*Math.sin(s),'ZYX');o.scale.setScalar(size)}
+  const leaves=fx.pieces(54,g,fx.material(VERT(false),HEAD+/* glsl */`void main(){
+   vec4 k=texture2D(uLeaf,vU);float soft=step(uNear,vId),d=k.r-.5,e=fwidth(k.r)*.7+.006+soft*.09,blade=smoothstep(e,-e,d),a=max(blade,k.b*(1.-soft*.6))*vF*mix(1.,.78,soft);if(a<.004)discard;
+   float h=h11(vId*3.7+1.),h2=h11(vId*9.1+4.),r=length(vU-vec2(.5,.38))*2.;
+   vec3 a0=h<.38?vec3(.74,.07,.04):h<.66?vec3(.92,.25,.04):h<.86?vec3(.96,.50,.06):vec3(.93,.70,.13);
+   vec3 b0=h<.38?vec3(.93,.26,.06):h<.66?vec3(.98,.55,.10):h<.86?vec3(.86,.22,.04):vec3(.90,.42,.05);
+   vec3 c=mix(b0,a0,smoothstep(.15,.85,r+(k.a-.5)*1.6));c=mix(c,vec3(.50,.55,.12),smoothstep(.62,.95,h2)*smoothstep(.75,.1,r)*.6);
+   c*=1.-.38*smoothstep(.60,.80,k.a+smoothstep(-.10,.0,d)*.22);c*=1.-.25*smoothstep(-.05,.0,d);
+   float f=gl_FrontFacing?1.:-1.;vec3 n=normalize(vN)*f;vec2 dv=vec2(dFdx(k.g),dFdy(k.g));n=normalize(n+vec3(-dv*1.3*f,0.)*(1.-soft));vec3 L=normalize(vec3(-.42,.60,.68));float l=dot(n,L);
+   c=mix(c,mix(c*1.25+vec3(.12,.07,.0),c*.55,step(0.,-f)),k.g*.72*(1.-soft));
+   c=f<0.?mix(c,vec3(dot(c,vec3(.33)))*1.15,.22):c;
+   vec3 lit=c*(.50+.72*max(0.,l))+c*c*vec3(1.1,.72,.35)*(max(0.,-l)*.9+.24*(1.-abs(n.z)));lit+=vec3(1.,.9,.75)*pow(max(0.,dot(n,normalize(L+vec3(0,0,1)))),26.)*.20*step(0.,f);
+   lit=mix(vec3(.36,.10,.05),lit,max(blade,.0));gl_FragColor=vec4(lit*mix(1.,.92,soft),1.)*a;}`,u),pose)
+  const s=new THREE.InstancedMesh(g,fx.material(VERT(true),HEAD+/* glsl */`void main(){float d=texture2D(uLeaf,vU,3.).r-.5,a=smoothstep(.10,-.12,d)*vF*mix(.30,.45,uDark)*(1.-step(uNear,vId));if(a<.004)discard;gl_FragColor=vec4(mix(vec3(.30,.13,.05),vec3(0.),uDark)*a,a);}`,u),leaves.count)
+  s.instanceMatrix=leaves.instanceMatrix;s.frustumCulled=false;s.position.z=1.15;s.renderOrder=-1;fx.group.add(s)
+ },5)
 } satisfies EffectAsset
-export default mapleLeaves

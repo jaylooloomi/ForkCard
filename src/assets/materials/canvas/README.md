@@ -1,5 +1,7 @@
-# Canvas (#28)
-Original undyed coarse natural canvas simulated as a 16 × 16 plain weave of rounded, twisted staple yarns, with irregular slubs, fibre tone and relief, genuine warp/weft alternating occlusion, recessed opaque backing and separate fuzzy compressed cut-edge grain. The surface is a non-metal Three.js MeshPhysicalMaterial, matte through correlated roughness/normal maps and subtle fibre sheen. Unlike broad cane rattan, its crossings are close-packed rounded textile yarns; unlike denim, the over-under pattern is not a twill. No external image assets. Mobile: 128² face colour, normal and roughness maps, 64² edge colour/height; desktop doubles dimensions. All textures and materials are core-owned and discoverable by the shared disposal traversal. Deterministic seed.
+# Canvas · 帆布
 
-Focused tests check all 256 centre crossings, relief of yarn versus recess, normal variation, seed, runtime materials/texture modes, mobile dimensions and map/layer disposal. WCAG contrast calculated from fallback and generated source-map colours, not rendered pixels or camera QR scanning. No GPU appearance/runtime performance certification.
-
+- **Concept:** Unbleached cotton duck stretched like an artist’s canvas.
+- **Technique:** True over-under plain weave of plied yarns with uneven weight, cotton-seed flecks, and tension scallops bowing the threads toward the tacks at every edge.
+- **Motion:** Static matte surface under the moving light.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 1.8 s desktop / 0.7 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

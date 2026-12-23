@@ -1,4 +1,4 @@
-import {installFinishPicker,type TextFinish} from './text-finish'
+import {finishLabels,TEXT_FINISHES,type TextFinish} from './text-finish'
 import { assetChoices } from './assets/loader'
 import type { Locale } from './config'
 import {previewMessage,type PreviewPhase} from './preview-copy'
@@ -8,123 +8,103 @@ import effectsAtlas from './assets/swatches/effects.webp'
 const atlases = {materials:materialsAtlas,themes:themesAtlas,effects:effectsAtlas} as const
 import { thumbnailPosition } from './assets/swatches/position'
 import { initialSelection, createAppearanceDraft, type InputSelection, type Selections } from './settings-state'
+import { siteCopy } from './site-copy'
+import { workName, matchesWork } from './work-names'
+import { createFilm, type FilmEntry } from './site/film'
+import { icons } from './site/shell'
+import { setTitle } from './site/title'
+import { archedThemes } from './site/arched'
+import { stock, windowImages } from './site/world'
 export { initialSelection }
 export type { Selections }
 const axes = ['materials','themes','effects'] as const
 const fields = {materials:'material',themes:'theme',effects:'effect'} as const
-type Labels = [string,string,string,string,string,string,string,string,string,string,string,string]
-const labels:Record<Locale,Labels>={
- 'zh-TW':['外觀設定','自訂卡片','材質','主題風格','動態元素','搜尋選項','恢復原始設定','關閉外觀設定','外觀成功呈現後才儲存在此裝置。','此瀏覽器無法顯示 Three.js 素材，目前仍為紙雕預覽。','載入預覽中…','125,000 種組合'],
- en:['Appearance','Customize card','Material','Theme','Effect','Search options','Reset to original','Close appearance settings','Successfully previewed appearances are saved on this device.','This browser cannot render the Three.js assets. The paper preview remains visible.','Loading preview…','125,000 combinations'],
- ja:['外観設定','カードを編集','素材','テーマ','効果','検索','元に戻す','外観設定を閉じる','表示に成功した外観をこの端末に保存します。','Three.js の素材を表示できません。紙のプレビューを表示中。','読み込み中…','125,000通り'],
- ko:['외관 설정','카드 꾸미기','재질','테마','효과','검색','기본값 복원','외관 설정 닫기','미리보기에 성공한 외관을 이 기기에 저장합니다.','Three.js 소재를 표시할 수 없어 종이 미리보기가 표시됩니다.','불러오는 중…','125,000가지 조합'],
- de:['Design','Karte gestalten','Material','Thema','Effekt','Optionen suchen','Zurücksetzen','Design-Einstellungen schließen','Erfolgreich gerenderte Designs werden lokal gespeichert.','Three.js nicht verfügbar. Papiervorschau bleibt sichtbar.','Vorschau lädt…','125.000 Kombinationen'],
- fr:['Apparence','Personnaliser','Matériau','Thème','Effet','Rechercher','Réinitialiser','Fermer les réglages d’apparence','Les apparences affichées avec succès sont enregistrées sur cet appareil.','Three.js indisponible. Aperçu papier affiché.','Chargement…','125 000 combinaisons'],
- es:['Apariencia','Personalizar','Material','Tema','Efecto','Buscar','Restablecer','Cerrar ajustes de apariencia','Los cambios mostrados correctamente se guardan en este dispositivo.','Three.js no disponible. Vista de papel activa.','Cargando…','125.000 combinaciones'],
- pt:['Aparência','Personalizar','Material','Tema','Efeito','Pesquisar','Restaurar','Fechar definições de aparência','As aparências apresentadas com sucesso são guardadas neste dispositivo.','Three.js indisponível. Prévia de papel ativa.','Carregando…','125.000 combinações']
-}
-export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Selections,profile:InputSelection,key:string,onChange:(s:Selections)=>void,initialTextFinish:TextFinish,onFinish:(finish:TextFinish,reset:boolean)=>void,resetTextFinish:TextFinish){
+type Slot=typeof axes[number]|'finish'
+const slots:readonly Slot[]=[...axes,'finish']
+const words = {materials:'material',themes:'theme',effects:'effect',finish:'finish'} as const
+/** Pages higher than wide, and small windows that are not a phone on its side. */
+export const compactPage='(max-aspect-ratio:1/1),(max-width:760px) and (min-height:521px)'
+/** Changing the look: the card keeps its place, its four parts stand beside it
+ * as slots, and the choices for the open slot run along the page as a film. */
+export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selections,profile:InputSelection,key:string,onChange:(s:Selections)=>void,initialTextFinish:TextFinish,onFinish:(finish:TextFinish,reset:boolean)=>void,resetTextFinish:TextFinish,view:{opened:()=>void;closed:()=>void;peek:(theme?:string)=>void;spread:(on:boolean)=>void}){
  const draft=createAppearanceDraft(initial,profile)
- let selection=draft.requested(),locale:Locale='en',state:PreviewPhase='loading',hasPrevious=false
+ let selection=draft.requested(),locale:Locale='en',state:PreviewPhase='loading',hasPrevious=false,activeFinish=initialTextFinish,open:Slot='themes',spread=false
  const button=document.createElement('button')
- button.type='button';button.id='appearance-toggle';button.className='appearance-toggle';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','appearance-panel')
- parent.appendChild(button)
- const panel=document.createElement('aside');panel.className='appearance-panel';panel.id='appearance-panel';panel.hidden=true
- panel.innerHTML='<header class="appearance-header"><div class="appearance-header-copy"><h2 id="appearance-title"></h2><small id="appearance-count"></small></div><button type="button" class="appearance-close" id="appearance-close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none"><path d="M6.5 6.5l11 11m0-11-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><div class="appearance-scroll"><p id="appearance-detail"></p><div id="appearance-fields"></div><p id="appearance-status" role="status" hidden></p><button type="button" id="appearance-reset"></button></div>'
- panel.setAttribute('aria-labelledby','appearance-title');host.appendChild(panel)
- const el=<T extends HTMLElement=HTMLElement>(id:string)=>panel.querySelector<T>('#'+id)!
- const lookup=axes.map((axis,i)=>{
-  const box=document.createElement('section');box.className='appearance-field'
-  box.innerHTML='<div class="swatch-heading"><h3 id="choice-label-'+axis+'"></h3><span class="selected-title" aria-live="polite"></span></div><input type="search" autocomplete="off" id="search-'+axis+'"><div class="swatch-rail" role="radiogroup" id="choice-'+axis+'" aria-labelledby="choice-label-'+axis+'"></div>'
-  el('appearance-fields').appendChild(box)
-  const label=box.querySelector('h3')!,search=box.querySelector('input')!,rail=box.querySelector<HTMLElement>('.swatch-rail')!,selectedTitle=box.querySelector<HTMLElement>('.selected-title')!,choices=assetChoices(axis).filter(e=>e.available)
-  const current=()=>selection[fields[axis]]
-  // Native scroll controls the visual focal point; the chosen asset changes
-  // only on tap/click/keyboard. Offset geometry excludes CSS transforms, so
-  // the fan cannot oscillate as the thumbnails rotate around the viewport.
-  let fanFrame=0
-  function paintFan(){
-   fanFrame=0
-   if(!rail.clientWidth)return
-   const buttons=[...rail.querySelectorAll<HTMLButtonElement>('.swatch')]
-   if(!buttons.length)return
-   const midpoint=rail.scrollLeft+rail.clientWidth/2
-   const pitch=buttons.length>1?Math.abs(buttons[1].offsetLeft-buttons[0].offsetLeft):buttons[0].offsetWidth
-   let focal=buttons[0],closest=Infinity
-   for(const b of buttons){
-    const delta=(b.offsetLeft+b.offsetWidth/2-midpoint)/Math.max(1,pitch)
-    const distance=Math.abs(delta)
-    if(distance<closest){closest=distance;focal=b}
-    const clamped=Math.max(-3,Math.min(3,delta))
-    const magnitude=Math.abs(clamped)
-    b.style.setProperty('--fan-angle',(clamped*6).toFixed(2)+'deg')
-    b.style.setProperty('--fan-drop',(Math.min(14,magnitude*6)-4).toFixed(2)+'px')
-    b.style.setProperty('--fan-size',(1.04-Math.min(.12,magnitude*.035)).toFixed(3))
-    b.style.setProperty('--fan-layer',String(20-Math.round(magnitude*5)))
-   }
-   for(const b of buttons)b.dataset.focal=String(b===focal)
-  }
-  function scheduleFan(){if(!fanFrame)fanFrame=requestAnimationFrame(paintFan)}
-  rail.addEventListener('scroll',scheduleFan,{passive:true})
-  const railResize=new ResizeObserver(scheduleFan);railResize.observe(rail)
-  function center(button:HTMLButtonElement,animate=false){
-   if(!rail.clientWidth)return
-   rail.scrollTo({left:button.offsetLeft+button.offsetWidth/2-rail.clientWidth/2,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})
-   scheduleFan()
-  }
-  function syncSelected(){
-    const chosen=choices.find(entry=>entry.id===current())
-    selectedTitle.textContent=chosen?String(chosen.number).padStart(2,'0')+' · '+chosen.title:''
-    for(const button of rail.querySelectorAll<HTMLButtonElement>('button')){
-      const checked=button.dataset.id===current()
-      button.setAttribute('aria-checked',String(checked));button.tabIndex=checked?0:-1
-    }
-  }
-  function choose(button:HTMLButtonElement,animate:boolean){
-    const entry=choices.find(candidate=>candidate.id===button.dataset.id)
-    if(!entry)return
-    if(entry.id===current()){center(button,animate);if(state==='failed'||state==='fallback')onChange({...selection});return}
-    const next=draft.choose(fields[axis],entry.id);if(!next)return
-    selection=next;syncSelected();center(button,animate);onChange({...selection})
-  }
-  function filter(){
-   const q=search.value.trim().toLocaleLowerCase();rail.replaceChildren()
-   for(const entry of choices){
-    if(q&&!((entry.title+' '+entry.id+' '+entry.number).toLocaleLowerCase().includes(q))&&entry.id!==current())continue
-    const swatch=document.createElement('button')
-    swatch.type='button';swatch.className='swatch';swatch.dataset.id=entry.id;swatch.setAttribute('role','radio')
-    swatch.setAttribute('aria-label',String(entry.number).padStart(2,'0')+' · '+entry.title)
-    const thumb=document.createElement('span');thumb.className='swatch-image';thumb.setAttribute('aria-hidden','true')
-    const location=thumbnailPosition(entry.number)
-    thumb.style.backgroundImage=`url("${atlases[axis]}")`
-    thumb.style.backgroundPosition=`${location.x}% ${location.y}%`
-    const mark=document.createElement('span');mark.className='swatch-check';mark.textContent='✓';mark.setAttribute('aria-hidden','true')
-    thumb.append(mark)
-    const title=document.createElement('span');title.className='swatch-caption';title.textContent=String(entry.number).padStart(2,'0')+' · '+entry.title
-    swatch.append(thumb,title)
-    swatch.addEventListener('click',()=>choose(swatch,true));rail.append(swatch)
-   }
-   syncSelected();scheduleFan()
-  }
-  function scrollToSelected(){const selected=rail.querySelector<HTMLButtonElement>('[aria-checked="true"]');if(selected)center(selected)}
-  rail.addEventListener('keydown',event=>{
-   const options=[...rail.querySelectorAll<HTMLButtonElement>('button')]
-   const at=options.indexOf(event.target as HTMLButtonElement)
-   if(at<0)return
-   let next=at
-   if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(at+1)%options.length
-   else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(at+options.length-1)%options.length
-   else if(event.key==='Home')next=0
-   else if(event.key==='End')next=options.length-1
-   else return
-   event.preventDefault();options[next].focus({preventScroll:true});choose(options[next],true)
-  })
-  search.addEventListener('input',()=>{filter();scrollToSelected()})
-  filter()
-  return {label,search,rail,choices,filter,scrollToSelected,i}
+ button.type='button';button.id='appearance-toggle';button.className='btn';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','appearance-panel')
+ bar.prepend(button)
+ const reset=document.createElement('button');reset.type='button';reset.id='appearance-reset';reset.className='btn';reset.innerHTML=icons.reset+'<span></span>'
+ const done=document.createElement('button');done.type='button';done.id='appearance-close';done.className='btn solid'
+ bar.append(reset,done)
+ const panel=document.createElement('section');panel.className='customise';panel.id='appearance-panel';panel.hidden=true
+ panel.innerHTML='<h2 class="sr-only" id="appearance-title"></h2><div class="slots" role="tablist" aria-labelledby="appearance-title">'+slots.map(slot=>`<button type="button" role="tab" class="slot" id="slot-${slot}" data-slot="${slot}" aria-controls="film"><span class="slot-thumb" aria-hidden="true"></span><span class="slot-title" aria-hidden="true"></span><span class="slot-plain" aria-hidden="true"></span></button>`).join('')+`</div><div class="slot-now" aria-hidden="true"><p class="title slot-now-title"></p><p class="slot-now-plain"></p></div><p id="appearance-status" role="status" hidden></p><div class="tools"><label class="find">${icons.find}<input type="search" id="film-search" autocomplete="off" spellcheck="false"></label><button type="button" class="btn" id="film-spread" aria-pressed="false"></button></div><div class="film" id="film"></div><p class="film-none" role="status" hidden></p>`
+ panel.setAttribute('aria-labelledby','appearance-title');host.append(panel)
+ const el=<T extends HTMLElement=HTMLElement>(selector:string)=>panel.querySelector<T>(selector)!
+ const search=el<HTMLInputElement>('#film-search'),spreadButton=el('#film-spread'),none=el('.film-none')
+ const compact=matchMedia(compactPage)
+ const calm=()=>document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches
+ const choices=Object.fromEntries(axes.map(axis=>[axis,assetChoices(axis).filter(entry=>entry.available)])) as Record<typeof axes[number],ReturnType<typeof assetChoices>>
+ const current=(slot:Slot)=>slot==='finish'?activeFinish:selection[fields[slot]]
+ function entries(slot:Slot):FilmEntry[]{
+  if(slot==='finish'){const {options}=finishLabels(locale);return TEXT_FINISHES.map((id,i)=>({id,number:i+1,title:options[i]!,plain:options[i]!}))}
+  return choices[slot].map(entry=>({id:entry.id,number:entry.number,...workName(slot,entry.id,locale)}))
+ }
+ function swatch(target:HTMLElement,slot:Exclude<Slot,'finish'>,id:string){
+  const number=choices[slot].find(entry=>entry.id===id)?.number??1,{x,y}=thumbnailPosition(number)
+  target.style.backgroundImage=`url("${atlases[slot]}")`;target.style.setProperty('--x',x+'%');target.style.setProperty('--y',y+'%');target.style.setProperty('--column',String((number-1)%10))
+ }
+ /** Print finishes are shown on the stock the card is made of. */
+ function print(target:HTMLElement,finish:string,sample:string){
+  swatch(target,'materials',selection.material)
+  const word=document.createElement('span');word.className='print';word.dataset.finish=finish;word.textContent=sample
+  target.style.setProperty('--on-stock',stock(selection.material).light>.24?'#1d1712':'#fdf6ee');target.replaceChildren(word)
+ }
+ const sample=()=>locale==='zh-TW'||locale==='ja'?'方寸':locale==='ko'?'명함':'Aa'
+ const film=createFilm(el('#film'),{
+  compact:()=>compact.matches,calm,
+  paint:(tile,entry)=>{if(open==='finish'){print(tile,entry.id,sample());const name=document.createElement('span');name.className='tile-name';name.textContent=entry.title;tile.append(name)}else swatch(tile,open,entry.id)},
+  look:entry=>{say(open,entry?.id);if(open==='themes')view.peek(entry?.id)},
+  wear:entry=>choose(open,entry.id)
  })
- let activeFinish=initialTextFinish
- const finishPicker=installFinishPicker(el('appearance-fields'),initialTextFinish,v=>{activeFinish=v;onFinish(v,false)})
+ /** Writes one slot: what is chosen, or for a moment what the hand rests on. */
+ function say(slot:Slot,id=current(slot)){
+  const box=el(`[data-slot=${slot}]`),entry=entries(slot).find(entry=>entry.id===id),thumb=box.querySelector<HTMLElement>('.slot-thumb')!
+  if(!entry)return
+  if(slot==='finish')print(thumb,id,locale==='zh-TW'||locale==='ja'?'方':locale==='ko'?'명':'A')
+  else{swatch(thumb,slot,id);if(slot==='themes'){thumb.style.backgroundImage=`url("${windowImages(id).sharp}"),${thumb.style.backgroundImage}`;thumb.classList.toggle('arch',archedThemes.has(id))}}
+  const waiting=state==='loading'&&hasPrevious&&slot===open&&slot!=='finish'&&id===current(slot)
+  const plain=waiting?`${siteCopy[locale].changing} ${entry.plain}`:slot==='finish'||entry.title===entry.plain?siteCopy[locale][words[slot]]:entry.plain
+  box.querySelector('.slot-title')!.textContent=entry.title;box.querySelector('.slot-plain')!.textContent=plain
+  box.setAttribute('aria-label',`${siteCopy[locale][words[slot]]}: ${entry.title}${entry.title===entry.plain?'':', '+entry.plain}`)
+  box.classList.toggle('busy',waiting)
+  if(slot!==open)return
+  setTitle(el('.slot-now-title'),entry.title,locale,false)
+  const count=slot==='finish'?TEXT_FINISHES.length:choices[slot].length
+  el('.slot-now-plain').textContent=`${plain}  ${entry.number} / ${count}`
+ }
+ function pull(slot:Slot,focus=false){
+  open=slot;panel.dataset.open=slot;search.value='';none.hidden=true;view.peek()
+  for(const tab of panel.querySelectorAll<HTMLElement>('[role=tab]')){const mine=tab.dataset.slot===slot;tab.setAttribute('aria-selected',String(mine));tab.tabIndex=mine?0:-1;if(mine&&focus)tab.focus({preventScroll:true})}
+  film.load(entries(slot),current(slot),slot);for(const each of slots)say(each)
+  el('#film').setAttribute('aria-label',siteCopy[locale][words[slot]])
+ }
+ function choose(slot:Slot,id:string){
+  if(slot==='finish'){activeFinish=id as TextFinish;film.setWorn(id);say(slot);onFinish(activeFinish,false);return}
+  if(id===current(slot)){if(state==='failed'||state==='fallback')onChange({...selection});return}
+  const next=draft.choose(fields[slot],id);if(!next)return
+  fly(slot,id)
+  selection=next;film.setWorn(id);onChange({...selection});say(slot);if(slot==='materials')say('finish')
+ }
+ /** The chosen frame leaves the film and lands in its slot. */
+ function fly(slot:Slot,id:string){
+  const from=document.getElementById(`frame-${slot}-${id}`),to=el(`[data-slot=${slot}] .slot-thumb`)
+  if(!from||calm())return
+  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),copy=from.cloneNode(true) as HTMLElement
+  if(!a.width||!b.width)return
+  copy.removeAttribute('id');copy.className='tile flying';copy.setAttribute('aria-hidden','true')
+  copy.style.width=a.width+'px';copy.style.transform='';copy.style.zIndex='';document.body.append(copy)
+  const end=b.width/a.width
+  copy.animate([{transform:`translate(${a.left}px,${a.top}px)`,opacity:1},{transform:`translate(${(a.left+b.left)/2}px,${Math.min(a.top,b.top)-24}px) scale(${(1+end)/2})`,opacity:1,offset:.55},{transform:`translate(${b.left}px,${b.top}px) scale(${end})`,opacity:0}],{duration:460,easing:'cubic-bezier(.4,.1,.2,1)'}).finished.catch(()=>{}).then(()=>copy.remove())
+ }
  function cleanPreviewUrl(){
    const u=new URL(location.href)
    if(u.searchParams.get('preview')==='1'){
@@ -139,18 +119,39 @@ export function installSettings(parent:HTMLElement,host:HTMLElement,initial:Sele
    if(write==='save'&&new URL(location.href).searchParams.get('preview')==='1')onFinish(activeFinish,false)
    cleanPreviewUrl()
  }
- function close(restoreFocus=true){panel.hidden=true;button.setAttribute('aria-expanded','false');if(restoreFocus)button.focus()}
- function open(){panel.hidden=false;button.setAttribute('aria-expanded','true');el('appearance-close').focus();requestAnimationFrame(()=>lookup.forEach(x=>x.scrollToSelected()))}
- button.addEventListener('click',()=>panel.hidden?open():close())
- el('appearance-close').addEventListener('click',()=>close())
- panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}})
- el('appearance-reset').addEventListener('click',()=>{activeFinish=resetTextFinish;finishPicker.setFinish(resetTextFinish);onFinish(resetTextFinish,true);selection=draft.reset();for(const x of lookup){x.search.value='';x.filter();x.scrollToSelected()}onChange(selection)})
- function renderText(){
-   const t=labels[locale];finishPicker.setLocale(locale)
-   button.textContent='⚙ '+t[0];button.setAttribute('aria-label',t[0]);el('appearance-title').textContent=t[1];el('appearance-count').textContent='50 × 50 × 50 · '+t[11];el('appearance-close').setAttribute('aria-label',t[7]);el('appearance-close').title=t[7];el('appearance-detail').textContent=t[8];el('appearance-reset').textContent=t[6]
-   for(const x of lookup){x.label.textContent=t[x.i+2]+' · '+x.choices.length;x.search.placeholder=t[5];x.search.setAttribute('aria-label',t[x.i+2]+' · '+t[5])}
-   el('appearance-status').hidden=state==='three';el('appearance-status').textContent=previewMessage(locale,state,hasPrevious)
+ function close(restoreFocus=true){if(panel.hidden)return;if(spread)setSpread(false);panel.hidden=true;button.setAttribute('aria-expanded','false');view.peek();view.closed();if(restoreFocus)button.focus()}
+ function show(){view.opened();panel.hidden=false;button.setAttribute('aria-expanded','true');pull(open);el('[aria-selected=true]').focus({preventScroll:true})}
+ button.addEventListener('click',()=>panel.hidden?show():close())
+ done.addEventListener('click',()=>close())
+ for(const tab of panel.querySelectorAll<HTMLElement>('[role=tab]'))tab.addEventListener('click',()=>{if(tab.dataset.slot===open)el('#film').focus({preventScroll:true});else pull(tab.dataset.slot as Slot,true)})
+ el('.slots').addEventListener('keydown',event=>{
+  const by=({ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1} as Record<string,number>)[event.key],at=slots.indexOf(open)
+  const next=by!==undefined?(at+by+slots.length)%slots.length:event.key==='Home'?0:event.key==='End'?slots.length-1:-1
+  if(next<0)return
+  event.preventDefault();pull(slots[next]!,true)
+ })
+ panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(e.target===search&&search.value){search.value='';sift()}else if(spread)setSpread(false);else close()}})
+ function sift(){
+  const q=search.value,byId=new Map((open==='finish'?[]:choices[open]).map(entry=>[entry.id,entry]))
+  const left=film.sift(entry=>{const work=byId.get(entry.id);return work?matchesWork(entry,work,q):true})
+  none.hidden=left>0
  }
- renderText()
- return {commit,close,setLocale(v:Locale){locale=v;renderText()},setRenderer(v:PreviewPhase,previous=false){state=v;hasPrevious=previous;renderText()},isOpen(){return !panel.hidden}}
+ search.addEventListener('input',sift)
+ function setSpread(value:boolean){
+  spread=value;view.spread(spread);spreadButton.setAttribute('aria-pressed',String(spread));spreadButton.textContent=spread?siteCopy[locale].gather:siteCopy[locale].spread;film.setSpread(spread)
+ }
+ spreadButton.addEventListener('click',()=>setSpread(!spread))
+ compact.addEventListener('change',()=>film.refresh())
+ reset.addEventListener('click',()=>{activeFinish=resetTextFinish;onFinish(resetTextFinish,true);selection=draft.reset();pull(open);onChange({...selection})})
+ function renderText(){
+   const t=siteCopy[locale]
+   button.textContent=t.customise;done.textContent=t.done;reset.querySelector('span')!.textContent=t.reset;reset.title=t.reset;reset.setAttribute('aria-label',t.reset)
+   el('#appearance-title').textContent=t.customise;search.placeholder=t.search;search.setAttribute('aria-label',t.search);none.textContent=t.none
+   spreadButton.textContent=spread?t.gather:t.spread
+   const failed=state==='failed'||state==='fallback';el('#appearance-status').hidden=!failed;el('#appearance-status').textContent=failed?previewMessage(locale,state,hasPrevious):''
+ }
+ return {commit,close,
+  setLocale(v:Locale){locale=v;renderText();if(panel.hidden)for(const slot of slots)say(slot);else pull(open)},
+  setRenderer(v:PreviewPhase,previous=false){state=v;hasPrevious=previous;renderText();for(const slot of slots)say(slot)},
+  isOpen(){return !panel.hidden}}
 }

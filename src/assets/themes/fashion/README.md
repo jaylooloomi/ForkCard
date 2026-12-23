@@ -1,6 +1,7 @@
-# Fashion (\`fashion\`, theme 26)
-Original procedural miniature tailor's fashion studio: walnut base, rotating headless dress form with actual lofted fitted bodice and 8-fold dimensional pleated skirt, piping/waist sash and metal buckle, wood fitting table, four swatches with shaped folds and stitched hems, modelled steel scissors and a curved tailor's tape. No external artwork or logos.
-- Scales to safe artwork bounds, portrait/landscape and front/back. Reduced mobile subdivisions and instanced stitch/tape marks.
-- Seed-deterministic pose, smooth turn, gentle skirt sway and scissors motion; frozen fitting pose in reduced motion.
-- Geometry and materials owned by core via group traversal; no external assets.
-- Strict TypeScript plus focused actual Three.js Node tests. Real GPU appearance and physical device frame timing not verified.
+# Fashion
+
+**Concept** Front: an emerald gown on its form before a bulb-lit mirror, tape measure spiralling round it. Back: the atelier in show week: rail, three looks, sewing machine.
+**Technique** Parametric gathered cloth with folds that deepen toward the hem and a train, elliptical torso lathe, instanced beadwork, sheen satin.
+**Motion** Cloth sway, sliding tape print, ribbon tails, shears. Back: needle, wheel and cloth feed run in bursts, garments sway on the rail. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 51 draws / 95 k tris; front mobile 51 draws / 50 k tris; back desktop 89 draws / 102 k tris; back mobile 89 draws / 45 k tris.
+**Provenance** Original procedural work.

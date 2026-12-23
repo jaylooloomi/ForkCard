@@ -1,8 +1,7 @@
-# Magic Motes / 魔法微光 (#26)
+# Magic motes
 
-Original tiny floating teal/violet/gold talismans: procedural broken orbital ring, diamond, and three linked strokes, with a soft continuous curved wisp trail circling each rune. Each mote follows a seeded elliptical drift and gently turns. The shape and stroke layout are original; no external glyphs, fonts or imagery, no additive bloom, flashes or abrupt pulses.
-
-Mobile 10, desktop 16 tiny textured-free quads (20/32 triangles). One instanced draw with normal alpha blending and capped opacity, reduced-motion freeze. All quad corners are contained within the provided reserved effect bounds. The host owns all reachable geometry, materials and instance buffers.
-
-Validation: strict TypeScript against the current EffectAsset contract and 5 actual Three.js/Node tests including 1,440 sampled safe frame/layout combinations, orbit continuity, deterministic seed, motion freeze and host disposal. WebGL shader compilation, GPU/device visual and performance, physical mobile QR scan remain unverified.
-
+**Concept.** Three will-o’-the-wisps write loops in the air and shed coiling stardust.
+**Technique.** Dust is emitted at past positions of each analytic path, so trails keep their own momentum, coil, sink and fade; wisps carry a hot heart and an orbiting ring.
+**Motion.** Primary: wisps; secondary: dust trails; ambient: coloured mist. Pure function of time.
+**Cost.** 3 draws, 1932 triangles on desktop; 3 / 1160 on mobile.
+**Provenance.** Original procedural work.

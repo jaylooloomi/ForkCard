@@ -1,155 +1,110 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { clamp, hash, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
-const TAU = Math.PI * 2
-const fract = (x:number) => x - Math.floor(x)
-
-// Fine, directional machining striations. The texel field stays seeded and low resolution.
-function millingTexture(seed:number, size:number) {
-  const bytes = new Uint8Array(size * size * 4)
-  const s = seed >>> 0
-  const rand = (n:number) => fract(Math.sin(n * 12.9898 + s * .0127) * 43758.5453123)
-  for (let y=0;y<size;y++){
-    const pass = 3 * Math.sin(y*TAU/6.4) + 5 * (rand(y*1621+53)-.5)
-    for(let x=0;x<size;x++){
-      const lum = Math.max(0,Math.min(255,205+pass+2.8*Math.cos(x*.045+y*.11)+(rand(y*size+x)-.5)*6))
-      const p=(y*size+x)*4
-      bytes[p]=Math.round(lum*.97); bytes[p+1]=Math.round(lum); bytes[p+2]=Math.round(lum*1.025); bytes[p+3]=255
-    }
-  }
-  const t = new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter
-  t.anisotropy = 2; t.needsUpdate = true; t.name = 'seeded brushed milling surface'
-  return t
+const look:Look={
+ shape:'round',frame:{color:0xb6c3cf,rough:.2},
+ sky:{top:0x3f6f96,horizon:0xd6e6ee,ground:0x7c9ab0,power:.82},fog:{color:0xb4ccda,near:14,far:34},
+ sun:{dir:[-1.7,2.5,1.5],color:0xfff3e0,power:3.7,area:4.4},ambient:.72,
+ camera:{pos:[3.1,5.7,10.8],target:[.02,2.14,0],fov:26.8,drift:.5},
+ exposure:.92,bloom:.45,bloomThreshold:1.35,tilt:.16,focusY:.5,vignette:.26,shadowTint:0x687c92,lightTint:0x8b8880
 }
-
-const mechanicalCad = {
-  id:'mechanical-cad',
-  kind:'theme',
-  title:'Mechanical CAD',
-  create(ctx){
- if(ctx.mode==='front')return createFront(ctx)
-    const group = new THREE.Group(); group.name='theme:mechanical-cad'
-    const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
-    if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}
-    const rig=new THREE.Group(); group.add(rig)
-    const mobile=ctx.mobile, seg=mobile?16:28
-    const mat=(color:number,metalness:number,roughness:number)=>new THREE.MeshStandardMaterial({color,metalness,roughness})
-    const desk=mat(0x192b38,.22,.57), rim=mat(0x71919b,.62,.34)
-    const blueprint=mat(0x264f65,.10,.66), steel=mat(0xa2b2ba,.78,.31), iron=mat(0x30424b,.76,.34)
-    const brass=mat(0xd6a357,.78,.25), teal=mat(0x608b92,.50,.33), rubber=mat(0x202e32,.05,.71)
-    const alloy=new THREE.MeshStandardMaterial({color:0xeef3f3,map:millingTexture(ctx.seed,mobile?128:256),metalness:.76,roughness:.27})
-    const ink=new THREE.LineBasicMaterial({color:0x8ac2c9,opacity:.74,transparent:true})
-    const thinInk=new THREE.LineBasicMaterial({color:0x77acb2,opacity:.34,transparent:true})
-    const lamp=new THREE.MeshStandardMaterial({color:0xffd98b,emissive:0x90651d,emissiveIntensity:.39,roughness:.39})
-    const mesh=(p:THREE.Object3D,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0)=>{
-      const ob=new THREE.Mesh(g,m);ob.position.set(x,y,z);ob.castShadow=true;ob.receiveShadow=true;p.add(ob);return ob
-    }
-    const box=(p:THREE.Object3D,ww:number,hh:number,dd:number,r:number,m:THREE.Material,x=0,y=0,z=0)=>
-      mesh(p,new RoundedBoxGeometry(ww,hh,dd,mobile?1:2,r),m,x,y,z)
-    const rod=(p:THREE.Object3D,r:number,len:number,m:THREE.Material,x=0,y=0,z=0,n=seg)=>{
-      const ob=mesh(p,new THREE.CylinderGeometry(r,r,len,n),m,x,y,z);ob.rotation.x=Math.PI/2;return ob
-    }
-    const lines=(p:THREE.Object3D,positions:number[],m:THREE.LineBasicMaterial,name:string)=>{
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
-      const l=new THREE.LineSegments(g,m);l.name=name;p.add(l);return l
-    }
-    // Dark tooling tray and a technical drawing board with real segmented grid and projection contours.
-    box(rig,4.88,2.50,.18,.08,desk,0,0,-.23)
-    box(rig,4.73,2.34,.053,.036,blueprint,0,0,-.11)
-    box(rig,4.58,.048,.065,.015,rim,0,-1.136,-.066)
-    const grid:number[]=[], detail:number[]=[]
-    for(let x=-2.24;x<=2.24;x+=.20)grid.push(x,-1.08,-.076,x,1.08,-.076)
-    for(let y=-1.08;y<=1.08;y+=.20)grid.push(-2.24,y,-.076,2.24,y,-.076)
-    lines(rig,grid,thinInk,'engineering-blueprint-grid')
-    const line=(a:number,b:number,c:number,d:number)=>detail.push(a,b,-.073,c,d,-.073)
-    const circle=(cx:number,cy:number,r:number)=>{for(let i=0;i<seg*2;i++){const a=i*TAU/(seg*2),b=(i+1)*TAU/(seg*2);line(cx+r*Math.cos(a),cy+r*Math.sin(a),cx+r*Math.cos(b),cy+r*Math.sin(b))}}
-    // A second orthographic projection, centerlines, reference dimension arrows, and little revision block.
-    const polygon=[[-2.08,.89],[-.75,.89],[-.75,.55],[-1.51,.55],[-1.51,.05],[-2.08,.05]]
-    for(let i=0;i<polygon.length;i++){const a=polygon[i],b=polygon[(i+1)%polygon.length];line(a[0],a[1],b[0],b[1])}
-    circle(-1.80,.71,.10);circle(-1.80,.28,.10);circle(-1.05,.71,.10)
-    line(-2.16,.97,-.67,.97);line(-2.16,.89,-2.16,1.03);line(-.67,.89,-.67,1.03)
-    line(-2.16,.97,-2.09,1.02);line(-2.16,.97,-2.09,.92);line(-.67,.97,-.74,1.02);line(-.67,.97,-.74,.92)
-    line(-2.16,.71,-.67,.71);line(-1.8,.96,-1.8,.01)
-    for(const y of [-.74,-.91])line(1.14,y,2.12,y)
-    for(const x of [1.14,1.81,2.12])line(x,-.91,x,-.74)
-    for(let i=0;i<7;i++)line(1.20+i*.075,-.84,1.20+i*.075,-.78)
-    lines(rig,detail,ink,'orthographic-drawing-and-dimension-lines')
-
-    // A physical machined angle bracket. Holes are actual subtractive contours,
-    // not black decals; beveled lips catch highlights as the model turns.
-    const assembly=new THREE.Group(); assembly.name='cad-assembly'; assembly.position.set(-.24,-.16,.20); rig.add(assembly)
-    const shape=new THREE.Shape()
-    const outline=[[-1.05,-.72],[.97,-.72],[.97,-.08],[-.23,-.08],[-.23,.82],[-1.05,.82]]
-    shape.moveTo(...outline[0] as [number,number]);for(const p of outline.slice(1))shape.lineTo(p[0],p[1]);shape.closePath()
-    const holes:[number,number][]=[[-.65,.42],[-.65,-.40],[.57,-.40]]
-    for(const [x,y] of holes){
-      const path=new THREE.Path();path.absarc(x,y,.14,0,TAU,true);shape.holes.push(path)
-    }
-    const geo=new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:true,bevelThickness:.032,bevelSize:.035,bevelSegments:mobile?1:2,steps:1,curveSegments:seg})
-    mesh(assembly,geo,alloy,0,0,0)
-    // Stiffening gusset rises above the inside corner; its cross-section is a real triangle.
-    const gussetShape=new THREE.Shape().moveTo(-.23,-.08).lineTo(.12,-.08).lineTo(-.23,.38).closePath()
-    mesh(assembly,new THREE.ExtrudeGeometry(gussetShape,{depth:.17,bevelEnabled:true,bevelThickness:.018,bevelSize:.018,bevelSegments:1,steps:1}),steel,0,0,.14)
-    const fasteners:THREE.Group[]=[]
-    const axes:number[]=[]
-    for(let i=0;i<holes.length;i++){
-      const [x,y]=holes[i]
-      const o=new THREE.Group();o.name='exploded-fastener-'+i;o.position.set(x,y,.26);assembly.add(o);fasteners.push(o)
-      const washer=mesh(o,new THREE.RingGeometry(.144,.205,seg),brass,0,0,.015)
-      washer.material.side=THREE.DoubleSide
-      rod(o,.100,.28,iron,0,0,.08)
-      rod(o,.167,.10,steel,0,0,.23,6)
-      rod(o,.094,.035,rubber,0,0,.294,6)
-      // Repeating cylindrical thread rings run down the exposed shaft.
-      for(let j=0;j<3;j++)rod(o,.116,.026,steel,0,0,-.01+j*.068,seg)
-      // Dashed center/assembly axis, visible beside the lifted bolts from the front.
-      axes.push(x-.023,y-.27,.23,x-.023,y-.15,.23,x-.023,y+.15,.23,x-.023,y+.27,.23)
-    }
-    lines(assembly,axes,ink,'fastener-center-lines')
-
-    // Precision caliper to the right: solid steel rule, fixed jaw, actual moving slider, moving jaw.
-    const caliper=new THREE.Group();caliper.position.set(1.35,.29,.09);caliper.rotation.z=-Math.PI*.39;rig.add(caliper)
-    box(caliper,1.63,.14,.084,.023,steel,0,0,0)
-    box(caliper,.15,.46,.12,.018,steel,-.745,-.18,.022)
-    box(caliper,.22,.13,.11,.018,steel,-.67,-.36,.035)
-    const ticks:number[]=[]
-    for(let i=0;i<27;i++){const x=-.72+i*.054;ticks.push(x,.067,.052,x,.067-(i%5===0?.068:.035),.052)}
-    const graduations=new THREE.LineBasicMaterial({color:0x24343a})
-    lines(caliper,ticks,graduations,'graduated-steel-rule')
-    const slider=new THREE.Group();slider.name='vernier-slider';caliper.add(slider)
-    box(slider,.40,.24,.12,.025,teal,0,0,.025)
-    box(slider,.14,.47,.12,.018,steel,.105,-.195,.021)
-    box(slider,.22,.13,.11,.018,steel,.03,-.36,.036)
-    box(slider,.32,.075,.034,.014,iron,0,.025,.094)
-    box(slider,.21,.026,.012,.007,lamp,0,.025,.119)
-    const vernier:number[]=[]
-    for(let i=0;i<8;i++){const x=-.135+i*.033;vernier.push(x,-.07,.096,x,-.10,.096)}
-    lines(slider,vernier,ink,'vernier-index-lines')
-    const thumb=rod(slider,.074,.06,brass,.14,.133,.09)
-    thumb.name='vernier-thumbwheel'
-    const phase=fract((ctx.seed>>>0)*.61803398875)*TAU
-    // The bounded exploded cycle keeps bolts visibly aligned with the same holes.
-    function update({time,motion}:{time:number;motion:boolean}){
-      const t=motion&&Number.isFinite(time)?time:0
-      const lift=motion?.5-.5*Math.cos(t*.86+phase):0.15
-      assembly.rotation.set(.13+.045*Math.sin(t*.5),-.18+.11*Math.sin(t*.49+phase),-.13)
-      for(let i=0;i<fasteners.length;i++){
-        const bolt=fasteners[i], [x,y]=holes[i]
-        bolt.position.set(x+.19*lift,y+.26*lift,.24+.40*lift)
-        bolt.rotation.z=.34*lift
-      }
-      slider.position.x=-.09+.35*lift
-      thumb.rotation.z=.45*lift
-    }
-    // Stage footprint encloses animation extremes; scale uniformly in-plane for every reserved rectangle.
-    const scale=.95*Math.min(w/4.98,h/2.59)
-    group.scale.set(scale,scale,Math.min(scale,.46));group.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2,(ctx.bounds.minY+ctx.bounds.maxY)/2,.55)
-    update({time:0,motion:false})
-    return {group,update}
-  }
+/** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
+const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
+const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
+function weld(root:THREE.Object3D){
+ root.updateMatrixWorld(true);const sets=new Map<string,{home:THREE.Object3D;mat:THREE.Material;cast:boolean;list:THREE.Mesh[]}>()
+ const walk=(o:THREE.Object3D,home:THREE.Object3D)=>{if(o.userData.joint)home=o;if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.userData.live&&o.material instanceof THREE.MeshPhysicalMaterial&&!o.material.transparent){const k=home.uuid+o.material.uuid+o.castShadow,s=sets.get(k)??{home,mat:o.material,cast:o.castShadow,list:[]};s.list.push(o);sets.set(k,s)}for(const c of o.children)walk(c,home)}
+ walk(root,root)
+ for(const {home,mat,cast,list} of sets.values()){if(list.length<2)continue;const inv=home.matrixWorld.clone().invert(),g=mergeGeometries(list.map(m=>(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld))));for(const m of list)m.removeFromParent();const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;home.add(m)}
+}
+/** Stroke-drawn numerals, so print stays crisp at any size without font data. */
+const strokes:[number,number][][]=[[[.5,1],[.17,.82],[.1,.5],[.17,.18],[.5,0],[.83,.18],[.9,.5],[.83,.82],[.5,1]],[[.25,.78],[.55,1],[.55,0]],[[.12,.75],[.3,.97],[.62,1],[.86,.8],[.8,.55],[.12,0],[.9,0]],[[.12,.88],[.45,1],[.82,.85],[.78,.62],[.45,.53],[.86,.4],[.86,.15],[.45,0],[.1,.12]],[[.7,0],[.7,1],[.08,.3],[.95,.3]],[[.85,1],[.22,1],[.15,.58],[.5,.65],[.86,.48],[.86,.18],[.5,0],[.1,.1]],[[.8,.96],[.4,.85],[.13,.45],[.16,.15],[.5,0],[.86,.15],[.86,.42],[.5,.58],[.15,.4]],[[.1,1],[.9,1],[.4,0]],[[.5,.54],[.18,.76],[.5,1],[.82,.76],[.5,.54],[.12,.27],[.5,0],[.88,.27],[.5,.54]],[[.2,.04],[.6,.15],[.87,.55],[.84,.85],[.5,1],[.14,.85],[.14,.58],[.5,.42],[.85,.6]]]
+function numeral(d:number,x:number,y:number,w=.1){if(x<-.15||x>1.15||y<-.15||y>1.15)return 0;let m=9;const s=strokes[d]!;for(let i=1;i<s.length;i++){const [ax,ay]=s[i-1]!,[bx,by]=s[i]!,dx=bx-ax,dy=(by-ay)*1.5,px=x-ax,py=(y-ay)*1.5,k=clamp((px*dx+py*dy)/(dx*dx+dy*dy));m=Math.min(m,Math.hypot(px-dx*k,py-dy*k))}return smooth(w+.05,w-.03,m)}
+function palette(w:World){return{
+ steel:w.mat(0xeef1f3,{metalness:.86,roughness:.22}),satin:w.mat(0xb7c0c8,{metalness:.9,roughness:.38,grain:'metal',grainScale:1,grainDepth:.2}),dark:w.mat(0x2c353f,{roughness:.42,metalness:.5,clearcoat:.3}),
+ orange:w.mat(0xff7626,{roughness:.32,metalness:.25,clearcoat:.8,clearcoatRoughness:.14}),blue:w.mat(0x1f6fd1,{roughness:.32,metalness:.3,clearcoat:.8,clearcoatRoughness:.14}),brass:w.mat(0xffc45a,{metalness:.8,roughness:.26,emissive:0x8a5510,emissiveIntensity:.25}),white:w.mat(0xf3f5f5,{roughness:.4,clearcoat:.5}),
+ cyan:w.mat(0x9ff2ff,{glow:2.0}),hot:w.mat(0xffc078,{glow:2.4}),red:w.mat(0xff4c3f,{roughness:.35,clearcoat:.6}),green:w.mat(0x3ecb77,{roughness:.35,clearcoat:.6})}}
+type P=ReturnType<typeof palette>
+/** Trapezoid-flank gear outline with rounded tips; `inner` builds a ring gear instead. */
+function gear(w:World,teeth:number,m:number,depth:number,mat:THREE.Material,parent:THREE.Object3D,o:{bore?:number;holes?:number;holeR?:number;holeAt?:number;ring?:number;bevel?:number}={}){
+ const r=teeth*m/2,sgn=o.ring?-1:1,ro=r+sgn*m*.92,ri=r-sgn*m*1.12,pt:THREE.Vector2[]=[];for(let i=0;i<teeth;i++){const a=i/teeth*TAU,s=TAU/teeth;for(const [k,q] of [[-.36,ri],[-.27,ri],[-.115,ro],[.115,ro],[.27,ri],[.36,ri]] as const)pt.push(new THREE.Vector2(Math.cos(a+k*s)*q,Math.sin(a+k*s)*q))}
+ let shape:THREE.Shape;const circle=(R:number,x=0,y=0)=>{const p=new THREE.Path();p.absarc(x,y,R,0,TAU,true);return p};if(o.ring){shape=new THREE.Shape();shape.absarc(0,0,o.ring,0,TAU,false);shape.holes.push(new THREE.Path(pt.reverse()))}else{shape=new THREE.Shape(pt);if(o.bore)shape.holes.push(circle(o.bore))}
+ for(let i=0;i<(o.holes??0);i++){const a=(i+.5)/o.holes!*TAU;shape.holes.push(circle(o.holeR!,Math.cos(a)*o.holeAt!,Math.sin(a)*o.holeAt!))}const g=w.extrude(shape,depth,mat,[0,-depth/2,0],parent,o.bevel??.010);g.rotation.x=-Math.PI/2;return g}
+/** Revolved part with crisp shoulders. */
+const turned=(w:World,p:readonly (readonly [number,number])[],mat:THREE.Material,at:V3,parent?:THREE.Object3D)=>w.lathe(p,mat,at,parent,false)
+function bolt(w:World,p:P,at:V3,s:number,parent?:THREE.Object3D){const g=w.group(parent??w.scene,...at);g.scale.setScalar(s);w.cyl(.09,.09,.08,p.dark,[0,.04,0],g,24);w.cyl(.05,.05,.02,p.steel,[0,.082,0],g,6);turned(w,Array.from({length:19},(_,i)=>[i===18?.001:.042+(i%2)*.012,-i*.022] as const),p.steel,[0,0,0],g);return g}
+function bearing(w:World,p:P,R:number,r:number,h:number,parent:THREE.Object3D){turned(w,[[R-.055,0],[R-.01,0],[R,.01],[R,h-.01],[R-.01,h],[R-.055,h],[R-.055,h*.8],[R-.075,h*.5],[R-.055,h*.2],[R-.055,0]],p.steel,[0,-h/2,0],parent);const inner=joint(w,parent);turned(w,[[r,0],[r+.045,0],[r+.045,h*.2],[r+.065,h*.5],[r+.045,h*.8],[r+.045,h],[r,h],[r,0]],p.steel,[0,-h/2,0],inner);const n=11,mid=(R+r)/2;w.scatter(n,new THREE.SphereGeometry((R-r)*.27,w.seg(18),w.seg(12)),p.brass,(o,i)=>{const a=i/n*TAU;o.position.set(Math.cos(a)*mid,0,Math.sin(a)*mid)},inner);w.torus(mid,.010,p.dark,[0,h*.36,0],inner).rotation.x=Math.PI/2;return inner}
+/** Model-space floor: fine and coarse grid fading outwards, red/green axes. */
+function grid(w:World,S:number,tone:[number,number]){const t=w.paint(768,768,(u,v)=>{const x=(u-.5)*S,z=(v-.5)*S,e=S/768,l=(p:number,t:number)=>Math.max(smooth(t+e,t,Math.abs(x/p-Math.round(x/p))*p),smooth(t+e,t,Math.abs(z/p-Math.round(z/p))*p)),r=Math.hypot(x,z)/(S/2),fade=1-smooth(.35,.95,r);let c=mixRGB(rgb(tone[0]),rgb(tone[1]),smooth(.1,1,r));c=mixRGB(c,rgb(0xf4fbff),(l(.2,.0015)*.28+l(1,.007)*.5)*fade);if(Math.abs(z)<.016&&x>0)c=rgb(0xff6a5c);if(Math.abs(x)<.016&&z<0)c=rgb(0x3fc27c);return c});w.add(new THREE.PlaneGeometry(S,S),w.mat(0xffffff,{map:t,roughness:.32,clearcoat:.5,clearcoatRoughness:.2}),[0,0,0],w.scene,[-Math.PI/2,0,0]);w.add(new THREE.PlaneGeometry(200,200),w.mat(tone[1],{roughness:.7}),[0,-.012,0],w.scene,[-Math.PI/2,0,0])}
+/** Dimension: extension ticks, arrows and a drawn value. Lies in the XY plane of its group. */
+function dimension(w:World,p:P,parent:THREE.Object3D,from:[number,number],to:[number,number],digits:number[],size=.2,mat:THREE.Material=p.cyan){const g=w.group(parent),dx=to[0]-from[0],dy=to[1]-from[1],L=Math.hypot(dx,dy);g.position.set((from[0]+to[0])/2,(from[1]+to[1])/2,0);g.rotation.z=Math.atan2(dy,dx);for(const s of [-1,1]){w.box(L/2-size*1.0,.009,.009,mat,[s*(L/4+size*.5),0,0],g,.003);w.add(new THREE.ConeGeometry(.026,.10,10),mat,[s*(L/2-.05),0,0],g,[0,0,-s*Math.PI/2]);w.box(.009,.22,.009,mat,[s*L/2,0,0],g,.003)}const n=digits.length,t=w.paint(48*n,72,(u,v)=>{const k=Math.floor(u*n);return new Array(3).fill(numeral(digits[k]!,(u*n-k-.18)/.64,(v-.14)/.72,.12)) as unknown as RGB}),q=w.add(new THREE.PlaneGeometry(size*.62*n,size*.93),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.7,2.1,2.3),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),[0,0,.004],g);q.castShadow=false;q.rotation.z=-g.rotation.z;for(const c of g.children)c.castShadow=false}
+/** Floating sheet with orthographic views. */
+function drawing(w:World,W:number,H:number,at:V3,ry:number,kind:number,parent:THREE.Object3D=w.scene){const a=W/H,t=w.paint(Math.round(300*a),300,(u,v)=>{const x=(u-.5)*a*2,y=(v-.5)*2,ln=(d:number,q=.010)=>smooth(q+.008,q-.004,Math.abs(d));let k=0;const border=Math.max(Math.abs(x)-a,Math.abs(y)-1);k=Math.max(k,ln(border+.06,.006),y<-.62&&x>a-1.0?Math.max(ln(y+.62,.005),ln(x-a+1.0,.005),ln(y+.78,.004)):0);const gears=(cx:number,cy:number,r:number,n:number)=>{const d=Math.hypot(x-cx,y-cy),th=Math.atan2(y-cy,x-cx);k=Math.max(k,ln(d-r-.030*Math.sign(Math.sin(th*n))),ln(d-r*.30,.007),d<r*1.25&&(Math.abs(x-cx)<.004||Math.abs(y-cy)<.004)?.55:0,ln(d-r*.68,.004)*(Math.sin(th*24)>0?.8:0))};if(kind===0){gears(-a*.38,.22,.42,24);gears(-a*.38+.0,-.52,.20,12);const X=x-a*.38;k=Math.max(k,Math.abs(y-.1)<.62?ln(Math.abs(X)-(Math.abs(y-.1)>.42?.12:Math.abs(y-.1)>.24?.34:.24),.008):0,...[-.52,-.32,-.14,.34,.52,.72].map(h=>ln(y-h,.006)*(Math.abs(X)<(Math.abs(h-.1)>.5?.12:.34)?1:0)));if(Math.abs(X)<.3&&Math.abs(y-.1)<.24&&((x+y)*14%1+1)%1<.10)k=Math.max(k,.6)}else{gears(0,.12,.52,30);gears(a*.0+.0,.12,.2,10)}const c=mixRGB(rgb(0x2c6fa8),rgb(0x1f578c),v);return mixRGB(c,rgb(0xf2fbff),clamp(k))});const g=joint(w,parent,...at);g.rotation.y=ry;w.box(W+.05,H+.05,.025,w.mat(0xe7f0f4,{roughness:.3,clearcoat:.6}),[0,0,-.016],g,.01);const m=w.add(new THREE.PlaneGeometry(W,H),w.mat(0xffffff,{map:t,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.25}),[0,0,0],g);m.castShadow=false;return g}
+function triad(w:World,at:V3,s:number,p:P){const g=w.group(w.scene,...at);g.scale.setScalar(s);w.ball(.07,p.white,[0,0,0],g,18);for(const [m,rot] of [[p.red,[0,0,-Math.PI/2]],[p.green,[0,0,0]],[p.blue,[Math.PI/2,0,0]]] as const){const a=w.group(g);a.rotation.set(rot[0],rot[1],rot[2]);w.cyl(.022,.022,.5,m,[0,.27,0],a,14);w.add(new THREE.ConeGeometry(.062,.17,w.seg(20)),m,[0,.58,0],a)}w.contact(at[0],at[2],.4*s,.4*s,.4)}
+/** Hero: a planetary gearbox taken apart along its own axis, still running. */
+function hero(w:World){
+ const p=palette(w),M=.040*1.08;grid(w,16,[0x7fa5bd,0xb4ccda]);w.contact(0,0,1.7,1.7,.55)
+ // Fixed base: motor can, flange, bolts
+ const base=w.group(w.scene);turned(w,[[.001,0],[1.02,0],[1.06,.04],[1.06,.13],[1.02,.17],[.80,.17],[.78,.21],[.78,.34],[.001,.34]],p.dark,[0,0,0],base);w.torus(1.063,.012,p.orange,[0,.085,0],base).rotation.x=Math.PI/2;w.scatter(8,new THREE.CylinderGeometry(.075,.075,.06,6),p.steel,(o,i)=>{const a=(i+.5)/8*TAU;o.position.set(Math.cos(a)*.93,.20,Math.sin(a)*.93)},base);turned(w,[[.10,.34],[.10,1.05],[.085,1.07],[.001,1.07]],p.steel,[0,0,0],base)
+ const parts=[0,1,2,3,4].map(()=>joint(w,w.scene));const [ring,train,carrier,brg,cover]=parts as [THREE.Group,THREE.Group,THREE.Group,THREE.Group,THREE.Group]
+ // Ring gear in its ribbed housing
+ gear(w,42,M,.34,p.satin,ring,{ring:1.0,bevel:.008}).rotation.z=-Math.PI/42;turned(w,[[1.0,-.20],[1.05,-.20],[1.08,-.17],[1.08,-.10],[1.05,-.07],[1.05,.07],[1.08,.10],[1.08,.17],[1.05,.20],[1.0,.20]],p.blue,[0,0,0],ring);w.scatter(18,new THREE.BoxGeometry(.035,.16,.05),p.blue,(o,i)=>{const a=i/18*TAU;o.position.set(Math.cos(a)*1.065,0,Math.sin(a)*1.065);o.rotation.y=-a+Math.PI/2},ring)
+ // Sun, planets
+ const sun=joint(w,train);gear(w,12,M,.34,p.brass,sun,{bore:.085});turned(w,[[.10,.17],[.13,.17],[.13,.24],[.10,.24]],p.brass,[0,0,0],sun);const planets=[0,1,2].map(()=>{const g=joint(w,train);gear(w,15,M,.27,p.steel,g,{bore:.10,holes:5,holeR:.034,holeAt:.185});turned(w,[[.06,-.15],[.10,-.15],[.10,.15],[.06,.15]],p.brass,[0,0,0],g);return g})
+ // Carrier: three-lobed plate with pins and output shaft
+ const lobe=new THREE.Shape();for(let i=0;i<=72;i++){const a=i/72*TAU,r=.60+.14*Math.cos(a*3);if(i)lobe.lineTo(Math.cos(a)*r,Math.sin(a)*r);else lobe.moveTo(r,0)}for(let i=0;i<3;i++){const h=new THREE.Path(),a=(i+.5)/3*TAU;h.absarc(Math.cos(a)*.31,Math.sin(a)*.31,.085,0,TAU,true);lobe.holes.push(h)}w.extrude(lobe,.09,p.orange,[0,-.045,0],carrier,.018).rotation.x=-Math.PI/2;const orbit=27*M/2;for(let i=0;i<3;i++){const a=i/3*TAU;w.cyl(.058,.058,.34,p.steel,[Math.cos(a)*orbit,-.17,-Math.sin(a)*orbit],carrier,20);w.cyl(.085,.085,.03,p.dark,[Math.cos(a)*orbit,.075,-Math.sin(a)*orbit],carrier,6)}turned(w,[[.001,.04],[.20,.04],[.20,.16],[.165,.18],[.165,.52],[.14,.54],[.14,.92],[.12,.95],[.001,.95]],p.steel,[0,0,0],carrier);w.box(.05,.26,.05,p.dark,[0,.76,.135],carrier,.012)
+ const race=bearing(w,p,.36,.175,.16,brg)
+ // Bell cover
+ turned(w,[[.22,.34],[.30,.34],[.33,.31],[.34,.14],[.40,.08],[.92,.05],[1.05,.02],[1.08,-.02],[1.08,-.10],[1.04,-.12],[.86,-.10],[.40,-.02],[.27,.02],[.22,.06],[.22,.34]],p.blue,[0,0,0],cover);w.scatter(8,new THREE.BoxGeometry(.52,.075,.045),p.blue,(o,i)=>{const a=(i+.5)/8*TAU;o.position.set(Math.cos(a)*.62,.072,Math.sin(a)*.62);o.rotation.set(0,-a,-.055)},cover);w.torus(.265,.022,p.orange,[0,.345,0],cover).rotation.x=Math.PI/2;for(let i=0;i<8;i++){const a=i/8*TAU;bolt(w,p,[Math.cos(a)*.975,.055,Math.sin(a)*.975],.86,cover)}
+ // Centre line, dimensions, views
+ const axis=live(w.scatter(18,new THREE.CylinderGeometry(.007,.007,1,6),p.hot,(o,i)=>{o.position.set(0,1.1+i*.225,0);o.scale.y=i%2?.045:.13}));axis.castShadow=false
+ const width=w.group(w.scene,0,.03,1.42);width.rotation.x=-Math.PI/2;dimension(w,p,width,[-1.06,0],[1.06,0],[9,6],.22)
+ const sheets=[drawing(w,2.5,1.75,[-1.55,3.85,-3.2],.34,0),drawing(w,1.55,1.55,[1.62,1.75,-3.6],-.14,1)];triad(w,[-1.20,.08,.92],.58,p);bolt(w,p,[.70,.40,1.62],.95);w.contact(.70,1.62,.2,.2,.6)
+ w.lamp(0xffb070,8,[2.4,2.2,1.8],5);w.lamp(0x9fdcff,9,[-2.4,3.6,1.2],6);w.motes(26,{box:[4,5,3],center:[0,2.4,.4],size:.028,color:0xdff6ff,power:1.1,flow:[.0,.05,0]});weld(w.scene)
+ return(t:number)=>{const e=.80+.20*Math.cos(t*.34),lift=(a:number,b:number)=>a+(b-a)*e,s=t*1.5,c=s*12/54;ring.position.y=lift(.60,.86);ring.rotation.y=0;train.position.y=lift(.66,1.62);carrier.position.y=lift(.92,2.34);brg.position.y=lift(1.20,3.42);cover.position.y=lift(1.02,4.06)
+  sun.rotation.y=s;planets.forEach((g,i)=>{const f=c+i/3*TAU;g.position.set(Math.cos(f)*orbit,0,-Math.sin(f)*orbit);g.rotation.y=f+Math.PI-(Math.PI-12*(f-s))/15});carrier.rotation.y=c;race.rotation.y=c;sheets.forEach((g,i)=>{g.position.y=(i?1.75:3.85)+.06*Math.sin(t*.7+i*2);g.rotation.y=(i?-.14:.34)+.05*Math.sin(t*.4+i)})}
+}
+/** Wide: a running engine study laid out across model space. */
+function bench(w:World){
+ const p=palette(w);grid(w,26,[0x86abc2,0xb4ccda])
+ // Inline four: crank, rods, pistons, clear sleeves, camshaft
+ const cx=-.12,crankY=.62,throwR=.23,rod=.70,pitch=.62,phase=[0,Math.PI,Math.PI,0];const eng=w.group(w.scene,cx,0,-.10);w.box(3.0,.14,1.05,p.dark,[0,.07,0],eng,.04);for(let i=0;i<5;i++){const x=(i-2)*pitch;w.box(.12,.50,.42,p.satin,[x,.36,0],eng,.03);w.torus(.13,.035,p.orange,[x,crankY,0],eng).rotation.y=Math.PI/2}
+ const crank=joint(w,eng,0,crankY,0);for(let i=0;i<5;i++)w.cyl(.085,.085,.20,p.steel,[(i-2)*pitch,0,0],crank,24).rotation.z=Math.PI/2;phase.forEach((a,i)=>{const x=(i-1.5)*pitch,y=Math.cos(a)*throwR;w.cyl(.075,.075,.26,p.steel,[x,y,0],crank,22).rotation.z=Math.PI/2;for(const d of [-1,1]){const web=new THREE.Shape();web.absarc(0,.23,.12,0,Math.PI,false);web.lineTo(-.24,-.10);web.absarc(0,-.10,.24,Math.PI,TAU,false);web.closePath();const m=w.extrude(web,.05,p.satin,[x+d*.16-.025,0,0],crank,.012);m.rotation.set(0,Math.PI/2,0);if(Math.cos(a)<0)m.rotation.set(Math.PI,Math.PI/2,0,'YXZ')}})
+ const fly=w.cyl(.56,.56,.12,p.dark,[-1.52,0,0],crank,56);fly.rotation.z=Math.PI/2;w.torus(.545,.035,p.steel,[-1.52,0,0],crank).rotation.y=Math.PI/2;w.scatter(8,new THREE.CylinderGeometry(.035,.035,.14,6),p.brass,(o,i)=>{const a=i/8*TAU;o.position.set(-1.52,Math.cos(a)*.36,Math.sin(a)*.36);o.rotation.z=Math.PI/2},crank)
+ const rods=phase.map((_,i)=>{const g=joint(w,eng,(i-1.5)*pitch,0,0),s=new THREE.Shape();s.moveTo(-.055,.08);s.lineTo(-.038,rod-.05);s.lineTo(.038,rod-.05);s.lineTo(.055,.08);s.closePath();w.extrude(s,.05,p.orange,[0,0,-.025],g,.014).rotation.y=0;w.torus(.10,.036,p.orange,[0,0,0],g).rotation.y=Math.PI/2;w.torus(.055,.028,p.orange,[0,rod,0],g).rotation.y=Math.PI/2;return g}),pistons=phase.map((_,i)=>{const g=joint(w,eng,(i-1.5)*pitch,0,0);turned(w,[[.001,.20],[.20,.20],[.215,.185],[.215,.145],[.20,.14],[.20,.12],[.215,.115],[.215,.075],[.20,.07],[.20,.05],[.215,.045],[.215,-.13],[.19,-.14],[.18,.02],[.001,.03]],p.steel,[0,0,0],g);return g})
+ for(let i=0;i<4;i++){const s=w.cyl(.235,.235,.86,w.glass(0xd8f4ff,.20),[(i-1.5)*pitch,1.44,0],eng,40);s.castShadow=false;s.renderOrder=3}w.box(2.62,.07,.66,p.blue,[0,1.90,0],eng,.02);const cam=joint(w,eng,0,2.10,0);w.cyl(.05,.05,2.7,p.steel,[0,0,0],cam,20).rotation.z=Math.PI/2;for(let i=0;i<8;i++){const s=new THREE.Shape(),a0=[0,1,1,0][i>>1]!*Math.PI+(i%2)*1.2;for(let k=0;k<=40;k++){const a=k/40*TAU,r=.085+.065*Math.max(0,Math.cos(a))**3;if(k)s.lineTo(Math.cos(a+a0)*r,Math.sin(a+a0)*r);else s.moveTo(Math.cos(a+a0)*r,Math.sin(a+a0)*r)}const m=w.extrude(s,.07,p.brass,[(i-3.5)*pitch/2-.035,0,0],cam,.01);m.rotation.y=Math.PI/2}w.contact(cx,-.05,2.1,.85,.55)
+ // Meshing train facing the visitor
+ const plate=w.group(w.scene,-3.86,0,-.30);w.box(3.0,.12,.7,p.dark,[0,.06,0],plate,.03);const M=.062,specs=[[24,-.72,1.02,p.blue],[14,0,0,p.orange],[20,0,0,p.steel]] as const,pos:[number,number][]=[[-.62,.98]];const step=(from:[number,number],a:number,b:number,ang:number):[number,number]=>[from[0]+Math.cos(ang)*(a+b)*M/2,from[1]+Math.sin(ang)*(a+b)*M/2];const a1=-.42,a2=.62;pos.push(step(pos[0]!,24,14,a1));pos.push(step(pos[1]!,14,20,a2));w.box(2.7,.50,.08,p.white,[.02,.30,-.20],plate,.03)
+ const wheels=specs.map(([n,,,m],i)=>{const g=joint(w,plate,pos[i]![0],pos[i]![1],.10);const h=gear(w,n,M,.14,m,g,{bore:.09,holes:n>16?6:0,holeR:n*M*.105,holeAt:n*M*.29});h.rotation.x=0;h.position.set(0,0,-.07);w.cyl(.11,.11,.26,p.brass,[0,0,0],g,28).rotation.x=Math.PI/2;w.cyl(.05,.05,.30,p.dark,[0,0,0],g,6).rotation.x=Math.PI/2;return g});for(const [x,y] of pos)w.box(.20,y,.10,p.satin,[x,y/2,-.12],plate,.03);w.contact(-3.86,-.2,1.8,.7,.5)
+ // Machining centre: the bracket's pocket is cut along a visible toolpath
+ const sheets=[drawing(w,1.30,.98,[1.84,1.86,-1.9],-.10,0),drawing(w,1.05,1.05,[-2.02,1.80,-1.9],.12,1)],MX=3.34,tipY=.672,hd=w.group(w.scene,3.34,.11,.05),m=w.group(w.scene,MX,0,.05)
+ w.box(2.7,.20,1.35,p.dark,[0,.10,0],m,.05);w.box(2.72,.03,.02,p.orange,[0,.12,.68],m,.006);for(const z of [-.40,.40])w.box(2.45,.05,.09,p.steel,[0,.225,z],m,.012);w.box(1.5,2.9,.55,p.blue,[0,1.45,-1.02],m,.08);for(const x of [-.46,.46])w.box(.11,2.0,.07,p.steel,[x,1.75,-.72],m,.012);w.scatter(9,new THREE.BoxGeometry(.62,.05,.05),p.dark,(o,i)=>{o.position.set(0,.80+i*.105,-.735)},m)
+ // Head, spindle nose, coolant lines
+ w.box(1.12,.62,.24,p.satin,[0,1.92,-.60],m,.04);w.box(.92,1.10,.86,p.white,[0,2.10,-.06],m,.10);w.box(.94,.10,.88,p.orange,[0,1.70,-.06],m,.03);turned(w,[[.001,-.17],[.20,-.17],[.235,-.14],[.25,-.02],[.30,.0],[.30,.12],[.001,.12]],p.satin,[0,1.52,0],hd)
+ const hose=[-1,1].map(d=>new THREE.CatmullRomCurve3([[d*.33,1.56,.22],[d*.40,1.30,.30],[d*.32,1.06,.26],[d*.15,.90,.13]].map(v=>new THREE.Vector3(...v as [number,number,number]))));w.scatter(44,new THREE.SphereGeometry(.043,w.seg(14),w.seg(10)),p.blue,(o,i)=>{const h=hose[i%2]!,k=(i>>1)/21;o.position.copy(h.getPoint(k));o.scale.setScalar(1-.35*k)},hd);for(const d of [-1,1]){const g=w.add(new THREE.ConeGeometry(.026,.09,w.seg(14)),p.orange,[d*.115,.865,.10],hd);g.rotation.set(.45,0,-d*2.35)}
+ const spin=joint(w,hd);turned(w,[[.001,1.36],[.16,1.36],[.205,1.345],[.205,1.315],[.18,1.30],[.205,1.285],[.205,1.255],[.15,1.24],[.118,1.12],[.118,1.02],[.095,.99],[.001,.99]].reverse() as [number,number][],p.steel,[0,0,0],spin);w.scatter(4,new THREE.BoxGeometry(.05,.05,.03),p.dark,(o,i)=>{const a=i*TAU/4;o.position.set(Math.cos(a)*.20,1.30,Math.sin(a)*.20);o.rotation.y=-a},spin);w.cyl(.046,.046,.36,p.dark,[0,tipY+.18,0],spin,20)
+ for(let f=0;f<3;f++)w.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:14},(_,i)=>{const a=f/3*TAU+i*.42;return new THREE.Vector3(Math.cos(a)*.046,tipY+.008+i*.019,Math.sin(a)*.046)})),w.seg(40),.017,6),p.brass,[0,0,0],spin)
+ // Table, vise and the part: orange as designed, bright where it has been cut
+ const table=joint(w,m),px=.24,rr=(a:number,b:number,q:number,path:THREE.Path=new THREE.Path())=>{path.moveTo(-a+q,-b);path.lineTo(a-q,-b);path.absarc(a-q,-b+q,q,-Math.PI/2,0,false);path.lineTo(a,b-q);path.absarc(a-q,b-q,q,0,Math.PI/2,false);path.lineTo(-a+q,b);path.absarc(-a+q,b-q,q,Math.PI/2,Math.PI,false);path.lineTo(-a,-b+q);path.absarc(-a+q,-b+q,q,Math.PI,Math.PI*1.5,false);return path}
+ w.box(2.05,.13,1.10,p.satin,[0,.315,0],table,.02);for(const z of [-.36,0,.36])w.box(2.06,.03,.055,p.dark,[0,.372,z],table,.004);w.box(1.72,.10,.60,p.dark,[0,.43,0],table,.02);for(const z of [-.36,.36])w.box(1.30,.20,.13,p.blue,[0,.475,z],table,.03);for(const x of [-.4,.4])w.cyl(.045,.045,.06,p.steel,[x,.475,.44],table,6).rotation.x=Math.PI/2
+ const cutter=(g:THREE.Shape,d:number,mat:THREE.Material,at:V3,b=.008)=>{const o=w.extrude(g,d,mat,at,table,b);o.rotation.x=-Math.PI/2;return o},slab=rr(.80,.31,.07,new THREE.Shape()) as THREE.Shape,hole=(x:number,y:number,q:number)=>{const h=new THREE.Path();h.absarc(x,y,q,0,TAU,true);return h},pocket=()=>new THREE.Path(rr(.42,.235,.09).getPoints(10).map(v=>v.setX(v.x+px)).reverse());slab.holes.push(pocket());cutter(slab,.21,p.orange,[0,.58,0],.012);w.box(1.52,.20,.56,p.orange,[0,.64,0],table,.01)
+ const floor=rr(.425,.24,.09,new THREE.Shape()) as THREE.Shape;cutter(floor,.02,p.steel,[px,.752,0],0);const wall=rr(.425,.24,.09,new THREE.Shape()) as THREE.Shape;wall.holes.push(new THREE.Path(rr(.408,.222,.08).getPoints(10).reverse()));cutter(wall,.040,p.steel,[px,.768,0],0)
+ const lug=new THREE.Shape();lug.moveTo(-.24,0);lug.lineTo(.24,0);lug.quadraticCurveTo(.20,.14,.20,.34);lug.absarc(0,.34,.20,0,Math.PI,false);lug.quadraticCurveTo(-.20,.14,-.24,0);lug.holes.push(hole(0,.34,.105));for(const z of [-.20,.10])w.extrude(lug,.10,p.orange,[-.50,.79,z],table,.012);for(const z of [-.155,.155]){const b=w.torus(.108,.018,p.steel,[-.50,1.13,z+(z>0?.05:-.05)],table);b.scale.z=.8}
+ const lap=(k:number,out:THREE.Vector3)=>{const a=k*3*TAU,s=1-.72*k,c=Math.cos(a),v=Math.sin(a);return out.set(px+Math.sign(c)*Math.abs(c)**.6*.33*s,0,Math.sign(v)*Math.abs(v)**.6*.155*s)},V=new THREE.Vector3();const trace=new THREE.CatmullRomCurve3(Array.from({length:121},(_,i)=>{const v=lap(i/120,new THREE.Vector3());v.y=.780;return v}));w.add(new THREE.TubeGeometry(trace,w.seg(260),.008,6),p.cyan,[0,0,0],table).castShadow=false
+ const chips=live(w.scatter(30,new RoundedBoxGeometry(.050,.010,.022,1,.004),p.hot,()=>{},m));chips.castShadow=false;w.contact(MX,.05,1.75,.95,.55)
+ // Control pendant
+ const pend=w.group(w.scene,4.80,1.50,.42);pend.rotation.y=-.42;w.box(.62,.86,.08,p.dark,[0,0,0],pend,.04);const ui=w.paint(112,144,(u,v)=>{const bg=mixRGB(rgb(0x0e2c44),rgb(0x123a58),v);if(v>.88)return rgb(0xff7626);if(v>.40){const x=(u-.5)*1.25,y=(v-.64)*2.2,d=Math.max(Math.abs(x)/.52,Math.abs(y)/.42),q=d*4%1;return d<1&&q>.72?rgb(0x9ff2ff):d<1.06?rgb(0x1f577c):bg}for(let i=0;i<3;i++){const y=(v-.27+i*.115)/.085;if(y>0&&y<1){if(u>.10&&u<.18)return rgb([0xff6a5c,0x3fc27c,0x5aa8ff][i]!);const n=Math.floor((u-.28)/.12);if(n>=0&&n<5)return mixRGB(bg,rgb(0xf2fbff),numeral([2,4,8,1,6,0,3,7][(n+i*3)%8]!,((u-.28)/.12-n-.18)/.64,y,.12))}}return bg});w.add(new THREE.PlaneGeometry(.52,.60),w.mat(0xffffff,{map:ui,emissive:0xffffff,emissiveMap:ui,emissiveIntensity:.9,roughness:.3}),[0,.09,.042],pend).castShadow=false;for(const [i,c] of [p.green,p.brass,p.red].entries())w.cyl(.042,.042,.04,c,[-.16+i*.16,-.32,.05],pend,20).rotation.x=Math.PI/2;w.cyl(.03,.03,1.3,p.steel,[4.80,.68,.36],undefined,14);w.cyl(.20,.22,.05,p.dark,[4.80,.025,.36],undefined,28)
+ const co=new THREE.Object3D(),mill=(t:number)=>{const f=t/16%1,k=f<.5?f*2:2-f*2;lap(k,V);table.position.set(-V.x,0,-V.z);spin.rotation.y=t*11;for(let i=0;i<30;i++){const n=Math.floor(t*1.25+hash(i,1)),s=(t*1.25+hash(i,1))%1,a=hash(i,n,2)*TAU,v=.35+.55*hash(i,n,3),y=tipY+.15+(.9+.9*hash(i,n,4))*s*.75-1.75*s*s;co.position.set(Math.cos(a)*v*s,Math.max(y,.40),Math.sin(a)*v*s*.8+.04);co.rotation.set(t*9+i,i,t*7+i*2);co.scale.setScalar((.6+.7*hash(i,5))*(1-smooth(.8,1,s))*smooth(0,.05,s)+1e-4);co.updateMatrix();chips.setMatrixAt(i,co.matrix)}chips.instanceMatrix.needsUpdate=true}
+ const dim=w.group(w.scene,cx,.03,.82);dim.rotation.x=-Math.PI/2;dimension(w,p,dim,[-1.5,0],[1.5,0],[2,4,8],.20);triad(w,[-2.10,.07,.98],.46,p)
+ w.lamp(0xffc48a,9,[MX-1.1,2.0,1.9],4.5);w.lamp(0x9fdcff,8,[-3.2,2.3,1.4],5);w.motes(50,{box:[11,2.4,2],center:[0,1.2,.6],size:.022,color:0xdff6ff,power:1,flow:[.0,.04,0]});weld(w.scene)
+ return(t:number)=>{const a=t*1.9;crank.rotation.x=a;cam.rotation.x=a/2;phase.forEach((f,i)=>{const q=a+f,py=crankY+Math.cos(q)*throwR,pz=Math.sin(q)*throwR,top=py+Math.sqrt(rod*rod-pz*pz);rods[i]!.position.y=py;rods[i]!.position.z=pz;rods[i]!.rotation.x=-Math.asin(pz/rod);pistons[i]!.position.y=top})
+  const n=[24,14,20],r0=t*.5;wheels[0]!.rotation.z=r0;let prev=r0;[a1,a2].forEach((ang,i)=>{const na=n[i]!,nb=n[i+1]!,th=ang+Math.PI-(Math.PI-na*(ang-prev))/nb;wheels[i+1]!.rotation.z=th;prev=th});mill(t);sheets.forEach((g,i)=>{g.position.y=(i?1.80:1.86)+.04*Math.sin(t*.7+i*2);g.rotation.y=(i?.12:-.10)+.05*Math.sin(t*.4+i)})}
+}
+export default {
+ kind:'theme',id:'mechanical-cad',title:'Mechanical CAD',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[.3,3.05,10.3],target:[0,1.08,0],fov:15.2,drift:.5},sun:{...look.sun,area:7}},bench)
 } satisfies ThemeAsset
-export default mechanicalCad

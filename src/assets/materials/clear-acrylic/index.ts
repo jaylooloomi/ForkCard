@@ -1,115 +1,47 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { noise } from '../../kit/noise.ts'
 
-/** Optical PMMA, clear and highly polished. Fine handling marks remain sparse. */
-export function acrylicPolish(seed: number, mobile: boolean) {
-  const size = mobile ? 128 : 256
-  let state = (seed ^ 0x6b82a71d) >>> 0 || 1
-  const random = () => {
-    state ^= state << 13; state ^= state >>> 17; state ^= state << 5
-    return (state >>> 0) / 4294967296
-  }
-  const strokes = Array.from({ length: 17 }, () => {
-    const x = random(), y = random()
-    const angle = random() * Math.PI * 2
-    const length = .045 + random() * .12
-    return {
-      x, y, dx: Math.cos(angle) * length, dy: Math.sin(angle) * length,
-      strength: .22 + random() * .42, radius: .0022 + random() * .0015
-    }
-  })
-  const rough = new Uint8Array(size * size * 4)
-  const bump = new Uint8Array(rough.length)
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const u = (x + .5) / size, v = (y + .5) / size
-    let mark = 0
-    for (const s of strokes) {
-      // Periodic nearest point to a short stroke. Rounded, gently fading ends.
-      const px = u - s.x - Math.round(u - s.x)
-      const py = v - s.y - Math.round(v - s.y)
-      const t = (px * s.dx + py * s.dy) / (s.dx * s.dx + s.dy * s.dy)
-      if (t <= 0 || t >= 1) continue
-      const d = Math.hypot(px - t * s.dx, py - t * s.dy)
-      if (d > 3 * s.radius) continue
-      mark = Math.max(mark, s.strength * Math.pow(Math.sin(Math.PI * t), .7) * Math.exp(-.5 * (d / s.radius) ** 2))
-    }
-    const i = 4 * (y * size + x)
-    const polish = Math.round(166 + 110 * mark)
-    const relief = Math.round(128 - 64 * mark)
-    rough[i] = rough[i+1] = rough[i+2] = polish; rough[i+3] = 255
-    bump[i] = bump[i+1] = bump[i+2] = relief; bump[i+3] = 255
-  }
-  return { size, rough, bump }
-}
-
-function texture(data: Uint8Array, size: number) {
-  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType)
-  t.colorSpace = THREE.NoColorSpace
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.minFilter = THREE.LinearMipmapLinearFilter
-  t.magFilter = THREE.LinearFilter
-  t.generateMipmaps = true
-  t.needsUpdate = true
-  return t
-}
-
-/** Neutral photographic stripboxes create clear specular light bands. */
-function opticalStudio() {
-  const width = 128, height = 64
-  const data = new Uint8Array(width * height * 4)
-  function box(u: number, v: number, x: number, y: number, w: number, h: number) {
-    const d = u - x - Math.round(u - x)
-    return Math.exp(-Math.pow(d / w, 6) - Math.pow((v - y) / h, 4))
-  }
-  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
-    const u=(x+.5)/width,v=(y+.5)/height
-    const panel = box(u,v,.16,.36,.052,.24)
-    const rim = box(u,v,.68,.42,.023,.20)
-    const fill = box(u,v,.39,.34,.13,.16)
-    const floor = Math.exp(-(((v-.81)/.15)**2))
-    const base = 24 + 69*fill + 38*floor
-    const values = [base+220*panel+140*rim, base+224*panel+154*rim, base+226*panel+181*rim]
-    const i=4*(y*width+x)
-    for (let c=0;c<3;c++) data[i+c]=Math.round(Math.min(255,values[c]))
-    data[i+3]=255
-  }
-  const env=new THREE.DataTexture(data,width,height,THREE.RGBAFormat,THREE.UnsignedByteType)
-  env.mapping=THREE.EquirectangularReflectionMapping
-  env.colorSpace=THREE.SRGBColorSpace
-  env.minFilter=env.magFilter=THREE.LinearFilter
-  env.needsUpdate=true
-  return env
-}
-
-const acrylic = {
-  kind: 'material',
-  id: 'clear-acrylic',
-  title: 'Clear acrylic',
-  create(ctx) {
-    const maps = acrylicPolish(ctx.seed, ctx.mobile)
-    const roughnessMap=texture(maps.rough,maps.size)
-    const bumpMap=texture(maps.bump,maps.size)
-    const env=opticalStudio()
-    const surface = new THREE.MeshPhysicalMaterial({
-      color: '#f7fcfe', roughness: .085, metalness: 0,
-      transmission: ctx.mobile ? .67 : .94,
-      ior: 1.49, thickness: .22,
-      attenuationColor: '#f6fcff', attenuationDistance: 4,
-      specularIntensity: 1, envMap: env, envMapIntensity: 1.08,
-      roughnessMap, bumpMap, bumpScale: .0027
-    })
-    // Desktop cut edge is optically clear. Mobile uses a glossy, very pale
-    // solid edge to avoid a second screen-space transmission surface.
-    const edge = new THREE.MeshPhysicalMaterial({
-      color: '#e5f4fb', roughness: .025, metalness: 0,
-      transmission: ctx.mobile ? 0 : .95,
-      ior: 1.49, thickness: .32,
-      attenuationColor: '#f5fbff', attenuationDistance: 3,
-      specularIntensity: 1, envMap: env, envMapIntensity: 1.32
-    })
-    // Shared scene owns material and attached texture disposal, including env.
-    return { surface, edge, ink: '#18333b', accent: '#276473', background: '#eff8fa' }
-  }
+/** Flame-polished cast acrylic: a thick clear block over white paper, stacked edge images, prism glints and a caustic. */
+export default {
+ kind:'material',id:'clear-acrylic',title:'Clear acrylic',
+ create:ctx=>surface(ctx,{
+  id:'clear-acrylic',ink:'#10202c',accent:'#0c5a8a',background:'#dee4e6',relief:1,
+  material:{clearcoat:1,clearcoatRoughness:.03,ior:1.49},
+  edge:{color:0xbfe3f2,roughness:.03,clearcoat:1},
+  paint(x,y,o){const g=noise(x*30,y*30,3)*.004;o.r=.885+g;o.g=.915+g;o.b=.94+g;o.rough=.1;o.h=.002*noise(x*.7,y*.7,5)},
+  glsl:{head:`
+   float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+   vec3 spec(float t){return clamp(abs(fract(t+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
+   float web(vec2 p,float t){vec2 i=p;float c=0.;for(int n=1;n<4;n++){float k=t*(1.-3.2/float(n+2));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)*140.),p.y/(cos(i.y+k)*140.)));}c/=3.;return pow(abs(1.17-pow(c*.012,1.4)),8.);}
+  `,body:`
+   vec2 p=vCard,L=uLook+vec2(.12,-.10);vec2 B=vec2(4.98,3.105);
+   float f=box(p,B,.2);
+   // Images of the back edge seen through 5 mm of plastic, shifted by parallax and split by dispersion.
+   float s=box(p-L*.30-vec2(.05,-.06),B-.24,.16),s2=box(p-L*.16,B-.44,.12);
+   vec3 c=diffuseColor.rgb*mix(.92,.78,smoothstep(3.6,-3.6,p.y-.25*p.x));
+   vec3 sp=vec3(box(p-L*.30-vec2(.050,-.060),B-.225,.16),s,box(p-L*.30-vec2(.050,-.060),B-.258,.16));
+   vec3 shell=smoothstep(vec3(-.020),vec3(.0),sp);
+   float side=clamp(dot(normalize(p/B),normalize(vec2(.7,-.75))),-1.,1.);
+   vec3 wall=mix(vec3(.30,.55,.70),vec3(.06,.17,.26),smoothstep(-.2,.95,side));
+   // Total internal reflection: every wall is one long facet holding one light and one flag, mitred at the corners.
+   bool vert=(B.x-abs(p.x))<(B.y-abs(p.y));float len=vert?p.y/B.y:p.x/B.x,sg=vert?sign(p.x):sign(p.y),cutAt=(vert?-.12*sg:.38*sg)+L.x*.5+L.y*.3;
+   float facet=smoothstep(cutAt-.012,cutAt+.012,len+.10*sg*(max(abs(p.x)/B.x,abs(p.y)/B.y)-1.)*20.);
+   wall=mix(wall,mix(vec3(.90,.97,1.),wall,.40+.35*abs(len)),facet);wall=mix(wall,wall*vec3(.42,.55,.62),(1.-facet)*smoothstep(-.3,.6,side));
+   c=mix(c,wall,shell*.95);
+   c-=vec3(.13,.09,.07)*exp(-pow(s*9.+.35,2.))*(.4+.6*smoothstep(-.4,.8,side));
+   c-=vec3(.34,.24,.18)*exp(-pow(s2*26.,2.));
+   float bevel=smoothstep(-.075,-.055,f),hair=smoothstep(-.095,-.08,f)*(1.-smoothstep(-.065,-.05,f));
+   c=mix(c,mix(vec3(1.),vec3(.45,.60,.70),smoothstep(-.5,.7,side)),bevel*.8);
+   // Dispersed glints thrown on to the paper from the corners and one long prism bar.
+   float u=dot(p-vec2(-2.4,-2.15),normalize(vec2(.94,.34))),v=dot(p-vec2(-2.4,-2.15),normalize(vec2(-.34,.94)))+L.x*.35;
+   float bar=smoothstep(.0,.05,v)*(1.-smoothstep(.40,.46,v))*smoothstep(-2.1,-.6,u)*(1.-smoothstep(2.0,3.6,u));
+   c=mix(c,c*.55+spec(.02+v*1.75)*.55,bar*.50);
+   float ca=clamp(web(p*1.15+vec2(3.,7.),uTime*.10+2.),0.,1.);float low=smoothstep(-.7,-3.,p.y)+.35*smoothstep(1.,4.,p.x);
+   c+=vec3(.26,.26,.23)*ca*low;
+   float r=fract((p.x*.80+p.y*.52+1.3-L.x*.8)*.21);float sheet=smoothstep(.0,.004,r)*(1.-smoothstep(.20,.204,r))+smoothstep(.235,.239,r)*(1.-smoothstep(.262,.266,r));
+   c=mix(c,vec3(1.03),sheet*.30);
+   totalEmissiveRadiance+=c*.34+vec3(.55)*hair*smoothstep(.5,-.9,side);
+   diffuseColor.rgb=c*.66;`}
+ })
 } satisfies MaterialAsset
-
-export default acrylic

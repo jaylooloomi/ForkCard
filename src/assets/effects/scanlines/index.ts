@@ -1,87 +1,31 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-const vertexShader=/* glsl */`
-varying vec2 vUv;
-void main(){
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-}`
-const fragmentShader=/* glsl */`
-varying vec2 vUv;
-uniform float uLines;
-uniform float uGain;
-uniform float uSweep;
-uniform float uOffset;
-uniform float uColorPhase;
-uniform vec3 uCool;
-uniform vec3 uWarm;
-void main(){
-  // Stationary CRT-inspired rows with continuous subpixel smoothing. Unlike
-  // a single moving laser, the entire field of delicate rows is always present.
-  float coord=vUv.y*uLines+uOffset;
-  float d=abs(fract(coord)-.5);
-  float aa=clamp(fwidth(coord),.015,.24);
-  float filament=1.-smoothstep(.075,.075+aa,d);
-  // Suppress high-frequency detail at extreme zoom-out instead of aliasing.
-  filament*=1.-smoothstep(.27,.74,fwidth(coord));
-  float y=vUv.y-uSweep;
-  float band=exp(-y*y*26.);
-  float across=smoothstep(.035,.14,vUv.x)*(1.-smoothstep(.86,.965,vUv.x));
-  float ends=smoothstep(.018,.09,vUv.y)*(1.-smoothstep(.91,.982,vUv.y));
-  // A broad slowly traveling envelope only gently changes existing row contrast.
-  float opacity=clamp(across*ends*(filament*(.047+.065*band)+.018*band),0.,.14);
-  vec3 tint=mix(uCool,uWarm,.33+.20*sin(uColorPhase+vUv.y*.9));
-  tint=mix(tint,vec3(.71,.84,.87),band*.14);
-  gl_FragColor=vec4(tint,min(.26,opacity*uGain));
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-const tau=Math.PI*2
-function seeded(seed:number){
-  let s=(seed^0xb739e16c)>>>0
-  return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
-}
+/** Late-night CRT: the beam draws a live signal, so every line swells, thins and mis-converges with it.
+ * Line contrast is filtered by its own pixel footprint, which keeps thumbnails free of moiré. */
 export default {
-  kind:'effect',id:'scanlines',title:'Scanlines',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='scanlines'
-    const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-       w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const rng=seeded(ctx.seed^(ctx.mode==='back'?0x31a87b4e:0))
-    const wide=w>5&&h>3,period=(wide?14:26)+8*rng(),colorPeriod=43+10*rng()
-    const phase=tau*rng(),colorPhase=tau*rng()
-    const lines=Math.round(THREE.MathUtils.clamp(h*.94*(ctx.mobile?8.0:12.5),4,ctx.mobile?32:56))
-    const geometry=new THREE.PlaneGeometry(w*.94,h*.94)
-    const material=new THREE.ShaderMaterial({
-      vertexShader,fragmentShader,
-      uniforms:{
-        uGain:{value:wide?1.8:1},uLines:{value:lines},uSweep:{value:.5},uOffset:{value:rng()},
-        uColorPhase:{value:colorPhase},uCool:{value:new THREE.Color('#3D939F')},
-        uWarm:{value:new THREE.Color('#9BA5BE')}
-      },
-      transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,
-      side:THREE.FrontSide,toneMapped:true
-    })
-    const mesh=new THREE.Mesh(geometry,material)
-    mesh.name='crt-horizontal-filaments'
-    mesh.position.set((minX+maxX)/2,(minY+maxY)/2,.77)
-    mesh.renderOrder=6
-    group.add(mesh)
-    let retained=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))retained=frame.time
-      // Ease continuously from bottom to top and back. Minimum cycle is 26
-      // seconds, and the row positions themselves never change or blink.
-      const t=tau*((retained%period)/period)+phase
-      material.uniforms.uSweep.value=.50+.38*Math.sin(t)
-      material.uniforms.uColorPhase.value=tau*((retained%colorPeriod)/colorPeriod)+colorPhase
-    }
-    update({time:0,delta:0,motion:true})
-    // Core group traversal owns both geometry and material.
-    return {group,update}
-  }
+ kind:'effect',id:'scanlines',title:'Scanlines',
+ create:ctx=>createFx(ctx,'scanlines',fx=>{
+  const front=fx.face==='front'
+  fx.field(/* glsl */`
+  const float PITCH=.104,BASE=${front?'-1.86':'-.36'};
+  float roll(float y){float b=fract((y+3.4)/6.8+uTime*.085);return smoothstep(.0,.05,b)*pow(1.-b,5.);}
+  float tear(float line,float r){float k=floor(uTime*9.);return (h21(vec2(line,k))-.5)*.09*pow(r,2.5)+.05*r*sin(line*.6+uTime*5.);}
+  /* The broadcast itself: slow studio light, a target drifting out of tune, and the audio trace. */
+  float wave(float x){float e=.55+.45*sin(x*.8-uTime*.9),b=exp(-pow(fract(x*.16-uTime*.11)-.5,2.)*90.);return BASE+(.13*sin(x*3.1-uTime*2.1)+.07*sin(x*7.3-uTime*3.7+1.))*e+b*.42*sin(x*13.-uTime*4.);}
+  float picture(vec2 p){float a=sin(p.x*.62+uTime*.23)+sin(p.y*1.05-uTime*.31+p.x*.35)+sin(length(p-vec2(1.6*sin(uTime*.13),.6))*1.9-uTime*.5);return smoothstep(-1.6,2.6,a);}
+  vec4 fx(vec2 p){
+   vec2 s=p*vec2(1.,1.+.0035*p.x*p.x);float ln=s.y/PITCH,id=floor(ln),f=fract(ln)-.5,px=fwidth(ln),yc=(id+.5)*PITCH,r=roll(yc);
+   float x=p.x*(1.+.006*p.y*p.y)+tear(id,r),split=.028+.055*r*r+.012*abs(p.x);
+   vec3 img;for(int k=0;k<3;k++)img[k]=picture(vec2(x+(float(k)-1.)*split,yc));img=.38+.44*img+r*.55;
+   vec3 w=.13+.20*img,line=exp(-f*f/(w*w));line=mix(line,w*1.72,smoothstep(.28,.62,px));
+   vec3 tr;for(int k=0;k<3;k++){float xx=x+(float(k)-1.)*split*1.5,g=abs(yc-wave(xx)),sl=abs(wave(xx+.02)-wave(xx-.02))/.04;g/=sqrt(1.+sl*sl*.55);tr[k]=exp(-g*g/.0065)+.34*exp(-g*7.);}
+   float trip=fract(p.x/.066)*3.,tp=smoothstep(.5,.16,fwidth(p.x/.066)*1.6);vec3 mask=mix(vec3(1.),vec3(smoothstep(.0,.35,trip)*smoothstep(1.35,.9,trip),smoothstep(.85,1.3,trip)*smoothstep(2.35,1.9,trip),smoothstep(1.85,2.3,trip))*1.9+.22,tp*.55);
+   float vig=smoothstep(.62,1.25,length(p/vec2(5.6,3.7)));
+   // Dark stock: emissive phosphor. Pale stock: the same signal as three translucent inks.
+   vec3 ph=vec3(.10,.62,.66)*img*line+vec3(.34,.0,.22)*max(img-img.g,0.)*line*3.;ph+=vec3(1.,.93,.86)*tr*(line*.85+.15);ph*=mask;
+   vec4 dk=vec4(ph*.62,clamp(.16*(1.-line.g)+vig*.42,0.,.6));
+   vec3 ink=clamp(line*img*vec3(1.05,.74,.60)+tr*(line*.8+.2)*vec3(1.05,.98,.50),0.,1.);ink*=mix(vec3(1.),mask,.35);float a=clamp(max(ink.r,max(ink.g,ink.b))*.80+vig*.18,0.,.96);vec3 col=clamp(1.-ink*vec3(1.02,.72,.56),0.,1.);col=mix(col,vec3(.10,.16,.24),vig*.5);
+   vec4 lt=body(col,a);return mix(lt,dk,uDark);}`)
+ },6.4)
 } satisfies EffectAsset

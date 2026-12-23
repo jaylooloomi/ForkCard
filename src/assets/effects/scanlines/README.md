@@ -1,8 +1,9 @@
 # Scanlines (#47)
 
-A restrained CRT/optical-display texture: stationary fine horizontal filaments, an extremely slow 26–34 second bidirectional vertical contrast scan, and a muted ice-blue/lavender tint. Distinct from the single laser sweep and the descending digital rain. Derivative antialiasing fades filaments at subpixel distances to avoid aliasing. A normal-alpha cap of 0.14, broad soft pulse and immutable individual rows avoid rapid flashing.
+A late-night CRT whose beam draws a live signal and an audio trace.
 
-- One procedural transparent plane, exactly two triangles, no texture or external image. Mobile row limit 32; desktop 56.
-- Plane is inset from every supplied layout boundary; text and QR safety follows the host-reserved region.
-- Deterministic face/seed, absolute time, low-motion freezes; only group-owned geometry/material resources.
-- Validation: strict TypeScript on actual shared contract plus Node tests using actual Three.js (including 1,800 sampled safe-region frames, seed/slow sweep/static rows, freeze and disposal). Actual GPU shader compilation/appearance, mobile device performance, visual/physical QR scanning are not yet verified.
+Line width follows signal brightness, with colour mis-convergence. Line contrast is filtered by pixel footprint to avoid moire. Dark stock is phosphor light; pale stock is translucent ink.
+
+The trace travels (primary), a refresh band rolls (secondary), and the picture drifts (ambient). There are no flashes.
+
+Cost: 1 draw, 2 triangles. Measured on the review rig (CPU rasteriser), not on phone hardware. Original procedural work.

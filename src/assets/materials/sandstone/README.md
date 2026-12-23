@@ -1,5 +1,7 @@
-# Sandstone (#49)
+# Sandstone · 砂岩
 
-Original warm sandstone made from subtly warped sediment beds, jittered mineral sand grains, recessed intergranular pores and varied ochre cement. Bedding is predominantly horizontal, rather than the irregular paste of concrete or larger crystals of granite. Uses opaque Three.js MeshPhysicalMaterial with correlated procedural albedo, roughness and normal maps, and a separate rougher cut edge. No external images.
-
-Mobile textures are 128² face and 64² cut edge (240 KiB RGBA before mipmaps). Text and fallback palettes have high contrast; shared renderer owns material and texture disposal. Independent regression checks bedding direction, grain/pores, seed determinism, contrast, mobile texture budgets and disposal. Actual GPU appearance, phone frame time and physical QR scan are not verified.
+- Concept: Canyon wall in buff, salmon and iron red: cross-bedded dune sets that cut each other at angled contacts, with eroded shelves low on the card.
+- Technique: Contacts are tabulated erosion surfaces, so sets end in wedges; foresets are tangential curves that steepen until the next surface cuts them. Shelves add an overhang and cast shadow below the copy, desert varnish runs straight down across the beds, and layering stays soft behind text.
+- Motion: Quartz grains flash one facet at a time with tilt and time.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 1000 ms CPU on a loaded machine (0.88x the walnut exemplar in the same run).
+- Provenance: original procedural work.

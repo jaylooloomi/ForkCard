@@ -1,5 +1,8 @@
-# Opal glass (#13)
+# Opal glass
 
-A polished milk-white dielectric with original, smoothly varying ivory and cool blue opalescent body clouding. Seeded warped, periodic multi-scale noise creates faint suspended density variations; the procedural tint and effective thickness are correlated. The glossy face is distinct from etched matte privacy glass, clear acrylic, lamellar mother-of-pearl, and strongly rainbow-shifting interference glass. Thick, partly transmissive body and subtle thin-film color shift are approximate stock Three.js PBR proxies for opal scattering, not physically exact volumetric subsurface scattering. A polished edge supplies narrow Fresnel reflections. Mobile uses two 128² maps and reduced transmission; desktop two 256² maps. Dark ink/trim on a pale fallback preserves readability; core owns the unique attached resources.
+Venetian opaline: blue where light scatters, fire-orange where it passes through.
 
-No imported artwork or textures. Strict TS against the actual integration contract and Three.js runtime tests verify determinism, spectral variation, smoothness, correlated thickness, materials, bounded maps, accessible fallback contrast and disposal events. Actual GPU appearance, real rendered color/contrast, QR scanning, and phone frame rate have yet to be validated.
+- Technique: Warped milk density mixes scattered and transmitted colour; softly bounded pinfire domains flash by tilt.
+- Motion: milk drifts; pinfire turns on and off softly with angle.
+- Cost: desktop bake about 0.8 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

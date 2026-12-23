@@ -1,212 +1,112 @@
-import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { AssetFrame, ThemeAsset } from '../../contract'
+import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { clamp, fbm, smooth, mixRGB, rgb, TAU } from '../../kit/noise.ts'
 
-const TAU = Math.PI * 2
-const fract = (x: number) => x - Math.floor(x)
-const hash = (n: number, seed: number) => fract(Math.sin(n * 127.1 + seed * .0136 + 19.17) * 43758.5453123)
-type P = readonly [number, number]
-
-function ceramicCup(segments: number) {
-  const p: P[] = [
-    [.001, .008], [.19, .008], [.23, .035], [.285, .09], [.315, .20],
-    [.34, .34], [.35, .405], [.347, .429], [.324, .436], [.307, .423],
-    [.303, .385], [.286, .30], [.25, .17], [.207, .11], [.15, .095], [.001, .095], [.001, .008],
-  ]
-  return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), segments)
+const look:Look={
+ shape:'arch',frame:{color:0xb98a55,rough:.24},
+ sky:{top:0x24140d,horizon:0x8a5a34,ground:0x1c110b,power:.8},fog:{color:0x3a2418,near:9,far:24},
+ sun:{dir:[-1.5,1.25,1.0],color:0xffd2a0,power:4.4,area:4.6},ambient:.85,
+ camera:{pos:[0,3.6,9.7],target:[0,1.74,0],fov:35.5,drift:.24},
+ exposure:1.12,bloom:.7,tilt:.3,focusY:.42,shadowTint:0x7a7690,lightTint:0x8c8270
 }
-
-function cremaTexture(seed: number, size: number) {
-  const data = new Uint8Array(size * size * 4)
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const u = (x + .5) / size * 2 - 1, v = (y + .5) / size * 2 - 1
-    const r = Math.hypot(u, v), theta = Math.atan2(v, u)
-    const warped = r + .024 * Math.sin(theta * 5 + r * 14 + seed * .001)
-    const marbling = .52 * Math.sin(warped * 34 - 3.9 * theta) + .25 * Math.cos(warped * 58 + 5 * theta)
-    const pool = Math.exp(-Math.pow((r - .83) / .16, 2))
-    const grain = hash(x + y * size, seed)
-    const bubbles = grain > .985 ? 37 : grain > .961 ? -19 : 0
-    const t = Math.max(0, Math.min(1, .5 + .21 * marbling + .32 * pool + (grain - .5) * .12))
-    const [R, G, B] = [81 + 121 * t + bubbles, 38 + 99 * t + bubbles * .7, 16 + 61 * t + bubbles * .46]
-    const k = (y * size + x) * 4
-    data[k] = THREE.MathUtils.clamp(R, 0, 255); data[k + 1] = THREE.MathUtils.clamp(G, 0, 255)
-    data[k + 2] = THREE.MathUtils.clamp(B, 0, 255); data[k + 3] = 255
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat)
-  texture.name = 'coffee:seeded-tiger-crema'
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.generateMipmaps = true
-  texture.minFilter = THREE.LinearMipmapLinearFilter
-  texture.magFilter = THREE.LinearFilter
-  texture.needsUpdate = true
-  return texture
+function palette(w:World){return{
+ walnut:w.mat(0x6d4a30,{roughness:.42,grain:'wood',grainScale:2,clearcoat:.35,clearcoatRoughness:.35}),
+ dark:w.mat(0x3a2318,{roughness:.55,grain:'wood',grainScale:2}),plaster:w.mat(0x7c6a59,{roughness:.95,grain:'plaster',grainScale:3}),
+ porcelain:w.mat(0xf6eee1,{roughness:.2,clearcoat:.9,clearcoatRoughness:.08}),glaze:w.mat(0x5f8a7d,{roughness:.22,clearcoat:.8,clearcoatRoughness:.1}),
+ steel:w.mat(0xd9d8d4,{metalness:1,roughness:.2}),copper:w.mat(0xd18d5e,{metalness:1,roughness:.24}),brass:w.mat(0xd9a95a,{metalness:1,roughness:.26}),
+ black:w.mat(0x1c1a19,{roughness:.4,clearcoat:.4}),coffee:w.mat(0x2a1109,{roughness:.08,clearcoat:1}),paper:w.mat(0xeadcc3,{roughness:.95,side:THREE.DoubleSide,grain:'plaster'}),
+ bean:w.mat(0x5a2f18,{roughness:.36,clearcoat:.5,clearcoatRoughness:.3})}}
+type P=ReturnType<typeof palette>
+/** Poured tulip: three nested hearts, the shape every barista practises first. */
+const latte=(w:World)=>w.paint(256,256,(u,v)=>{
+ const x=(u*2-1)*1.04,y=(v*2-1)*1.04,r=Math.hypot(x,y),f=Math.hypot(x*1.02,(y+.13)*1.05-.55*Math.sqrt(Math.abs(x)+.004)*(1-.2*Math.abs(x)))+fbm(x*5,y*5,2,3)*.018
+ const band=(a:number,b:number)=>smooth(a-.018,a+.018,f)*(1-smooth(b-.018,b+.018,f)),milk=clamp(1-smooth(.30,.335,f)+band(.42,.55)+band(.63,.72)),rim=smooth(.78,1,r)
+ return mixRGB(mixRGB(rgb(0xa35a26),rgb(0x5d2c11),rim),rgb(0xfff4df),milk*.97)})
+/** Clear glass as the eye reads it: almost nothing face-on, bright at the rim, with soft-box streaks. */
+const clear=(_w:World,color=0xffe9cf,k=1,body=.05)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{c:{value:new THREE.Color(color)},k:{value:k},b:{value:body}},vertexShader:'varying vec3 n,e;void main(){vec4 v=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-v.xyz);gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec3 n,e;uniform vec3 c;uniform float k,b;void main(){vec3 m=normalize(n);m*=sign(dot(m,e));vec3 r=reflect(-e,m);float f=pow(1.-abs(dot(m,e)),2.6),s=smoothstep(.10,.03,abs(r.x+.52))*smoothstep(-.1,.2,r.y)*smoothstep(.95,.6,r.y),q=smoothstep(.05,.0,abs(r.x-.66))*smoothstep(-.4,.1,r.y)*.5;gl_FragColor=vec4(c*(.55*f+2.2*s+1.2*q+b)*k,clamp(b+.55*f+.8*s+.4*q,0.,1.));}'})
+/** Blue-hour street behind the bar: the cool half of the palette. */
+function street(w:World,x:number,y:number,z:number,wd:number,h:number,p:P){
+ const t=w.paint(192,Math.round(192*h/wd),(u,v)=>{let c=mixRGB(rgb(0x6f8fb8),rgb(0x1c2c4e),smooth(0,.95,v+.10*fbm(u*3,v*3,3,2)));for(let i=0;i<4;i++){const b=.14+.25*i,top=.42+.22*Math.sin(i*2.7+1);if(Math.abs(u-b)<.13&&v<top){c=rgb(0x16203a);const gx=((u-b+.13)*16)%1,gy=(v*13)%1;if(gx>.25&&gx<.72&&gy>.25&&gy<.75&&Math.sin(Math.floor((u-b+.13)*16)*7.3+Math.floor(v*13)*4.1+i)>.25)c=rgb(0xffb35e)}}return c})
+ const g=w.add(new THREE.PlaneGeometry(wd,h),w.mat(0xffffff,{map:t,emissiveMap:t,emissive:0xffffff,glow:1.15,roughness:.4}),[x,y,z]);g.castShadow=false
+ for(const d of [-1,0,1])w.box(.07,h,.09,p.dark,[x+d*wd/2,y,z+.05],undefined,.015);for(const d of [-1,.25,1])w.box(wd+.07,.07,.09,p.dark,[x,y+d*h/2,z+.05],undefined,.015);return g
 }
-
-const coffee = {
-  kind: 'theme', id: 'coffee', title: 'Coffee',
-  create(ctx) {
-    if(ctx.mode==="front")return frontC("coffee",ctx)
-    const group = new THREE.Group(); group.name = 'theme:coffee'
-    const { minX, maxX, minY, maxY } = ctx.bounds
-    const w = maxX - minX, h = maxY - minY
-    if (!(w > 0 && h > 0 && [minX, maxX, minY, maxY, w, h].every(Number.isFinite))) return { group, update() {} }
-    const rig = new THREE.Group(); group.add(rig)
-    const mobile = ctx.mobile, seg = mobile ? 18 : 32, detail = mobile ? 1 : 2
-    const mat = (color: number, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-    const steel = mat(0xaab5b5, .31, .84), darkSteel = mat(0x3f5353, .43, .54)
-    const brass = mat(0xbb965d, .32, .72), black = mat(0x2b3030, .85), cabinet = mat(0x244b49, .36, .12)
-    const teak = mat(0x8b593a, .64), lighterWood = mat(0xd3af7d, .71)
-    const ceramic = new THREE.MeshPhysicalMaterial({ color: 0xf7e9d0, roughness: .26, clearcoat: .67, clearcoatRoughness: .16 })
-    const ceramicJade = new THREE.MeshPhysicalMaterial({ color: 0x6a8e83, roughness: .28, clearcoat: .55 })
-    const coffeeStreamMat = mat(0x9d4b22, .34)
-    const coffeeSurface = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: cremaTexture(ctx.seed, mobile ? 128 : 256),
-      roughness: .29, clearcoat: .65, clearcoatRoughness: .25 })
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xabc3b6, metalness: 0, roughness: .22,
-      transmission: mobile ? .13 : .52, transparent: true, opacity: .57, thickness: .07, ior: 1.47 })
-    const indicator = new THREE.MeshStandardMaterial({ color: 0xa6d9ad, emissive: 0x94dbb6, emissiveIntensity: .5 })
-    const beans = mat(0x824323, .46), beanSeam = mat(0x3e271d, .88)
-    const mesh = (p: THREE.Object3D, geo: THREE.BufferGeometry, material: THREE.Material, x=0,y=0,z=0) => {
-      const o = new THREE.Mesh(geo, material); o.position.set(x,y,z); o.castShadow=true; o.receiveShadow=true; p.add(o); return o
-    }
-    const box = (p: THREE.Object3D, x:number,y:number,z:number,W:number,H:number,D:number,r:number,m:THREE.Material) =>
-      mesh(p,new RoundedBoxGeometry(W,H,D,detail,r),m,x,y,z)
-    const cyl = (p: THREE.Object3D, r1:number,r2:number,H:number,m:THREE.Material,x:number,y:number,z:number) =>
-      mesh(p,new THREE.CylinderGeometry(r1,r2,H,seg),m,x,y,z)
-    const torus = (p: THREE.Object3D,r:number,t:number,m:THREE.Material,x:number,y:number,z:number) =>
-      mesh(p,new THREE.TorusGeometry(r,t,mobile?5:8,seg*2),m,x,y,z)
-    const lathe = (p: THREE.Object3D, pts:P[],m:THREE.Material,x:number,y:number,z:number) =>
-      mesh(p,new THREE.LatheGeometry(pts.map(([r,v])=>new THREE.Vector2(r,v)),seg),m,x,y,z)
-    const tubing = (p:THREE.Object3D, pts:number[][], radius:number,m:THREE.Material) =>
-      mesh(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x,y,z])=>new THREE.Vector3(x,y,z))),
-        mobile?15:26,radius,mobile?5:8,false),m)
-    const facing = (p: THREE.Object3D,r1:number,r2:number,H:number,m:THREE.Material,x:number,y:number,z:number) => {
-      const o=cyl(p,r1,r2,H,m,x,y,z);o.rotation.x=Math.PI/2;return o
-    }
-
-    // Walnut countertop, rounded machine pedestal, integrated drip tray.
-    box(rig,0,.11,0,4.77,.22,1.55,.055,teak)
-    box(rig,0,.234,0,4.62,.058,1.45,.022,lighterWood)
-    const espresso = new THREE.Group(); espresso.position.set(-.85,.265,0); rig.add(espresso)
-    box(espresso,0,.13,0,2.50,.26,1.37,.09,cabinet)
-    box(espresso,.07,.28,.23,1.83,.07,.91,.033,steel)
-    const grille = new THREE.InstancedMesh(new THREE.BoxGeometry(.022,.015,.78),darkSteel,13)
-    const dummy = new THREE.Object3D()
-    for (let i=0;i<13;i++) { dummy.position.set(-.71+i*.119,.323,.23);dummy.updateMatrix();grille.setMatrixAt(i,dummy.matrix) }
-    grille.castShadow=true;grille.receiveShadow=true;espresso.add(grille)
-    // Main machine is U-shaped rather than a solid block, leaving actual cup clearance.
-    box(espresso,0,.91,-.5,2.48,1.56,.36,.11,cabinet)
-    box(espresso,0,1.60,-.09,2.48,.34,1.18,.09,cabinet)
-    box(espresso,.01,1.57,.51,2.33,.255,.105,.035,steel)
-    box(espresso,.15,1.769,-.11,1.42,.045,.79,.025,darkSteel)
-    const rails = new THREE.InstancedMesh(new THREE.BoxGeometry(.025,.02,.69),steel,9)
-    for(let i=0;i<9;i++){dummy.position.set(-.43+i*.146,1.799,-.11);dummy.updateMatrix();rails.setMatrixAt(i,dummy.matrix)}
-    rails.castShadow=true;espresso.add(rails)
-    // Compact pressure gauge and three separate tactile controls.
-    facing(espresso,.145,.145,.055,brass,-.84,1.574,.586)
-    facing(espresso,.117,.117,.057,ceramic,-.84,1.574,.618)
-    const gaugeTicks=new THREE.InstancedMesh(new THREE.BoxGeometry(.010,.037,.012),darkSteel,7)
-    for(let i=0;i<7;i++){
-      const a=-1.15+i*2.3/6
-      dummy.position.set(-.84+.085*Math.sin(a),1.574+.085*Math.cos(a),.65)
-      dummy.rotation.set(0,0,-a);dummy.updateMatrix();gaugeTicks.setMatrixAt(i,dummy.matrix)
-    }
-    espresso.add(gaugeTicks);dummy.rotation.set(0,0,0)
-    const needle = new THREE.Group();needle.position.set(-.84,1.574,.663);needle.name='coffee:gauge-needle';espresso.add(needle)
-    box(needle,0,.038,0,.018,.075,.012,.005,beans)
-    for(const x of [-.40,-.12,.16]) facing(espresso,.068,.068,.055,x===-.4?indicator:darkSteel,x,1.58,.604)
-    facing(espresso,.09,.09,.07,black,.86,1.58,.618)
-
-    // Polished group head, genuine double spout and wooden portafilter handle.
-    cyl(espresso,.25,.29,.12,steel,-.18,1.36,.24)
-    cyl(espresso,.27,.23,.095,brass,-.18,1.275,.24)
-    cyl(espresso,.23,.23,.08,darkSteel,-.18,1.185,.24)
-    const handle=cyl(espresso,.072,.082,.56,teak,.19,1.187,.24);handle.rotation.z=Math.PI/2
-    const ferrule=cyl(espresso,.065,.065,.10,steel,.47,1.187,.24);ferrule.rotation.z=Math.PI/2
-    tubing(espresso,[[-.18,1.15,.24],[-.18,1.08,.24],[-.28,1.07,.26],[-.28,1.01,.28]],.035,steel)
-    tubing(espresso,[[-.18,1.15,.24],[-.18,1.08,.24],[-.08,1.07,.26],[-.08,1.01,.28]],.035,steel)
-    const cup=mesh(espresso,ceramicCup(mobile?28:42),ceramic,-.18,.342,.28);cup.name='coffee:hollow-espresso-cup'
-    const handleArc = new THREE.TorusGeometry(.105,.033,mobile?6:9,seg*2,Math.PI*1.55)
-    const cupHandle=mesh(espresso,handleArc,ceramic,.155,.568,.28);cupHandle.rotation.z=-Math.PI*.775
-    const saucer=lathe(espresso,[[.001,0],[.30,0],[.43,.033],[.43,.053],[.39,.063],[.30,.045],[.001,.045]],ceramicJade,-.18,.325,.28)
-    saucer.name='coffee:lathed-saucer'
-    const crema=mesh(espresso,new THREE.CircleGeometry(.277,mobile?36:60),coffeeSurface,-.18,.706,.28)
-    crema.rotation.x=-Math.PI/2;crema.name='coffee:crema-surface'
-    const flow = [-.28,-.08].map(x=>{
-      const o=cyl(espresso,.014,.022,1,coffeeStreamMat,x,.865,.28)
-      o.name='coffee:espresso-stream';o.castShadow=false;return o
-    })
-    const ripple = torus(espresso,.05,.0075,coffeeStreamMat,-.18,.709,.28);ripple.rotation.x=Math.PI/2;ripple.name='coffee:surface-ripple'
-    // Curved stainless steam wand rests beside the brew head.
-    tubing(espresso,[[.93,1.36,.40],[.96,1.17,.47],[.83,.90,.49],[.68,.70,.49]],.034,steel)
-    cyl(espresso,.05,.06,.11,brass,.68,.68,.49)
-    // Small stainless milk pitcher with hollow mouth and a real handle.
-    const pitcher=lathe(espresso,[[.001,0],[.19,0],[.23,.035],[.245,.36],[.26,.40],[.244,.425],
-      [.223,.409],[.207,.35],[.195,.055],[.001,.055],[.001,0]],steel,.82,.33,.27)
-    pitcher.name='coffee:milk-pitcher'
-    const pitcherHandle=torus(espresso,.126,.027,steel,1.049,.555,.27);pitcherHandle.scale.y=1.43
-
-    // Countertop specialty grinder with a transparent bean hopper and feed throat.
-    const grinder = new THREE.Group();grinder.position.set(1.23,.265,-.02);rig.add(grinder)
-    box(grinder,0,.13,0,1.12,.26,1.09,.095,darkSteel)
-    box(grinder,0,.63,-.04,.81,.81,.83,.095,cabinet)
-    box(grinder,.01,.76,.40,.66,.42,.09,.035,steel)
-    facing(grinder,.108,.108,.064,black,.02,.80,.48)
-    facing(grinder,.058,.058,.073,brass,.02,.80,.52)
-    cyl(grinder,.21,.245,.125,black,0,1.10,-.04)
-    const hopper=lathe(grinder,[[.21,0],[.23,.08],[.35,.28],[.36,.51],[.353,.53],
-      [.33,.53],[.325,.49],[.31,.31],[.19,.11],[.186,0]],glass,0,1.19,-.04)
-    hopper.name='coffee:transparent-hopper'
-    cyl(grinder,.376,.36,.075,black,0,1.74,-.04)
-    cyl(grinder,.075,.075,.055,steel,0,1.80,-.04)
-    const beanGeo=new THREE.SphereGeometry(1,mobile?9:14,mobile?6:9)
-    const beanCount=mobile?15:24
-    const beanInstances=new THREE.InstancedMesh(beanGeo,beans,beanCount), seamInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),beanSeam,beanCount)
-    beanInstances.name='coffee:hopper-beans'
-    for(let i=0;i<beanCount;i++){
-      const a=TAU*hash(i*3+9,ctx.seed),r=.24*Math.sqrt(hash(i*3+10,ctx.seed))
-      const x=r*Math.cos(a),z=-.04+r*Math.sin(a),y=1.36+.19*hash(i*3+11,ctx.seed)
-      dummy.position.set(x,y,z);dummy.scale.set(.070,.043,.106);dummy.rotation.set(.25*Math.sin(a),a,0);dummy.updateMatrix();beanInstances.setMatrixAt(i,dummy.matrix)
-      dummy.position.set(x,y+.04,z);dummy.scale.set(.012,.009,.11);dummy.updateMatrix();seamInstances.setMatrixAt(i,dummy.matrix)
-    }
-    grinder.add(beanInstances,seamInstances)
-    dummy.scale.setScalar(1);dummy.rotation.set(0,0,0)
-    // Dosing cup and weighing scale. Subtle machined touch controls.
-    box(grinder,0,.295,.27,.73,.075,.54,.036,black)
-    box(grinder,0,.336,.47,.25,.022,.075,.007,indicator)
-    lathe(grinder,[[.001,0],[.15,0],[.21,.035],[.222,.27],[.214,.29],[.19,.29],[.17,.048],[.001,.048],[.001,0]],steel,0,.345,.27)
-    // Tiny unbranded kraft bag and a scattering of three beans in front.
-    const bag=box(rig,2.04,.67,-.25,.44,.78,.36,.07,lighterWood)
-    bag.rotation.y=.1
-    box(rig,2.04,1.065,-.25,.445,.047,.35,.012,teak)
-    box(rig,2.04,.70,-.058,.26,.25,.009,.013,ceramicJade)
-    const sampleBeans = new THREE.InstancedMesh(beanGeo,beans,3)
-    for(let i=0;i<3;i++){dummy.position.set(1.77+i*.15,.301,.55+.03*Math.sin(i));dummy.scale.set(.069,.041,.105);dummy.rotation.set(0,.61*i,0);dummy.updateMatrix();sampleBeans.setMatrixAt(i,dummy.matrix)}
-    rig.add(sampleBeans)
-
-    const phase=hash(99,ctx.seed)*TAU
-    function update(frame:AssetFrame){
-      const active=frame.motion&&Number.isFinite(frame.time)
-      const t=active?frame.time:0
-      const p=fract(t/8.8+phase/TAU)
-      // Slow brew cycle: ease the flow in/out, then pressure subsides. No flash.
-      const up=THREE.MathUtils.smoothstep(p,.08,.23)
-      const down=1-THREE.MathUtils.smoothstep(p,.67,.84)
-      const strength=active?up*down:0
-      const span=.304*strength
-      for(const o of flow){o.visible=strength>.016;o.scale.set(.8+.2*strength,Math.max(.001,span),.8+.2*strength);o.position.y=1.01-span/2}
-      needle.rotation.z=-.89+1.33*strength
-      indicator.emissiveIntensity=.28+.36*strength
-      crema.rotation.z=active ? .055*Math.sin(.58*t+phase) : 0
-      const r=.73+.37*Math.sin(t*1.35+phase)
-      ripple.visible=strength>.1
-      ripple.scale.set(r,r,1)
-    }
-    const scale=.90*Math.min(w/4.88,h/2.15)
-    group.scale.set(scale,scale,Math.min(scale,.46))
-    group.position.set((minX+maxX)/2,(minY+maxY)/2-1.02*scale,.54)
-    update({time:0,delta:0,motion:false})
-    return {group,update}
-  },
+function beans(w:World,p:P,count:number,place:(i:number)=>V3){
+ const g=new THREE.SphereGeometry(.075,w.seg(14),w.seg(10));g.scale(1,.62,.72)
+ const a=g.getAttribute('position');for(let i=0;i<a.count;i++){const z=a.getZ(i),y=a.getY(i);if(y>0)a.setY(i,y-.024*Math.exp(-((z/.012)**2)))}g.computeVertexNormals()
+ return w.scatter(count,g,p.bean,(o,i)=>{o.position.set(...place(i));o.rotation.set(w.rand()*.7-.35,w.rand()*TAU,w.rand()*.7-.35);const k=.55+w.rand()*.5;return new THREE.Color(k,k*.96,k*.92)})
+}
+function cup(w:World,p:P,pos:V3,glaze:THREE.Material,scale=1,art?:THREE.Texture){
+ const g=w.group(w.scene,...pos);g.scale.setScalar(scale)
+ w.lathe([[.001,.0],[.36,.0],[.52,.035],[.66,.09],[.69,.115],[.66,.12],[.5,.075],[.001,.06]],glaze,[0,0,0],g)
+ w.lathe([[.001,.07],[.24,.07],[.27,.1],[.42,.27],[.50,.48],[.525,.62],[.51,.635],[.49,.61],[.46,.46],[.38,.29],[.2,.16],[.001,.15]],glaze,[0,0,0],g)
+ w.tube([[.47,.54,0],[.68,.56,0],[.74,.40,0],[.60,.25,0],[.40,.26,0]],.042,glaze,g)
+ const top=w.add(new THREE.CircleGeometry(.485,w.seg(48)),art?w.mat(0xffffff,{map:art,roughness:.35,clearcoat:.6,clearcoatRoughness:.2}):p.coffee,[0,.565,0],g,[-Math.PI/2,0,.5]);top.castShadow=false
+ w.contact(pos[0],pos[2],.95*scale,.8*scale,.6,pos[1]+.008);return g
+}
+function pendant(w:World,p:P,x:number,y:number,z:number,s=1){const g=w.group(w.scene,x,y,z);g.scale.setScalar(s);w.lathe([[.60,0],[.57,.03],[.44,.30],[.20,.47],[.09,.52],[.08,.64],[.001,.66]],p.copper,[0,0,0],g);w.lathe([[.56,.02],[.42,.29],[.17,.45]],w.mat(0xfff0d0,{side:THREE.BackSide,glow:.5}),[0,0,0],g);w.ball(.13,w.mat(0xffd59a,{glow:9}),[0,.12,0],g,20);w.cyl(.012,.012,5,p.black,[0,3.1,0],g,6);return g}
+function backBar(w:World,p:P,width:number,z:number,base:number){
+ w.box(width,9,.3,p.plaster,[0,3,z-.6])
+ const bottle=new THREE.LatheGeometry([[.001,0],[.15,0],[.16,.04],[.16,.42],[.06,.58],[.055,.74],[.07,.75],[.07,.79],[.001,.79]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(18)),jar=new THREE.CylinderGeometry(.17,.17,.4,w.seg(20))
+ for(let s=0;s<2;s++){const y=base+s*1.25,n=Math.round(width*1.45);w.box(width,.09,.6,p.walnut,[0,y,z]);
+  w.scatter(n,bottle,w.mat(0xffffff,{roughness:.18,clearcoat:.8}),(o,i)=>{o.position.set((i+.5)/n*width-width/2+(w.rand()-.5)*.12,y+.045,z+(w.rand()-.5)*.14);o.scale.set(.9+w.rand()*.35,.7+w.rand()*.5,.9+w.rand()*.35);if(w.rand()<.32)o.scale.setScalar(.001);return[0x33523f,0x5c3018,0x8b5a2a,0x24373a,0xb8854a][Math.floor(w.rand()*5)]})
+  w.scatter(Math.round(n*.4),jar,p.porcelain,o=>{o.position.set((w.rand()-.5)*(width-.6),y+.25,z+.12);return[0xf0e4cf,0xc48a58,0x5f7f74][Math.floor(w.rand()*3)]})}
+}
+/** Hero: a pour-over in progress under a copper pendant, bar glowing behind. */
+function hero(w:World){
+ const p=palette(w);w.box(9,.5,5,p.walnut,[0,-.25,.4],undefined,.05);backBar(w,p,8,-3.4,1.55);pendant(w,p,.62,4.42,-.55)
+ w.lamp(0xffb878,17,[.62,4.2,-.2],9);w.lamp(0xff9a55,7,[-2.4,2.6,-2.6],7)
+ w.bokeh(16,{center:[0,3.6,-2.6],box:[6,3.4,.6],size:.17,colors:[0xffb868,0xff8f48,0xffe0ae],power:1.5})
+ street(w,-1.35,4.15,-3.62,2.3,2.7,p);w.lamp(0x7fa8e8,7,[-1.6,3.9,-2.6],6)
+ const X=-.34,rig=w.group(w.scene,X,0,0);rig.scale.setScalar(.94)
+ // Glass server on a brewing scale
+ w.box(1.62,.13,1.42,p.black,[0,.065,0],rig,.05);const readout=w.box(.46,.012,.15,w.mat(0xffb060,{glow:2.2}),[0,.133,.58],rig,.004);readout.castShadow=false;w.contact(X,.05,1.15,1.0,.6)
+ const server:[number,number][]=[[.001,.0],[.56,.0],[.66,.06],[.68,.3],[.58,.68],[.37,.92],[.34,1.02],[.42,1.1]];w.lathe([[.001,.03],[.54,.03],[.64,.09],[.655,.3],[.60,.55],[.57,.645]],w.mat(0x3b1608,{roughness:.12,clearcoat:1,clearcoatRoughness:.05,sheen:.0}),[0,.14,0],rig)
+ const meniscus=w.add(new THREE.CircleGeometry(.565,w.seg(40)),w.mat(0x8a4214,{roughness:.1,clearcoat:1,glow:.12}),[0,.785,0],rig,[-Math.PI/2,0,0])
+ const g=w.lathe(server,clear(w),[0,.14,0],rig);g.castShadow=false;g.renderOrder=3
+ const ear=w.tube([[-.50,1.02,0],[-.86,1.00,0],[-.93,.70,0],[-.70,.46,0]],.058,clear(w,0xffe9cf,1.0,.20),rig);ear.renderOrder=3;ear.rotation.y=.35
+ w.torus(.375,.035,p.walnut,[0,1.16,0],rig).rotation.x=Math.PI/2
+ // Ribbed porcelain dripper with its paper cone
+ w.lathe([[.62,0],[.62,.05],[.24,.07],[.22,.12],[.30,.24],[.66,.82],[.70,.88],[.665,.89],[.27,.27],[.16,.14]],p.porcelain,[0,1.22,0],rig)
+ w.scatter(24,new THREE.CapsuleGeometry(.013,.66,3,6),p.porcelain,(o,i)=>{const a=i/24*TAU;o.position.set(Math.cos(a)*.475,1.74,Math.sin(a)*.475);o.rotation.set(0,-a,-.56,'YXZ')},rig)
+ const lug=w.tube([[.40,1.92,0],[.80,1.90,0],[.80,1.58,0],[.30,1.50,0]],.055,p.porcelain,rig);lug.rotation.y=.5
+ w.lathe([[.15,.0],[.63,.80],[.68,.96],[.665,.96],[.60,.78],[.13,0]],p.paper,[0,1.30,0],rig,false)
+ const slurry=w.add(new THREE.CircleGeometry(.52,w.seg(40)),w.mat(0x3a1c0d,{roughness:.25,clearcoat:.8,grain:'soil',grainScale:3}),[0,1.99,0],rig,[-Math.PI/2,0,0])
+ const foam=w.scatter(40,new THREE.SphereGeometry(.032,8,6),w.mat(0xc98a4c,{roughness:.2,clearcoat:1}),(o)=>{const a=w.rand()*TAU,r=Math.sqrt(w.rand())*.46;o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);o.scale.setScalar(.4+w.rand())},rig)
+ // Gooseneck kettle, tilted mid-pour
+ const pot=w.mat(0xe2d9cb,{metalness:.92,roughness:.40});const kettle=w.group(w.scene);kettle.scale.setScalar(.70);kettle.rotation.order='YXZ';w.lathe([[.001,-.42],[.50,-.42],[.555,-.405],[.585,-.365],[.590,-.31],[.52,.16],[.36,.36],[.33,.40],[.001,.45]],pot,[0,0,0],kettle).receiveShadow=false;w.ball(.07,p.walnut,[0,.52,0],kettle,16);w.torus(.525,.020,pot,[0,.13,0],kettle).rotation.x=Math.PI/2;w.torus(.36,.022,p.copper,[0,.37,0],kettle).rotation.x=Math.PI/2
+ w.tube([[-.50,-.20,0],[-.84,-.16,0],[-.95,.12,0],[-1.05,.42,0],[-1.28,.48,0],[-1.40,.36,0]],.052,pot,kettle);w.tube([[.44,.28,0],[.92,.34,0],[.98,-.02,0],[.80,-.30,0]],.062,p.black,kettle)
+ const stream=w.add(new THREE.CylinderGeometry(.021,.014,1,12),w.glass(0xf6f2ea,.7,{roughness:.02}),[0,0,0]);stream.castShadow=false
+ cup(w,p,[.60,0,1.72],p.glaze,.76,latte(w)).rotation.y=-.35;beans(w,p,40,i=>{const a=i*2.4,r=.10+Math.sqrt(i)*.085;return[-.62+Math.cos(a)*r*.95,.05,1.98+Math.sin(a)*r*.6]})
+ // Copper scoop resting in the spill
+ const scoop=w.group(w.scene,-.52,.10,1.70);scoop.rotation.set(0,.5,.1);w.lathe([[.001,-.10],[.12,-.08],[.17,.02],[.175,.08],[.16,.08],[.11,-.06],[.001,-.075]],p.copper,[0,0,0],scoop);w.box(.55,.025,.05,p.copper,[-.42,.06,0],scoop,.012)
+ w.steam([X,2.0,.35],1.3,1.6,0xffe8cc,.34);w.steam([.60,.5,1.75],.7,1.1,0xffe8cc,.4,.28);w.motes(60,{box:[4.5,4.5,3],center:[0,2.4,0],size:.03,color:0xffcf94,power:1.6,flow:[.03,.05,0]});w.beam(0xffb878,.42,.44,1.6,3.6,[.62,2.65,-.55]).renderOrder=4
+ return(t:number)=>{
+  const a=t*1.15,r=.17+.07*Math.sin(t*.37),x=X+Math.cos(a)*r,z=Math.sin(a)*r*.8,yaw=.5,tilt=.26+.02*Math.sin(t*.8),k=.70,ty=2.62+.02*Math.sin(t*.9)
+  // Solve the body position from the spout tip so the water always leaves the spout.
+  const lx=-1.40*Math.cos(tilt)-.36*Math.sin(tilt),ly=-1.40*Math.sin(tilt)+.36*Math.cos(tilt);kettle.rotation.set(0,yaw,tilt);kettle.position.set(x-lx*Math.cos(yaw)*k,ty-ly*k,z+lx*Math.sin(yaw)*k)
+  const y0=ty+.01,y1=1.875;stream.position.set(x-.006,(y0+y1)/2,z);stream.scale.set(1+.14*Math.sin(t*21),y0-y1,1+.14*Math.cos(t*19));slurry.position.y=1.985+.012*Math.sin(t*1.7);foam.rotation.y=.35*Math.sin(t*.4);foam.position.y=slurry.position.y+.006;meniscus.position.y=.785+.004*Math.sin(t*3.1)}
+}
+/** Wide: the whole espresso bar at dusk, shots pulling. */
+function bar(w:World){
+ const p=palette(w),enamel=w.mat(0x24483f,{roughness:.24,clearcoat:.9,clearcoatRoughness:.12});w.box(22,.4,3.4,p.walnut,[0,-.2,.3],undefined,.05);backBar(w,p,24,-2.6,1.2);street(w,4.0,1.55,-2.86,4.6,1.7,p)
+ for(let i=0;i<5;i++)pendant(w,p,(i-2)*3.05,2.42,-.9,.62);for(const x of [-4.4,.4,4.6])w.lamp(0xffb878,12,[x,2.5,.2],7);w.bokeh(34,{center:[0,2.0,-2],box:[20,2,.4],size:.13,colors:[0xffb868,0xff8f48,0xffe0ae],power:1.4})
+ // Two-group machine
+ const m=w.group(w.scene,-1.2,0,-.1);w.box(3.7,.24,1.5,enamel,[0,.20,0],m,.09);w.box(3.7,1.3,.55,enamel,[0,.86,-.45],m,.12);w.box(3.7,.46,1.35,enamel,[0,1.50,0],m,.14);w.box(3.3,.30,.06,p.steel,[0,1.5,.68],m);w.box(3.3,.05,1.0,p.steel,[0,.345,.12],m);w.box(3.2,.05,1.1,p.brass,[0,1.75,-.05],m)
+ w.scatter(22,new THREE.BoxGeometry(.05,.02,.9),p.black,(o,i)=>{o.position.set(-1.55+i*.148,.376,.14)},m);w.scatter(9,new THREE.CylinderGeometry(.19,.14,.24,w.seg(20)),p.porcelain,(o,i)=>{o.position.set(-1.35+i*.33,1.9,-.05+(i%2)*.18)},m)
+ const needles:THREE.Object3D[]=[];for(const x of [-.32,.32]){const g=w.group(m,x,1.5,.72);const rot:V3=[Math.PI/2,0,0];w.add(new THREE.CylinderGeometry(.13,.13,.05,w.seg(28)),p.brass,[0,0,0],g,rot);w.add(new THREE.CylinderGeometry(.11,.11,.052,w.seg(28)),w.mat(0xfff2d8,{glow:.35}),[0,0,.004],g,rot);const n=w.group(g,0,0,.036);w.box(.014,.09,.008,p.black,[0,.035,0],n,.003);needles.push(n)}
+ const pours:THREE.Mesh[]=[];for(const x of [-1.05,1.05]){w.cyl(.22,.26,.17,p.steel,[x,1.22,.34],m);w.cyl(.24,.22,.12,p.brass,[x,1.09,.34],m);w.add(new THREE.CylinderGeometry(.055,.07,.62,w.seg(16)),p.walnut,[x+.20,1.07,.72],m,[Math.PI/2-.35,0,-.62]);for(const d of [-.06,.06]){const s=w.cyl(.014,.010,1,w.mat(0x9a5220,{roughness:.1,clearcoat:1}),[x+d,.8,.36],m,8);pours.push(s)}
+  w.lathe([[.001,0],[.13,0],[.21,.16],[.225,.27],[.205,.27],[.18,.15],[.001,.05]],p.porcelain,[x,.37,.36],m)}
+ const wand=w.group(m,1.72,1.3,.62);w.tube([[0,0,0],[.12,-.1,.06],[.14,-.62,.12]],.025,p.steel,wand);w.lathe([[.001,0],[.20,0],[.22,.1],[.19,.33],[.21,.42],[.195,.42],[.17,.32],[.001,.05]],p.steel,[3.05-1.2,.37,.76],m)
+ // Grinder, cups and the regular's order
+ const g=w.group(w.scene,1.75,0,-.1);w.box(.7,.12,.85,p.black,[0,.06,0],g);w.box(.5,1.05,.52,enamel,[0,.62,-.08],g,.12);w.lathe([[.14,0],[.34,.42],[.36,.62],[.34,.62],[.12,0]],clear(w),[0,1.14,-.08],g,false).renderOrder=3;const hop=beans(w,p,90,()=>{const y=w.rand(),a=w.rand()*TAU,r=Math.sqrt(w.rand())*(.12+.17*y);return[1.75+Math.cos(a)*r,1.2+y*.36,-.18+Math.sin(a)*r]});w.box(.12,.05,.05,w.mat(0xffb060,{glow:3}),[0,.95,.2],g)
+ const art=latte(w);cup(w,p,[3.0,0,.55],p.glaze,.72,art);cup(w,p,[-3.75,0,.75],p.porcelain,.62,art);cup(w,p,[4.15,0,.0],p.porcelain,.56,art)
+ w.box(.62,.85,.36,w.mat(0xcfa877,{roughness:.8}),[-4.75,.42,-.35],undefined,.05);w.box(.50,.05,.38,p.dark,[-4.75,.84,-.35],undefined,.02);w.box(.40,.32,.02,p.porcelain,[-4.75,.45,-.16],undefined,.008);w.lathe([[.001,0],[.1,.02],[.12,.05],[.1,.08],[.001,.1]],p.bean,[-4.75,.45,-.18]).rotation.x=Math.PI/2;w.lathe([[.001,0],[.24,0],[.27,.3],[.25,.34],[.001,.34]],w.mat(0xc06a42,{grain:'plaster'}),[5.05,0,-.45])
+ const leaf=new THREE.SphereGeometry(.12,10,6);leaf.scale(.5,.1,1.5);leaf.translate(0,0,.17);const plant=w.scatter(38,leaf,w.mat(0x4c7a48,{roughness:.5,side:THREE.DoubleSide}),(o,i)=>{o.position.set(0,i*.008,0);o.rotation.set(-.35-w.rand()*.8,i*2.4,0,'YXZ');const k=.7+w.rand()*.6;return new THREE.Color(k,k,k)});plant.position.set(5.05,.36,-.45)
+ beans(w,p,60,()=>[-3.0+(w.rand()-.5)*.9,.04,1.05+(w.rand()-.5)*.4]);w.steam([-2.25,.62,.5],.7,1.1,0xfff0dc,.42);w.steam([-.15,.62,.5],.7,1.1,0xfff0dc,.42);w.steam([.72,.75,.8],.9,1.4,0xffffff,.5,.6);w.steam([3.0,.42,.6],.7,1.0,0xfff0dc,.4);w.motes(90,{box:[13,2.6,2],center:[0,1.4,.4],size:.024,color:0xffcf94,flow:[.03,.04,0]})
+ return(t:number)=>{pours.forEach((s,i)=>{const k=smooth(0,.8,t%9+(i>1?1.4:.4))*(1-smooth(7.2,7.9,t%9));s.scale.set(k*(1+.12*Math.sin(t*23+i)),.52,k);s.position.y=.80;s.visible=k>.02});needles.forEach((n,i)=>{n.rotation.z=.9-1.7*smooth(0,1.2,t%9+i*.3)*(1-smooth(7,8.4,t%9))+.05*Math.sin(t*9)});hop.position.y=.006*Math.sin(t*34)*smooth(.2,.6,Math.sin(t*.7));plant.rotation.y=.05*Math.sin(t*.8);wand.rotation.z=.02*Math.sin(t*5)}
+}
+export default {
+ kind:'theme',id:'coffee',title:'Coffee',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.75,8.4],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,area:7.5}},bar)
 } satisfies ThemeAsset
-export default coffee

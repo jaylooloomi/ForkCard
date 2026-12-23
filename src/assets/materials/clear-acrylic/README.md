@@ -1,5 +1,8 @@
-# Clear acrylic (#12)
+# Clear acrylic
 
-Original polished PMMA optical dielectric (IOR 1.49, metalness 0), high transmission, faint blue-white tint, negligible bulk absorption and clean beveled edge. Seventeen deterministic short, rounded handling scratches generate extremely sparse correlated roughness/height microtextures; low roughness leaves the base pristine rather than etched/frosted or tinted. Procedural neutral stripboxes produce narrow optical reflections, with no external image assets or network dependencies. Mobile: 128² maps, reduced face transmission and opaque polished edge; desktop: 256² maps and transmitted cut edge. Shared environment 128×64. Dark teal ink/trim on pale fallback designed for readable text. Core owns the materials and attached unique textures, with no additional disposal callback.
+Flame-polished cast block over white paper.
 
-Verification: strict TypeScript using the actual integration contract and Three.js 0.188.0, Node tests cover determinism, scratch sparsity/correlation, optical dielectric parameters, texture dimensions, fallback contrast, and disposal events. Actual WebGL rendering, visual realism, mobile frame rate, QR scanning, and real rendered contrast remain subject to device validation.
+- Technique: Offset images of the back edge, mitred total-internal-reflection walls, a dispersed prism bar, soft caustics and crisp window reflections, all analytic GLSL.
+- Motion: edge images and reflections slide with the viewer; caustics drift.
+- Cost: desktop bake about 0.53 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

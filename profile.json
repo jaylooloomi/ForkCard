@@ -1,8 +1,8 @@
 {
-  "name": "Aster Forge",
-  "alternateName": "顧行舟",
+  "name": "Linden Wren",
+  "alternateName": "葉知微",
   "title": "CTO",
-  "company": "行舟工作室",
+  "company": "見微工作室",
   "githubOwner": "",
   "qrUrl": "",
   "links": [],
@@ -14,10 +14,10 @@
   "tagline": "Human–AI collaboration and intelligent automation",
   "localized": {
     "zh-TW": {
-      "name": "顧行舟",
-      "alternateName": "Aster Forge",
+      "name": "葉知微",
+      "alternateName": "Linden Wren",
       "title": "技術長（CTO）",
-      "company": "行舟工作室",
+      "company": "見微工作室",
       "headline": "AI 代理工程",
       "tagline": "人機協作與智慧自動化",
       "expertise": [
@@ -25,13 +25,13 @@
         "系統架構與整合",
         "工作流程自動化"
       ],
-      "address": "台北市信義區 舟光路 88 號"
+      "address": "台北市信義區 微光路 88 號"
     },
     "en": {
-      "name": "Aster Forge",
-      "alternateName": "顧行舟",
+      "name": "Linden Wren",
+      "alternateName": "葉知微",
       "title": "Chief Technology Officer",
-      "company": "Voyager Studio",
+      "company": "Small Wonder Studio",
       "headline": "AI Agent Engineering",
       "tagline": "Human–AI collaboration and intelligent automation",
       "expertise": [
@@ -39,13 +39,13 @@
         "Systems architecture & integration",
         "Workflow automation"
       ],
-      "address": "88 Zhouguang Rd., Xinyi, Taipei"
+      "address": "88 Weiguang Rd., Xinyi, Taipei"
     },
     "ja": {
-      "name": "アスター・フォージ",
-      "alternateName": "Aster Forge · 顧行舟",
+      "name": "リンデン・レン",
+      "alternateName": "Linden Wren · 葉知微",
       "title": "最高技術責任者（CTO）",
-      "company": "ボイジャー・スタジオ",
+      "company": "スモールワンダー工房",
       "headline": "AIエージェント設計",
       "tagline": "人とAIの協働・知的自動化",
       "expertise": [
@@ -53,13 +53,13 @@
         "システム設計・統合",
         "業務プロセス自動化"
       ],
-      "address": "台北市信義区 舟光路 88番地"
+      "address": "台北市信義区 微光路 88番地"
     },
     "ko": {
-      "name": "애스터 포지",
-      "alternateName": "Aster Forge · 顧行舟",
+      "name": "린든 렌",
+      "alternateName": "Linden Wren · 葉知微",
       "title": "최고기술책임자 (CTO)",
-      "company": "보이저 스튜디오",
+      "company": "스몰원더 스튜디오",
       "headline": "AI 에이전트 엔지니어링",
       "tagline": "인간과 AI의 협업 및 지능형 자동화",
       "expertise": [
@@ -67,13 +67,13 @@
         "시스템 설계 및 통합",
         "업무 프로세스 자동화"
       ],
-      "address": "타이베이 신이구 저우광로 88"
+      "address": "타이베이 신이구 웨이광로 88"
     },
     "de": {
-      "name": "Aster Forge",
-      "alternateName": "顧行舟",
+      "name": "Linden Wren",
+      "alternateName": "葉知微",
       "title": "Technischer Geschäftsführer (CTO)",
-      "company": "Voyager Studio",
+      "company": "Small Wonder Studio",
       "headline": "KI-Agenten-Engineering",
       "tagline": "Mensch-KI-Zusammenarbeit und intelligente Automatisierung",
       "expertise": [
@@ -81,13 +81,13 @@
         "Systemarchitektur und Integration",
         "Prozessautomatisierung"
       ],
-      "address": "Zhouguang-Str. 88, Xinyi, Taipeh"
+      "address": "Weiguang-Str. 88, Xinyi, Taipeh"
     },
     "fr": {
-      "name": "Aster Forge",
-      "alternateName": "顧行舟",
+      "name": "Linden Wren",
+      "alternateName": "葉知微",
       "title": "Directeur technique (CTO)",
-      "company": "Voyager Studio",
+      "company": "Small Wonder Studio",
       "headline": "Ingénierie des agents IA",
       "tagline": "Collaboration humain–IA et automatisation intelligente",
       "expertise": [
@@ -95,13 +95,13 @@
         "Architecture et intégration système",
         "Automatisation des processus"
       ],
-      "address": "88, rue Zhouguang, Xinyi, Taipei"
+      "address": "88, rue Weiguang, Xinyi, Taipei"
     },
     "es": {
-      "name": "Aster Forge",
-      "alternateName": "顧行舟",
+      "name": "Linden Wren",
+      "alternateName": "葉知微",
       "title": "Director de tecnología (CTO)",
-      "company": "Voyager Studio",
+      "company": "Small Wonder Studio",
       "headline": "Ingeniería de agentes de IA",
       "tagline": "Colaboración entre personas e IA y automatización inteligente",
       "expertise": [
@@ -109,13 +109,13 @@
         "Arquitectura e integración de sistemas",
         "Automatización de procesos"
       ],
-      "address": "C/ Zhouguang 88, Xinyi, Taipéi"
+      "address": "C/ Weiguang 88, Xinyi, Taipéi"
     },
     "pt": {
-      "name": "Aster Forge",
-      "alternateName": "顧行舟",
+      "name": "Linden Wren",
+      "alternateName": "葉知微",
       "title": "Diretor de tecnologia (CTO)",
-      "company": "Voyager Studio",
+      "company": "Small Wonder Studio",
       "headline": "Engenharia de agentes de IA",
       "tagline": "Colaboração humano–IA e automação inteligente",
       "expertise": [
@@ -123,7 +123,7 @@
         "Arquitetura e integração de sistemas",
         "Automação de processos"
       ],
-      "address": "Rua Zhouguang 88, Xinyi, Taipé"
+      "address": "Rua Weiguang 88, Xinyi, Taipé"
     }
   },
   "expertise": [
@@ -132,7 +132,7 @@
     "Workflow automation"
   ],
   "telephone": "+1 415-555-0142",
-  "email": "hello@voyager-studio.example",
-  "address": "88 Zhouguang Rd., Xinyi, Taipei",
+  "email": "hello@small-wonder.example",
+  "address": "88 Weiguang Rd., Xinyi, Taipei",
   "demoContact": true
 }

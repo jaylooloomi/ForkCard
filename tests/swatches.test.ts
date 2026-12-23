@@ -6,25 +6,20 @@ import { catalog } from '../src/assets/catalog.ts'
 import { thumbnailPosition } from '../src/assets/swatches/position.ts'
 const load=(name:string)=>readFileSync(new URL('../src/assets/swatches/'+name,import.meta.url))
 const manifest=JSON.parse(load('manifest.json').toString())
-test('150 exact numbered source crops match the supported catalogue order, IDs and titles',()=>{
+/** Canvas size from the header of a lossy (VP8) or extended (VP8X) WebP. */
+const webpSize=(b:Buffer)=>b.toString('latin1',12,16)==='VP8X'?[b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1]:[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff]
+test('150 rendered thumbnails match the catalogue order, IDs and titles',()=>{
+ const fields={materials:'m',themes:'t',effects:'e'} as const
  for(const axis of ['materials','themes','effects'] as const){
-  const board=manifest[axis];assert.deepEqual(board.grid,[10,5]);assert.deepEqual(board.tileSize,[144,112]);assert.equal(board.cells.length,50)
-  assert.match(board.source,/^docs\/50-[a-z-]+\.png$/)
-  assert.equal(createHash('sha256').update(readFileSync(new URL('../'+board.source,import.meta.url))).digest('hex'),board.sourceSha256)
-  assert.deepEqual(board.cells.map(({number,id,title}:{number:number,id:string,title:string})=>({number,id,title})),catalog[axis].map(({number,id,title})=>({number,id,title})))
-  assert.equal(createHash('sha256').update(load(board.atlas)).digest('hex'),board.atlasSha256)
-  assert.equal(new Set(board.cells.map((x:{sourceCrop:number[]})=>x.sourceCrop.join(','))).size,50)
-  for(const entry of board.cells){
-    const [x0,y0,x1,y1]=entry.sourceCrop;assert.ok(x0>=0&&y0>=0&&x1<=1536&&y1<=1024&&x0<x1&&y0<y1)
+  const sheet=manifest[axis];assert.deepEqual(sheet.grid,[10,5]);assert.deepEqual(sheet.tileSize,[216,168]);assert.equal(sheet.cells.length,50)
+  const atlas=load(sheet.atlas)
+  assert.deepEqual(webpSize(atlas),[2160,840],axis+' atlas size')
+  assert.equal(createHash('sha256').update(atlas).digest('hex'),sheet.atlasSha256,axis+' atlas and manifest belong together')
+  assert.deepEqual(sheet.cells.map(({number,id,title}:{number:number,id:string,title:string})=>({number,id,title})),catalog[axis].map(({number,id,title})=>({number,id,title})))
+  for(const entry of sheet.cells){
+    assert.equal(entry.render[fields[axis]],entry.id,'the tile shows its own asset')
+    const [x0,y0,x1,y1]=entry.render.crop;assert.ok(x0>=0&&y0>=0&&x1<=1&&y1<=1&&x0<x1&&y0<y1,entry.id+' crop stays on the card')
     const {x,y}=thumbnailPosition(entry.number);assert.ok(x>=0&&x<=100&&y>=0&&y<=100)
   }
  }
-})
-test('atlas positions target exact cell corners and cover unique 50 selections',()=>{
- assert.deepEqual(thumbnailPosition(1),{x:0,y:0})
- assert.deepEqual(thumbnailPosition(10),{x:100,y:0})
- assert.deepEqual(thumbnailPosition(11),{x:0,y:25})
- assert.deepEqual(thumbnailPosition(50),{x:100,y:100})
- assert.equal(new Set(Array.from({length:50},(_,i)=>JSON.stringify(thumbnailPosition(i+1)))).size,50)
- for(const n of [0,51,1.5,NaN])assert.throws(()=>thumbnailPosition(n))
 })

@@ -1,7 +1,6 @@
-# Law (`law`, theme 14)
-
-Original procedural Three.js miniature legal study: beveled walnut desk, three leather-bound folios with gilt raised spine bands and page-edge rulings, antique brass balance scale with lathed bowls, articulated beam and suspended pans, open curved folio with nonsemantic geometric faux print, and pen. The scale pivots gently around level and its pan carriers counter-rotate to stay horizontal; ribbon bookmark drifts subtly. No legal advice, real document data, branding, external assets, or private information.
-
-- Contract: `ThemeAsset` and reserved layout. The shared runtime owns geometry/material disposal. No independent global edits.
-- Mobile: reduced radial subdivision, instanced gilt spine bands and fine page-edge details, bounded motion and stable low-motion composition.
-- Verification: TypeScript strict check against actual contract, real Three.js Node tests for five front/back/mobile/desktop layouts, 240 samples each, balance pivot and counter-rotation, deterministic updates, invalid/low-motion values, and resource cleanup. GPU rendering quality and real device timing not tested.
+# Law
+- Concept: Front: a gilded, blindfolded Justice with scales and sword before a tall blue and gold window, gavel and law books in the foreground. Back: a columned courthouse on an autumn noon.
+- Technique: Statue meshed from a distance field with carved drapery folds; instanced masonry, coffers and foliage.
+- Motion: Scales sway, gavel taps, flags wave, leaves fall, visitors and birds cross.
+- Measured cost: 39 draws / 137k tris front, 70 / 161k back (mobile 78k / 84k), before shadows.
+- Provenance: original procedural work; no external assets.

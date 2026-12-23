@@ -1,6 +1,7 @@
-# Game development · theme 30
+# Game development
 
-An original professional game prototyping workbench: an editor monitor with a true geometric isometric voxel terrain, seeded material swatches and navmesh, articulated miniature test avatar, object inspector, sculpted extruded controller with analog sticks and buttons, keyboard, and a rotating source-asset preview. No existing characters, game screenshots, logos, external assets, or text content are used. Motion is deterministic from the card seed and supplied frame time. Reduced motion resets to a static composition. The host owns the resource disposal and identity text; the module respects the artwork bounds and avoids text and QR areas. GPU shader compilation, device performance and actual mobile QR scans require a later visual acceptance check.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+**Concept** Front: a floating voxel level, part built and part wireframe, play-tested by its explorer above a gamepad. Back: the night shift, three displays with logic, level and character.
+**Technique** Instanced bevelled blocks with shell culling, jointed original character with cape cloth, transform gizmo, painted editor screens, rigid parts welded per material.
+**Motion** Jump loop with squash, coins and matching button press (primary); block being placed, build wave, waterfall (secondary); clouds. Back: sprite run, character turntable, fans. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 71 draws / 64 k tris; front mobile 71 draws / 46 k tris; back desktop 111 draws / 85 k tris; back mobile 111 draws / 51 k tris.
+**Provenance** Original procedural work.

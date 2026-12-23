@@ -1,120 +1,59 @@
 import * as THREE from 'three'
 import type { EffectAsset } from '../../contract'
+import { createFx, type Fx } from '../../kit/fx.ts'
 
-const TAU=2*Math.PI
-const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
-const fract=(v:number)=>v-Math.floor(v)
-function rng(seed:number){
-  let state=(seed^0x76fb609d)>>>0
-  return()=>{state=Math.imul(state,1664525)+1013904223>>>0;return state/4294967296}
+/** Curved, lit, two-sided sheet drawn in one instanced call. The hollow side is painted before the
+ * domed side, so a cupped petal occludes itself correctly without a depth buffer. */
+const VERT=(glsl:string)=>/* glsl */`attribute vec4 aSeed;attribute float aIndex,aPass;uniform float uShade;varying vec2 vQ;varying vec3 vN;varying vec4 vS;varying vec3 vF;varying float vPass;
+mat3 euler(vec3 a){vec3 c=cos(a),s=sin(a);return mat3(c.z,s.z,0.,-s.z,c.z,0.,0.,0.,1.)*mat3(c.y,0.,-s.y,0.,1.,0.,s.y,0.,c.y)*mat3(1.,0.,0.,0.,c.x,s.x,0.,-s.x,c.x);}
+${glsl}
+void main(){vec2 q=position.xy,p;float size,fade,blur,lift;mat3 R;place(aSeed,aIndex,p,size,R,fade,blur,lift);
+ float k=1.+uShade*(.10+lift*.35);vec3 a=bend(q,aSeed),n=cross(bend(q+vec2(.02,0),aSeed)-a,bend(q+vec2(0,.02),aSeed)-a);vec3 w=R*a;vN=R*normalize(n);
+ p+=w.xy*size*(1.+.22*w.z)*k+uShade*vec2(.55,-.75)*(lift+w.z*.8)*size;vQ=q;vS=aSeed;vF=vec3(fade,blur,lift);vPass=aPass;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.,1.);}`
+const FRAG=(glsl:string)=>/* glsl */`uniform float uShade;varying vec2 vQ;varying vec3 vN;varying vec4 vS;varying vec3 vF;varying float vPass;
+${glsl}
+void main(){if(vF.x<.004)discard;vec4 c;if(uShade>.5){float a=smoothstep(-.02-vF.z*.10,.10+vF.z*.22,outline(vQ,vS));c=body(SHADOW,a*vF.x*mix(.42,.20,min(1.,vF.z))*(1.+uDark*.35));}
+ else{if((vPass<.5)!=gl_FrontFacing)discard;float d=outline(vQ,vS),w=fwidth(d)+.004+vF.y*.12,a=smoothstep(-w*.6,w*.6,d-vF.y*.06);if(a<.004)discard;vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.);c=body(paint(vQ,vS,n,gl_FrontFacing,vF.y),a*vF.x*(1.-.18*vF.y));}
+ if(c.a<.004)discard;gl_FragColor=c;}`
+function sheets(fx:Fx,count:number,vertex:string,fragment:string){
+ const n=fx.mobile?Math.ceil(count*.6):count,seeds=new Float32Array(n*4).map(()=>fx.rand()),index=new Float32Array(n).map((_,i)=>(i+.5)/n)
+ for(const shade of [1,0]){
+  const one=new THREE.PlaneGeometry(2,2,8,10),g=new THREE.InstancedBufferGeometry(),pos=one.getAttribute('position'),ix=[...one.index!.array],m=pos.count,passes=shade?1:2,p=new Float32Array(m*3*passes),side=new Float32Array(m*passes),all:number[]=[]
+  for(let k=0;k<passes;k++){p.set(pos.array as Float32Array,k*m*3);side.fill(k,k*m,(k+1)*m);for(const v of ix)all.push(v+k*m)}
+  g.setIndex(all);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aPass',new THREE.BufferAttribute(side,1));g.setAttribute('aSeed',new THREE.InstancedBufferAttribute(seeds,4));g.setAttribute('aIndex',new THREE.InstancedBufferAttribute(index,1));g.instanceCount=n;one.dispose()
+  const mesh=new THREE.Mesh(g,fx.material(VERT(vertex),FRAG(fragment),{uShade:{value:shade}}));mesh.position.z=1.1;mesh.frustumCulled=false;mesh.name=shade?'cast-shadows':'sheets';fx.group.add(mesh)
+ }
 }
-
-/** Rounded, broad open rose blade, with a crimped, slightly scalloped rim.
- * Unlike a pointed lotus blade, this one keeps its fan-shaped distal edge. */
-function curvedRose(mobile:boolean){
-  const rows=mobile?12:18, cols=mobile?8:12
-  const vertices:number[]=[],uv:number[]=[],faces:number[]=[]
-  for(let j=0;j<=rows;j++){
-    const t=j/rows
-    const spread=.009+.80*Math.pow(Math.sin(t*Math.PI*.77),.78)*(.64+.36*t)
-    for(let i=0;i<=cols;i++){
-      const u=i/cols*2-1
-      const tip=Math.pow(t,4)
-      const scallop=.035*Math.cos(3*Math.PI*u+.22)*tip
-      const x=spread*u+.035*Math.sin(Math.PI*t)*t
-      const y=-.89+1.78*t-.28*Math.pow(Math.abs(u),2.4)*tip+scallop
-      // Cup bends the sides toward the light; rolled lip and small folds read as velvet.
-      const fold=.043*Math.sin(4.3*Math.PI*u+.9*t)*Math.pow(t,1.3)*(1-.35*u*u)
-      const z=.15*Math.sin(Math.PI*t)+.22*u*u*Math.sin(Math.PI*t*.85)+.20*tip+fold
-      vertices.push(x,y,z);uv.push(i/cols,t)
-    }
-  }
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-    const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1
-    faces.push(a,b,c,b,d,c)
-  }
-  const g=new THREE.BufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3))
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(faces)
-  g.computeVertexNormals();g.computeBoundingSphere()
-  return g
-}
-
-/** Naturally uneven neutral petal map; instance pigments create crimson and cream
- * cultivars without relegating the curved geometry to an opaque flat sprite. */
-function pigment(seed:number,mobile:boolean){
-  const side=mobile?96:160,data=new Uint8Array(side*side*4)
-  const rand=rng(seed^0xeabb2c)
-  for(let j=0;j<side;j++)for(let i=0;i<side;i++){
-    const u=(i+.5)/side*2-1,t=(j+.5)/side
-    const rib=.5+.5*Math.sin(15.8*u+2.4*Math.sin(4.3*t+u))
-    const shadow=Math.pow(rib,6)*6*Math.sin(Math.PI*t)
-    const ripples=1.8*Math.sin(39*t+9*u)*Math.sin(17*t-14*u)
-    const velvety=(rand()-.5)*4
-    const rim=THREE.MathUtils.smoothstep(t,.75,1)
-    const tone=clamp(Math.round(243-12*t-9*Math.abs(u)*t-shadow+ripples+velvety+9*rim),0,255)
-    const p=(j*side+i)*4
-    data[p]=clamp(tone+5,0,255);data[p+1]=clamp(tone-4,0,255);data[p+2]=clamp(tone-2,0,255);data[p+3]=255
-  }
-  const texture=new THREE.DataTexture(data,side,side,THREE.RGBAFormat)
-  texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=true
-  texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter
-  texture.needsUpdate=true
-  return texture
-}
-
-const cultivars=['#ebd5bb','#f9ecdb','#c94b66','#a83254','#ef94a2','#d65b72']
-type FallingPetal={phase:number;lane:number;size:number;speed:number;spin:number;axis:number;sway:number;depth:number}
-
-const rosePetals={
-  kind:'effect',id:'rose-petals',title:'Rose Petals',
-  create(ctx){
-    const group=new THREE.Group();group.name='rose-petals'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const width=maxX-minX,height=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||width<.06||height<.06||ctx.width<=0||ctx.height<=0)
-      return{group,update(){}}
-    const count=ctx.mobile?7:12,random=rng(ctx.seed^(ctx.mode==='back'?0x726be:0))
-    const geometry=curvedRose(ctx.mobile)
-    const material=new THREE.MeshPhysicalMaterial({map:pigment(ctx.seed,ctx.mobile),color:0xffffff,
-      metalness:0,roughness:.86,sheen:.76,sheenColor:0xffeadf,sheenRoughness:.78,side:THREE.DoubleSide})
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='velvet-rose-petal-instances';mesh.frustumCulled=false
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    // Sphere radius plus center distance bounds every rotated vertex, even during trim/curl.
-    const radius=(geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length())*1.04
-    const broad=width>6,big=Math.min(width*.145,height*.105,ctx.width*(broad?.043:.028))
-    const petals:FallingPetal[]=[]
-    for(let i=0;i<count;i++){
-      const depth=.45+.55*random(),size=big*(.58+.42*depth)
-      petals.push({
-        phase:fract((i+.53*random())/count), lane:broad?(i+.13+.74*random())/count:random(),size,
-        speed:(.045+.019*depth+.011*random())*(broad?1.33:1),spin:(random()<.5?-1:1)*(.18+.27*random()),
-        axis:TAU*random(),sway:Math.min(width*.18,size*(broad?3.4:2.2))*(.6+.4*random()),depth
-      })
-      mesh.setColorAt(i,new THREE.Color(cultivars[(i+Math.floor(random()*3))%cultivars.length]))
-    }
-    mesh.instanceColor!.needsUpdate=true
-    const pose=new THREE.Object3D()
-    function paint(time:number){
-      for(let i=0;i<count;i++){
-        const petal=petals[i]
-        const cycle=fract(petal.phase+time*petal.speed)
-        const margin=petal.size*radius
-        const blend=THREE.MathUtils.smoothstep(cycle,0,.10)*(1-THREE.MathUtils.smoothstep(cycle,.88,1))
-        const lane=minX+margin+petal.lane*(width-2*margin)
-        const x=lane+petal.sway*(.68*Math.sin(petal.axis+time*.45)+.32*Math.sin(time*.78-petal.axis))
-        const y=maxY-margin-cycle*(height-2*margin)+petal.size*.13*Math.sin(petal.axis+time*.49)
-        pose.position.set(clamp(x,minX+margin,maxX-margin),clamp(y,minY+margin,maxY-margin),.80+.13*petal.depth)
-        pose.rotation.set(.92*Math.sin(time*.36+petal.axis),.68*Math.cos(time*.51+petal.axis),petal.axis+time*petal.spin+.18*Math.sin(time*.63))
-        pose.scale.setScalar(petal.size*Math.max(.001,blend))
-        pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
-      }
-      mesh.instanceMatrix.needsUpdate=true
-    }
-    paint(0)
-    // No private resources: host's traversal owns the instance, shared geometry, material and map.
-    return {group,update(frame){if(frame.motion&&Number.isFinite(frame.time))paint(frame.time)}}
-  }
+const PETAL=/* glsl */`
+#define SHADOW vec3(.20,.02,.05)
+/* Broad obcordate petal: narrow claw, full shoulders, a soft notch in the lip. */
+float outline(vec2 q,vec4 s){float x=q.x*.92,t=clamp((q.y+.96)/1.9,0.,1.),w=.83*pow(max(0.,sin(3.1416*min(.5,.5*pow(t,.62)+.03))),1.5)*smoothstep(1.35,.55,t*.98)*(1.+.03*sin(q.y*7.+s.x*20.))+.02;
+ float lip=.86-.42*x*x-.13*exp(-pow((x-.12*(s.z-.5))/.13,2.))+.022*sin(x*11.+s.y*20.);return min(min(w-abs(x),(lip-q.y)*.8),(q.y+.80+.5*x*x)*.9);}
+`
+/** A shower of velvet rose petals: heavy, cupped, rolling over their own curled lips. */
+export default {
+ kind:'effect',id:'rose-petals',title:'Rose petals',
+ create:ctx=>createFx(ctx,'rose-petals',fx=>{
+  sheets(fx,52,PETAL+/* glsl */`
+  vec3 bend(vec2 q,vec4 s){float x=q.x*.92,cup=mix(.45,.85,s.x),lip=max(0.,q.y-.30-.10*sin(s.w*9.)),roll=mix(.9,2.1,s.z);
+   float y=q.y-lip*lip*roll*.55,z=cup*(x*x*.75+.32*q.y*q.y)-lip*lip*roll*1.25+.05*sin(x*5.+s.y*20.)*(q.y+1.)*.7;return vec3(x*(1.-.13*cup*x*x),y,z-.12);}
+  void place(vec4 s,float i,out vec2 p,out float size,out mat3 R,out float fade,out float blur,out float lift){
+   float near=smoothstep(.90,.95,i),far=1.-smoothstep(0.,.5,i);size=mix(mix(.12,.40,smoothstep(0.,.9,i)),.80,near)*mix(.85,1.12,s.x);
+   float ph=fract(i*17.31+s.y),t=fract(ph+.06*sin(ph*18.8)+uTime*mix(.055,.095,i)),w=1.1+s.x*.9,a=uTime*w+s.z*40.;
+   float drift=mix(5.6,-4.4,pow(fract(s.w*1.0+i*7.77),.8));
+   // The large foreground petals fall down the two margins and frame the copy instead of crossing it.
+   if(near>.5)drift=(fract(i*41.3)>.5?-4.55:2.05)+1.3*t+(s.w-.5)*.4;
+   p=vec2(drift-1.3*t+(.55*sin(a)+.16*sin(2.*a+1.))*mix(.55,1.,s.z),mix(3.95+near*.8,-3.95-near*.8,t)+.22*cos(2.*a));
+   R=euler(vec3(-.35+1.25*sin(a*.5+s.x*6.),1.0*cos(a),s.w*6.28+uTime*(s.y-.5)*.9+.5*sin(a)));
+   fade=1.;blur=near*.6+far*.1;lift=mix(.35,.95,s.z)+near*.3;}`,PETAL+/* glsl */`
+  vec3 paint(vec2 q,vec4 s,vec3 n,bool front,float blur){
+   float x=q.x*.92,t=(q.y+.96)/1.9,d=outline(q,s),hueShift=s.y;
+   vec3 deep=mix(vec3(.34,.0,.045),vec3(.42,.0,.10),hueShift),mid=mix(vec3(.72,.015,.07),vec3(.80,.03,.15),hueShift),lit=mix(vec3(.93,.10,.13),vec3(.97,.22,.30),hueShift);
+   float fan=x/(.18+t),veins=.5+.5*sin(fan*30.+2.5*sin(t*6.+s.x*9.)),nap=vnoise(q*vec2(46.,60.)+s.xy*90.);
+   vec3 c=mix(mid,deep,smoothstep(.55,.0,t)*.35+.32*smoothstep(.22,.0,d));c=mix(c,lit,smoothstep(.45,1.,t)*.30);c=mix(c,vec3(.98,.80,.62),smoothstep(.20,.02,t)*.85);
+   c*=1.+(.07*(veins-.5)*smoothstep(.0,.5,t)+.09*(nap-.5))*(1.-blur);if(!front)c=mix(c,vec3(.88,.22,.30),.34);
+   vec3 L=normalize(vec3(-.45,.62,.66));float nl=dot(n,L),dif=smoothstep(-.25,1.,nl),fres=pow(1.-clamp(abs(n.z),0.,1.),2.2),thru=max(0.,-nl);
+   float sp=pow(max(0.,dot(n,normalize(L+vec3(0,0,1)))),16.);
+   return c*(.24+.92*dif)+lit*lit*vec3(1.,.35,.35)*thru*.45+mix(lit,vec3(1.,.62,.66),.55)*fres*(.34+.18*uDark)+vec3(1.,.72,.72)*sp*.17+lit*smoothstep(.05,.0,d)*.20*(1.-blur);}`)
+ })
 } satisfies EffectAsset
-export default rosePetals

@@ -1,7 +1,8 @@
-# 08 — Brushed gold
+# Brushed gold
 
-Genuine anisotropic Three.js PBR conductor, inspired by the subtle yellow of polished 18k gold. Procedurally generated horizontal satin machining lines, fine tangent normals, groove-correlated roughness, neutral studio reflections and a much smoother solid-gold bevel. Distinct from oxidized brass, red copper and neutral titanium.
+22-carat bar stock: silky vertical satin and a burnished mitred bevel.
 
-No borrowed images or remote resources. Seeded tileable texture maps; mobile 128×256, desktop 256×512, studio 128×64. Three maps + one shared environment map. The host owns reachable GPU resources. Dark ink and accent have high contrast against the explicit gold fallback; QR quiet zone remains host-owned.
-
-Verification: strict TypeScript, Three.js runtime with numerical/contrast/budget/disposal tests. Real GPU render/aesthetic and device-specific performance require browser/device check.
+- Technique: Baked vertical brushing with sparse tapered cuts; horizontal lustre bands and bevel facets in GLSL.
+- Motion: lustre bands rise and fall with the viewer.
+- Cost: desktop bake about 0.85 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

@@ -1,10 +1,7 @@
 # Science lab
 
-Original Three.js research-laboratory vignette: a curved optical microscope with objectives and adjustable focus indicator, layered specimen stage, a glass beaker with teal liquid and instanced seeded air bubbles, an Erlenmeyer flask with amber reagent, test tube rack, and a lit instrument trace. Rounded enamel, machined steel, rubber, glass and liquid use distinct physically-based materials. All geometry is procedural: no external assets, data or runtime network calls.
-
-The miniature fits the caller's reserved non-text/QR bounds for both portrait and landscape layouts. Motion is gently coordinated and stops at a deterministic pose when reduced motion is requested. Resources are reachable from the returned group for disposal by the core. Transparent glass uses single-pass thin-wall rendering to limit mobile cost; this is a stylized optical approximation, not physically exact refraction.
-
-Run `node --experimental-strip-types --test src/assets/themes/science-lab/asset.test.mjs` for targeted geometry, bubble containment, deterministic animation, resource lifecycle and budget tests. Real WebGL visual validation remains a separate requirement; no GPU screenshot is claimed.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+- Concept: Front: a boiling distillation with coil condenser and burner. Back: a bench with microscope, test-tube rack, DNA helix, analyser and magnetic stirrer.
+- Technique: Portal world; lathed glassware over opaque saturated liquids, procedural wall charts.
+- Motion: Bubbles, flame, dripping condensate, turning helix, sweeping analyser trace, stirred vortex. Every frame is a pure function of time.
+- Measured cost (desktop, whole card including shadow pass): front 74 draws / 130k triangles; back 101 / 165k.
+- Provenance: original procedural work.

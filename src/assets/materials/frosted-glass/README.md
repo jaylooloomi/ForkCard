@@ -1,7 +1,8 @@
-# 11 — Frosted glass
+# Frosted glass
 
-Original pale, acid-etched privacy glass. Seeded periodic crater microrelief creates isotropic scattering roughness and physically encoded tangent-space normal maps. The white satin dielectric face allows restrained transmission on desktop and lower transmission on mobile; a smooth polished edge adds a separate narrow Fresnel highlight. This differs materially from the darker absorbing and smoother smoky teal glass.
+Sand-blasted low-iron glass with palm fronds standing behind it.
 
-Two bounded 128² mobile or 256² desktop data maps, with no extra environment allocation (studio environment is supplied by the host). Reachable resources are disposed by the host. Dark text and subdued teal accent meet contrast against the explicit light fallback; QR placement/quiet zone stays host-owned.
-
-Verification: actual Three.js object construction, isotropy, seeded etching, map bounds, pit/roughness correlation, material properties, contrast, mobile refraction cap, and resource disposal tested. GPU appearance and device-specific frame rate are not verified.
+- Technique: Fronds are distance fields blurred by their gap behind the glass, then scattered by etch grain; the clear bevel shows them sharp.
+- Motion: fronds sway gently, parallax against the glass, etched grains twinkle.
+- Cost: desktop bake about 1 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

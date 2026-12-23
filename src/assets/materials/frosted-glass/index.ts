@@ -1,109 +1,46 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { fbm, noise, smooth } from '../../kit/noise.ts'
 
-// Satin acid-etched privacy glass. The original micro-surface is a seeded,
-// periodic isotropic crater field, not a photographic overlay or painted metal.
-const clamp=(n:number,a=0,b=1)=>Math.min(b,Math.max(a,n))
-const mod=(n:number,d:number)=>((n%d)+d)%d
-function hash(x:number,y:number,seed:number){
-  let h=Math.imul(x+379,0x9e3779b1)^Math.imul(y+117,0x85ebca6b)^(seed|0)
-  h=Math.imul(h^(h>>>16),0x7feb352d)
-  h=Math.imul(h^(h>>>15),0x846ca68b)
-  return ((h^(h>>>16))>>>0)/4294967296
-}
-const smooth=(t:number)=>t*t*(3-2*t)
-function noise(u:number,v:number,c:number,seed:number){
-  const x=u*c,y=v*c,ix=Math.floor(x),iy=Math.floor(y),tx=smooth(x-ix),ty=smooth(y-iy)
-  const h=(a:number,b:number)=>hash(mod(a,c),mod(b,c),seed)
-  return THREE.MathUtils.lerp(THREE.MathUtils.lerp(h(ix,iy),h(ix+1,iy),tx),
-    THREE.MathUtils.lerp(h(ix,iy+1),h(ix+1,iy+1),tx),ty)
-}
-
-/** Etching creates overlapping shallow pits with a matte scattering finish.
- *  Fine noise modulates pit depths, coarse noise introduces slight frost haze.
- *  A central-difference height gradient yields genuine tangent-space normals.
- */
-export function buildFrostMaps(seed:number,mobile:boolean){
-  const size=mobile?128:256, cells=mobile?45:90
-  const height=new Float32Array(size*size)
-  const roughness=new Uint8Array(size*size*4), normal=new Uint8Array(size*size*4)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=x/size,v=y/size,cx=u*cells,cy=v*cells,ix=Math.floor(cx),iy=Math.floor(cy)
-    // Search neighbouring cells to make pits isotropic and seamless on edges.
-    let pit=0
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-      const i=ix+dx,j=iy+dy,a=mod(i,cells),b=mod(j,cells)
-      const px=i+.13+.74*hash(a,b,seed),py=j+.13+.74*hash(a,b,seed^0x12e51)
-      const r=.38+.48*hash(a,b,seed^0x7c855)
-      const d=((cx-px)**2+(cy-py)**2)/(r*r)
-      if(d<1) pit=Math.max(pit,(1-d)**2*(.43+.57*hash(a,b,seed^0x3afb)))
-    }
-    const haze=noise(u,v,9,seed^0x48fa),fine=noise(u,v,cells*2,seed^0x9245)
-    const grain=clamp(.2+.20*haze+.1*fine-.56*pit,-.4,.6)
-    height[y*size+x]=grain
-    // More deeply etched regions are also rougher, yielding correlated optics.
-    const rough=Math.round(255*clamp(.78+.145*pit+.065*haze+.018*fine,.76,.995))
-    const k=(y*size+x)*4
-    roughness[k]=roughness[k+1]=roughness[k+2]=rough;roughness[k+3]=255
-  }
-  const h=(x:number,y:number)=>height[mod(y,size)*size+mod(x,size)]
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const dx=(h(x+1,y)-h(x-1,y))*2.45,dy=(h(x,y+1)-h(x,y-1))*2.45
-    const len=Math.hypot(dx,dy,1),i=(y*size+x)*4
-    normal[i]=Math.round(127.5*(1-dx/len))
-    normal[i+1]=Math.round(127.5*(1-dy/len))
-    normal[i+2]=Math.round(127.5*(1+1/len))
-    normal[i+3]=255
-  }
-  return {size,height,roughness,normal}
-}
-function texture(data:Uint8Array,size:number){
-  const map=new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  map.colorSpace=THREE.NoColorSpace
-  map.wrapS=map.wrapT=THREE.RepeatWrapping
-  map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter
-  map.generateMipmaps=true
-  map.needsUpdate=true
-  return map
-}
-
-const frostedGlass={
-  kind:'material',
-  id:'frosted-glass',
-  title:'Frosted glass',
-  create(ctx){
-    const maps=buildFrostMaps(ctx.seed,ctx.mobile)
-    // The host supplies a studio environment; the matte dielectric face keeps
-    // an opaque milk-white base for readable dark text despite a transparent
-    // canvas. Desktop allows more transmission; no second mobile refraction.
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#e4f1f0',
-      metalness:0,
-      roughness:.92,
-      roughnessMap:texture(maps.roughness,maps.size),
-      normalMap:texture(maps.normal,maps.size),
-      normalScale:new THREE.Vector2(.34,.34),
-      anisotropy:0,
-      ior:1.46,
-      transmission:ctx.mobile?.19:.40,
-      thickness:.18,
-      attenuationColor:'#c0e4de',
-      attenuationDistance:2.1,
-      specularIntensity:1,
-      clearcoat:0,
-      envMapIntensity:.82
-    })
-    // The edge is physically the same colorless dielectric, but cut/polished,
-    // so its smooth Fresnel glints distinguish it from the satin etched faces.
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#c6e5de',metalness:0,roughness:.09,ior:1.46,
-      thickness:.22,transmission:ctx.mobile?0:.40,
-      attenuationColor:'#b7dfd5',attenuationDistance:1.4,
-      envMapIntensity:1.05,clearcoat:.18,clearcoatRoughness:.085
-    })
-    // Scene lifecycle owns every reachable material and map; no background
-    // image, extra texture allocation, or disposal callback.
-    return {surface,edge,ink:'#202f34',accent:'#315e63',background:'#e6f2f0'}
-  }
+/** Sand-blasted low-iron glass: a palm frond stands behind it, crisp where it touches and dissolving with distance. */
+export default {
+ kind:'material',id:'frosted-glass',title:'Frosted glass',
+ create:ctx=>surface(ctx,{
+  id:'frosted-glass',ink:'#16292c',accent:'#23675a',background:'#e4ece4',relief:.6,
+  material:{ior:1.5,sheen:.3,sheenRoughness:.5,sheenColor:0xeaf6ff},
+  edge:{color:0xa9d6cc,roughness:.06,clearcoat:1},
+  paint(x,y,o){
+   const g=noise(x*42,y*42,3)+.7*noise(x*57,y*57,7),etch=fbm(x*3,y*3,4,11),q=fbm(x*.5,y*.5,3,15)
+   const qx=Math.abs(x-5)-4.78,qy=Math.abs(y-3.125)-2.905,d=-((qx>0&&qy>0?Math.sqrt(qx*qx+qy*qy):Math.max(qx,qy,0))+Math.min(Math.max(qx,qy),0)-.2),clear=1-smooth(.15,.17,d)
+   const l=1+(.020*g+.016*etch)*(1-clear)
+   o.r=(.845+.02*q)*l;o.g=(.90+.012*q)*l;o.b=(.905-.012*q)*l
+   o.rough=.55+.08*g-.47*clear;o.h=(1-clear)*(.0016*g+.0015*etch)-.05*smooth(.17,.0,d);o.ao=1
+  },
+  glsl:{head:`
+   float fh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   // A pinnate frond; b is the blur radius, which grows with the gap behind the glass.
+   float frond(vec2 p,vec2 o,float a,float len,float blur){
+    float c=cos(a),s=sin(a);p-=o;p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);p.y+=.055*p.x*p.x;float v=0.;
+    float u0=clamp(p.x/len,0.,1.);float spine=length(vec2(p.x-u0*len,p.y))-.030;v=max(v,1.-smoothstep(-blur*.5,blur*.5,spine));
+    for(int i=0;i<13;i++){float k=(float(i)+.5)/13.,sd=mod(float(i),2.)<.5?1.:-1.;float ang=sd*mix(1.05,.42,k),L=len*.40*sin(3.1416*pow(mix(.10,.97,k),.75));
+     vec2 q=p-vec2(k*len,0.);float cc=cos(ang),ss=sin(ang);q=vec2(cc*q.x+ss*q.y,-ss*q.x+cc*q.y);q.y+=sd*.10*q.x*q.x;
+     float t=clamp(q.x/L,0.,1.);float w=.165*sin(3.1416*pow(t,.62))+.004;float dd=length(vec2(q.x-t*L,q.y))-w;v=max(v,1.-smoothstep(-blur*.5,blur*.5,dd));}
+    return v;}
+  `,body:`
+   vec2 p=vCard;vec2 e=vec2(4.98,3.105)-abs(p);float d=min(e.x,e.y),clear=1.-smoothstep(.15,.17,d);
+   float sway=.035*sin(uTime*.45);
+   // Frost scatters what is behind; the polished bevel shows it sharp but bent.
+   vec2 q=p+(vec2(fh(p*131.),fh(p*117.+3.))-.5)*.045*(1.-clear)-uLook*.22;q=mix(q,q*.90,clear);float k=1.-.85*clear;
+   float near=frond(q,vec2(-5.4,-2.75),.20+sway,5.9,.17*k),mid=frond(q,vec2(-3.4,-4.6),.98+sway*.7,5.4,.8*k),far=frond(q,vec2(4.4,4.3),3.62-sway,6.6,1.1*k),top=frond(q,vec2(5.4,-3.9),2.0-sway,4.6,.55*k);
+   float calm=smoothstep(1.9,-.2,p.x)*smoothstep(-2.0,-1.0,p.y);
+   vec3 c=diffuseColor.rgb;
+   c=mix(c,vec3(.36,.60,.52),far*.42);c=mix(c,vec3(.30,.56,.47),mid*mix(.62,.20,calm));c=mix(c,vec3(.20,.47,.37),top*.6);c=mix(c,vec3(.13,.40,.30),near*mix(.92,.50,calm));
+   // Warm sun patch from the room on the other side.
+   c+=vec3(.16,.10,.02)*exp(-dot(p-vec2(1.4,1.3)+uLook*.4,p-vec2(1.4,1.3)+uLook*.4)/5.);
+   c*=mix(1.,.80,clear);
+   float line=smoothstep(.150,.165,d)*(1.-smoothstep(.175,.20,d));
+   float spark=step(.9965,fh(floor(p*70.)))*(.5+.5*sin(fh(floor(p*70.)+7.)*40.+uTime*.8+uLook.x*6.));
+   totalEmissiveRadiance+=c*.20+vec3(.5)*line*.45+vec3(.35)*spark*(1.-clear);
+   diffuseColor.rgb=c*.80;`}
+ })
 } satisfies MaterialAsset
-export default frostedGlass

@@ -1,155 +1,156 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { ThemeAsset, AssetFrame } from '../../contract'
+import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { clamp, fbm, mix, mixRGB, ridge, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
-/** Original, miniature legal study: leather folios, mechanical balance, and open law volume. */
-const law = {
-  kind:'theme', id:'law', title:'Law',
-  create(ctx) {
-    if(ctx.mode==='front')return createFront(ctx)
-    const group=new THREE.Group(); group.name='theme:law'
-    const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
-    if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}
-    const rig=new THREE.Group();group.add(rig)
-    const seg=ctx.mobile?14:28,bevel=ctx.mobile?1:2
-    const mat=(color:number,roughness:number,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness})
-    const walnut=mat(0x785136,.77),endgrain=mat(0x4e3428,.83),ivory=mat(0xf0e2c5,.96),paperEdges=mat(0xbca98a,.9)
-    const oxblood=mat(0x742f35,.77),navy=mat(0x273c43,.74),olive=mat(0x59644d,.78)
-    const gilt=mat(0xdbb05c,.32,.78),bronze=mat(0x9b7540,.48,.72),black=mat(0x292d28,.66)
-    const print=mat(0x938878,.92),rubric=mat(0x935f54,.78),silk=mat(0x973b42,.77)
-    const mesh=(p:THREE.Group,geometry:THREE.BufferGeometry,material:THREE.Material,x=0,y=0,z=0)=>{
-      const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o
-    }
-    const box=(p:THREE.Group,x:number,y:number,z:number,a:number,b:number,c:number,r:number,m:THREE.Material)=>
-      mesh(p,new RoundedBoxGeometry(a,b,c,bevel,r),m,x,y,z)
-    const cyl=(p:THREE.Group,x:number,y:number,z:number,r:number,height:number,m:THREE.Material,r2=r)=>
-      mesh(p,new THREE.CylinderGeometry(r,r2,height,seg),m,x,y,z)
-    const sphere=(p:THREE.Group,x:number,y:number,z:number,r:number,m:THREE.Material)=>
-      mesh(p,new THREE.SphereGeometry(r,seg,8),m,x,y,z)
-    const rod=(p:THREE.Group,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material)=>{
-      const d=b.clone().sub(a),o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),ctx.mobile?6:10),m)
-      o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o
-    }
-    const instances=(p:THREE.Group,geometry:THREE.BufferGeometry,material:THREE.Material,positions:Array<{x:number;y:number;z:number;sx?:number;sy?:number;sz?:number}>)=>{
-      const o=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D()
-      positions.forEach((v,i)=>{dummy.position.set(v.x,v.y,v.z);dummy.scale.set(v.sx??1,v.sy??1,v.sz??1);dummy.updateMatrix();o.setMatrixAt(i,dummy.matrix)})
-      o.instanceMatrix.needsUpdate=true;o.computeBoundingBox();o.receiveShadow=true;p.add(o);return o
-    }
-    // Warm beveled walnut base, front grain formed by fine recessed strokes.
-    box(rig,0,.08,0,5.20,.16,1.48,.044,endgrain)
-    box(rig,0,.213,.012,5.24,.13,1.52,.057,walnut)
-    box(rig,0,.225,.775,4.88,.025,.023,.009,gilt)
-    const grain:Array<{x:number;y:number;z:number;sx:number}>=[]
-    for(let i=0;i<10;i++)grain.push({x:-2.24+.48*i,y:.115+(i%3)*.019,z:.745,sx:.24+.14*(i%2)})
-    instances(rig,new THREE.BoxGeometry(1,.007,.009),walnut,grain)
-    // Three substantial law folios. Page blocks sit between leather covers and
-    // rounded spines; gilt raised bands and page-edge rulings are actual geometry.
-    const library=new THREE.Group();library.position.set(-1.79,.28,0);rig.add(library)
-    function book(parent:THREE.Group,x:number,y:number,z:number,bw:number,bh:number,depth:number,m:THREE.Material,tilt=0){
-      const b=new THREE.Group();b.position.set(x,y,z);b.rotation.z=tilt;parent.add(b)
-      box(b,0,0,-depth*.15,bw,bh,depth,.037,m)
-      box(b,.052,0,.025,bw-.105,bh-.105,depth-.055,.014,paperEdges)
-      box(b,0,0,depth*.51,bw+.03,bh+.026,.055,.021,m)
-      box(b,0,0,-depth*.59,bw+.03,bh+.026,.055,.021,m)
-      box(b,-bw/2+.045,0,0,.126,bh+.03,depth+.08,.036,m)
-      // Spine panel and four raised gilt bands wrap A4-style boards.
-      box(b,-bw/2+.045,.15*bh,depth*.58,.092,bh*.31,.018,.007,bronze)
-      instances(b,new RoundedBoxGeometry(.13,.023,.027,bevel,.008),gilt,[-.40,-.17,.17,.40].map(yy=>({x:-bw/2+.046,y:bh*yy,z:depth*.58})))
-      const edges:Array<{x:number;y:number;z:number;sx:number}>=[]
-      for(let j=0;j<7;j++)edges.push({x:.075,y:-bh*.405+j*bh*.129,z:depth*.50,sx:(bw-.24)*(1-.035*(j%3))})
-      instances(b,new THREE.BoxGeometry(1,.007,.008),ivory,edges)
-      return b
-    }
-    const upright=book(library,-.19,.87,-.43,.91,1.67,.33,navy,-.045)
-    // Stacked covers face forward with the panel of raised gilded rules.
-    book(library,.22,.22,.26,1.31,.36,.64,oxblood,.023)
-    book(library,.17,.61,.19,1.19,.36,.61,olive,-.02)
-    // Tall volume ribbon marker: attached near the top, fabric tip follows a
-    // slow seeded bend rather than floating independently of its book.
-    const ribbonPivot=new THREE.Group();ribbonPivot.name='law:bookmark';ribbonPivot.position.set(.19,-.72,.22);upright.add(ribbonPivot)
-    box(ribbonPivot,0,-.12,.055,.075,.26,.019,.007,silk)
-    // Central antique justice scale: patinated machined pedestal, pivot collar,
-    // symmetric balance arm, counter-rotating pans and physically attached hangers.
-    const scales=new THREE.Group();scales.position.set(-.15,.28,.16);rig.add(scales)
-    cyl(scales,0,.05,0,.52,.10,bronze)
-    cyl(scales,0,.125,0,.46,.058,gilt)
-    cyl(scales,0,.20,0,.34,.105,bronze,.42)
-    cyl(scales,0,.28,0,.19,.068,gilt)
-    cyl(scales,0,.94,0,.063,1.28,bronze,.092)
-    cyl(scales,0,1.49,0,.106,.09,gilt)
-    cyl(scales,0,1.55,0,.07,.06,gilt)
-    sphere(scales,0,1.79,0,.092,gilt)
-    cyl(scales,0,1.61,0,.053,.29,bronze)
-    const bearing=mesh(scales,new THREE.CylinderGeometry(.12,.12,.12,seg),gilt,0,1.62,.025);bearing.rotation.x=Math.PI/2
-    const pointer=mesh(scales,new THREE.ConeGeometry(.042,.27,seg),gilt,0,1.45,.13);pointer.rotation.z=Math.PI
-    const beam=new THREE.Group();beam.position.set(0,1.62,.13);beam.name='law:balance-beam';scales.add(beam)
-    box(beam,0,0,0,1.66,.066,.085,.028,gilt)
-    box(beam,0,.066,0,.36,.03,.065,.012,bronze)
-    sphere(beam,0,0,.072,.078,gilt)
-    const pans:THREE.Group[]=[]
-    const profile=[new THREE.Vector2(0,0),new THREE.Vector2(.09,0),new THREE.Vector2(.13,.012),new THREE.Vector2(.24,.055),new THREE.Vector2(.325,.09),new THREE.Vector2(.33,.108),new THREE.Vector2(.312,.115),new THREE.Vector2(.28,.087),new THREE.Vector2(.14,.035),new THREE.Vector2(0,.027)]
-    for(const side of [-1,1]){
-      sphere(beam,side*.79,0,0,.057,bronze)
-      const hanging=new THREE.Group();hanging.position.set(side*.79,-.015,.005);hanging.name='law:pan:'+side;beam.add(hanging);pans.push(hanging)
-      const panY=-.74
-      mesh(hanging,new THREE.LatheGeometry(profile,seg),gilt,0,panY,0)
-      const rim=mesh(hanging,new THREE.TorusGeometry(.318,.016,6,seg),bronze,0,panY+.105,0);rim.rotation.x=Math.PI/2
-      // Three suspension rods from central apex to a circular brass pan rim.
-      for(let j=0;j<3;j++){
-        const a=2*Math.PI*j/3+Math.PI/6
-        const end=new THREE.Vector3(Math.cos(a)*.292,panY+.105,Math.sin(a)*.292)
-        rod(hanging,new THREE.Vector3(0,-.056,0),end,.009,bronze)
-        sphere(hanging,end.x,end.y,end.z,.022,gilt)
-      }
-    }
-    // Right: an open legal folio displayed upward with subtle curved pages.
-    const folio=new THREE.Group();folio.position.set(1.78,.29,-.02);rig.add(folio);folio.rotation.z=-.07
-    box(folio,0,.64,-.14,1.62,1.34,.15,.054,oxblood)
-    box(folio,0,.62,-.035,1.55,1.25,.08,.025,paperEdges)
-    function pageHeight(x:number){return .07+.095*Math.pow(Math.abs(x)/.75,2)+.045*Math.exp(-Math.abs(x)*13)}
-    function leaf(side:number){
-      const cols=ctx.mobile?8:16,rows=4,pos:number[]=[],uv:number[]=[],index:number[]=[]
-      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++) {
-        const t=i/cols,x=side*(.012+.728*t),y=.095+j*1.10/rows
-        pos.push(x,y,pageHeight(x));uv.push(t,j/rows)
-      }
-      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1;side===1?index.push(a,b,d,a,d,c):index.push(a,d,b,a,c,d)}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals()
-      mesh(folio,g,ivory)
-      // Faux rules and headings follow page curvature; no meaningful legal text.
-      const lines:number[]=[],headings:number[]=[]
-      function rule(dst:number[],x0:number,x1:number,y:number){
-        for(let k=0;k<5;k++){const a=x0+(x1-x0)*k/5,b=x0+(x1-x0)*(k+1)/5;dst.push(a,y,pageHeight(a)+.014,b,y,pageHeight(b)+.014)}
-      }
-      rule(headings,side*.16,side*.60,1.04)
-      for(let n=0;n<9;n++){const len=.48-.045*((n+side+10)%3);rule(lines,side*.14,side*(.14+len),.93-.085*n)}
-      const lineSet=(p:number[],color:number)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color}));folio.add(o)}
-      lineSet(lines,0x9b8e77);lineSet(headings,0x91584e)
-    }
-    leaf(-1);leaf(1)
-    box(folio,0,.64,.137,.035,1.17,.025,.008,paperEdges)
-    // A small pen lying along the lower outside edge.
-    const pen=new THREE.Group();pen.position.set(.60,.29,.20);pen.rotation.z=-.20;folio.add(pen)
-    cyl(pen,0,.00,0,.033,.52,black)
-    cyl(pen,0,.24,0,.043,.07,gilt)
-    cyl(pen,0,-.30,0,.007,.10,gilt,.031)
-    // XY bounds include all swing angles and bookmark travel; Z stays shallow
-    // to preserve the card artwork composition and layered contact shadows.
-    const scale=Math.min(w/5.65,h/2.45)
-    group.scale.set(scale,scale,Math.min(scale,.58))
-    group.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2,(ctx.bounds.minY+ctx.bounds.maxY)/2-1.13*scale,.54)
-    const phase=((ctx.seed>>>0)%4093)/4093*Math.PI*2
-    const update=({time,motion}:AssetFrame)=>{
-      const t=motion&&Number.isFinite(time)?time:0
-      const angle=motion&&Number.isFinite(time)?Math.sin(t*1.45+phase)*.032+Math.sin(t*3.10+phase*.61)*.009:0
-      beam.rotation.z=angle
-      for(const p of pans)p.rotation.z=-angle
-      ribbonPivot.rotation.x=motion&&Number.isFinite(time)?Math.sin(t*1.63+phase)*.12:0
-      ribbonPivot.rotation.z=motion&&Number.isFinite(time)?Math.sin(t*.97+phase)*.08:0
-    }
-    update({time:0,delta:0,motion:false})
-    return {group,update}
-  }
+const hall:Look={
+ shape:'arch',frame:{color:0x8a6a48,rough:.36},
+ sky:{top:0xbcc6da,horizon:0x8f93a8,ground:0x3a3440,power:.8},fog:{color:0x7d849c,near:12,far:34},
+ sun:{dir:[1.45,1.35,1.05],color:0xffd9a0,power:5.2,area:4.8},ambient:.55,
+ camera:{pos:[-.1,1.55,9.8],target:[0,2.08,0],fov:33,drift:.34},
+ exposure:.98,bloom:.5,tilt:.2,focusY:.62,shadowTint:0x707a98,lightTint:0x90846c
+}
+const autumn:Look={
+ shape:'round',frame:{color:0x8a6a48,rough:.36},
+ sky:{top:0x1f78dc,horizon:0x8cc6f4,ground:0xb0a080,power:1.0},fog:{color:0xcfe0ee,near:16,far:60},
+ sun:{dir:[-1.35,1.15,1.25],color:0xffe6bd,power:4.2,area:7},ambient:.6,
+ camera:{pos:[.6,1.15,12.6],target:[0,1.20,0],fov:12.7,drift:.42},
+ exposure:.98,bloom:.3,tilt:.14,focusY:.45,shadowTint:0x7884a0,lightTint:0x8c857a,saturation:1.12,vignette:.2
+}
+/** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
+function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
+ root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
+ const walk=(o:THREE.Object3D)=>{if(live.includes(o))return;for(const c of o.children)walk(c);if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.children.length&&o.material instanceof THREE.MeshPhysicalMaterial){const k=o.material.uuid+o.castShadow+o.renderOrder;sets.set(k,[...(sets.get(k)??[]),o])}}
+ walk(root)
+ for(const list of sets.values()){if(list.length<2)continue
+  const first=list[0]!,parts=list.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));m.removeFromParent();m.geometry.dispose();return g})
+  const m=new THREE.Mesh(mergeGeometries(parts),first.material);m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.renderOrder=first.renderOrder;root.add(m)}
+}
+type Field=(x:number,y:number,z:number)=>number
+/** Surface nets: turns a signed distance field into a smooth organic mesh. */
+function sculpt(f:Field,lo:V3,hi:V3,n:number,tint?:(x:number,y:number,z:number)=>RGB){
+ const s=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/n,nx=Math.ceil((hi[0]-lo[0])/s)+1,ny=Math.ceil((hi[1]-lo[1])/s)+1,nz=Math.ceil((hi[2]-lo[2])/s)+1,v=new Float32Array(nx*ny*nz),at=(i:number,j:number,k:number)=>(k*ny+j)*nx+i
+ // Probe 4³ blocks first: only those the surface may cross are sampled in full.
+ for(let K=0;K<nz;K+=4)for(let J=0;J<ny;J+=4)for(let I=0;I<nx;I+=4){const c=f(lo[0]+(I+1.5)*s,lo[1]+(J+1.5)*s,lo[2]+(K+1.5)*s),far=Math.abs(c)>s*5.2;for(let k=K;k<Math.min(nz,K+4);k++)for(let j=J;j<Math.min(ny,J+4);j++)for(let i=I;i<Math.min(nx,I+4);i++)v[at(i,j,k)]=far?c:f(lo[0]+i*s,lo[1]+j*s,lo[2]+k*s)}
+ const id=new Int32Array(v.length).fill(-1),pos:number[]=[],nor:number[]=[],uv:number[]=[],col:number[]=[],ix:number[]=[]
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){let c=0,x=0,y=0,z=0
+  for(let a=0;a<8;a++)for(const b of [1,2,4]){if(a&b)continue;const q=a|b,A=v[at(i+(a&1),j+(a>>1&1),k+(a>>2))]!,B=v[at(i+(q&1),j+(q>>1&1),k+(q>>2))]!;if(A<0===B<0)continue;const t=A/(A-B);c++;x+=(a&1)+(b===1?t:0);y+=(a>>1&1)+(b===2?t:0);z+=(a>>2)+(b===4?t:0)}
+  if(!c)continue;const px=lo[0]+(i+x/c)*s,py=lo[1]+(j+y/c)*s,pz=lo[2]+(k+z/c)*s,e=s*.5,A=f(px+e,py-e,pz-e),B=f(px-e,py-e,pz+e),C=f(px-e,py+e,pz-e),D=f(px+e,py+e,pz+e),gx=A-B-C+D,gy=C+D-A-B,gz=B+D-A-C,l=Math.hypot(gx,gy,gz)||1
+  id[at(i,j,k)]=pos.length/3;pos.push(px,py,pz);nor.push(gx/l,gy/l,gz/l);uv.push(px*.5+pz*.3,py*.5);if(tint){const q=new THREE.Color().setRGB(...tint(px,py,pz),THREE.SRGBColorSpace);col.push(q.r,q.g,q.b)}}
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const A=v[at(i,j,k)]!<0;const face=(B:boolean,a:number,b:number,c:number,d:number)=>{if(A===B)return;const q=[id[a]!,id[b]!,id[c]!,id[d]!];if(A)ix.push(q[0]!,q[1]!,q[2]!,q[0]!,q[2]!,q[3]!);else ix.push(q[0]!,q[2]!,q[1]!,q[0]!,q[3]!,q[2]!)}
+  face(v[at(i+1,j,k)]!<0,at(i,j-1,k-1),at(i,j,k-1),at(i,j,k),at(i,j-1,k));face(v[at(i,j+1,k)]!<0,at(i-1,j,k-1),at(i-1,j,k),at(i,j,k),at(i,j,k-1));face(v[at(i,j,k+1)]!<0,at(i-1,j-1,k),at(i,j-1,k),at(i,j,k),at(i-1,j,k))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(tint)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);return g
+}
+const smin=(a:number,b:number,k:number)=>{const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h)}
+/** Tapered capsule. */
+const limb=(x:number,y:number,z:number,a:V3,b:V3,r:number,q:number)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],h=clamp((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz));return Math.hypot(px-bx*h,py-by*h,pz-bz*h)-mix(r,q,h)}
+/** Tapered fluted shaft with entasis, base at the origin. */
+function shaft(w:World,r:number,h:number,flutes=20){const g=new THREE.CylinderGeometry(r*.84,r,h,w.mobile?flutes*2:flutes*4,6,true);g.translate(0,h/2,0);const q=g.getAttribute('position');for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),y=q.getY(i)/h,k=(1-.075*Math.abs(Math.sin(Math.atan2(z,x)*flutes/2))**.6)*(1+.03*Math.sin(y*Math.PI));q.setX(i,x*k);q.setZ(i,z*k)}g.computeVertexNormals();return g}
+const marble=(w:World,a:number,b:number,vein:number,s=1)=>w.paint(256,256,(u,v)=>{const x=u*s,y=v*s,k=ridge(x*2.4+.7*fbm(x*3,y*3,4,2),y*3.2,5,4),q=ridge(x*6+3,y*5,4,8);return mixRGB(mixRGB(rgb(a),rgb(b),.5+.6*fbm(x*3,y*3,4,6)),rgb(vein),clamp(smooth(.80,.99,k)*.7+smooth(.88,1,q)*.25))})
+// Allegory of Justice, 7.5 heads tall: gown, sash, raised right arm for the balance, left hand on the hilt.
+const gown=(x:number,y:number,z:number)=>{const a=Math.atan2(z,x),swing=Math.sin(a*9+1.6*Math.sin(y*1.4)+.9*Math.sin(a*2))*.5+.5*Math.sin(a*17+y*1.1+2*Math.sin(a*3));return .036*swing*smooth(1.72,.5,y)}
+const figure:Field=(x,y,z)=>{
+ const gw=y<1.8?gown(x,y,z):0,t=clamp(y/1.72),rx=mix(.44,.185,t**.72),rz=mix(.36,.15,t**.8),cx=.02*Math.sin(y*2);let d=Math.max((Math.hypot((x-cx)/rx,z/rz)-1)*Math.min(rx,rz)*.86-gw,y-1.75,-y)
+ d=smin(d,limb(x,y,z,[-.10,1.55,.05],[-.17,.86,.25],.16,.13)-gw*.5,.09);d=smin(d,limb(x,y,z,[-.17,.86,.25],[-.20,.10,.20],.11,.12)-gw,.10)
+ d=smin(d,limb(x,y,z,[0,1.70,0],[0,2.14,.0],.165,.20),.09);d=smin(d,Math.min(Math.hypot(x+.10,y-2.11,z-.13),Math.hypot(x-.10,y-2.11,z-.13))-.105,.05);d=smin(d,limb(x,y,z,[-.25,2.33,-.01],[.25,2.33,-.01],.085,.085),.09);d=smin(d,limb(x,y,z,[0,2.36,-.01],[0,2.58,.015],.082,.07),.05)
+ const sash=Math.abs((x*.78+(y-2.0)*.62)-.02)-.12;d-=.016*smooth(.03,-.02,sash)*(.55+.45*Math.sin((x*.78+(y-2)*.62)*70))*smooth(1.6,1.75,y)*smooth(-.35,-.1,z);d+=.005*Math.sin((x*.5+y)*46+3*Math.sin(x*9))*smooth(1.65,1.8,y)*smooth(2.34,2.2,y)
+ if(y<1.42)return smin(d,limb(x,y,z,[.24,2.30,-.10],[.40,.75,-.20],.09,.17)-gw*.7,.06)
+ d=smin(d,limb(x,y,z,[-.29,2.33,0],[-.60,2.42,.12],.082,.060),.05);d=smin(d,limb(x,y,z,[-.60,2.42,.12],[-.74,2.80,.22],.056,.038),.03);d=smin(d,Math.hypot(x+.75,y-2.85,(z-.23))-.052,.03)
+ d=smin(d,limb(x,y,z,[.29,2.33,0],[.45,1.98,.05],.082,.062),.05);d=smin(d,limb(x,y,z,[.45,1.98,.05],[.46,1.64,.26],.058,.038),.03);d=smin(d,Math.hypot(x-.46,y-1.60,z-.28)-.052,.03)
+ // Short cape falling from the shoulder
+ d=smin(d,limb(x,y,z,[.24,2.30,-.10],[.40,.75,-.20],.09,.17)-gw*.7,.06);return d
+}
+const headField:Field=(x,y,z)=>{
+ let d=(Math.hypot(x/.128,(y-.02)/.172,z/.150)-1)*.128;d=smin(d,(Math.hypot(x/.092,(y+.085)/.10,(z-.055)/.092)-1)*.09,.05);d=smin(d,limb(x,y,z,[0,.045,.138],[0,-.028,.168],.013,.021),.022);d=smin(d,Math.hypot(x,y+.142,z-.105)-.026,.03)
+ d=smin(d,Math.hypot(x*.62,(y+.078)*1.9,z-.128)-.021,.012);d+=.010*Math.exp(-(((y+.079)/.006)**2))*smooth(.045,.02,Math.abs(x))*smooth(.08,.12,z)
+ const a=Math.atan2(x,-z),hair=Math.max((Math.hypot(x/.152,(y-.05)/.178,(z+.030)/.166)-1)*.15,(z-.075)+.35*(y-.10)*-1-.02+(y<.05?.10:0));return smin(smin(d,hair-.007*Math.sin(a*16+y*40),.012),Math.hypot(x,(y-.05)*1.1,z+.205)-.082-.006*Math.sin(a*8+y*70),.03)
+}
+type P=ReturnType<typeof palette>
+const palette=(w:World)=>({gold:w.mat(0xe6b04e,{metalness:1,roughness:.27}),bronze:w.mat(0xc08c4a,{metalness:1,roughness:.36}),steel:w.mat(0xe2e6ec,{metalness:1,roughness:.16}),
+ stone:w.mat(0xffffff,{map:marble(w,0xf0ebe2,0xd9d5d0,0xa49e9c),roughness:.30,clearcoat:.4,clearcoatRoughness:.25}),dark:w.mat(0xffffff,{map:marble(w,0x5a2028,0x3d141c,0xcfa090),roughness:.14,clearcoat:.9}),wood:w.mat(0x7a3f22,{roughness:.32,grain:'wood',grainScale:1,grainDepth:.6,clearcoat:.7,clearcoatRoughness:.2}),oxblood:w.mat(0x8e1f28,{roughness:.75,grain:'fabric',grainScale:6,grainDepth:.5}),paper:w.mat(0xf3e7cc,{roughness:.9})})
+function justice(w:World,p:P,fine:boolean,skin:THREE.Material){
+ const g=w.group();w.add(sculpt(figure,[-.92,-.06,-.52],[.66,2.98,.56],fine?(w.mobile?72:112):44),skin,[0,0,0],g)
+ const head=w.group(g,0,2.735,.02);head.rotation.set(.10,-.16,-.05);w.add(sculpt(headField,[-.2,-.22,-.33],[.2,.26,.24],fine?(w.mobile?32:46):18),skin,[0,0,0],head)
+ if(fine){const band=w.add(new THREE.CylinderGeometry(.150,.147,.062,w.seg(40),1,true),w.mat(0xf2ead8,{roughness:.55,side:THREE.DoubleSide,grain:'fabric',grainScale:2}),[0,.042,-.004],head);band.scale.set(.96,1,1.12);for(const s of [-1,1])w.tube([[s*.02,.04,-.17],[s*.10,-.06,-.22],[s*.09,-.22,-.19]],.018,w.mat(0xf2ead8,{roughness:.55,side:THREE.DoubleSide,grain:'fabric',grainScale:2}),head)}
+ // Sword, point down
+ const sword=w.group(g,.46,1.60,.30);w.box(.052,1.40,.016,p.steel,[0,-.80,0],sword,.007);w.box(.30,.045,.05,p.gold,[0,-.085,0],sword,.02);w.cyl(.022,.022,.20,p.gold,[0,.03,0],sword,12);w.ball(.042,p.gold,[0,.155,0],sword,16)
+ const belt=w.torus(.178,.020,p.gold,[0,1.71,.0],g);belt.rotation.x=Math.PI/2;belt.scale.set(1.02,.86,1)
+ // Balance
+ const beam=w.group(g,-.75,2.93,.24),arm=.40;w.lathe([[.001,.17],[.02,.15],[.012,.11],[.03,.07],[.03,.02],[.001,-.02]],p.gold,[0,0,0],beam);w.tube([[-arm,0,0],[-arm*.55,.045,0],[0,.055,0],[arm*.55,.045,0],[arm,0,0]],.015,p.gold,beam);w.cyl(.008,.008,.14,p.gold,[0,-.02,0],g,8).position.set(-.75,2.88,.24)
+ const pans=[-1,1].map(s=>{const q=w.group(beam,s*arm,0,0);w.ball(.024,p.gold,[0,0,0],q,12);for(let i=0;i<3;i++){const a=i/3*TAU+.5;w.scatter(13,new THREE.TorusGeometry(.012,.0035,4,8),p.gold,(o,k)=>{const h=(k+.5)/13;o.position.set(Math.cos(a)*.185*h,-.66*h,Math.sin(a)*.185*h);o.rotation.set(0,k%2*Math.PI/2+a,.25)},q)}w.lathe([[.001,-.725],[.09,-.715],[.17,-.68],[.200,-.655],[.192,-.65],[.16,-.67],[.001,-.70]],p.gold,[0,0,0],q);return q});return{g,beam,pans,head}
+}
+/** Bound volume lying flat, spine toward the viewer. */
+function book(w:World,p:P,b:number,h:number,d:number,cover:THREE.Material,pos:V3,turn:number){const g=w.group(w.scene,...pos);g.rotation.y=turn;w.box(b*.95,h*.80,d*.95,p.paper,[0,h/2,-.012],g,.01);w.box(b,h*.10,d,cover,[0,h*.05,0],g,.012);w.box(b,h*.10,d,cover,[0,h*.95,0],g,.012);const sp=w.add(new THREE.CylinderGeometry(h*.5,h*.5,b,w.seg(18),1,false,-Math.PI/2,Math.PI),cover,[0,h*.5,d/2-.01],g,[0,0,Math.PI/2]);sp.scale.set(1,1,.42);for(const x of [-.36,-.12,.12,.36])w.box(.018,h*.86,.05,p.gold,[x*b,h*.5,d/2+h*.17],g,.006);w.box(.16*b,h*.40,.02,p.oxblood,[0,h*.5,d/2+h*.205],g,.004);return g}
+/** Hero: Justice in the last sun of the day. */
+function hero(w:World){
+ const p=palette(w),grey=w.mat(0xffffff,{map:marble(w,0xc9ccd8,0xaeb3c4,0x868ca4),roughness:.4,clearcoat:.3})
+ // Polished floor
+ w.box(16,.3,12,w.mat(0x2c2a35,{roughness:.2}),[0,-.19,0]);w.scatter(17*13,new RoundedBoxGeometry(.89,.05,.89,1,.012),w.mat(0xffffff,{roughness:.12,clearcoat:1,clearcoatRoughness:.05}),(o,i)=>{const a=i%17,b=Math.floor(i/17);o.position.set((a-8)*.9,-.025,3.2-b*.9);const k=.86+.2*w.rand();return(a+b)%2?new THREE.Color(0xe6e0d8).multiplyScalar(k):new THREE.Color(0x59303a).multiplyScalar(k)})
+ // Apse: engaged columns either side of a tall window
+ const wx=.0,wz=-6.2;w.box(4.2,12,.6,grey,[-3.75,4,wz]);w.box(4.2,12,.6,grey,[3.75,4,wz]);w.box(3.6,1.5,.6,grey,[0,.75,wz]);w.box(3.7,.12,.9,p.stone,[0,1.52,wz+.1],undefined,.04)
+ const pane=w.paint(96,192,(u,v)=>{const c=mixRGB(rgb(0xffd08a),rgb(0x5f93d6),smooth(.0,.62,v)),k=.86+.20*fbm(u*3,v*5,4,3);return[c[0]*k,c[1]*k,c[2]*k]}),light=w.add(new THREE.PlaneGeometry(3.4,8),new THREE.MeshBasicMaterial({map:pane,color:new THREE.Color(1.15,1.15,1.2),fog:false}),[wx,5.4,wz-.1]);light.castShadow=false
+ for(let i=0;i<5;i++)w.box(.055,8,.08,p.bronze,[-1.36+i*.68,5.4,wz+.0]);for(let i=0;i<9;i++)w.box(3.4,.05,.08,p.bronze,[0,1.9+i*.80,wz+.0]);for(const s of [-1,1])w.box(.30,9,.42,p.stone,[s*1.86,5.9,wz+.32],undefined,.04)
+ const col=shaft(w,.44,6.4);w.scatter(4,col,p.stone,(o,i)=>{o.position.set(i%2?1.98:-1.98,.42,i<2?-1.9:-4.2)});w.scatter(4,new RoundedBoxGeometry(1.2,.24,1.2,2,.04),p.stone,(o,i)=>{o.position.set(i%2?1.98:-1.98,.12,i<2?-1.9:-4.2)});w.scatter(8,new THREE.TorusGeometry(.46,.085,w.seg(12),w.seg(40)),p.stone,(o,i)=>{o.position.set(i%2?1.98:-1.98,i<4?.30:.45,(i>>1)%2?-1.9:-4.2);o.rotation.x=Math.PI/2;if(i>3)o.scale.setScalar(.9)})
+ // Banners in oxblood silk
+ const cloth=new THREE.PlaneGeometry(.80,2.9,w.seg(16),w.seg(26)),banners=[-1,1].map(s=>{const m=w.add(cloth.clone(),w.mat(0xa02630,{roughness:.6,side:THREE.DoubleSide,grain:'fabric',grainScale:5,grainDepth:.5,sheen:.8,sheenColor:0xff9a80}),[s*1.98,3.6,-1.34]);const q=m.geometry.getAttribute('position');for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i);q.setZ(i,.05*Math.sin(x*13+y*.8)*(.4+.6*smooth(1.4,-1.4,y)));if(y<-1.1)q.setY(i,y+.30*Math.abs(x)/.40-.15)}m.geometry.computeVertexNormals();w.cyl(.026,.026,.98,p.gold,[s*1.98,5.06,-1.34]).rotation.z=Math.PI/2;return m});cloth.dispose()
+ // Plinth
+ const steps=[[2.3,.14,2.0],[1.95,.14,1.66],[1.55,.10,1.30]] as const;let y=0;for(const [b,h,d] of steps){w.box(b,h,d,p.stone,[.14,y+h/2,0],undefined,.02);y+=h}w.box(1.22,.66,1.0,p.dark,[.14,y+.33,0],undefined,.02);w.box(1.36,.10,1.14,p.stone,[.14,y+.70,0],undefined,.03);y+=.75
+ const wreath=w.scatter(38,(()=>{const g=new THREE.SphereGeometry(.05,8,6);g.scale(.42,1,.22);g.translate(0,.04,0);return g})(),p.gold,(o,i)=>{const s=i%2?1:-1,k=(i>>1)/18,a=-Math.PI/2+s*k*2.6;o.position.set(.14+Math.cos(a)*.20,.72+Math.sin(a)*.20,.505);o.rotation.set(.25,0,a+(s>0?0:Math.PI)+(i%4<2?.45:-.45))});wreath.castShadow=false
+ const j=justice(w,p,true,w.mat(0xd9a550,{metalness:1,roughness:.33}));j.g.position.set(.20,y,.04);j.g.scale.setScalar(.985);j.g.rotation.y=.16;w.contact(.2,.04,.55,.45,.6,y+.004)
+ // Bench: gavel, block and the volumes of precedent
+ const bz=2.65;w.box(7,.22,1.05,p.wood,[0,.28,bz],undefined,.05);w.box(7,1.9,.9,p.wood,[0,-.7,bz],undefined,.03);const by=.39
+ w.lathe([[.001,0],[.27,0],[.29,.03],[.29,.08],[.25,.11],[.001,.115]],p.wood,[.70,by,bz+.06]);w.torus(.272,.014,p.gold,[.70,by+.06,bz+.06]).rotation.x=Math.PI/2
+ const gavel=w.group(w.scene,1.42,by+.20,bz+.18);gavel.rotation.y=.24;const mallet=w.group(gavel);{const q=w.lathe([[.001,-.23],[.12,-.23],[.135,-.20],[.115,-.15],[.10,-.07],[.105,.0],[.10,.07],[.115,.15],[.135,.20],[.12,.23],[.001,.23]],p.wood,[-.72,.12,0],mallet);q.castShadow=true;for(const s of [-1,1])w.torus(.118,.012,p.gold,[-.72,.12+s*.135,0],mallet).rotation.x=Math.PI/2;w.add(new THREE.CylinderGeometry(.026,.036,.95,w.seg(16)),p.wood,[-.20,.12,0],mallet,[0,0,Math.PI/2])}
+ const green=w.mat(0x1f4a3c,{roughness:.5,grain:'leather',grainScale:3,grainDepth:.3,clearcoat:.3}),tan=w.mat(0x8a4b26,{roughness:.5,grain:'leather',grainScale:3,grainDepth:.3,clearcoat:.3});book(w,p,1.0,.19,.66,green,[-.80,by,bz-.06],.10);book(w,p,.90,.16,.60,tan,[-.76,by+.19,bz-.06],-.12)
+ w.lamp(0xffcb86,11,[1.5,3.6,2.0],6);w.lamp(0x9db4ff,6,[-1.9,2.6,1.9],6)
+ w.beam(0xffd48a,.75,.55,1.3,7.4,[1.35,3.2,-1.4],[.16,0,-.52]).renderOrder=4;w.beam(0xffd48a,.55,.35,.9,7,[.35,3.4,-3.0],[.16,0,-.52]).renderOrder=4
+ w.motes(90,{box:[4,5,4],center:[.2,2.5,.2],size:.022,color:0xffe0a6,power:1.5,flow:[-.02,-.03,0]})
+ fuse(w.scene,[j.g,mallet,...banners]);fuse(j.g,[j.beam]);fuse(j.beam,j.pans);j.pans.forEach(q=>fuse(q));fuse(mallet)
+ return(t:number)=>{const a=.13*Math.sin(t*.62)+.035*Math.sin(t*1.31+1);j.beam.rotation.z=a;j.pans.forEach((q,i)=>{q.rotation.z=-a+.05*Math.sin(t*1.31+i*.8+.6);q.rotation.x=.03*Math.sin(t*.9+i)})
+  const c=t%9,lift=smooth(4.8,5.5,c)*(1-smooth(5.68,5.80,c))+smooth(5.95,6.25,c)*(1-smooth(6.34,6.44,c))*.7;mallet.rotation.z=-.52*lift;banners.forEach((b,i)=>{b.rotation.x=.018*Math.sin(t*.7+i*2);b.rotation.y=.05*Math.sin(t*.5+i*1.3)})}
+}
+/** Wide: the courthouse on an October noon. */
+function court(w:World){
+ const stone=w.mat(0xf1e8d6,{roughness:.8,grain:'stone',grainScale:3,grainDepth:.3}),shade=w.mat(0xd8ccb6,{roughness:.85,grain:'stone',grainScale:3,grainDepth:.3}),glassy=w.mat(0x36506e,{roughness:.08,clearcoat:1}),gold=w.mat(0xe9b44c,{metalness:1,roughness:.3}),copper=w.mat(0x6fb0a0,{roughness:.5,metalness:.2}),lawn=w.mat(0x86a552,{roughness:.95,grain:'foliage',grainScale:14}),path=w.mat(0xe2d3b8,{roughness:.9,grain:'soil',grainScale:12,grainDepth:.3}),dark=w.mat(0x2e2a2c,{roughness:.5}),red=w.mat(0x9e2430,{roughness:.6,side:THREE.DoubleSide})
+ w.box(40,.3,14,lawn,[0,-.15,-2]);w.box(3.0,.02,6,path,[0,.005,2.6]);w.box(30,.02,1.1,path,[0,.006,1.55])
+ // Portico
+ const z=-1.4;for(let i=0;i<8;i++)w.box(4.5-i*.05,.055,1.5-i*.12,stone,[0,.03+i*.055,z+1.22-i*.06],undefined,.008);const y=.47;w.box(4.1,.05,1.9,stone,[0,y-.02,z+.1])
+ const h=.98,xs=Array.from({length:8},(_,i)=>(i-3.5)*.535);w.scatter(8,shaft(w,.098,h,16),stone,(o,i)=>{o.position.set(xs[i]!,y+.05,z+.88)});w.scatter(16,new RoundedBoxGeometry(.25,.05,.25,2,.01),stone,(o,i)=>{o.position.set(xs[i%8]!,i<8?y+.025:y+h+.075,z+.88)});w.scatter(16,new THREE.SphereGeometry(.042,12,8),stone,(o,i)=>{o.position.set(xs[i>>1]!+(i%2?.085:-.085),y+h+.03,z+.97)});w.scatter(8,new THREE.TorusGeometry(.104,.02,8,w.seg(24)),stone,(o,i)=>{o.position.set(xs[i]!,y+.062,z+.88);o.rotation.x=Math.PI/2})
+ const e=y+h+.10;w.box(4.15,.13,.40,stone,[0,e+.065,z+.88],undefined,.01);w.box(4.15,.13,.03,shade,[0,e+.19,z+1.05],undefined,.006);w.box(4.32,.06,.56,stone,[0,e+.28,z+.90],undefined,.014);w.scatter(32,new THREE.BoxGeometry(.055,.045,.05),stone,(o,i)=>{o.position.set((i-15.5)*.134,e+.235,z+1.09)});w.scatter(8,new THREE.CylinderGeometry(.04,.04,.02,w.seg(18)),gold,(o,i)=>{o.position.set(xs[i]!,e+.185,z+1.07);o.rotation.x=Math.PI/2})
+ const tri=new THREE.Shape();tri.moveTo(-2.16,0);tri.lineTo(2.16,0);tri.lineTo(0,.56);tri.closePath();const inner=new THREE.Path();inner.moveTo(-1.72,.07);inner.lineTo(0,.47);inner.lineTo(1.72,.07);inner.closePath();tri.holes.push(inner);w.extrude(tri,.10,stone,[0,e+.31,z+1.06],undefined,.018);const back=new THREE.Shape();back.moveTo(-2.1,0);back.lineTo(2.1,0);back.lineTo(0,.54);w.extrude(back,2.0,shade,[0,e+.31,z-1.0],undefined,0)
+ // Gilt balance in the tympanum
+ const ty=e+.40;w.cyl(.010,.016,.26,gold,[0,ty+.10,z+1.12],undefined,10);w.box(.46,.016,.018,gold,[0,ty+.22,z+1.12],undefined,.005);w.ball(.022,gold,[0,ty+.245,z+1.12],undefined,12);for(const s of [-1,1]){w.lathe([[.001,0],[.05,.012],[.066,.03],[.001,.028]],gold,[s*.22,ty+.07,z+1.12]);for(const q of [-1,1])w.tube([[s*.22,ty+.215,z+1.12],[s*.22+q*.055,ty+.10,z+1.12]],.0035,gold)}w.scatter(20,new THREE.SphereGeometry(.026,8,6),gold,(o,i)=>{const s=i%2?1:-1,k=(i>>1)/9;o.position.set(s*(.36+k*.62),ty+.055+.03*Math.sin(k*8),z+1.11);o.scale.set(1.5,.55,.5);o.rotation.z=s*(i%4<2?.7:-.5)})
+ // Cella with bronze doors
+ w.box(4.0,h+.2,.1,shade,[0,y+h/2,z+.1]);for(const x of [-1.34,1.34]){w.box(.44,.70,.04,glassy,[x,y+.48,z+.17],undefined,.01);w.box(.56,.06,.08,stone,[x,y+.88,z+.18],undefined,.01)}w.box(.78,.92,.05,w.mat(0x6d4a2a,{metalness:.8,roughness:.4}),[0,y+.46,z+.18],undefined,.01);w.box(.014,.90,.06,dark,[0,y+.46,z+.19]);w.scatter(8,new RoundedBoxGeometry(.28,.17,.02,1,.01),w.mat(0x8a6238,{metalness:.8,roughness:.35}),(o,i)=>{o.position.set(i%2?.19:-.19,y+.12+(i>>1)*.215,z+.21)})
+ // Wings
+ for(const s of [-1,1]){const x=s*4.05;w.box(3.9,1.32,1.5,stone,[x,.68,z],undefined,.02);w.box(4.0,.10,1.6,stone,[x,1.38,z],undefined,.02);w.box(4.0,.07,1.58,shade,[x,.42,z],undefined,.015);w.box(3.7,.12,1.3,shade,[x,1.48,z],undefined,.02);w.scatter(12,new RoundedBoxGeometry(.30,.52,.04,1,.008),glassy,(o,i)=>{const q=i%6;o.position.set(x+(q-2.5)*.61,i<6?.90:.21,z+.755);if(i>5)o.scale.y=.45});w.scatter(24,new RoundedBoxGeometry(.38,.045,.09,1,.01),stone,(o,i)=>{const q=i%6;o.position.set(x+(q-2.5)*.61,[1.19,.61,.345,.075][i/6|0]!,z+.78)});w.scatter(6,new THREE.BoxGeometry(.016,.52,.05),stone,(o,i)=>{o.position.set(x+(i-2.5)*.61,.90,z+.765)});w.scatter(26,new THREE.CylinderGeometry(.022,.030,.10,8),stone,(o,i)=>{o.position.set(x+(i-12.5)*.142,1.585,z+.60)});w.box(3.7,.03,.09,stone,[x,1.65,z+.60],undefined,.008)}
+ // Drum and copper dome
+ w.cyl(.86,.90,.34,stone,[0,2.02,z-.9],undefined,40);w.lathe([[.88,0],[.86,.06],[.82,.26],[.66,.50],[.38,.66],[.14,.72],[.001,.73]],copper,[0,2.16,z-.9]);
+ // Flags, planters and lamps
+ const flags=[-2.62,2.62].map((x,i)=>{w.cyl(.012,.016,2.1,w.mat(0xe6e6e6,{metalness:.6,roughness:.3}),[x,1.05,.2],undefined,10);w.ball(.026,gold,[x,2.12,.2],undefined,12);const g=new THREE.PlaneGeometry(.66,.36,w.seg(18),3);g.translate(.33,0,0);(g.getAttribute('position') as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);const m=w.add(g,i?w.mat(0x24477c,{roughness:.6,side:THREE.DoubleSide}):red,[x+.012,1.90,.2]);return m})
+ for(const x of [-1.95,1.95]){w.lathe([[.001,0],[.12,0],[.10,.05],[.07,.10],[.16,.24],[.19,.30],[.001,.28]],stone,[x,.0,.62]);w.scatter(60,new THREE.IcosahedronGeometry(.045,1),w.mat(0xffffff,{roughness:.8}),(o,i)=>{const a=w.rand()*TAU,b=Math.acos(1-w.rand()*1.3);o.position.set(x+.19*Math.sin(b)*Math.cos(a),.30+.17*Math.cos(b),.62+.19*Math.sin(b)*Math.sin(a));return[0xd8482f,0xf0a030,0x5f8f3f][i%3]})}
+ // Maples ablaze
+ const spots:V3[]=[[-5.35,0,.35],[-4.05,0,.55],[4.15,0,.5],[5.45,0,.2],[-6.6,0,-.4],[6.7,0,-.3]],flame=[0xe0562a,0xf08a2c,0xf6b73a,0xc93a2c,0xf2a030,0xd9482a];for(const [x,,zz] of spots)w.tube([[x,0,zz],[x+.03,.34,zz],[x-.02,.72,zz]],.035,dark);const leaf=new THREE.IcosahedronGeometry(.055,0),per=w.mobile?110:300;w.scatter(spots.length*per,leaf,w.mat(0xffffff,{roughness:.75}),(o,i)=>{const k=i%spots.length,q=spots[k]!,lobe=Math.floor(w.rand()*5),a=lobe*1.26+k,cx=lobe?Math.cos(a)*.24:0,cy=lobe?.86+.10*Math.sin(a*2):1.12,cz=lobe?Math.sin(a)*.20:0,u=w.rand()*TAU,v=Math.acos(2*w.rand()-1),r=.27*Math.cbrt(w.rand());o.position.set(q[0]+cx+r*Math.sin(v)*Math.cos(u),cy+r*Math.cos(v)*.85,q[2]+cz+r*Math.sin(v)*Math.sin(u));o.rotation.set(w.rand()*3,w.rand()*3,0);o.scale.setScalar(.6+w.rand()*.8);return new THREE.Color(flame[k]!).offsetHSL((w.rand()-.5)*.05,0,(w.rand()-.5)*.14)})
+ w.scatter(w.mobile?90:190,new THREE.CircleGeometry(.032,5),w.mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),(o,i)=>{const q=spots[i%4]!;o.position.set(q[0]+(w.rand()-.5)*1.9,.022+.004*w.rand(),q[2]+(w.rand()-.35)*1.4);o.rotation.set(-Math.PI/2+(w.rand()-.5)*.3,0,w.rand()*3,'YXZ');return flame[i%6]})
+ // Counsel on their way up
+ const suits=[0x26304a,0x4a4f5c,0x6e2430],folk=[[-.62,.0,1.35],[.30,.0,1.62],[-.42,.0,1.42]].map((q,i)=>{const g=w.group(w.scene,q[0]!,0,q[2]!),m=w.mat(suits[i]!,{roughness:.75}),skin=w.mat([0xe0ac85,0x8a5a3c,0xd49a74][i]!,{roughness:.6}),legs=[-1,1].map(s=>{const l=w.group(g,s*.022,.155,0);w.add(new THREE.CapsuleGeometry(.018,.11,4,8),m,[0,-.07,0],l);w.box(.028,.018,.05,dark,[0,-.146,.008],l,.006);return l});w.lathe([[.001,0],[.044,0],[.040,.06],[.056,.135],[.045,.158],[.018,.17],[.001,.172]],m,[0,.14,0],g).scale.z=.7;w.ball(.030,skin,[0,.343,0],g,14).scale.set(.9,1.12,.95);w.ball(.031,dark,[0,.352,-.006],g,12).scale.set(.98,1,.95);for(const s of [-1,1])w.tube([[s*.052,.285,0],[s*.066,.22,.006],[s*.062,.155,.016]],.013,m,g);if(i!==1)w.box(.018,.062,.085,w.mat(0x7a4a28,{roughness:.5}),[.066,.112,.02],g,.006);fuse(g,legs);return{g,legs}})
+ // Distant hills and clouds
+ for(const [hh,zz,c,s] of [[.95,-22,0xa9c0d4,3],[.62,-16,0x9db488,8]] as const){const g=new THREE.PlaneGeometry(60,4,w.seg(120),1),q=g.getAttribute('position');for(let i=0;i<q.count;i++)if(q.getY(i)>0)q.setY(i,-1+hh+.7*fbm(q.getX(i)*.22,s,4,s));const m=w.add(g,new THREE.MeshBasicMaterial({color:c}),[0,1,zz]);m.castShadow=false}
+ const puffs=[[-7,3.6,-30,1.3],[-2.6,4.3,-30,.9],[5.2,3.9,-30,1.4],[10.5,4.6,-30,1]].map(([x,yy,zz,s],k)=>w.scatter(16,new THREE.SphereGeometry(.7,w.seg(16),w.seg(12)),w.mat(0xffffff,{roughness:1,emissive:0xcfe0f4,glow:.75,fog:false}),(o)=>{const a=(w.rand()-.5)*2;o.position.set(x!+a*2.0*s!,yy!+(.55*(1-a*a)*w.rand())*s!,zz!+w.rand());o.scale.set(s!*(1.1-.5*a*a),s!*(.62-.3*a*a),s!)},w.group(w.scene,0,0,k*.01)))
+ for(const q of puffs)q.castShadow=q.receiveShadow=false
+ const n=w.mobile?26:46,fall=w.scatter(n,new THREE.CircleGeometry(.030,5),w.mat(0xffffff,{roughness:.7,side:THREE.DoubleSide,emissive:0x8a3a10,glow:.25}),(o,i)=>flame[i%6]),sd=Array.from({length:n},()=>[w.rand(),w.rand(),w.rand()] as const),o=new THREE.Object3D();fall.receiveShadow=false
+ for(const [x,,zz] of spots)w.contact(x,zz,.6,.4,.4,.018);const birds=w.scatter(7,(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.02,-.09,.035,0,0,0,-.02,0,0,.02,0,0,-.02,.09,.035,0],3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(12).fill(0),2));g.computeVertexNormals();return g})(),new THREE.MeshBasicMaterial({color:0x4a5a70,side:THREE.DoubleSide}),()=>{});birds.castShadow=false
+ fuse(w.scene,[...flags,...folk.map(f=>f.g)])
+ return(t:number)=>{
+  flags.forEach((m,k)=>{const q=m.geometry.getAttribute('position');for(let i=0;i<q.count;i++){const x=q.getX(i),a=x/.66;q.setZ(i,.07*a*Math.sin(x*9-t*4.2+k)+.02*a*Math.sin(x*17-t*6))}q.needsUpdate=true;m.geometry.computeVertexNormals()})
+  for(let i=0;i<n;i++){const q=sd[i]!,f=(q[0]+t*(.055+.03*q[1]))%1,x=spots[i%4]![0]+(q[1]-.5)*1.3;o.position.set(x+.9*f+.12*Math.sin(t*1.7+q[2]*30),mix(1.15,.03,f),.5+(q[2]-.4)*1.5+.08*Math.cos(t*1.3+i));o.rotation.set(t*2.1+i,t*1.3+i*2,t*.9);o.scale.setScalar(Math.max(.001,smooth(0,.08,f)*smooth(1,.95,f)));o.updateMatrix();fall.setMatrixAt(i,o.matrix)}fall.instanceMatrix.needsUpdate=true
+  for(let i=0;i<7;i++){const s=((t*.035+i*.018)%1),k=i-3;o.position.set(mix(-5.6,5.6,s)-Math.abs(k)*.16,2.05+.10*Math.sin(t*.4+i)+k*.03,-3-Math.abs(k)*.1);o.rotation.set(0,0,0);o.scale.set(1,.2+1.4*Math.sin(t*7+i*1.7),1);o.updateMatrix();birds.setMatrixAt(i,o.matrix)}birds.instanceMatrix.needsUpdate=true
+  folk.forEach((f,i)=>{const dir=i===1?-1:1,s=((t*.030+[.30,.62,.33][i]!)%1),x=mix(-6.2,6.2,dir>0?s:1-s),q=t*5.2+i;f.g.position.set(x,.017+.006*Math.abs(Math.sin(q)),[1.35,1.75,1.42][i]!);f.g.rotation.y=dir*Math.PI/2;f.legs.forEach((l,k)=>{l.rotation.x=.55*Math.sin(q+k*Math.PI)})});puffs.forEach((q,i)=>{q.position.x=1.2*Math.sin(t*.02+i)})
+ }
+}
+export default {
+ kind:'theme',id:'law',title:'Law',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,hall,hero):createWorld(ctx,autumn,court)
 } satisfies ThemeAsset
-export default law

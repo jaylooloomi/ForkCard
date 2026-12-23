@@ -1,131 +1,36 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// Two upright smoke columns made of advecting, buoyant sheets of density.
-// The lower stem is narrow; entrainment broadens it into curling, fading
-// lobes. No textures, additive glow, external artwork or screen-wide fog.
-const vertexShader = /* glsl */ `
-varying vec2 vUv;
-void main(){
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-}`
+const NOISE=/* glsl */`
+float gn(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+ float a=dot(h22(i)*2.-1.,f),b=dot(h22(i+vec2(1,0))*2.-1.,f-vec2(1,0)),c=dot(h22(i+vec2(0,1))*2.-1.,f-vec2(0,1)),d=dot(h22(i+vec2(1,1))*2.-1.,f-vec2(1,1));
+ return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);}
+float gf(vec2 p){float a=.6,v=0.;for(int i=0;i<FX_OCTAVES-1;i++){v+=a*gn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`
 
-const fragmentShader = /* glsl */ `
-uniform float uPhase;
-uniform float uSeed;
-uniform vec3 uPale;
-uniform vec3 uDark;
-varying vec2 vUv;
-
-// A periodic vertical lattice allows the upward-flowing noise to wrap
-// exactly at the animation period without a density jump.
-float hash(vec2 p){
-  p.y=mod(p.y,16.);
-  p=fract(p*vec2(.1031,.11369)+uSeed*.018);
-  p+=dot(p,p.yx+31.32);
-  return fract(p.x*p.y);
-}
-float noise(vec2 p){
-  vec2 i=floor(p),f=fract(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-             mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
-}
-float density(vec2 p){
-  float n=.66*noise(p)+.25*noise(p*2.+vec2(7.91,3.37));
-#ifndef SMOKE_LITE
-  n+=.09*noise(p*4.+vec2(13.81,6.22));
-#else
-  n+=.045;
-#endif
-  return n;
-}
-vec2 plume(vec2 uv,float x0,float phaseShift,float weight){
-  float y=uv.y;
-  float theta=uPhase*6.28318530718+phaseShift;
-  // Two independent pressure/shear scales create coherent twisting as
-  // the gas rises: vortex deflection strengthens with elevation.
-  float drift=(sin(theta-y*12.2)+.34*sin(theta*2.-y*19.7))*.071*y;
-  float eddy=(noise(vec2(phaseShift*3.2+y*2.3,y*8.-16.*uPhase))-.5)*.14*y;
-  float center=x0+drift+eddy;
-  float width=.045+.13*pow(y,.87);
-  float dx=(uv.x-center)/width;
-  vec2 flow=vec2((uv.x-center)*16.+phaseShift*2.6,
-                 y*7.5-16.*uPhase);
-  // Shear the advected sheet; the domain is periodic even in the fine
-  // density octave, since all vertical scale factors are integers.
-  flow.x+=.72*sin(y*17.1-theta)+.25*sin(y*29.2+theta*2.);
-  float n=density(flow);
-  float edge=exp(-dx*dx*1.55);
-  float smallBreak=smoothstep(.21,.76,n);
-  float fade=smoothstep(.012,.085,y)*(1.-smoothstep(.46,.985,y));
-  float a=edge*smallBreak*fade*weight;
-  float shade=smoothstep(.16,.78,n)*.68+.32*clamp(dx*.5+.5,0.,1.);
-  return vec2(a,shade);
-}
-void main(){
-  vec2 uv=vUv;
-  vec2 left=plume(uv,.23,1.13,.60);
-#ifndef SMOKE_LITE
-  vec2 right=plume(uv,.76,4.48,.47);
-#else
-  vec2 right=plume(uv,.75,4.48,.41);
-#endif
-  // Taper both plume margins to transparent before reaching reserved bounds.
-  float border=smoothstep(.018,.115,uv.x)*(1.-smoothstep(.885,.982,uv.x))
-               *smoothstep(.005,.04,uv.y)*(1.-smoothstep(.90,.99,uv.y));
-  float alpha=min(.56,border*(1.-(1.-left.x)*(1.-right.x)));
-  if(alpha<.002) discard;
-  float tint=(left.x*left.y+right.x*right.y)/(left.x+right.x+.0001);
-  gl_FragColor=vec4(mix(uPale,uDark,tint),alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-const period=44
-function makeSeed(seed:number,mode:'front'|'back'){
-  let v=((seed>>>0)^(mode==='back'?0x9b13d92f:0x4265cda1))>>>0
-  v=Math.imul(v^(v>>>16),0x7feb352d)>>>0
-  v=Math.imul(v^(v>>>15),0x846ca68b)>>>0
-  return ((v^(v>>>16))>>>0)/4294967296*97+.31
-}
-
+/** Incense smoke: laminar threads leave the ember line, fold into sheets, then shear apart on the room's air. */
 export default {
-  kind:'effect',id:'smoke',title:'Smoke',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='smoke'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-       w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const pad=Math.min(w,h)*.018
-    const geometry=new THREE.PlaneGeometry(w-2*pad,h-2*pad)
-    const material=new THREE.ShaderMaterial({
-      uniforms:{
-        uPhase:{value:0},uSeed:{value:makeSeed(ctx.seed,ctx.mode)},
-        uPale:{value:new THREE.Color('#c9c5be')},
-        uDark:{value:new THREE.Color('#606872')}
-      },
-      defines:ctx.mobile?{SMOKE_LITE:1}:{},
-      vertexShader,fragmentShader,transparent:true,
-      depthWrite:false,depthTest:true,blending:THREE.NormalBlending,
-      side:THREE.FrontSide
-    })
-    const mesh=new THREE.Mesh(geometry,material)
-    mesh.name='two-rising-smoke-plumes'
-    mesh.position.set((minX+maxX)/2,(minY+maxY)/2,.78)
-    mesh.renderOrder=5
-    group.add(mesh)
-    let phase=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))
-        phase=(((frame.time%period)+period)%period)/period
-      material.uniforms.uPhase.value=phase
-    }
-    // Host disposal owns the visible mesh/material/geometry. No hidden
-    // resources, external sprites, or timers are retained.
-    return {group,update}
-  }
+ kind:'effect',id:'smoke',title:'Smoke',
+ create:ctx=>createFx(ctx,'smoke',fx=>{
+  fx.field(NOISE+/* glsl */`
+  vec2 plume(vec2 p,float x0,float s,float k){
+   float y=p.y+3.1,t=uTime*.9,A=smoothstep(.25,3.2,y);
+   float path=.34*A*gn(vec2(y*.55-t*.24,s))*2.4+.16*A*gn(vec2(y*1.3-t*.42,s+5.))*2.+.10*y*y*.42;
+   float u=p.x-x0-path;vec2 q=vec2(u*1.15,y*.72-t*.40)+s;
+   vec2 w=vec2(gn(q),gn(q+17.)),v=vec2(gn(q*2.1+w*1.4-vec2(0.,t*.25)),gn(q*2.1+w*1.4+31.));
+   float W=(.085+.34*pow(y,1.02)*(.55+.45*A))*k,xi=u/W+A*(w.x*2.5+v.x*1.15),env=exp(-xi*xi*1.15);if(env<.004)return vec2(0);
+   /* Folded sheets: each fold is brightest where it turns edge-on. */
+   float ph=xi*3.1+2.6*gn(vec2(xi*.9+s,y*.62-t*.33))+A*v.y*3.4+s*2.,f1=.5+.5*sin(ph),f2=.5+.5*sin(ph*1.9+2.2*w.y+1.);
+   float sheet=.34+.85*pow(f1,mix(1.4,2.2,A))+.42*f2*f2;float worn=smoothstep(-.42,.32,gf(q*1.6+v*.6)+.30*(1.-A));
+   float rho=env*sheet*worn*mix(1.35,.80,smoothstep(0.,4.6,y))*smoothstep(6.1,3.0,y);return vec2(rho,pow(f1,6.)*env*worn);}
+  vec4 fx(vec2 p){
+   float y=p.y+3.1;vec2 a=plume(p,-3.45,3.,1.),b=plume(p,-.55,11.,1.25),c=plume(p,2.95,23.,.9);
+   float haze=max(0.,.5+gf(vec2(p.x*.35-uTime*.05,y*.5-uTime*.08))*1.5)*smoothstep(4.8,.6,y)*.30;
+   float d=1.-exp(-(a.x+b.x+c.x)*1.12),h=min(1.,a.y+b.y+c.y);
+   vec3 deep=vec3(.20,.20,.29),thin=vec3(.47,.46,.56);vec4 pale=over(body(vec3(.55,.55,.62),haze),body(mix(thin,deep,d),clamp(d*.92,0.,1.)));pale=over(pale,body(vec3(.95,.95,.98),h*.20*d));
+   vec3 cool=mix(vec3(.42,.50,.66),vec3(.86,.90,.97),clamp(d*1.1+h*.4,0.,1.));cool=mix(cool,vec3(1.,.66,.40),exp(-y*1.5)*.7);
+   vec4 night=over(body(vec3(.30,.36,.46),haze*.75),vec4(cool*d*.80,d*.60));return mix(pale,night,uDark);}`)
+  // A few ash flecks give the drift a scale.
+  fx.sprites(34,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float life=uTime*mix(.05,.11,s.x)+s.y,t=fract(life),c=floor(life);pos=vec3(mix(-4.3,4.2,h11(c*3.+i*411.))+.4*sin(t*7.+s.z*30.)*t+t*.8,-2.6+t*5.2,0.);size=vec2(mix(.018,.045,s.z*s.z))*vec2(1.,.55+.45*abs(sin(uTime*(1.+s.w)+s.x*9.)));angle=uTime*(s.w-.5)*2.+s.z*6.;fade=sin(min(1.,t*1.05)*3.1416)*.8;}`,
+  /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q)*(1.+.2*sin(atan(q.y,q.x)*3.+s.w*20.));return body(mix(vec3(.32,.30,.34),vec3(.72,.74,.78),uDark),smoothstep(1.,.55,d)*fade);}`)
+ },5)
 } satisfies EffectAsset

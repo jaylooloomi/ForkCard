@@ -1,92 +1,40 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { fbm, noise } from '../../kit/noise.ts'
 
-// Cast jade-like polymer: branching dissolved pigment suspended in milky
-// clear resin, not a carved mineral and not a painted or embossed surface.
-const sat=(x:number)=>Math.min(1,Math.max(0,x))
-const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
-const smooth=(t:number)=>t*t*(3-2*t)
-const mod=(n:number,k:number)=>((n%k)+k)%k
-function hash(x:number,y:number,s:number){
-  let n=Math.imul(x+101,0x9e3779b1)^Math.imul(y+271,0x85ebca77)^s
-  n=Math.imul(n^(n>>>16),0x21f0aaad); n=Math.imul(n^(n>>>15),0x735a2d97)
-  return ((n^(n>>>15))>>>0)/4294967296
-}
-function noise(u:number,v:number,period:number,s:number){
-  const x=u*period,y=v*period,i=Math.floor(x),j=Math.floor(y)
-  const a=smooth(x-i),b=smooth(y-j)
-  const h=(p:number,q:number)=>hash(mod(p,period),mod(q,period),s)
-  return lerp(lerp(h(i,j),h(i+1,j),a),lerp(h(i,j+1),h(i+1,j+1),a),b)
-}
-/** Seeded 2-map optical body. The narrow, broken veins increase effective
- * optical thickness; a smooth exterior deliberately has no normal map. */
-export function jadeOptics(seed:number,mobile:boolean){
-  const size=mobile?128:256
-  const body=new Uint8Array(size*size*4),optical=new Uint8Array(body.length)
-  const veins=new Float32Array(size*size),clouds=new Float32Array(veins.length)
-  const byte=(x:number)=>Math.round(255*sat(x/255))
-  const phase=2*Math.PI*hash(73,0,seed)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size
-    const du=(noise(u,v,4,seed^0x4249)-.5)*.26
-    const dv=(noise(u,v,4,seed^0x7681)-.5)*.26
-    const p=u+du,q=v+dv
-    // Blended pearlescent, pooled swirls of suspended translucent green pigment.
-    const cloud=sat(.68*noise(p,q,4,seed^0x93ac)+.22*noise(p,q,9,seed^0x773)+.1*noise(u,v,19,seed^0x57d))
-    // Two gently warped ridges form thin, irregular broken streamlines instead
-    // of stone-like cracks. A second branch comes from a lower-amplitude contour.
-    const flow=(u*1.7+v*2.0)+.38*Math.sin(2*Math.PI*v+phase)+.32*noise(p,q,5,seed^0x1ab)
-    const broad=Math.pow(Math.max(0,1-Math.abs(Math.sin(Math.PI*flow))/.135),2)
-    const secondary=(u*3-v*2.0)+.24*Math.sin(2*Math.PI*p-phase)+.44*noise(p,q,8,seed^0x256)
-    const fine=Math.pow(Math.max(0,1-Math.abs(Math.sin(Math.PI*secondary))/.073),1.6)
-    const strength=.32+.68*noise(p,q,7,seed^0x113)
-    const vein=sat(strength*(.81*broad+.38*fine)*(0.46+.54*noise(u,v,12,seed^0x61)))
-    const j=y*size+x,i=j*4
-    veins[j]=vein;clouds[j]=cloud
-    // Pigment remains predominantly luminous seafoam, with never-black veins.
-    // Sparse small veins only slightly deepen and desaturate the scattered light.
-    body[i]=byte(205-50*cloud-40*vein)
-    body[i+1]=byte(239-27*cloud-21*vein)
-    body[i+2]=byte(219-41*cloud-30*vein)
-    body[i+3]=255
-    const d=byte(89+113*cloud+47*vein)
-    optical[i]=optical[i+1]=optical[i+2]=d;optical[i+3]=255
-  }
-  return {size,body,optical,veins,clouds}
-}
-function texture(data:Uint8Array,size:number,srgb:boolean){
-  const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.name=srgb?'Jade resin internal pigment':'Jade resin optical thickness'
-  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace
-  // Veining is authored across the card UV domain, not repeated as a wallpaper.
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter
-  t.generateMipmaps=true;t.needsUpdate=true
-  return t
-}
-const jade={
-  kind:'material',id:'jade-resin',title:'Jade resin',
-  create(ctx){
-    const d=jadeOptics(ctx.seed,ctx.mobile)
-    const body=texture(d.body,d.size,true),optical=texture(d.optical,d.size,false)
-    // Clear cast polymer around suspended milk-green pigment: long absorption
-    // length, no crystalline bump or metallic response. Keep the second
-    // refraction pass off on mobile.
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#f5fff9',map:body,metalness:0,roughness:.16,ior:1.52,
-      transmission:ctx.mobile?.18:.36,thickness:.48,thicknessMap:optical,
-      attenuationColor:'#78bda1',attenuationDistance:2.1,
-      clearcoat:.78,clearcoatRoughness:.075,specularIntensity:.95,envMapIntensity:.85,
-      emissive:'#86c8ae',emissiveIntensity:.024
-    })
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#98d4b8',metalness:0,roughness:.072,ior:1.52,
-      transmission:ctx.mobile?0:.42,thickness:.55,
-      attenuationColor:'#438e72',attenuationDistance:1.9,
-      clearcoat:.88,clearcoatRoughness:.045,specularIntensity:1,envMapIntensity:1.02
-    })
-    // Core owns and disposes both materials and reachable unique textures.
-    return {surface,edge,ink:'#173e30',accent:'#285844',background:'#cce9d8'}
-  }
+/** Polished jadeite: cotton clouds and apple-green veins suspended at different depths, light bleeding through the rim. */
+export default {
+ kind:'material',id:'jade-resin',title:'Jade resin',
+ create:ctx=>surface(ctx,{
+  id:'jade-resin',ink:'#f6fff3',accent:'#c9ecb9',background:'#1e5f3e',relief:1,
+  material:{clearcoat:.45,clearcoatRoughness:.09,ior:1.62,specularIntensity:.45},
+  edge:{color:0x4f9f73,roughness:.2,clearcoat:1},
+  paint(x,y,o){
+   // Interlocked crystal felt: visible only as a silky break-up inside the polish.
+   const felt=fbm(x*4+1.5*fbm(x*.8,y*.8,2,3),y*6,4,14),fibre=noise((x+y*.6)*15,(y-x*.6)*4+felt,18),l=1+.050*felt+.028*fibre
+   o.r=.03*l;o.g=.36*l;o.b=.235*l;o.rough=.24+.04*felt;o.h=.016*fbm(x*.5,y*.5,2,40)+.0003*felt
+  },
+  glsl:{head:`
+   float jh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float jn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(jh(i),jh(i+vec2(1,0)),f.x),mix(jh(i+vec2(0,1)),jh(i+vec2(1,1)),f.x),f.y);}
+   float jf(vec2 p){float a=.5,v=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*jn(p);p=m*p+3.1;a*=.5;}return v;}
+  `,body:`
+   vec2 p=vCard+normal.xy*.9,L=uLook;vec2 e=vec2(4.98,3.105)-abs(vCard);float d=min(e.x,e.y);
+   float calm=smoothstep(2.5,.3,vCard.x)*smoothstep(-2.3,-1.0,vCard.y),k=mix(1.,.16,calm);
+   vec2 q=mat2(.92,.39,-.39,.92)*p;vec2 w=vec2(jf(q*.36+1.),jf(q*.36+8.));
+   float deep=jf(q*vec2(.34,.62)+w*1.4-L*.16),cotton=jf(q*vec2(.45,.95)+w*1.7+5.-L*.09),vein=1.-abs(2.*jf(q*vec2(.26,.60)+w*1.1+11.-L*.05)-1.);
+   vec3 g=diffuseColor.rgb;
+   vec3 c=g*mix(.50,1.12,smoothstep(.25,.72,deep));
+   // Chromium-rich seams glow apple green; the cotton is pale, soft-edged and shallower.
+   c=mix(c,vec3(.06,.44,.16),smoothstep(.80,.98,vein)*.62*k);
+   c=mix(c,vec3(.22,.60,.38),smoothstep(.50,.80,cotton)*.60*k);
+   c=mix(c,vec3(.015,.10,.065),smoothstep(.60,.80,jf(q*vec2(.9,1.5)+w*2.+19.))*.55*k);
+   vec2 z=vCard-vec2(-1.8,1.6)-L*vec2(1.3,.8);float sss=exp(-d*2.6)*.85+.08*exp(-dot(z,z)/7.);
+   c+=vec3(.10,.34,.13)*sss*(.4+1.5*c.g);
+   // Long softbox rolling over the domed polish.
+   float g0=vCard.y+.16*vCard.x*vCard.x*.12-.22*vCard.x-L.y*.7-2.35;float gloss=smoothstep(-.30,-.24,g0)*(1.-smoothstep(.16,.24,g0))*smoothstep(5.,-1.,vCard.x);c+=vec3(.030,.050,.038)*gloss;
+   float line=smoothstep(.05,.075,d)*(1.-smoothstep(.09,.13,d));
+   totalEmissiveRadiance+=c*.22+vec3(.32,.55,.36)*line*.45;
+   diffuseColor.rgb=c*.50;`}
+ })
 } satisfies MaterialAsset
-export default jade

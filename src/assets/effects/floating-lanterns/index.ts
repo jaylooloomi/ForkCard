@@ -1,107 +1,53 @@
-import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { Mesh, ShaderMaterial } from 'three'
 import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-const TAU=Math.PI*2
-const clamp=(v:number,l:number,h:number)=>Math.max(l,Math.min(h,v))
-const fract=(v:number)=>v-Math.floor(v)
-function random(seed:number){
-  let s=(seed^0x437dcff)>>>0
-  return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
-}
-// Open, tapering lantern envelope held by curved wicker ribs and thin end rings.
-const profile=[[-.88,.29],[-.80,.36],[-.64,.48],[-.39,.59],[-.08,.64],[.24,.63],[.50,.57],[.72,.45],[.87,.30],[.93,.23]]
-function envelope(mobile:boolean){
-  const pts=profile.map(([y,r])=>new THREE.Vector2(r,y))
-  const g=new THREE.LatheGeometry(pts,mobile?16:24)
-  g.computeBoundingSphere()
-  return g
-}
-function skeleton(mobile:boolean){
-  const items:THREE.BufferGeometry[]=[]
-  const ribs=mobile?6:8
-  // Long moulding ribs follow the real envelope profile. They sit just above the paper.
-  for(let i=0;i<ribs;i++){
-    const angle=i*TAU/ribs
-    const path=new THREE.CatmullRomCurve3(profile.map(([y,r])=>new THREE.Vector3((r+.007)*Math.cos(angle),y,(r+.007)*Math.sin(angle))))
-    items.push(new THREE.TubeGeometry(path,mobile?10:16,.012,mobile?4:6,false))
-  }
-  for(const [y,r] of [[-.88,.29],[.93,.23],[-.64,.48],[.72,.45]]){
-    const ring=new THREE.TorusGeometry(r,.019,mobile?4:6,mobile?20:32)
-    ring.rotateX(Math.PI/2);ring.translate(0,y,0);items.push(ring)
-  }
-  const g=mergeGeometries(items)!
-  for(const i of items)i.dispose()
-  g.computeBoundingSphere()
-  return g
-}
-/** Warm uneven paper pigment and fine cellulose. This isn't a flame: the
- * lantern is illuminated by steady, diffuse light only. */
-function paper(seed:number,mobile:boolean){
-  const n=mobile?64:96, data=new Uint8Array(n*n*4),rand=random(seed^0x9305d2)
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const u=(i+.5)/n,v=(j+.5)/n
-    const grain=(rand()-.5)*7
-    const fiber=Math.pow(.5+.5*Math.sin(u*TAU*19+1.6*Math.sin(v*TAU*3)),9)*4
-    const pool=1-Math.pow(Math.abs(v-.43),1.5)
-    const folds=4*Math.cos(u*TAU*6)*Math.sin(v*Math.PI)
-    const p=(j*n+i)*4
-    data[p]=Math.round(clamp(229+pool*22+grain-fiber+folds,0,255))
-    data[p+1]=Math.round(clamp(168+pool*37+grain-fiber+folds,0,255))
-    data[p+2]=Math.round(clamp(97+pool*49+grain-fiber+folds,0,255))
-    data[p+3]=255
-  }
-  const t=new THREE.DataTexture(data,n,n,THREE.RGBAFormat)
-  t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=true
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true
-  return t
-}
-type Lantern={phase:number; lane:number;size:number;speed:number;angle:number;sway:number;depth:number}
-const effect={
-  kind:'effect',id:'floating-lanterns',title:'Floating Lanterns',
-  create(ctx){
-    const group=new THREE.Group();group.name='floating-lanterns'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const width=maxX-minX,height=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||width<.06||height<.06||ctx.width<=0||ctx.height<=0)return{group,update(){}}
-    const mobile=ctx.mobile,count=mobile?4:7,rand=random(ctx.seed^(ctx.mode==='back'?0x6198:0))
-    const body=envelope(mobile),frame=skeleton(mobile),texture=paper(ctx.seed,mobile)
-    const paperMat=new THREE.MeshPhysicalMaterial({color:0xffe2ad,map:texture,emissive:0xffbb63,emissiveMap:texture,emissiveIntensity:.46,
-      roughness:.88,metalness:0,transparent:true,opacity:.91,depthWrite:false,side:THREE.DoubleSide,
-      sheen:.30,sheenColor:0xffe1b9,sheenRoughness:.9})
-    const ribMat=new THREE.MeshStandardMaterial({color:0x865d35,metalness:0,roughness:.82})
-    const shell=new THREE.InstancedMesh(body,paperMat,count)
-    const ribs=new THREE.InstancedMesh(frame,ribMat,count)
-    shell.name='lit-paper-lanterns';ribs.name='wicker-lantern-ribs'
-    for(const mesh of [shell,ribs]){mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;group.add(mesh)}
-    const radius=Math.max(body.boundingSphere!.radius+body.boundingSphere!.center.length(),frame.boundingSphere!.radius+frame.boundingSphere!.center.length())*1.06
-    const broad=width>6,big=Math.min(width*.16,height*.12,ctx.width*(broad?.041:.025))
-    const lanterns:Lantern[]=[]
-    const pigments=['#fff0ce','#ffd38f','#f9bd92','#ffebbd']
-    for(let i=0;i<count;i++){
-      const depth=.55+.45*rand()
-      lanterns.push({phase:fract((i+rand()*.4)/count),lane:broad?(i+.15+.7*rand())/count:.13+.74*rand(),size:big*(.68+.32*depth),
-        speed:(.035+.017*rand())*(broad?1.36:1),angle:rand()*TAU,sway:.07+.09*rand(),depth})
-      shell.setColorAt(i,new THREE.Color(pigments[i%pigments.length]))
-    }
-    shell.instanceColor!.needsUpdate=true
-    const pose=new THREE.Object3D()
-    function place(time:number){
-      for(let i=0;i<count;i++){
-        const l=lanterns[i],cycle=fract(l.phase+l.speed*time),m=l.size*radius
-        const fade=THREE.MathUtils.smoothstep(cycle,0,.10)*(1-THREE.MathUtils.smoothstep(cycle,.88,1))
-        const x=minX+m+l.lane*(width-2*m)+width*l.sway*Math.sin(l.angle+time*.25)
-        const y=minY+m+cycle*(height-2*m)
-        pose.position.set(clamp(x,minX+m,maxX-m),clamp(y,minY+m,maxY-m),.76+.18*l.depth)
-        pose.rotation.set(.10*Math.sin(l.angle+time*.32),l.angle+time*.19,.13*Math.sin(time*.43+l.angle))
-        pose.scale.setScalar(l.size*Math.max(.001,fade))
-        pose.updateMatrix();shell.setMatrixAt(i,pose.matrix);ribs.setMatrixAt(i,pose.matrix)
-      }
-      shell.instanceMatrix.needsUpdate=true;ribs.instanceMatrix.needsUpdate=true
-    }
-    place(0)
-    // The host owns all reachable geometries, maps and materials including the shared emissive map.
-    return {group,update(f){if(f.motion&&Number.isFinite(f.time))place(f.time)}}
-  }
+/** Lanterns must sail out through the masked card edge instead of piling up inside it. */
+const sail=<T extends Mesh>(m:T)=>{const s=m.material as ShaderMaterial;s.vertexShader=s.vertexShader.replace('p.xy=clamp(p.xy,-lim,lim);','');return m}
+/** Shared flight path, so each halo stays glued to its lantern. Index order is far → near. */
+const FLIGHT=/* glsl */`
+void flight(vec4 s,float i,out vec2 p,out float r,out float tilt,out float fade){
+ float near=smoothstep(.90,.94,i);r=mix(mix(.085,.46,pow(i/.92,1.9)),.72,near);
+ float t=fract(i*12.9+s.y+uTime*mix(.012,.030,i)),lane=fract(i*7.236+.13*s.x),e=t+.02*sin(t*12.6+s.x*9.);
+ float x=mix(-4.7,4.7,lane);if(near>.5)x=mix(-3.9,.6,fract(i*15.+.2*s.x));
+ p=vec2(x+.9*(e-.5)*(1.-near*.4)+.16*sin(uTime*.32+s.z*30.)*(.4+i),mix(-3.1-r*1.6,3.1+r*1.7,e));
+ float calm=(1.-smoothstep(1.,2.,p.x))*smoothstep(-.9,.9,p.y);
+ tilt=.10*sin(uTime*.5+s.z*30.+.9)+.05*sin(uTime*1.1+s.w*20.);fade=smoothstep(0.,.03,t)*smoothstep(1.,.97,t)*(1.-calm*mix(.25,.97,near));}
+`
+/** Yi Peng night: paper sky lanterns lift off in perspective, flames breathing behind ribbed tissue. */
+export default {
+ kind:'effect',id:'floating-lanterns',title:'Floating lanterns',
+ create:ctx=>createFx(ctx,'floating-lanterns',fx=>{
+  fx.field(/* glsl */`vec4 fx(vec2 p){float h=(p.y+3.1)/6.2,haze=fbm(vec2(p.x*.35+uTime*.02,p.y*.9-uTime*.015));
+   float dusk=1.-smoothstep(.0,1.15,h+.5*(haze-.5));vec4 sky=body(mix(vec3(.36,.20,.40),vec3(.16,.19,.42),h),(.05+.27*dusk)*(1.-uDark*.35));
+   float warm=pow(max(0.,1.-h*1.5),2.)*(.5+.7*haze);return over(sky,body(vec3(.98,.50,.20),warm*mix(.42,.20,uDark)))*mix(1.,.50,${fx.face==='front'?'smoothstep(1.5,2.1,p.x)*smoothstep(4.95,4.6,p.x)':'smoothstep(-.35,-.62,p.y)'});}`)
+  const n=30
+  const halo=sail(fx.sprites(n,FLIGHT+`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){vec2 p;float r,a;flight(s,i,p,r,a,fade);pos=vec3(p-vec2(0.,r*.35),0.);size=vec2(r*2.9);angle=a;fade*=mix(.75,1.,i)*(.88+.12*sin(uTime*(2.+s.x*2.)+s.w*40.)*sin(uTime*1.3+s.x*20.));}`,
+  /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q*vec2(1.,.88)),g=pow(max(0.,1.-d),2.6);return vec4(vec3(1.,.50,.14)*g*.62,g*mix(.34,.10,uDark))*fade;}`))
+  // Identical seeds are required for the bodies, so clone the halo's instances.
+  const shell=sail(fx.sprites(n,FLIGHT+`varying float vI;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){vec2 p;float r,a;flight(s,i,p,r,a,fade);pos=vec3(p,0.);size=vec2(r,r*1.42);angle=a;vI=i;}`,
+  /* glsl */`varying float vI;
+  vec4 fx(vec2 q,vec4 s,float fade){
+   float y=q.y,near=smoothstep(.90,.94,vI),soft=fwidth(y)*1.2+near*.09;
+   // Turned silhouette: domed crown, full shoulder, tapering to the hoop.
+   float t=clamp((y+.86)/1.76,0.,1.),w=.90*pow(max(0.,1.-pow(t,5.2)),.55)*mix(.56,1.,smoothstep(-.05,.72,t));
+   float u=q.x/max(w,.02),lon=asin(clamp(u,-1.,1.)),turn=s.z*6.28+uTime*(s.x-.5)*.35,rimY=-.86-.085*sqrt(max(0.,1.-pow(q.x/.51,2.)));
+   float d=min(w-abs(q.x),min(.92-y,y-rimY)),a=smoothstep(-soft*.4,soft,d);if(a<.003)return vec4(0.);
+   float seg=fract((lon+turn)/6.2832*8.),rib=smoothstep(.035,.0,min(seg,1.-seg)*max(.25,cos(lon)))*(1.-near*.7),panel=sin(seg*3.1416);
+   float crease=fbm(vec2((lon+turn)*2.2,y*3.)+s.xy*40.),hoop=smoothstep(.02,.0,abs(y+.10+.05*u*u))*.35;
+   vec2 fl=vec2(q.x*1.05,(y+.62)*.72);float flick=1.+.07*sin(uTime*7.+s.y*50.)+.05*sin(uTime*11.3+s.x*50.);
+   float lamp=exp(-dot(fl,fl)*3.0/flick),wall=lamp*.95+.26*(1.-t)+.10;wall*=mix(.72,1.10,crease)*mix(.86,1.06,panel);wall*=mix(.55,1.,sqrt(max(0.,1.-u*u*.92)));
+   vec3 warm=mix(vec3(1.,.44,.12),vec3(1.,.36,.20),s.w);
+   vec3 c=mix(vec3(.38,.07,.05),vec3(.86,.21,.06),smoothstep(.05,.35,wall));c=mix(c,warm*1.05+vec3(0.,.14,.02),smoothstep(.28,.62,wall));c=mix(c,vec3(1.,.80,.40),smoothstep(.55,.90,wall));c=mix(c,vec3(1.,.96,.80),smoothstep(.86,1.15,wall));
+   c*=1.-rib*.42-hoop*.5;
+   // Moonlit crown, so the top never dies on dark stock.
+   c+=vec3(.20,.17,.30)*smoothstep(.55,.95,t)*(.5-.5*u)*.55;
+   // Open mouth: bamboo hoop and the burning fuel cell inside it.
+   float my=(y+.86)/.085,mx=q.x/.51,m=length(vec2(mx,my)),inside=smoothstep(1.,.92,m),ring=smoothstep(.16,.04,abs(m-.97))*step(y,-.70);
+   c=mix(c,mix(vec3(1.,.62,.20),vec3(1.,.95,.72),smoothstep(.75,.0,length(vec2(mx*1.3,my*.7)))),inside);c=mix(c,vec3(.24,.10,.05),ring*.85);
+   return body(min(c,1.),a*fade*(1.-near*.10));}`))
+  shell.geometry.setAttribute('aSeed',halo.geometry.getAttribute('aSeed').clone())
+  fx.sprites(46,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float t=fract(s.y+uTime*mix(.03,.07,s.x));pos=vec3(mix(-4.8,4.8,s.z)+.35*sin(t*7.+s.w*20.),mix(-3.1,2.2,t),0.);size=vec2(mix(.025,.055,s.w*s.w));angle=0.;fade=smoothstep(0.,.1,t)*pow(1.-t,1.3)*(.6+.4*sin(uTime*4.+s.x*60.));}`,
+  /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q);return glow(vec3(1.,.55,.16),pow(max(0.,1.-d),2.)*fade,smoothstep(.45,.1,d)*fade*.8);}`)
+ })
 } satisfies EffectAsset
-export default effect

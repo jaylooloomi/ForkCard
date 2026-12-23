@@ -1,9 +1,7 @@
-# Suede / 麂皮（Material #27）
+# Suede · 麂皮
 
-Original mushroom-taupe suede with irregular orientation of short dense microfibers, brushed nap tonal shifts, softly compressed strokes, and separate fuzzy cut-edge maps. Surface relief, roughness and pigment share the brushed-fiber field. A high roughness dielectric, restrained specular and diffuse grazing sheen approximate the soft nap; no metallic foil, glossy topcoat, full-grain stamped pebbles or long velvet pile.
-
-- No external assets, logos, or personal data. Seeded, procedural RGBA maps with deterministic output.
-- Mobile face 128² + cut edge 64²; desktop 256² + 128². Three mipmapped RGBA maps per surface. No extra transmission or scene pass.
-- All textures and materials reachable through surface/edge, core-owned disposal.
-- Dark ink and accent on warm pale fallback. Actual GPU appearance, device performance, 3D text readability and QR scan still need visual/device acceptance.
-- Tests: strict TypeScript against shared contract and Node native TS stripping with actual Three.js (`node --experimental-strip-types --test asset.test.mjs`).
+- **Concept:** Taupe split hide with finger strokes left in the nap.
+- **Technique:** The lie of the pile decides tone and which of two hair-direction families shows; curved brush strokes flip it locally; strong sheen, almost no specular.
+- **Motion:** Static matte nap; sheen follows the light tent.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 2.0 s desktop / 1.0 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

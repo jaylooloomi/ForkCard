@@ -1,8 +1,7 @@
-# Gardening — Theme 35
+# Gardening
 
-Original miniature Three.js plant nursery and potting bench. Three rolled-lip hollow terracotta planters contain seeded potting mix and sculptural young seedlings (curved leaf meshes, raised central ribs, stems and fresh growth), plus a propagation tray. The open sage-green greenhouse frame, hardwood slats, hollow enamel watering can with genuine spout/rose, sculpted steel trowel and gently moving plants create a working gardener's scene distinct from floristry. Slow deterministic canopy sway and watering cycle; still composition when reduced motion or time is invalid.
-
-The complete scene is procedural and uses no downloaded meshes/images. Mobile uses 14-segment bodies and 64² seeded soil texture; shared leaf geometry and instanced droplets/slats. The host owns reachable resources; no separate disposal hook or external asynchronous work. Reserved-world bounds and invalid bounds are handled by the factory.
-
-Verification: strict TypeScript against actual shared contract and actual Three.js Node geometry/animation tests. GPU shader render, physical phone performance, and camera QR scan remain unverified.
-
+- Concept: Front: sunflowers over a raised bed, a watering can and a robin that has claimed the fork handle. Back: the kitchen garden with glasshouse, salad beds, bean wigwam, apple tree, a barrow of pumpkins and three hens.
+- Technique: Portal world; phyllotaxis seed heads, whorled lettuces and cabbages, instanced foliage, a ribbed glasshouse and shader clouds.
+- Motion: The robin looks about, flicks its tail and hops; hens walk and peck; butterflies, bees and late drops from the rose. Every frame is a pure function of time.
+- Measured cost (scene objects before shadows, desktop / mobile): front 81 draws, 153k / 62k triangles; back 98 draws, 198k / 79k.
+- Provenance: original procedural work.

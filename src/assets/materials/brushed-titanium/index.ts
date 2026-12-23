@@ -1,163 +1,34 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { clamp, fbm, hash, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
 
-/**
- * Original procedural brushed titanium. Horizontal polishing marks form
- * coherent tracks rather than noisy speckling. All maps are deterministic,
- * tileable, GPU-ready DataTextures; no DOM canvas or network assets.
- */
-function hash(x: number, y: number, seed: number): number {
-  let n = Math.imul(x + 1013, 0x1f123bb5) ^ Math.imul(y + 307, 0x6c8e9cf5) ^ seed
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967296
-}
-const smooth = (t: number) => t * t * (3 - 2 * t)
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n))
-const wrap = (n: number, max: number) => ((n % max) + max) % max
-
-/** Periodic anisotropic value noise, sampled much more slowly along X. */
-function noise(u: number, v: number, sx: number, sy: number, seed: number): number {
-  const x = u * sx
-  const y = v * sy
-  const ix = Math.floor(x), iy = Math.floor(y)
-  const fx = smooth(x - ix), fy = smooth(y - iy)
-  const a = hash(wrap(ix, sx), wrap(iy, sy), seed)
-  const b = hash(wrap(ix + 1, sx), wrap(iy, sy), seed)
-  const c = hash(wrap(ix, sx), wrap(iy + 1, sy), seed)
-  const d = hash(wrap(ix + 1, sx), wrap(iy + 1, sy), seed)
-  return lerp(lerp(a, b, fx), lerp(c, d, fx), fy)
-}
-function grain(u: number, v: number, seed: number, mobile: boolean): number {
-  const coarse = noise(u, v, 3, 27, seed) - .5
-  const hairline = noise(u, v, 8, mobile ? 112 : 196, seed ^ 0x1ea7) - .5
-  const polished = noise(u, v, 19, 55, seed ^ 0x7b81) - .5
-  const micro = noise(u, v, 43, mobile ? 96 : 171, seed ^ 0x4f12) - .5
-  return .52 * coarse + .35 * hairline + .10 * polished + .03 * micro
-}
-function rgba(data: Uint8Array, i: number, r: number, g: number, b: number) {
-  data[i] = Math.round(clamp(r, 0, 255))
-  data[i + 1] = Math.round(clamp(g, 0, 255))
-  data[i + 2] = Math.round(clamp(b, 0, 255))
-  data[i + 3] = 255
-}
-
-/** Exposed for deterministic, renderer-free regression tests. */
-export function buildTitaniumPixels(seed: number, mobile: boolean) {
-  const width = mobile ? 128 : 256
-  const height = mobile ? 256 : 512
-  const fields = new Float32Array(width * height)
-  const albedo = new Uint8Array(width * height * 4)
-  const roughness = new Uint8Array(albedo.length)
-  const normal = new Uint8Array(albedo.length)
-  const stableSeed = seed | 0
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) fields[y * width + x] = grain(x / width, y / height, stableSeed, mobile)
-  }
-  const sample = (x: number, y: number) => fields[wrap(y, height) * width + wrap(x, width)]
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4
-      const h = sample(x, y)
-      const shade = 221 + h * 38
-      // Brushed titanium is cool neutral grey, not chrome or black paint.
-      rgba(albedo, i, shade - 4, shade - 1, shade + 3)
-      const rough = 205 + h * 50
-      rgba(roughness, i, rough, rough, rough)
-      // The machining relief is microscopic. Periodic convolution creates
-      // a smooth tangent-space normal, including at both wrap seams.
-      const dx = (sample(x - 1, y) - sample(x + 1, y)) * .42
-      const dy = (sample(x, y - 1) - sample(x, y + 1)) * .75
-      const length = Math.hypot(dx, dy, 1)
-      rgba(normal, i, (dx / length * .5 + .5) * 255, (dy / length * .5 + .5) * 255, (1 / length * .5 + .5) * 255)
-    }
-  }
-  return { width, height, albedo, roughness, normal }
-}
-function pixelTexture(data: Uint8Array, width: number, height: number, color = false) {
-  const texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType)
-  texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-  texture.generateMipmaps = true
-  texture.minFilter = THREE.LinearMipmapLinearFilter
-  texture.magFilter = THREE.LinearFilter
-  texture.anisotropy = 2
-  texture.flipY = false
-  texture.needsUpdate = true
-  return texture
-}
-
-/**
- * A tiny original studio-light rig for physically plausible metal reflections,
- * even when the card scene itself has no HDR environment. Broad strip lights
- * are blurred by the renderer's environment processing and surface roughness.
- */
-function studioReflection() {
-  const width = 128, height = 64
-  const pixels = new Uint8Array(width * height * 4)
-  const angularDistance = (a: number, b: number) => Math.min(Math.abs(a - b), 1 - Math.abs(a - b))
-  for (let y = 0; y < height; y++) {
-    const v = (y + .5) / height
-    for (let x = 0; x < width; x++) {
-      const u = (x + .5) / width
-      const key = Math.exp(-Math.pow(angularDistance(u, .19) / .10, 4) - Math.pow((v - .32) / .11, 4))
-      const fill = Math.exp(-Math.pow(angularDistance(u, .72) / .13, 4) - Math.pow((v - .43) / .20, 4))
-      const rim = Math.exp(-Math.pow(angularDistance(u, .46) / .065, 4) - Math.pow((v - .22) / .07, 4))
-      const baseline = 48 + 47 * Math.sin(v * Math.PI)
-      const g = baseline + 149 * key + 66 * fill + 90 * rim
-      rgba(pixels, (y * width + x) * 4, g - 7, g - 1, g + 7)
-    }
-  }
-  const env = new THREE.DataTexture(pixels, width, height, THREE.RGBAFormat, THREE.UnsignedByteType)
-  env.mapping = THREE.EquirectangularReflectionMapping
-  env.colorSpace = THREE.SRGBColorSpace
-  env.minFilter = env.magFilter = THREE.LinearFilter
-  env.needsUpdate = true
-  return env
-}
-
-const titanium = {
-  kind: 'material',
-  id: 'brushed-titanium',
-  title: 'Brushed titanium',
-  create(ctx) {
-    const pixels = buildTitaniumPixels(ctx.seed, ctx.mobile)
-    const albedo = pixelTexture(pixels.albedo, pixels.width, pixels.height, true)
-    const roughness = pixelTexture(pixels.roughness, pixels.width, pixels.height)
-    const normal = pixelTexture(pixels.normal, pixels.width, pixels.height)
-    const env = studioReflection()
-    // Texture UVs should span the panel once: the hairlines run horizontally.
-    const surface = new THREE.MeshPhysicalMaterial({
-      color: '#78828b',
-      map: albedo,
-      metalness: .96,
-      roughness: .53,
-      roughnessMap: roughness,
-      normalMap: normal,
-      normalScale: new THREE.Vector2(.42, .53),
-      anisotropy: .72,
-      anisotropyRotation: 0,
-      envMap: env,
-      envMapIntensity: 1.38,
-      clearcoat: .08,
-      clearcoatRoughness: .48
-    })
-    const edge = new THREE.MeshPhysicalMaterial({
-      color: '#adb6bc',
-      metalness: .95,
-      roughness: .27,
-      anisotropy: .2,
-      envMap: env,
-      envMapIntensity: 1.28
-    })
-    return {
-      surface,
-      edge,
-      ink: '#f5f8fa',
-      accent: '#73f0f0',
-      background: '#232c32'
-    }
-  }
+// Interference colours of a growing oxide film, coolest metal first.
+const oxide=['#aba9a4','#bdab85','#b58c57','#94625a','#6d5480','#4a639a','#6095b0','#a3b7b8'].map(rgb)
+const metal=rgb('#aba9a4')
+/** Grade-5 plate: long directional brushing, stray handling scratches and two torch-tempered corners. */
+export default {
+ kind:'material',id:'brushed-titanium',title:'Brushed titanium',
+ create:ctx=>surface(ctx,{
+  id:'brushed-titanium',ink:'#14161a',accent:'#4b2f63',background:'#9b948b',relief:.55,
+  edge:{color:0x8d8b88,metalness:1,roughness:.38},
+  paint(x,y,o){
+   const drift=.012*noise(x*.35,y*.8,31),yy=y+drift
+   const fine=noise(x*.55,yy*58,3),mid=noise(x*.22+9,yy*23,5),broad=noise(x*.12,yy*5.5,8),dash=noise(x*2.6,yy*50,12)
+   // Individual abrasive grains leave a groove that starts, bites and lifts off again.
+   const row=Math.floor(yy*46),at=hash(row,1,4)*13-2,len=.6+hash(row,2,4)*3.4,along=(x-at)/len
+   const cut=hash(row,3,4)>.62&&along>0&&along<1?Math.sin(along*Math.PI)*(1-Math.abs((yy*46-row)*2-1)):0
+   const d1=Math.hypot(x*.62,(y+.25)*1.15),d2=Math.hypot((10-x)*.75,(6.45-y)*1.05)
+   const wander=.24*fbm(x*.55,y*.8,3,41)+.05*fine+.05*mid
+   const heat=Math.max(1-d1/2.35,1-d2/1.9)+wander*smooth(4.2,1.4,Math.min(d1,d2)),t=clamp(heat*1.02)
+   const c=t>0?ramp(oxide,t):metal,l=1+.075*fine+.06*mid+.05*broad+.04*dash+.16*cut
+   o.r=c[0]*l;o.g=c[1]*l;o.b=c[2]*l
+   o.metal=1;o.rough=.36+.07*mid+.05*fine-.1*cut;o.h=.0016*fine+.0012*dash-.004*cut
+  },
+  glsl:{body:`
+   // Horizontal grooves smear every softbox into a tall column that slides with the viewer.
+   float px=vCard.x-uLook.x*1.7;
+   float col=.62*exp(-pow((px+3.1)/1.05,2.))+.42*exp(-pow((px-.7)/.55,2.))+.5*exp(-pow((px-4.4)/.8,2.));
+   float g=dot(diffuseColor.rgb,vec3(.333));
+   diffuseColor.rgb*=.86+col*(.55+.9*g);`}
+ })
 } satisfies MaterialAsset
-export default titanium

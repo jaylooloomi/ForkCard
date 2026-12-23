@@ -1,8 +1,9 @@
-# Data Streams / 資料流 (#46)
+# Data streams (#46)
 
-Original decorative 3D-linked data packets along separate smooth cyan/amber wave-like lanes, including fine fork/rejoin branches. Each train is three individual chamfered geometric symbols that rotate along the path tangent and taper/fade gently before restarting. Unlike orthogonal circuit pulses or vertical glyph rain, this uses continuous curves and separated moving data symbols. Seeded slow 11–27 second travel; no rapid flashing. Normal-alpha with low trace opacity.
+A braided optical trunk carrying packets and literal bits across the card.
 
-Two draws: combined indexed ribbon trace mesh and one instanced mesh containing 24 mobile / 36 desktop symbols. No external textures. Host-supplied safe inset keeps every vertex outside reserved text/QR regions. Reduced motion freezes the composition, and the shared host owns reachable geometry/material disposal.
+Each fibre orbits a common spine. The far and near halves are separate draws with haze between them, which gives the braid its volume.
 
-Validation: actual strict TypeScript EffectAsset contract + five Three.js runtime tests for geometry, 1,440 transformed vertex samples across six safe layouts, fade-before-repeat and slow path movement, seeded reduced motion and disposal. Actual GPU render, physical phone performance and QR camera scan are unverified.
+Packets run at different speeds, a few against the flow; the braid twists slowly.
 
+Cost: 4 draws, 23.2k triangles (8.8k mobile). Measured on the review rig (CPU rasteriser), not on phone hardware. Original procedural work.

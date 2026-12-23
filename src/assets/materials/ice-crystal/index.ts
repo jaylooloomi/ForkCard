@@ -1,102 +1,56 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { cells, clamp, fbm, fract, hash, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
 
-const sat=(x:number)=>Math.max(0,Math.min(1,x))
-const byte=(x:number)=>Math.round(Math.max(0,Math.min(255,x)))
-type Line={x:number;y:number;a:number;b:number;width:number;opacity:number}
-type Bubble={x:number;y:number;r:number;flat:number;opacity:number}
-function segmentDist(x:number,y:number,l:Line){
-  const dx=l.a-l.x,dy=l.b-l.y
-  const t=sat(((x-l.x)*dx+(y-l.y)*dy)/(dx*dx+dy*dy+1e-9))
-  return Math.hypot(x-l.x-t*dx,y-l.y-t*dy)
-}
-
-/** Ice is a dielectric, with internal fractures and trapped bubbles; none of the
- * fracture projections displaces the smooth external surface. */
-export function iceOptics(seed:number,mobile:boolean){
-  const size=mobile?128:256
-  let s=(seed^0x3aee72d1)>>>0||1
-  const rand=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}
-  const lines:Line[]=[]
-  for(let i=0;i<6;i++){
-    let x=.06+rand()*.88,y=.06+rand()*.88
-    let angle=rand()*Math.PI*2
-    for(let j=0;j<4;j++){
-      const len=.065+rand()*.09
-      const a=x+Math.cos(angle)*len,b=y+Math.sin(angle)*len
-      lines.push({x,y,a,b,width:.0024+rand()*.0025,opacity:.22+rand()*.36})
-      if(j===1||j===2){
-        const t=angle+(j===1?1:-1)*(.7+rand()*.65)
-        lines.push({x:a,y:b,a:a+Math.cos(t)*len*.62,b:b+Math.sin(t)*len*.62,width:.0019,opacity:.29})
-      }
-      x=a;y=b;angle+=(rand()-.5)*.85
-    }
-  }
-  const bubbles:Bubble[]=Array.from({length:32},()=>({x:.03+rand()*.94,y:.03+rand()*.94,r:.006+rand()**2*.013,flat:.78+rand()*.45,opacity:.25+rand()*.55}))
-  const phase=rand()*Math.PI*2
-  const body=new Uint8Array(size*size*4),depth=new Uint8Array(body.length),rough=new Uint8Array(body.length)
-  const fracture=new Uint8Array(size*size),bubbleMask=new Uint8Array(size*size)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size,j=y*size+x,k=j*4
-    // Broad frozen translucent volume; thin white fracture planes and
-    // offset ring/glint bubbles are projected into the optical depth field.
-    const blue=.5+.22*Math.sin(6.28*(u+v)+phase)+.16*Math.sin(13*v+phase)*Math.cos(9*u)
-    let f=0,ring=0,glint=0
-    for(const l of lines){
-      const z=segmentDist(u,v,l)/(l.width+1/(size*2))
-      f=Math.max(f,Math.exp(-z*z)*l.opacity)
-    }
-    for(const p of bubbles){
-      const dx=(u-p.x)/p.r,dy=(v-p.y)/(p.r*p.flat)
-      if(Math.abs(dx)>1.7||Math.abs(dy)>1.7)continue
-      const r=Math.hypot(dx,dy)
-      ring=Math.max(ring,Math.exp(-((r-.81)**2)/.045)*p.opacity)
-      glint=Math.max(glint,Math.exp(-((dx+.28)**2+(dy+.32)**2)/.14)*p.opacity)
-    }
-    const mask=rand()
-    // Sparse frost around perimeter plus microgranular surface scatter.
-    const dist=Math.min(u,v,1-u,1-v)
-    const frost=Math.exp(-dist*19)*(.25+.6*mask)
-    fracture[j]=byte(f*255);bubbleMask[j]=byte(Math.max(ring,glint)*255)
-    body[k]=byte(209+21*blue+31*f-13*ring+19*glint+13*frost)
-    body[k+1]=byte(231+13*blue+19*f-11*ring+17*glint+8*frost)
-    body[k+2]=byte(240+9*blue+13*f-8*ring+10*glint+4*frost)
-    body[k+3]=255
-    const d=byte(144+65*blue-65*f-38*ring+18*glint)
-    depth[k]=depth[k+1]=depth[k+2]=d;depth[k+3]=255
-    const r=byte(45+115*frost+27*mask)
-    rough[k]=rough[k+1]=rough[k+2]=r;rough[k+3]=255
-  }
-  return {size,body,depth,rough,fracture,bubbleMask}
-}
-function texture(data:Uint8Array,size:number,color:boolean){
-  const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true
-  t.needsUpdate=true
-  return t
-}
-const iceCrystal={
-  kind:'material',id:'ice-crystal',title:'Ice crystal',
-  create(ctx){
-    const a=iceOptics(ctx.seed,ctx.mobile)
-    const map=texture(a.body,a.size,true),thicknessMap=texture(a.depth,a.size,false),roughnessMap=texture(a.rough,a.size,false)
-    // The card face has frozen micro-scatter. The actual dielectric IOR and
-    // pale bulk absorption distinguish ice from resin and borosilicate glass.
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#f4fcff',map,roughness:.52,roughnessMap,metalness:0,
-      transmission:ctx.mobile?.23:.55,thickness:.38,thicknessMap,
-      ior:1.31,attenuationColor:'#c2e6f4',attenuationDistance:2.8,
-      clearcoat:.16,clearcoatRoughness:.08,specularIntensity:1,envMapIntensity:1.1
-    })
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#d5edf7',roughness:.065,metalness:0,
-      transmission:ctx.mobile?0:.63,thickness:.51,ior:1.31,
-      attenuationColor:'#b7e0ef',attenuationDistance:2.3,
-      clearcoat:.26,clearcoatRoughness:.035,envMapIntensity:1.18
-    })
-    // Scene traverses both materials and attached textures to dispose resources.
-    return {surface,edge,ink:'#132b3d',accent:'#21556d',background:'#e3f2f9'}
-  }
+const water=['#062a3d','#0b4159','#135c76','#2a7f97'].map(rgb)
+const none={id:0,d1:9}
+/** x, y, heading, length, weight of each primary fracture. */
+const faults=[[7.0,-.2,1.95,7.4,1],[10.3,3.9,2.80,8.6,.95],[3.0,-.3,.42,7.6,.9],[-.2,5.0,.16,4.6,.6],[-.3,1.75,-.42,4.2,.8],[5.6,6.5,-.62,5.2,.9],[8.9,6.4,-1.9,6.9,.7],[1.5,6.5,-2.2,2.4,.7]].map((s,i)=>({x:s[0]!,y:s[1]!,c:Math.cos(s[2]!),n:Math.sin(s[2]!),l:s[3]!,k:s[4]!,i}))
+/** Feather splinters leaving each fault every 1.15 units: offset, side, reach, slope. */
+const splinters=faults.map(s=>Array.from({length:9},(_,k)=>({at:(k+.5*hash(k,s.i))*1.15,side:hash(k,s.i,4)>.5?1:-1,h:(.25+.75*hash(k,s.i,6))*1.5,lean:.3+.9*hash(k,s.i,8)})))
+/** Each fault wanders only along its own length, so its meander is a table rather than live noise. */
+const STEP=48,wander=faults.map(s=>Float32Array.from({length:Math.ceil(s.l*STEP)+3},(_,k)=>.30*noise(k/STEP*.22,s.i*3.1,9)+.035*noise(k/STEP*1.7,s.i*1.7,11)))
+/** Frozen lake: black-teal clear ice, fracture curtains and stacked gas bubbles. ORM red = fractures,
+ * blue = bubbles; the shader re-reads both at increasing depth to build true parallax sheets. */
+export default {
+ kind:'material',id:'ice-crystal',title:'Ice crystal',
+ create:ctx=>surface(ctx,{
+  id:'ice-crystal',ink:'#f6fdff',accent:'#a8ecff',background:'#29677b',relief:.6,
+  material:{metalness:0,ior:1.31,clearcoat:1,clearcoatRoughness:.05,specularIntensity:.6,aoMapIntensity:0},edge:{color:0x5fa9bd,roughness:.15,clearcoat:1},
+  paint(x,y,o){
+   const cloud=fbm(x*.33,y*.4,3,3),wx=x+.035*noise(x*1.6,y*1.1,5),wy=y+.035*noise(x*1.6+5,y*1.1,7);let f=0
+   for(const s of faults){
+    const i=s.i,u=(wx-s.x)*s.c+(wy-s.y)*s.n;if(u<0||u>s.l)continue
+    const v0=-(wx-s.x)*s.n+(wy-s.y)*s.c;if(v0>1.95||v0<-1.95)continue
+    const uk=u*STEP,ui=Math.floor(uk),tb=wander[i]!,v=v0-tb[ui]!-(tb[ui+1]!-tb[ui]!)*(uk-ui),taper=smooth(s.l,s.l*.55,u)
+    f=Math.max(f,smooth(.022,.003,Math.abs(v))*s.k*(.35+.65*taper))
+    // Splinters leave the main fault like feathers.
+    const k=Math.floor(u/1.15),p=splinters[i]![k]!,l=u-p.at,w=v*p.side
+    if(w>0&&w<p.h&&Math.abs(l)<w*1.2+.06)f=Math.max(f,smooth(.020,.003,Math.abs(l-w*p.lean-.03*noise(w*3,k,13)))*(1-w/p.h)*.55*s.k)
+   }
+   const zone=smooth(-.05,.35,fbm(x*.45+2,y*.5,2,17)+.32*smooth(4.8,7.5,x)-.10),p=zone?cells(x*2.5,y*2.5,15):none,r=.06+.24*fract(p.id*83),bub=p.id>.45?smooth(r,r*.82,p.d1)*(.45+.55*smooth(r*.4,r,p.d1))*zone:0
+   const q=zone?cells(x*8,y*8,19):none,rq=.10+.20*fract(q.id*59),tiny=q.id>.72?smooth(rq,rq*.6,q.d1)*zone:0
+   const rim=Math.min(x,10-x,y,6.25-y),frost=rim<.6?smooth(.42,.05,rim+.16*fbm(x*3,y*3,4,21)):0,needle=frost?noise(x*7+y*3,y*30-x*9,23):0,c=ramp(water,clamp(.40+.42*cloud+.10*smooth(2,6,y)))
+   const k=frost*(.42+.16*needle);o.r=c[0]+(.80-c[0])*k;o.g=c[1]+(.92-c[1])*k;o.b=c[2]+(.96-c[2])*k
+   o.h=-.010*f+.006*cloud+.004*frost*needle;o.rough=.30+.4*frost;o.ao=f;o.metal=clamp(Math.max(bub,tiny*.8))
+  },
+  glsl:{body:/* glsl */`
+   vec2 uv=vMapUv;vec2 tilt=vec2(.62,-.95)+uLook*vec2(-1.1,-1.1);
+   // The copy side is quieter; faults stay but their curtains thin out.
+   float calm=mix(.34,1.,max(smoothstep(.2,1.9,vCard.x),smoothstep(-1.5,-2.5,vCard.y)));
+   vec3 ice=vec3(0.);
+   for(int i=0;i<14;i++){
+    float z=float(i)/13.;vec2 bend=vec2(sin(vCard.y*.7+1.),cos(vCard.x*.55))*.55;
+    float f=texture2D(aoMap,uv-(tilt+bend)*z*vec2(.050,.080),.6+2.6*z).r;
+    ice+=mix(vec3(.80,.97,1.),vec3(.06,.44,.54),sqrt(z))*f*(i==0?.42:.21*(1.-z*.80));
+   }
+   // Gas pancakes: three frozen generations, each lower, bluer and larger.
+   vec2 s=vec2(.012,.0195);
+   float b0=texture2D(metalnessMap,uv-tilt*s*.25).b,b1=texture2D(metalnessMap,uv*.93+.031-tilt*s*1.2).b,b2=texture2D(metalnessMap,uv*.80+.11-tilt*s*2.4).b;
+   ice+=vec3(.62,.86,.92)*b0*.34+vec3(.20,.60,.70)*b1*(1.-b0)*.16+vec3(.06,.36,.46)*b2*(1.-b0)*(1.-b1)*.13;
+   totalEmissiveRadiance+=ice*calm;
+   // Low sun entering one edge makes the slab glow from inside.
+   vec2 g=vCard-vec2(4.2+uLook.x*1.5,-2.2+uLook.y);totalEmissiveRadiance+=vec3(.03,.24,.28)*exp(-dot(g,g)*.085)*.55;
+   vec2 q=vCard-vec2(-2.9+uLook.x*.9,2.5+uLook.y*.4);q.y+=.03*q.x*q.x+.05*sin(q.x*3.);vec2 e=smoothstep(vec2(1.9,.20),vec2(1.3,.05),abs(q));totalEmissiveRadiance+=vec3(.8,.95,1.)*e.x*e.y*.05;`}
+ })
 } satisfies MaterialAsset
-export default iceCrystal

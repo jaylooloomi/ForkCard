@@ -1,127 +1,53 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { cells, clamp, fbm, hash, mix, mixRGB, noise, rgb, smooth, type RGB } from '../../kit/noise.ts'
 
-// Granite is a crystalline aggregate, not sedimentary layers or marble veins.
-// A weighted, warped cell field gives separate interlocking mineral domains,
-// each with its own grain size, hue, optical roughness and microfacet relief.
-const clamp=(v:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v))
-const mix=(a:number,b:number,t:number)=>a+(b-a)*t
-const smooth=(x:number)=>{x=clamp(x);return x*x*(3-2*x)}
-function hash(x:number,y:number,s:number){
-  let n=Math.imul(x+419,0x9e3779b1)^Math.imul(y+211,0x85ebca77)^s
-  n=Math.imul(n^(n>>>16),0x21f0aaad);n=Math.imul(n^(n>>>15),0x735a2d97)
-  return ((n^(n>>>15))>>>0)/4294967296
-}
-function noise(x:number,y:number,s:number){
-  const i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y-j)
-  return mix(mix(hash(i,j,s),hash(i+1,j,s),u),mix(hash(i,j+1,s),hash(i+1,j+1,s),u),v)
-}
-function put(a:Uint8Array,i:number,r:number,g=r,b=r){
-  a[i]=Math.round(clamp(r,0,255));a[i+1]=Math.round(clamp(g,0,255));a[i+2]=Math.round(clamp(b,0,255));a[i+3]=255
-}
-type Crystal={x:number;y:number;weight:number;species:number;tone:number;angle:number;phase:number}
-const palette=[
-  {rgb:[189,182,177],rough:112,relief:.017}, // smoky quartz
-  {rgb:[218,204,191],rough:132,relief:.025}, // pinkish potassium feldspar
-  {rgb:[121,117,109],rough:64,relief:.011}, // mica / biotite
-  {rgb:[230,228,217],rough:102,relief:.021}  // pale plagioclase
-] as const
-export function graniteOptics(seed:number,mobile:boolean){
-  const size=mobile?128:256,n=size*size
-  const color=new Uint8Array(n*4),roughness=new Uint8Array(n*4),normal=new Uint8Array(n*4)
-  const mineral=new Uint8Array(n),cells=new Uint16Array(n),relief=new Float32Array(n)
-  // Comparable real pattern at both device resolutions. Keep only a small grid,
-  // with extra cells around the perimeter rather than wrapping visible seams.
-  const gx=26,gy=19,pad=3,cols=gx+2*pad+1,grid:Crystal[]=[]
-  for(let j=-pad;j<=gy+pad;j++)for(let i=-pad;i<=gx+pad;i++){
-    const type=hash(i,j,seed^0x1529)
-    grid.push({
-      x:i+.15+.7*hash(i,j,seed^0x241),y:j+.15+.7*hash(i,j,seed^0x625),
-      weight:.30*(hash(i,j,seed^0x999)-.5),
-      species:type<.36?0:type<.77?1:type<.86?2:3,
-      tone:hash(i,j,seed^0x783)-.5,
-      angle:hash(i,j,seed^0x324)*Math.PI*2,
-      phase:hash(i,j,seed^0x185)*Math.PI*2
-    })
-  }
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size
-    const sx=u*gx+.55*(noise(u*7,v*6,seed^113)-.5)
-    const sy=v*gy+.55*(noise(u*7,v*6,seed^117)-.5)
-    let nearest=Infinity,next=Infinity,best=0
-    const ix=Math.floor(sx),iy=Math.floor(sy)
-    for(let j=iy-2;j<=iy+2;j++)for(let i=ix-2;i<=ix+2;i++){
-      const k=(j+pad)*cols+i+pad,c=grid[k]
-      const dx=sx-c.x,dy=sy-c.y,d=dx*dx+dy*dy-c.weight
-      if(d<nearest){next=nearest;nearest=d;best=k}else if(d<next)next=d
+const feldspar=['#64646a','#5a5a60','#6b6764','#545459','#6e625e'].map(rgb),quartz=['#484a51','#3b3e44','#515359'].map(rgb),mica=['#131418','#1c1c20','#22201f'].map(rgb),pale=rgb('#a9a5a1')
+const fine=['#3f4046','#46474d','#4c4c51','#525155','#565250'].map(rgb),fleck=rgb('#2f3035')
+/** Upper bound of the distance below without its noise: lets the whole text field skip the expensive part. */
+const reach=(x:number,y:number)=>Math.max(.70-x,x-9.66,1.78-y,y-5.98,(2.48-x-y)*.7071+.12)
+/** Distance outside the fine-grained body (negative inside). It holds the front text, the back text and the QR caption;
+ * noise only ever pushes the contact outward, so no crystal can grow into a line of type. */
+const contact=(x:number,y:number)=>Math.max(.70-x-.30*clamp(.5+.8*noise(y*.8,3.3,33)),x-9.66,1.78-y-.95*clamp(.42+.75*noise(x*.42+1.7,.4,33))-.22*clamp(.5+.8*noise(x*1.5,y*1.5,34)),y-5.98,(2.48-x-y)*.7071+.12-.25*clamp(.5+.8*noise(x*.9,y*.9,35)))
+/** Polished dark granite as quarried across a contact: a fine-grained aplite body against coarse porphyritic rock
+ * with interlocking feldspar, smoky quartz and biotite books. Every crystal is whole; nothing fades. */
+export default {
+ kind:'material',id:'granite',title:'Granite',
+ create:ctx=>surface(ctx,{
+  id:'granite',ink:'#ffffff',accent:'#e3c3a4',background:'#504d4e',
+  material:{clearcoat:.45,clearcoatRoughness:.06},
+  edge:{color:0x4a4a50,roughness:.35,clearcoat:.4},
+  paint(x,y,o){
+   const wx=x+.030*noise(x*8,y*8,1)+.010*noise(x*27,y*27,2),wy=y+.030*noise(x*8,y*8,3)+.010*noise(x*27,y*27,4)
+   const grain=noise(x*38,y*38,50),pick=(a:RGB[],v:number)=>a[Math.min(a.length-1,Math.floor(v*a.length))]!
+   let c:RGB|undefined,rough=.2,h=0,seam=1
+   if(reach(x,y)>-.45){
+    // A crystal belongs to the coarse rock only if its own centre lies beyond the contact.
+    const big=cells(wx*3.5,wy*3.1,5),small=cells(wx*8.5,wy*9.5,9),bs=contact(big.cx/3.5,big.cy/3.1),ss=contact(small.cx/8.5,small.cy/9.5)
+    if(small.id<.23+.20*fbm(x*.9,y*.9,2,31)&&ss>.02+.14*(small.id*9%1)){
+     // Biotite: stacked sheets, glinting where a cleavage plane meets the polish.
+     const ang=small.cx*9.1,lam=Math.sin(((wx*Math.cos(ang)+wy*Math.sin(ang))*95));c=mixRGB(pick(mica,small.id*4%1),[.30,.29,.28],.16*smooth(.3,1,lam));rough=.34;h=-.0012
+    }else if(bs>.10+.22*(big.id*7%1)){
+     seam=1-.30*smooth(.10,0,big.edge)
+     if(big.id>.42){
+      // Feldspar: zoned crystal with perthite lamellae along its own axis.
+      const ang=big.cx*7.7,p=(wx-big.cx/3.5)*Math.cos(ang)+(wy-big.cy/3.1)*Math.sin(ang),lam=noise(p*34,big.cy*9+((wy-big.cy/3.1)*3),60)
+      const shade=.97+.10*clamp(p*5,-1,1)+.05*lam-.10*smooth(.45,.8,big.d1)+.05*smooth(.30,.26,big.d1);c=pick(feldspar,(big.id-.42)/.58);c=[c[0]*shade,c[1]*shade,c[2]*shade]
+      if(hash(Math.round(big.cx*50),Math.round(big.cy*50),7)>.84)c=mixRGB(c,pale,.36)
+     }else{const s=.92+.2*fbm(x*3,y*3,2,70);c=pick(quartz,big.id/.42);c=[c[0]*s,c[1]*s,c[2]*s];rough=.14}
+    }else{
+     // Medium crystals grade the contact, so the rock coarsens by grain size instead of along a line.
+     const med=cells(wx*6.8,wy*6.1,17),ms=contact(med.cx/6.8,med.cy/6.1)
+     if(ms>-.02+.30*(med.id*7%1)){const s=.96+.08*noise(wx*24,wy*9+med.cx*5,61);c=med.id>.4?pick(feldspar,(med.id-.4)/.6):pick(quartz,med.id/.4);c=[c[0]*s,c[1]*s,c[2]*s];seam=1-.26*smooth(.11,0,med.edge)}
     }
-    const cell=grid[best],p=palette[cell.species]
-    // On a polished aggregate, mineral boundaries are tight, faint contacts.
-    // The broad grain and secondary crystalline microfacets are correlated.
-    const contact=1-smooth((next-nearest)/.15)
-    const dx=sx-cell.x,dy=sy-cell.y
-    const axis=dx*Math.cos(cell.angle)+dy*Math.sin(cell.angle)
-    const sheen=Math.cos(axis*21+cell.phase)*.5+.5
-    const tiny=noise(sx*3.7,sy*3.7,seed^0x729)-.5
-    const cloud=noise(u*4.5,v*4.5,seed^0x71)-.5
-    const mica=cell.species===2
-    const faceted=mica?Math.pow(sheen,7):.35*sheen
-    const tint=cell.tone*20+cloud*11+tiny*9+faceted*(mica?16:8)-contact*8
-    const k=y*size+x,i=k*4
-    put(color,i,p.rgb[0]+tint,p.rgb[1]+tint,p.rgb[2]+tint)
-    put(roughness,i,p.rough+contact*37+tiny*17-faceted*22+cell.tone*12)
-    relief[k]=p.relief*(1-contact*.75)+(mica?.014:.006)*faceted+axis*.009+tiny*.008
-    mineral[k]=cell.species;cells[k]=best
+   }
+   if(!c){
+    // Aplite: the same minerals, sugar-grained. Tones stay close and no pale grain is allowed to sit beside type.
+    const g=cells(wx*10.5,wy*9.6,14),turn=g.cx*7.7,p=(wx*10.5-g.cx)*Math.cos(turn)+(wy*9.6-g.cy)*Math.sin(turn),shade=1+.09*clamp(p*1.6,-1,1);c=pick(fine,g.id);c=[c[0]*shade,c[1]*shade,c[2]*shade];seam=1-.15*smooth(.13,0,g.edge)
+    if(g.id*13%1<.15)c=mixRGB(c,fleck,.5)
+   }
+   const k=seam*(1+.035*grain);o.r=c[0]*k;o.g=c[1]*k;o.b=c[2]*k
+   o.h=h;o.rough=mix(rough,.4,clamp(1.2*(1-seam)))
   }
-  const h=(x:number,y:number)=>relief[Math.max(0,Math.min(size-1,y))*size+Math.max(0,Math.min(size-1,x))]
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    // Finite-difference normal derived from the same mineral and contact fields.
-    const dx=2.6*(h(x-1,y)-h(x+1,y)),dy=2.6*(h(x,y-1)-h(x,y+1)),len=Math.hypot(dx,dy,1)
-    put(normal,(y*size+x)*4,127.5*(1+dx/len),127.5*(1+dy/len),127.5*(1+1/len))
-  }
-  return {size,color,roughness,normal,mineral,cells}
-}
-function texture(bytes:Uint8Array,size:number,color=false){
-  const t=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter
-  t.generateMipmaps=true;t.needsUpdate=true
-  return t
-}
-function studio(mobile:boolean){
-  const w=mobile?128:256,h=w/2,a=new Uint8Array(w*h*4)
-  const dist=(x:number,y:number)=>Math.min(Math.abs(x-y),1-Math.abs(x-y))
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const u=(x+.5)/w,v=(y+.5)/h
-    const softbox=Math.exp(-Math.pow(dist(u,.19)/.10,4)-Math.pow((v-.34)/.22,4))
-    const rim=Math.exp(-Math.pow(dist(u,.69)/.055,4)-Math.pow((v-.41)/.22,2))
-    const floor=16+30*Math.sin(Math.PI*v)
-    put(a,(y*w+x)*4,floor+195*softbox+154*rim,floor+202*softbox+145*rim,floor+213*softbox+130*rim)
-  }
-  const t=new THREE.DataTexture(a,w,h,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping
-  t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true
-  return t
-}
-const granite={
-  kind:'material',id:'granite',title:'Granite',
-  create(ctx){
-    const p=graniteOptics(ctx.seed,ctx.mobile)
-    const map=texture(p.color,p.size,true),roughnessMap=texture(p.roughness,p.size),normalMap=texture(p.normal,p.size),envMap=studio(ctx.mobile)
-    // Granite is dielectric. Microscopic mica plates have a narrower lobe,
-    // not a metallic mask. Their roughness and facets provide subtle sparkle.
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#f8f8f8',map,normalMap,roughnessMap,normalScale:new THREE.Vector2(.45,.45),
-      metalness:0,roughness:.76,ior:1.54,envMap,envMapIntensity:.94,
-      clearcoat:.22,clearcoatRoughness:.32,specularIntensity:.85
-    })
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#cbc3bc',map,normalMap,roughnessMap,
-      normalScale:new THREE.Vector2(.2,.2),metalness:0,roughness:.58,
-      ior:1.54,envMap,envMapIntensity:1.1,clearcoat:.3,clearcoatRoughness:.23,specularIntensity:.85
-    })
-    return {surface,edge,ink:'#15202b',accent:'#423b3a',background:'#c8c0b9'}
-  }
+ })
 } satisfies MaterialAsset
-export default granite

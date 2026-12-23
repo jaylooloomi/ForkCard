@@ -1,5 +1,8 @@
-# Jade resin (#16)
+# Jade resin
 
-Original cast-resin material. Smooth, polished jade-green optical polymer; organic pooled clouds and sparse branching green pigment streamlines increase internal optical thickness, rather than being carved stone or an embossed texture. Uses two deterministic RGBA data textures (128² mobile, 256² desktop), physical dielectric transmission/attenuation, a polished clearcoat skin and translucent edge; mobile avoids a second transmission pass. Core owns reachable materials and textures. Accessible dark-jade text and light green fallback; no external asset.
+Polished imperial jade with cotton clouds and apple-green seams.
 
-Tests: strict TypeScript against asset contract, deterministic maps, sparse pigment and thickness correlation, real Three.js material settings, contrast, mobile texture budgets, and disposal. True GPU appearance, phone timings and actual camera QR scanning are not yet verified.
+- Technique: Three warped layers at different depths over a felted fibre base; light scatters in through the rim; one long softbox on the polish.
+- Motion: layers separate and the softbox rolls as the card tilts.
+- Cost: desktop bake about 1.05 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

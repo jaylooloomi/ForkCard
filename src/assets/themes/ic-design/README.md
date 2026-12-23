@@ -1,21 +1,7 @@
-# IC Design / IC 設計
+# IC design
 
-An original Three.js miniature fab inspection bench: physically modeled silicon wafer,
-procedural seeded lithography/oxide pattern, keyed vacuum chuck, ceramic flip-chip,
-metal leads and gold trace leadout, and moving optical metrology bridge. The rotating
-wafer, inspection sled and scan stripe use deterministic analytic animation. The visual
-composition is bounded separately from the card's actual identity text and QR.
-
-No external assets or logos. The mobile variant halves the wafer texture resolution
-and ring geometry segments; repeated contacts/traces use instancing. It supports
-the common reduced-motion contract and leaves resource traversal/disposal to the core.
-GPU/WGL visual rendering is not asserted by Node geometry tests.
-
-Verification: strict TypeScript with the coordinator's factory contract; 2/2
-Node/Three.js tests over 4 front/back mobile and desktop safe rectangles at 300
-time samples per rectangle. Computed mesh draw count 27 and triangle count
-3,360 mobile / 7,056 desktop (excluding any renderer shadow passes). Confirmed
-seeded texture/animation, reduced motion, finite input, and resource disposal.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+- Concept: Front: an exploded processor hovers over a gold-traced board with an iridescent wafer behind. Back: an amber lithography bay where a gowned operator carries a wafer cassette past the handler, a blue-lit exposure tool and a layout screen, with a second bay behind the glass.
+- Technique: Portal world; rasterised trace, die and wafer textures, instanced interconnect bumps; swept, creased fabric for the cleanroom suits.
+- Motion: Layers breathe apart, light pulses run along traces, the handler swings, the stage steps from die to die and the operator breathes and looks up. Every frame is a pure function of time.
+- Measured cost (desktop, whole card including shadow pass): front 48 draws / 237k triangles; back 153 / 320k.
+- Provenance: original procedural work.

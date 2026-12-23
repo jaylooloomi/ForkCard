@@ -1,7 +1,7 @@
-# Porcelain / 瓷 (Material #38)
+# Porcelain · 瓷器
 
-Original refined bone-ivory porcelain: dense softly warm sintered body with shallow mineral clouding, nineteen sparse micro-pinholes, correlated roughness/depression, gentle controlled face-glaze highlights and a distinct matte bisque cut edge. Uses actual opaque physical dielectric and no separate refraction pass. No external assets.
-
-- Mobile 128² face / 64² edge; desktop 256² face / 128² edge. Three mipmapped RGBA maps per surface.
-- Stable seeded generation, readable dark umber lettering, core-owned unique materials/textures disposal.
-- TypeScript checked against shared contract; Node tests use actual Three.js objects and maps. GPU appearance, physical mobile performance and camera QR scan are not verified.
+- Concept: Blue-and-white export ware: cobalt peonies, scrolling leaves and a double pencil line under thick clear glaze.
+- Technique: Layered petal, leaf and vine distance fields carry wash, loaded edge, veins and heaped cobalt; a painted scroll band follows the rounded rim. Each face has its own composition around its copy, so the two faces bake separately.
+- Motion: The reflected window moves with tilt.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 844 ms CPU per face on a heavily loaded machine (0.48x the walnut exemplar in the same run).
+- Provenance: original procedural work.

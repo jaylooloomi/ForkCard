@@ -1,258 +1,97 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { clamp, hash, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
-/**
- * Original miniature double-entry accounting desk. The ledger, adding
- * machine, receipts, and pencil are real meshes, not a printed illustration.
- * All writing is abstract marks / accounting symbols, never personal data.
- */
-type Box = { x: number; y: number; z: number; w: number; h: number; d: number; angle?: number }
-
-const PALETTE = {
-  walnut: 0x70503d, edge: 0x3f3028, maple: 0xa97c57, enamel: 0x456963,
-  shell: 0x2c4846, glass: 0x253b35, display: 0xacf7b7, key: 0xf2e0bd,
-  brass: 0xbd9560, book: 0x2e514b, paper: 0xf7edda, pageEdge: 0xdfc8aa,
-  ink: 0x536a58, faded: 0xb4b6a5, red: 0xae7060, graphite: 0x253536,
+const look:Look={
+ shape:'round',frame:{color:0xe3c98f,rough:.26},
+ sky:{top:0xe9f0e2,horizon:0xfff3dc,ground:0xa9b79f,power:.85},fog:{color:0xdfe6d3,near:14,far:40},
+ sun:{dir:[1.9,2.3,1.7],color:0xfff0d4,power:4.3,area:4.4},ambient:.58,
+ camera:{pos:[-1.9,4.6,11.4],target:[0,1.93,.1],fov:28.0,drift:.4},
+ exposure:.86,bloom:.22,bloomThreshold:1.7,tilt:.24,focusY:.38,vignette:.22,shadowTint:0x748078,lightTint:0x8c8674
 }
-
-function grainMap(seed: number, mobile: boolean, paper: boolean) {
-  const n = mobile ? 64 : 128
-  const data = new Uint8Array(n * n * 4)
-  let s = (seed ^ (paper ? 0x4c454447 : 0x574f4f44)) >>> 0
-  const random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296)
-  for (let y = 0; y < n; ++y) for (let x = 0; x < n; ++x) {
-    const warp = Math.sin(x * .097) * .9 + Math.sin(x * .041 + 2) * 1.7
-    const fibre = Math.sin(y * (paper ? 2.6 : .56) + warp)
-    const wave = paper ? fibre * 5 : fibre * 24 + Math.sin(y * .13 + warp) * 17
-    const v = Math.round(128 + wave + (random() - .5) * (paper ? 28 : 17))
-    const i = (y * n + x) * 4
-    data[i] = data[i + 1] = data[i + 2] = v
-    data[i + 3] = 255
-  }
-  const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat)
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.set(paper ? 2 : 1, paper ? 2 : 2)
-  t.minFilter = THREE.LinearMipmapLinearFilter
-  t.magFilter = THREE.LinearFilter
-  t.generateMipmaps = true
-  t.needsUpdate = true
-  return t
+/** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
+const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
+const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
+function weld(root:THREE.Object3D){
+ root.updateMatrixWorld(true);const sets=new Map<string,{home:THREE.Object3D;mat:THREE.Material;cast:boolean;list:THREE.Mesh[]}>()
+ const walk=(o:THREE.Object3D,home:THREE.Object3D)=>{if(o.userData.joint)home=o;if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.userData.live&&o.material instanceof THREE.MeshPhysicalMaterial&&!o.material.transparent){const k=home.uuid+o.material.uuid+o.castShadow,s=sets.get(k)??{home,mat:o.material,cast:o.castShadow,list:[]};s.list.push(o);sets.set(k,s)}for(const c of o.children)walk(c,home)}
+ walk(root,root)
+ for(const {home,mat,cast,list} of sets.values()){if(list.length<2)continue;const inv=home.matrixWorld.clone().invert(),g=mergeGeometries(list.map(m=>(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld))));for(const m of list)m.removeFromParent();const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;home.add(m)}
 }
-
-function addBox(parent: THREE.Object3D, name: string, w: number, h: number, d: number,
-  x: number, y: number, z: number, material: THREE.Material, radius = .025) {
-  const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 1, Math.min(radius, w / 3, h / 3, d / 3)), material)
-  mesh.name = name
-  mesh.position.set(x, y, z)
-  mesh.castShadow = true
-  mesh.receiveShadow = true
-  parent.add(mesh)
-  return mesh
+/** Stroke-drawn numerals, so print stays crisp at any size without font data. */
+const strokes:[number,number][][]=[[[.5,1],[.17,.82],[.1,.5],[.17,.18],[.5,0],[.83,.18],[.9,.5],[.83,.82],[.5,1]],[[.25,.78],[.55,1],[.55,0]],[[.12,.75],[.3,.97],[.62,1],[.86,.8],[.8,.55],[.12,0],[.9,0]],[[.12,.88],[.45,1],[.82,.85],[.78,.62],[.45,.53],[.86,.4],[.86,.15],[.45,0],[.1,.12]],[[.7,0],[.7,1],[.08,.3],[.95,.3]],[[.85,1],[.22,1],[.15,.58],[.5,.65],[.86,.48],[.86,.18],[.5,0],[.1,.1]],[[.8,.96],[.4,.85],[.13,.45],[.16,.15],[.5,0],[.86,.15],[.86,.42],[.5,.58],[.15,.4]],[[.1,1],[.9,1],[.4,0]],[[.5,.54],[.18,.76],[.5,1],[.82,.76],[.5,.54],[.12,.27],[.5,0],[.88,.27],[.5,.54]],[[.2,.04],[.6,.15],[.87,.55],[.84,.85],[.5,1],[.14,.85],[.14,.58],[.5,.42],[.85,.6]]]
+function numeral(d:number,x:number,y:number,w=.1){if(x<-.15||x>1.15||y<-.15||y>1.15)return 0;let m=9;const s=strokes[d]!;for(let i=1;i<s.length;i++){const [ax,ay]=s[i-1]!,[bx,by]=s[i]!,dx=bx-ax,dy=(by-ay)*1.5,px=x-ax,py=(y-ay)*1.5,k=clamp((px*dx+py*dy)/(dx*dx+dy*dy));m=Math.min(m,Math.hypot(px-dx*k,py-dy*k))}return smooth(w+.05,w-.03,m)}
+function palette(w:World){return{
+ sage:w.mat(0x7fae96,{roughness:.32,clearcoat:.8,clearcoatRoughness:.16}),deep:w.mat(0x2f5e4f,{roughness:.4,clearcoat:.5}),cream:w.mat(0xfaf1dd,{roughness:.36,clearcoat:.6,clearcoatRoughness:.2}),coral:w.mat(0xe9684f,{roughness:.34,clearcoat:.7}),
+ steel:w.mat(0xd7dbd6,{metalness:1,roughness:.22}),brass:w.mat(0xe2b45c,{metalness:1,roughness:.24}),gold:w.mat(0xffcf62,{metalness:.85,roughness:.3,emissive:0x8a5210,emissiveIntensity:.22}),silver:w.mat(0xdfe3e3,{metalness:1,roughness:.26}),
+ ink:w.mat(0x22332f,{roughness:.45,clearcoat:.4}),desk:w.mat(0xd9c3a0,{roughness:.5,grain:'wood',grainScale:2,clearcoat:.25}),wall:w.mat(0xb9cdb8,{roughness:.95,grain:'plaster',grainScale:3,grainDepth:.4}),shelf:w.mat(0xf1e6cf,{roughness:.6}),paper:w.mat(0xfffaee,{roughness:.95,side:THREE.DoubleSide}),leather:w.mat(0x9f4432,{roughness:.6,grain:'leather',grainScale:3}),leaf:w.mat(0x5c9468,{roughness:.5,side:THREE.DoubleSide})}}
+type P=ReturnType<typeof palette>
+const paperTone=rgb(0xfff9ea),blackInk=rgb(0x2a3a3c),redInk=rgb(0xd64a35)
+/** Printed adding-machine roll: right-aligned amounts, red subtotals and rules. */
+const roll=(w:World)=>{const t=w.paint(160,640,(u,v)=>{const rows=20,y=v*rows,r=Math.floor(y),f=y-r,seed=r%rows,total=seed%6===0;if(total&&f>.90&&u>.3&&u<.92)return blackInk;const c=(u-.10)/.105,k=Math.floor(c),len=total?6:3+Math.floor(hash(seed,1)*4);let a=0;if(k>=0&&k<8){const from=8-len;const x=(c-k-.12)/.76,yy=(f-.20)/.58;if(k===5)a=Math.hypot((c-k-.5)*1,(f-.24)*1.9)<.14?1:0;else if(k>=from-1&&(k>5||k>=from-1))a=numeral(Math.floor(hash(seed,k+3)*10),x,yy,total?.15:.11)}const c0=total?redInk:blackInk;return mixRGB(paperTone,c0,a*.9)});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+/** Paper band following a side-view path; v runs with arc length so print can feed through it. */
+function band(w:World,path:readonly [number,number][],W:number,x:number,mat:THREE.Material,repeat:number,parent:THREE.Object3D){const c=new THREE.CatmullRomCurve3(path.map(([z,y])=>new THREE.Vector3(0,y,z)),false,'centripetal'),n=w.seg(90),pts=c.getSpacedPoints(n),pos:number[]=[],uv:number[]=[],idx:number[]=[];pts.forEach((p,i)=>{for(const s of [0,1]){pos.push(x+(s-.5)*W,p.y,p.z);uv.push(s,i/n*repeat)}if(i<n){const a=i*2;idx.push(a,a+1,a+3,a,a+3,a+2)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();live(w.add(g,w.mat(0xf3ead6,{roughness:.95,side:THREE.BackSide}),[0,0,0],parent));return live(w.add(g,mat,[0,0,0],parent))}
+function coins(w:World,p:P,stacks:readonly (readonly [number,number,number,number,0|1])[],parent?:THREE.Object3D){const T=.062,edge=new THREE.LatheGeometry([[.001,.0],[.80,.0],[.84,.05],[.93,.05],[.98,.02],[1,.08],[1,T/.2*.9],[.98,T/.2-.02],[.93,T/.2-.05],[.84,T/.2-.05],[.80,T/.2-.02],[.001,T/.2-.02]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(36));for(const kind of [0,1] as const){const list:V3[]=[],rad:number[]=[];for(const [x,z,r,n,k] of stacks)if(k===kind)for(let i=0;i<n;i++){list.push([x+(w.rand()-.5)*.035,i*T*.99*(r/.2)*.8,z+(w.rand()-.5)*.035]);rad.push(r)}if(!list.length)continue;w.scatter(list.length,edge,kind?p.gold:p.silver,(o,i)=>{o.position.set(...list[i]!);const r=rad[i]!;o.scale.set(r,r*.8,r);o.rotation.y=w.rand()*TAU;const c=.86+w.rand()*.2;return new THREE.Color(c,c,c)},parent)}for(const [x,z,r] of stacks)w.contact(x,z,r*1.7,r*1.5,.45,.012+(parent?.position.y??0))}
+/** Ten-key adding machine: sprung enamel body, live number wheels, crank. Front faces +Z. */
+function adder(w:World,p:P,pos:V3,scale:number){
+ const g=w.group(w.scene,...pos);g.scale.setScalar(scale);const W=2.05,s=new THREE.Shape();s.moveTo(1.08,.06);s.lineTo(1.08,.26);s.quadraticCurveTo(1.08,.36,.98,.41);s.lineTo(-.02,.93);s.quadraticCurveTo(-.10,.97,-.12,1.06);s.lineTo(-.17,1.40);s.quadraticCurveTo(-.19,1.54,-.33,1.55);s.lineTo(-.92,1.55);s.quadraticCurveTo(-1.06,1.55,-1.08,1.40);s.lineTo(-1.12,.06);s.closePath();w.extrude(s,W-.12,p.sage,[(W-.12)/2,0,0],g,.06).rotation.y=-Math.PI/2
+ for(const x of [-.82,.82])for(const z of [-.9,.88])w.cyl(.09,.075,.07,p.ink,[x,.035,z],g,20);w.box(W-.02,.035,2.22,p.brass,[0,.10,-.02],g,.012);for(const d of [-1,1])w.torus(.10,.018,p.brass,[d*(W/2+.005),1.18,-.62],g).rotation.y=Math.PI/2
+ // Keyboard bed
+ const bed=w.group(g,0,.70,.475);bed.rotation.x=.480;w.box(1.74,.03,1.02,p.deep,[0,-.018,0],bed,.012);const caps:THREE.Mesh[]=[],atlas=w.paint(320,256,(u,v)=>{const c=Math.floor(u*5),r=3-Math.floor(v*4),x=u*5%1,y=v*4%1,xx=(x-.32)/.36,yy=(y-.24)/.52,edge=mixRGB(rgb(0xfaf1dd),rgb(0xe8dcc2),smooth(.3,.5,Math.hypot(x-.5,y-.5)));let ink=0,col=blackInk,base=edge;const line=(ax:number,ay:number,bx:number,by:number)=>{const dx=bx-ax,dy=by-ay,k=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));ink=Math.max(ink,smooth(.055,.035,Math.hypot(x-ax-dx*k,y-ay-dy*k)))}
+  if(c<3&&r<3)ink=numeral([[7,8,9],[4,5,6],[1,2,3]][r]![c]!,xx,yy,.10);else if(r===3&&c===0)ink=numeral(0,xx,yy,.10);else if(r===3&&c===1)ink=Math.hypot(x-.5,y-.32)<.075?1:0;else if(r===3&&c===2)for(const d of [-.13,.13])ink=Math.max(ink,numeral(0,(x-.5-d+.10)/.2,(y-.3)/.4,.16));else{base=c===4?rgb(0xe9684f):rgb(0xbfd6c6);col=c===4?paperTone:rgb(0x2f5e4f);if(c===3){line(.3,.5,.7,.5);if(r===0)line(.5,.3,.5,.7);if(r===2){ink=0;line(.36,.36,.64,.64);line(.36,.64,.64,.36)}if(r===3){line(.5,.5,.5,.5001);ink=Math.max(ink,Math.min(1,smooth(.06,.04,Math.hypot(x-.5,y-.70))+smooth(.06,.04,Math.hypot(x-.5,y-.30))))}}else if(r===0){line(.35,.36,.65,.64);ink=Math.max(ink,smooth(.10,.08,Math.abs(Math.hypot(x-.36,y-.64)-.0)),smooth(.10,.08,Math.hypot(x-.64,y-.36)))}else{line(.3,.58,.7,.58);line(.3,.42,.7,.42)}}return mixRGB(base,col,ink)}),top=w.mat(0xffffff,{map:atlas,roughness:.36,clearcoat:.7,clearcoatRoughness:.15}),K=(r:number,c:number)=>[(c-2)*.335,.075,(r-1.5)*.245] as V3
+ const pressed:THREE.Group[]=[];for(let r=0;r<4;r++)for(let c=0;c<5;c++){if(c===4&&r===3)continue;const tall=c===4&&r===2,hot=[4,7,13,16,12].includes(r*5+c),at=K(r,c),k=hot?joint(w,bed,...at):w.group(bed,...at);if(tall)k.position.z+=.1225;const side=c===4?p.coral:c===3?p.sage:p.cream,h=tall?.445:.20;w.box(.275,.10,h,side,[0,0,0],k,.045);w.box(.12,.10,.10,p.ink,[0,-.07,0],k,.01);const q=new THREE.PlaneGeometry(.215,tall?.30:.15),uv=q.getAttribute('uv');for(let i=0;i<4;i++)uv.setXY(i,(c+.14+uv.getX(i)*.72)/5,(3-r+.14+uv.getY(i)*.72)/4);const cap=w.add(q,top,[0,.0505,0],k,[-Math.PI/2,0,0]);cap.castShadow=false;caps.push(cap);if(hot)pressed.push(k)}
+ // Number wheels behind a bezel
+ const win=w.group(g,0,1.235,-.105);win.rotation.x=-.145;w.box(1.52,.30,.06,p.brass,[0,0,0],win,.03);w.box(1.40,.215,.07,p.ink,[0,0,.004],win,.02);const wheel=w.paint(640,64,(u,v)=>{const f=u*10,k=Math.floor(f),x=v,y=f-k;return mixRGB(rgb(0xfff4dc),blackInk,numeral(k,(x-.22)/.56,(1-y-.17)/.66,.10))}),drumGeo=new THREE.CylinderGeometry(.15,.15,.165,w.seg(30),1,true);drumGeo.rotateZ(-Math.PI/2);const drums=live(w.scatter(7,drumGeo,w.mat(0xffffff,{map:wheel,roughness:.5,emissive:0xffffff,emissiveMap:wheel,emissiveIntensity:.28}),(o,i)=>{o.position.set(-.585+i*.195,0,-.095)},win))
+ // Crank
+ w.cyl(.17,.17,.10,p.brass,[W/2+.05,.72,-.45],g,36).rotation.z=Math.PI/2;const crank=joint(w,g,W/2+.12,.72,-.45);w.cyl(.075,.075,.10,p.steel,[0,0,0],crank,24).rotation.z=Math.PI/2;w.tube([[.03,0,0],[.05,.3,-.03],[.05,.62,.0],[.06,.80,.05]],.034,p.steel,crank);w.ball(.115,p.coral,[.06,.90,.07],crank,24)
+ // Platen and feed
+ w.box(1.30,.05,.26,p.ink,[-.0,1.565,-.56],g,.02);w.cyl(.085,.085,1.42,p.ink,[0,1.62,-.70],g,28).rotation.z=Math.PI/2;for(const d of [-1,1])w.cyl(.12,.12,.08,p.brass,[d*.76,1.62,-.70],g,28).rotation.z=Math.PI/2;w.box(1.24,.045,.03,p.steel,[0,1.67,-.50],g,.01)
+ w.contact(pos[0],pos[2],1.45*scale,1.55*scale,.62,pos[1]+.008);return{g,pressed,drums,crank}
 }
-
-/** Shared instanced bars for tiny printed rules, figures, keycaps and marks. */
-function bars(parent: THREE.Object3D, name: string, specs: Box[], material: THREE.Material) {
-  const result = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, specs.length)
-  const obj = new THREE.Object3D()
-  specs.forEach((v, i) => {
-    obj.position.set(v.x, v.y, v.z)
-    obj.scale.set(v.w, v.h, v.d)
-    obj.rotation.set(0, 0, v.angle ?? 0)
-    obj.updateMatrix()
-    result.setMatrixAt(i, obj.matrix)
-  })
-  result.instanceMatrix.needsUpdate = true
-  result.computeBoundingBox()
-  result.name = name
-  parent.add(result)
-  return result
+/** Digits settle like an odometer: hold, roll to the next sum, hold. */
+function reel(d:ReturnType<typeof adder>,t:number){const o=new THREE.Object3D(),cycle=6,n=Math.floor(t/cycle),k=smooth(3.6,5.2,t%cycle);for(let i=0;i<7;i++){const a=Math.floor(hash(n,i+9)*10),b=Math.floor(hash(n+1,i+9)*10),val=a+((b-a+10)%10+(i>3?10:0))*smooth(i*.05,1-(6-i)*.05,k);o.position.set(-.585+i*.195,0,-.095);o.rotation.set((val+.5)/10*TAU-Math.PI/2*0,0,0);o.updateMatrix();d.drums.setMatrixAt(i,o.matrix)}d.drums.instanceMatrix.needsUpdate=true
+ const u=t%cycle;d.pressed.forEach((key,i)=>{const at=.5+i*.55,q=smooth(at,at+.09,u)*(1-smooth(at+.12,at+.32,u));key.position.y=.075-.045*q});d.crank.rotation.x=1.05*smooth(3.3,3.75,u)*(1-smooth(4.3,5.2,u));return n+smooth(3.7,5.0,u)}
+function binders(w:World,p:P,width:number,y:number,z:number,h:number){const label=w.paint(64,128,(u,v)=>{const r=Math.hypot((u-.5)*2,(v-.16)*4);if(r<.34)return r<.22?rgb(0x3a4a45):rgb(0xd8d2c0);if(u>.2&&u<.8&&v>.45&&v<.86)return (v*22%1<.35&&u>.28&&u<.28+.42*(.5+.5*hash(Math.floor(v*22),2))&&v>.5&&v<.82)?rgb(0x5a6d66):rgb(0xfff7e6);return[1,1,1] as RGB}),mat=w.mat(0xffffff,{map:label,roughness:.6}),n=Math.floor(width/.30),tones=[0x86b09b,0xf0dfbf,0xe57a60,0x3f6f5f,0xf0dfbf,0xb9cdb8,0xe3b65f];w.scatter(n,new THREE.BoxGeometry(1,1,1),mat,(o,i)=>{const hh=h*(.9+.1*w.rand()),gap=i%9===7;o.position.set(-width/2+(i+.5)*width/n,y+hh/2,z);o.scale.set(gap?.001:.272,hh,.55);return tones[Math.floor(hash(i,Math.round(y*7),4)*7)]!});w.box(width+.3,.07,.75,p.shelf,[0,y-.035,z],undefined,.015)}
+/** Hero: the day's sum climbs out of an enamel adding machine. */
+function hero(w:World){
+ const p=palette(w);w.box(9,.4,6,p.desk,[0,-.2,.6],undefined,.05);w.box(12,12,.3,p.wall,[0,4,-3.6]);for(const [i,y] of [1.55,3.25,4.95].entries()){binders(w,p,5.6,y,-3.0,1.05+.1*(i%2));w.box(.07,1.72,.74,p.shelf,[-1.62+i*.2,y+.82,-3.0],undefined,.01)}
+ const d=adder(w,p,[.02,0,-.05],1.02),ribbon=roll(w);ribbon.repeat.set(1,1);const tapeMat=w.mat(0xffffff,{map:ribbon,roughness:.9,emissive:0xfff3dc,emissiveIntensity:.05});band(w,[[-.62,1.60],[-.66,2.05],[-.78,2.65],[-.72,3.25],[-.40,3.72],[.04,3.92],[.44,3.76],[.58,3.40],[.44,3.10],[.18,3.06],[.02,3.24],[.10,3.44]],1.10,-.02,tapeMat,1.32,d.g)
+ coins(w,p,[[-.92,1.72,.21,9,1],[-.50,1.98,.21,5,1],[-1.22,2.10,.17,6,0],[-.82,2.28,.17,3,0]]);const flat=w.group(w.scene,.02,.02,2.42);coins(w,p,[[0,0,.21,1,1]],flat)
+ // Fountain pen on a folded statement
+ const form=w.paint(256,192,(u,v)=>{const r=Math.floor(v*12),f=v*12%1;let a=f<.05?.35:0;if([.52,.68,.84].some(x=>Math.abs(u-x)<.003))a=.45;if(r===11)return rgb(0x7fae96);const inkd=(u>.06&&u<.10+.30*hash(r,3)&&f>.35&&f<.6)?.6:0,num=[.55,.71,.87].reduce((m,x,i)=>Math.max(m,...[0,1,2].map(j=>numeral(Math.floor(hash(r,i*3+j)*10),(u-x-j*.032)/.024,(f-.28)/.45,.16))),0);return mixRGB(paperTone,blackInk,clamp(a+inkd+num*.85))});w.box(1.35,.018,.98,w.mat(0xffffff,{map:form,roughness:.9}),[.92,.012,1.92],undefined,.006).rotation.y=-.22;const pen=w.group(w.scene,.86,.10,1.98);pen.rotation.set(Math.PI/2,0,-.95);w.lathe([[.001,-.78],[.05,-.76],[.062,-.6],[.068,0],[.062,.38],[.05,.42],[.05,.55],[.036,.60],[.001,.60]],p.ink,[0,0,0],pen);w.torus(.066,.010,p.brass,[0,.02,0],pen).rotation.x=Math.PI/2;w.torus(.052,.010,p.brass,[0,.43,0],pen).rotation.x=Math.PI/2;w.add(new THREE.ConeGeometry(.036,.18,16),p.gold,[0,.69,0],pen);w.box(.02,.42,.02,p.gold,[0,-.45,.075],pen,.008)
+ // Sun through a tall sash, off camera, with a leaf or two in it
+ w.beam(0xfff0cc,.10,.5,1.9,7,[1.5,3.6,-1.4],[0,0,.55]).renderOrder=4;const fig=w.scatter(26,(()=>{const g=new THREE.SphereGeometry(.15,10,6);g.scale(.62,.07,1.2);g.translate(0,0,.17);return g})(),p.leaf,(o,i)=>{o.position.set((w.rand()-.5)*.1,i*.045,0);o.rotation.set(-.4-w.rand()*.6,i*2.4,0,'YXZ');const c=.7+w.rand()*.5;return new THREE.Color(c,c,c)});fig.position.set(-1.38,.62,-1.35);w.lathe([[.001,0],[.26,0],[.34,.5],[.36,.62],[.31,.62],[.001,.55]],p.coral,[-1.38,0,-1.35],undefined,false);w.contact(-1.38,-1.35,.6)
+ w.motes(34,{box:[4,5,3],center:[0,2.4,.6],size:.032,color:0xfff2d0,power:1.1,flow:[.03,.04,0]});weld(w.scene)
+ return(t:number)=>{const fed=reel(d,t);ribbon.offset.y=-(fed*.1)%1;fig.rotation.z=.04*Math.sin(t*.8)}
 }
-
-function glyphSeven(x: number, y: number, z: number, scale: number, value: number): Box[] {
-  const coords = [
-    [0, .18, .17, .026], [.10, .09, .026, .145],
-    [.10, -.09, .026, .145], [0, -.18, .17, .026],
-    [-.10, -.09, .026, .145], [-.10, .09, .026, .145],
-    [0, 0, .17, .026],
-  ]
-  const patterns = [[0,1,2,3,4,5], [1,2], [0,1,6,4,3], [0,1,6,2,3], [5,6,1,2],
-    [0,5,6,2,3], [0,5,6,4,2,3], [0,1,2], [0,1,2,3,4,5,6], [0,1,2,3,5,6]]
-  return patterns[value].map(i => {
-    const [px, py, w, h] = coords[i]
-    return {x:x+px*scale, y:y+py*scale, z, w:w*scale, h:h*scale, d:.007}
-  })
+/** Wide: closing the books at the long counter. */
+function ledgerDesk(w:World){
+ const p=palette(w);w.box(24,.4,4,p.desk,[0,-.2,.2],undefined,.04);w.box(26,8,.3,p.wall,[0,3,-3.2]);binders(w,p,15,1.30,-2.6,1.02);w.box(15.3,.07,.75,p.shelf,[0,.02,-2.6],undefined,.015)
+ // Pigeonholes under the shelf
+ w.scatter(17,new THREE.BoxGeometry(.05,1.22,.7),p.shelf,(o,i)=>{o.position.set(-7.2+i*.9,.65,-2.6)});w.scatter(60,new THREE.BoxGeometry(.62,.02,.6),p.paper,(o,i)=>{const c=i%16;o.position.set(-6.75+c*.9+(w.rand()-.5)*.08,.10+Math.floor(i/16)*.028+hash(c,2)*.02,-2.5);o.rotation.y=(w.rand()-.5)*.1;return[0xfff9ea,0xf6e6c8,0xdfeadf][i%3]!})
+ // Abacus: heaven and earth beads slide to the running total
+ const ab=w.group(w.scene,-3.25,.12,.35);ab.rotation.x=-.42;const W=2.5,H=1.12;for(const y of [0,H])w.box(W,.10,.16,p.leather,[0,y,0],ab,.03);for(const x of [-W/2,W/2])w.box(.10,H+.10,.16,p.leather,[x,H/2,0],ab,.03);w.box(W,.05,.12,p.leather,[0,.76,0],ab,.015);const rods=11;w.scatter(rods,new THREE.CylinderGeometry(.013,.013,H,8),p.brass,(o,i)=>{o.position.set((i-5)*.212,H/2,0)},ab);const bead=new THREE.LatheGeometry([[.02,-.052],[.06,-.05],[.10,0],[.06,.05],[.02,.052]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(20)),beads=live(w.scatter(rods*5,bead,w.mat(0xffffff,{roughness:.3,clearcoat:.8}),(_,i)=>i%5===4?0xe9684f:0x3f7a66,ab));for(const x of [-1,1])w.box(.08,.10,.9,p.leather,[-3.25+x*1.1,.05,.0],undefined,.02);w.contact(-3.25,.15,1.6,.7,.5)
+ // Open ledger with its bars growing in the margin
+ const page=(flip:boolean)=>w.paint(320,224,(u,v)=>{const r=Math.floor(v*14),f=v*14%1,x=flip?1-u:u;let c=paperTone;c=mixRGB(c,rgb(0xb9cdb8),f<.07?.8:0);if(!flip){if([.40,.60,.80].some(k=>Math.abs(u-k)<.003))c=redInk;const a=r>0&&r<13?Math.max(u>.06&&u<.10+.24*hash(r,8)&&f>.35&&f<.58?.55:0,...[.42,.62,.82].flatMap((k,i)=>[0,1,2,3].map(j=>numeral(Math.floor(hash(r,i*4+j,2)*10),(u-k-.01-j*.036)/.026,(f-.26)/.5,.15)))):0;c=mixRGB(c,r===1?redInk:blackInk,a*.9)}else{const k=(u-.12)/.76*6,i=Math.floor(k),h=[.24,.36,.31,.52,.60,.78][i]??0;if(v>.13&&v<.15&&u>.1&&u<.9)c=blackInk;if(i>=0&&i<6&&k-i>.22&&k-i<.78&&v>.15&&v<.15+h*.78)c=i===5?rgb(0xe9684f):rgb(0x5d9a80)}return mixRGB(c,rgb(0xc9b48c),smooth(.86,1,x)*0+smooth(.90,1,flip?1-u:u)*.6)})
+ const book=w.group(w.scene,-.55,.02,.55);book.rotation.x=0;w.box(2.5,.05,1.32,p.leather,[0,.02,0],book,.02);for(const s of [-1,1]){w.box(1.18,.10,1.22,p.paper,[s*.60,.085,0],book,.03);const g=new THREE.PlaneGeometry(1.18,1.20,w.seg(20),1),a=g.getAttribute('position');for(let i=0;i<a.count;i++){const k=(a.getX(i)*-s+.59)/1.18;a.setZ(i,.07*Math.sin(Math.min(1,k*1.0)*Math.PI*.62+.25)*k)}g.computeVertexNormals();w.add(g,w.mat(0xffffff,{map:page(s>0),roughness:.9}),[s*.595,.139,0],book,[-Math.PI/2,0,0])}w.box(.05,.006,1.5,p.coral,[.03,.20,.06],book,.002);w.contact(-.55,.55,1.6,.95,.5)
+ const pen=joint(w,w.scene,-.2,.26,.62);const nib=w.group(pen);nib.rotation.set(.55,0,-.62);w.lathe([[.001,0],[.012,.04],[.04,.12],[.052,.2],[.055,.72],[.045,.92],[.001,.95]],p.ink,[0,0,0],nib);w.torus(.056,.009,p.brass,[0,.60,0],nib).rotation.x=Math.PI/2
+ // Machine, tape spilling forward across the counter
+ const d=adder(w,p,[1.98,0,-.15],.74);d.g.rotation.y=-.16;const ribbon=roll(w);const tapeMat=w.mat(0xffffff,{map:ribbon,roughness:.9});band(w,[[-.62,1.60],[-.66,1.86],[-.76,2.16],[-.98,2.34],[-1.26,2.20],[-1.36,1.84],[-1.30,1.45]],1.05,0,tapeMat,.55,d.g)
+ // Savings curve in coin, seal and lamp
+ coins(w,p,[[3.42,.55,.19,3,0],[3.86,.50,.19,6,1],[4.30,.45,.19,10,1],[4.74,.40,.19,15,1],[3.62,1.02,.16,2,1],[-4.92,.9,.18,5,1],[-4.86,.45,.18,8,1]]);
+ const lamp=w.group(w.scene,-1.82,0,-.62);w.lathe([[.001,0],[.26,0],[.27,.04],[.08,.09],[.035,.2],[.03,1.15],[.001,1.16]],p.brass,[0,0,0],lamp);const shade=w.add(new THREE.CapsuleGeometry(.20,.72,w.seg(8),w.seg(28),),p.deep,[.16,1.28,.10],lamp,[0,0,Math.PI/2]);shade.scale.set(.82,1,1);w.box(.80,.02,.24,w.mat(0xfff0c8,{glow:2.4}),[.16,1.115,.10],lamp,.008);w.ball(.045,p.brass,[.16,1.48,.10],lamp,14);w.contact(-1.82,-.62,.5,.4)
+ const stamp=joint(w,w.scene,.98,.0,.98);w.box(.30,.10,.18,p.ink,[0,.06,0],stamp,.03);w.lathe([[.001,.1],[.05,.1],[.045,.2],[.085,.32],[.06,.42],[.001,.44]],p.coral,[0,0,0],stamp);w.box(.44,.05,.30,p.ink,[1.0,.025,1.36],undefined,.02)
+ w.lamp(0xffe6b0,5,[-1.6,1.0,.2],4);w.beam(0xfff0cc,.10,.8,2.4,6,[3.6,2.2,-1.2],[0,0,.7]).renderOrder=4;w.motes(60,{box:[11,2.4,2],center:[0,1.2,.6],size:.024,color:0xfff2d0,power:1.1,flow:[.03,.03,0]});weld(w.scene)
+ const o=new THREE.Object3D()
+ return(t:number)=>{const fed=reel(d,t);ribbon.offset.y=-(fed*.1)%1
+  const cycle=5,n=Math.floor(t/cycle);for(let r=0;r<rods;r++){const k=smooth(.6+r*.22,1.2+r*.22,t%cycle),digit=(m:number)=>Math.floor(hash(m,r,7)*10),a=digit(n),b=digit(n+1);for(let i=0;i<5;i++){let y:number;if(i===4){const f=(v:number)=>v>=5?.845:1.0;y=f(a)+(f(b)-f(a))*k}else{const f=(v:number)=>(v%5>i?.665-i*.112:.44-i*.112);y=f(a)+(f(b)-f(a))*k}o.position.set((r-5)*.212,y,0);o.updateMatrix();beads.setMatrixAt(r*5+i,o.matrix)}}beads.instanceMatrix.needsUpdate=true
+  const q=t%8/8,row=Math.floor(q*4),x=q*4%1,lift=smooth(.86,.93,x)*(1-smooth(.97,1,x)),bx=smooth(.88,1,x);pen.position.set(-1.62+.78*(x<.88?x/.88:1-bx)+.012*Math.sin(t*17)*(1-lift),.195+.10*lift+.012*Math.sin(t*23)*(1-lift),.62+(row-1.5)*.13);pen.rotation.y=.05*Math.sin(t*3)
+  const s=t%6.5,hit=smooth(1,1.25,s)*(1-smooth(1.45,1.8,s));stamp.position.y=.10-.09*hit+.02*Math.sin(t*1.5)*(1-hit)
+ }
 }
-
-function createTheme(ctx: Parameters<ThemeAsset['create']>[0]) {
-  const group = new THREE.Group()
-  group.name = 'Accounting — reconciled miniature ledger'
-  const { minX, maxX, minY, maxY } = ctx.bounds
-  if (![minX,maxX,minY,maxY].every(Number.isFinite) || maxX <= minX || maxY <= minY) {
-    group.visible = false
-    return { group, update: (_frame: Parameters<ReturnType<ThemeAsset['create']>['update']>[0]) => {} }
-  }
-  const rig = new THREE.Group()
-  group.add(rig)
-  const woodBump = grainMap(ctx.seed, ctx.mobile, false)
-  const paperBump = grainMap(ctx.seed, ctx.mobile, true)
-  const material = (color: number, roughness = .7, metalness = 0, extras: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
-    new THREE.MeshStandardMaterial({color, roughness, metalness, ...extras})
-  const wood = material(PALETTE.walnut, .57, 0, {bumpMap:woodBump,bumpScale:.018})
-  const edge = material(PALETTE.edge, .65)
-  const paleWood = material(PALETTE.maple, .67, 0, {bumpMap:woodBump,bumpScale:.013})
-  const shell = material(PALETTE.shell, .45, .07)
-  const enamel = material(PALETTE.enamel, .36, .08)
-  const glass = material(PALETTE.glass, .22, .10)
-  const display = material(PALETTE.display, .55, .05,{emissive:0x4bd283,emissiveIntensity:.32})
-  const key = material(PALETTE.key, .68)
-  const brass = material(PALETTE.brass,.33,.66)
-  const bookCover = material(PALETTE.book, .83, 0, {bumpMap:paperBump,bumpScale:.025})
-  const paper = material(PALETTE.paper,.87,0,{bumpMap:paperBump,bumpScale:.009})
-  const stack = material(PALETTE.pageEdge,.9)
-  const ink = material(PALETTE.ink,.97)
-  const faded = material(PALETTE.faded,.94)
-  const red = material(PALETTE.red,.94)
-  const graphite = material(PALETTE.graphite,.42,.17)
-
-  // A narrow, layered walnut slab keeps the miniature desk distinct from the
-  // card's surface. Objects really stand proud of its rounded edge.
-  addBox(rig,'walnut desk base',7.36,2.45,.16,0,-.11,.095,edge,.06)
-  addBox(rig,'walnut top grain',7.23,2.34,.09,0,-.095,.205,wood,.032)
-  addBox(rig,'front brass inlay',6.89,.022,.022,0,-1.196,.268,brass,.005)
-  addBox(rig,'slim document tray',.83,1.66,.09,2.91,-.09,.28,paleWood,.026)
-
-  const ledger = new THREE.Group()
-  ledger.name = 'Double-entry ledger'
-  ledger.position.set(-1.03,.0,.31)
-  ledger.rotation.z = .022
-  rig.add(ledger)
-  addBox(ledger,'cloth spine',.15,1.99,.16,0,0,.07,bookCover,.042)
-  for (const sign of [-1,1]) {
-    const page = new THREE.Group()
-    page.name = sign < 0 ? 'Debit facing page' : 'Credit facing page'
-    page.position.set(sign*.98,0,.02)
-    page.rotation.y = -sign*.067
-    ledger.add(page)
-    addBox(page,'cloth binding',1.97,2.04,.115,0,0,.03,bookCover,.035)
-    addBox(page,'bound paper page edges',1.81,1.90,.09,0,.01,.105,stack,.022)
-    addBox(page,'upper bound cotton leaf',1.79,1.88,.036,0,.013,.163,paper,.015)
-    // Actual ledger grid and matching double-entry marks; aligned totals.
-    const rules: Box[] = [
-      {x:0,y:.45,z:.19,w:1.51,h:.021,d:.008},
-      {x:.23,y:.01,z:.19,w:.015,h:1.18,d:.008},
-      {x:0,y:-.65,z:.19,w:1.53,h:.023,d:.008},
-      {x:0,y:-.72,z:.19,w:1.53,h:.015,d:.008},
-    ]
-    for(let i=0;i<5;i++) rules.push({x:0,y:.28-i*.177,z:.188,w:1.48,h:.008,d:.004})
-    bars(page,'printed accounting rules',rules,faded)
-    const entries: Box[] = []
-    for(let i=0;i<5;i++){
-      const y=.21-i*.177
-      entries.push({x:-.37,y,z:.191,w:[.41,.29,.54,.35,.46][i],h:.027,d:.007})
-      entries.push(...glyphSeven(.43,y,.191,.26,[1,2,4,7,9][i]),...glyphSeven(.56,y,.191,.26,[8,3,0,5,2][i]))
-    }
-    entries.push({x:-.38,y:.64,z:.192,w:.61,h:.055,d:.009})
-    entries.push(...glyphSeven(.43,-.82,.192,.33,2),...glyphSeven(.58,-.82,.192,.33,5))
-    bars(page,'abstract reconciled figures',entries,ink)
-    bars(page,'colored ledger margin',[{x:-.76,y:-.04,z:.191,w:.013,h:1.49,d:.006}],red)
-  }
-
-  // Adding machine: metal body and bezel, inset illuminated display, tactile
-  // keys drawn with one instanced mesh, and a genuine physical receipt spool.
-  const calc = new THREE.Group()
-  calc.position.set(1.67,-.17,.33)
-  calc.rotation.z = -.052
-  rig.add(calc)
-  addBox(calc,'adding machine lower case',1.59,1.64,.16,0,0,.05,shell,.055)
-  addBox(calc,'enamel face',1.48,1.54,.08,0,.015,.151,enamel,.031)
-  addBox(calc,'display glass frame',1.21,.36,.055,0,.45,.207,shell,.028)
-  addBox(calc,'recessed glass',1.11,.27,.036,0,.449,.240,glass,.015)
-  bars(calc,'seven-segment equals display',[
-    ...glyphSeven(-.1,.448,.267,.60,2),...glyphSeven(.12,.448,.267,.60,5),
-    {x:-.43,y:.49,z:.267,w:.13,h:.02,d:.007},
-    {x:-.43,y:.42,z:.267,w:.13,h:.02,d:.007},
-  ],display)
-  const keySpecs:Box[]=[]
-  for(let row=0;row<3;row++)for(let col=0;col<4;col++) {
-    if(row===2 && col===3) continue
-    keySpecs.push({x:-.48+col*.32,y:.09-row*.265,z:.24,w:.23,h:.205,d:.085})
-  }
-  const keys=bars(calc,'cream adding machine keys',keySpecs,key)
-  keys.castShadow=true
-  const actionKey=addBox(calc,'reconcile key',.25,.20,.084,.48,-.44,.242,brass,.019)
-  // Non-identifying engraved key dashes rendered as ink, not pasted texture.
-  bars(calc,'engraved key legends',keySpecs.map(({x,y})=>({x,y,z:.286,w:.085,h:.022,d:.005})),graphite)
-
-  const receipt = new THREE.Group()
-  receipt.name = 'Paper receipt advancing behind printer'
-  receipt.position.set(2.87,.01,.385)
-  receipt.rotation.z=.06
-  rig.add(receipt)
-  addBox(receipt,'reconciliation receipt paper',.61,1.48,.023,0,-.02,.034,paper,.008)
-  const receiptRules=Array.from({length:7},(_,i)=>({x:-.04,y:.41-i*.13,z:.051,w:.35+(i%3)*.047,h:.021,d:.006}))
-  receiptRules.push({x:0,y:-.63,z:.051,w:.42,h:.023,d:.006})
-  bars(receipt,'printed receipt tally',receiptRules,ink)
-  // Closing transaction is signaled by a small embossed brass check mark,
-  // rendered through two actual 3D bars, not a text overlay.
-  bars(receipt,'reconciled check',[
-    {x:-.045,y:.62,z:.06,w:.08,h:.027,d:.008,angle:-.65},
-    {x:.045,y:.65,z:.06,w:.16,h:.027,d:.008,angle:.68},
-  ],brass)
-  addBox(rig,'receipt printer lip',.74,.137,.07,2.86,-.68,.49,shell,.025)
-
-  // Brass mechanical pencil marking the ledger totals: realistic coaxial
-  // body, ferrule and sharpened nib; smooth restrained choreography.
-  const pencil=new THREE.Group()
-  pencil.name='Working mechanical pencil'
-  pencil.position.set(-.87,-.88,.66)
-  pencil.rotation.z = -1.10
-  rig.add(pencil)
-  function cyl(name:string, r1:number,r2:number, length:number, y:number, m:THREE.Material) {
-    const item=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,length,ctx.mobile?10:16,1),m)
-    item.name=name; item.position.y=y; item.castShadow=true; pencil.add(item)
-  }
-  cyl('lacquered pencil body',.046,.046,.57,0,graphite)
-  cyl('knurled brass ferrule',.048,.048,.13,-.295,brass)
-  cyl('graphite nib',.037,.006,.12,-.412,graphite)
-  cyl('brass cap',.051,.051,.08,.30,brass)
-
-  // Fit physical geometry to the coordinator-defined safe artwork rectangle
-  // with margin for animation, independent of viewport/QR/text location.
-  const {bounds}=ctx
-  const spanX=Math.max(0,bounds.maxX-bounds.minX)
-  const spanY=Math.max(0,bounds.maxY-bounds.minY)
-  rig.updateMatrixWorld(true)
-  const box=new THREE.Box3().setFromObject(rig)
-  const size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3())
-  const scale=Math.max(0,Math.min(1,spanX*.89/size.x,spanY*.83/size.y))
-  group.position.set((bounds.minX+bounds.maxX)/2-center.x*scale,
-    (bounds.minY+bounds.maxY)/2-center.y*scale,.22)
-  rig.scale.setScalar(scale)
-  group.visible=Number.isFinite(scale)&&scale>0
-
-  const update=(frame:Parameters<ReturnType<ThemeAsset['create']>['update']>[0])=>{
-    const t=frame.motion&&Number.isFinite(frame.time)?frame.time:0
-    const phase=2*Math.PI*(t/5.6)
-    // A small cyclic pulse presses the reconcile button, feeds the receipt,
-    // and moves the pen in an unhurried accounting marking gesture.
-    const press=Math.pow(Math.max(0,Math.sin(phase-1.05)),8)
-    actionKey.position.z=.242-.029*press
-    receipt.position.y=.01+.075*(.5+.5*Math.sin(phase))
-    pencil.position.x=-.87+.18*Math.sin(phase)
-    pencil.position.y=-.88+.036*Math.sin(phase*2)
-    pencil.rotation.z=-1.10+.09*Math.sin(phase)
-  }
-  update({time:0,delta:0,motion:false})
-  // All resources are reachable from this rig; the core owns their disposal.
-  return {group,update}
-}
-
-const accountingTheme = {
-  kind: 'theme',
-  id: 'accounting',
-  title: 'Accounting',
-  create(ctx){return ctx.mode==='front'?createFront(ctx):createTheme(ctx)},
+export default {
+ kind:'theme',id:'accounting',title:'Accounting',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,2.7,10.2],target:[0,.94,0],fov:15.4,drift:.4},sun:{...look.sun,area:7},focusY:.45},ledgerDesk)
 } satisfies ThemeAsset
-export default accountingTheme

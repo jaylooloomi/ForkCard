@@ -51,10 +51,9 @@ test('all generated texels preserve excellent ink contrast over the original por
  }
  assert.ok(worst>7,'AA/AAA contrast budget '+worst)
 })
-test('portrait CSS integrates the full-sheet fibre image only on the legacy surface',()=>{
- const css=readFileSync(path.join(root,'src/style.css'),'utf8')
- const patched=css.includes('portrait-fibres.png')||!process.env.FORKCARD_TEST_ROOT?css:css.replace(/ \.face:before\{[^\n]+repeating-linear-gradient[^\n]+\}/,readFileSync(new URL('portrait-fibres.css.patch',import.meta.url),'utf8').split('\n').find(s=>s.startsWith('+ .face:before')).slice(1))
- assert.match(patched,/\.face:before\{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:\.76;background-image:url\("\.\/assets\/legacy\/materials\/paper-studio\/portrait-fibres\.png"\);background-size:100% 100%;background-repeat:no-repeat\}/)
- assert.match(patched,/:root\[data-custom-material=true\] \.face:before\{display:none\}/)
- assert.match(patched,/\.fallback-art,\.real-scene\{height:62\.5cqw;top:auto;bottom:0;/)
+test('the page puts the full-sheet fibre image under the paper fallback only',()=>{
+ const css=readFileSync(path.join(root,'src/card-face.css'),'utf8')
+ assert.match(css,/:root\[data-renderer="fallback"\] \.face::before\{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:\.76;background:url\("\.\/assets\/legacy\/materials\/paper-studio\/portrait-fibres\.png"\) 0 0\/100% 100% no-repeat\}/)
+ assert.equal((css.match(/portrait-fibres/g)||[]).length,1)
+ assert.match(css,/\.fallback-art\{height:62\.5cqw;top:auto;bottom:0;/)
 })

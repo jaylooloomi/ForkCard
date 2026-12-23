@@ -1,7 +1,7 @@
-# Sailing (#38)
-Original miniature yacht built entirely in Three.js. Longitudinally sampled rounded bow, keel, variable beam, true curved hull and capped deck; varnished teak cockpit and plank seams, gold rubbing strakes, helm, mast, rigging, winches, cleats, hatch and coiled rope. Two triangulated, wind-filled fabric sails animate their actual vertices and normals with fixed rigged triangular corners and following seam lines. The sculptural deep ocean pedestal has a real curved wave surface with independently tinted crests and wake tubes; the boat gently rocks and rises with a seeded periodic swell. No external art, brands or personal information.
+# Sailing
 
-Fits the host-reserved artwork region to protect typography and QR. Deterministic motion, static reduced motion/non-finite time, bounded geometry, host-owned group disposal. Strict TypeScript against actual architecture contract plus 3/3 tests on real Three.js using Node native type stripping. Five safe layouts × 240 sampled frames; verified geometric hull surface normals, fixed sail corners with actual moving cloth mesh, resource cleanup, deterministic/reduced motion and non-finite timers. 55 estimated draws and 6,564 mobile / 18,036 desktop triangles (shadow passes not counted). Actual GPU rendering, visual fidelity, physical handset performance and real QR scan remain unverified.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+- Concept: Front: a yacht heeled hard on the wind with three crew, a lighthouse on the headland behind. Back: a spinnaker regatta rounding an orange race mark.
+- Technique: Portal world; sea shader with travelling swell, fresnel sky, sun glitter and foam; hulls sample the same swell so they ride the drawn water.
+- Motion: Hulls heave and pitch on the waves, sails breathe, the pennant snaps, spray leaves the bow and gulls wheel. Every frame is a pure function of time.
+- Measured cost (scene objects before shadows, desktop / mobile): front 55 draws, 141k / 58k triangles; back 83 draws, 228k / 90k.
+- Provenance: original procedural work.

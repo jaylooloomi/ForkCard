@@ -1,5 +1,7 @@
-# Art Deco (#49)
+# Art deco
 
-Original "Nocturne Pavilion" miniature: stepped lacquer facade, genuine extruded brass sunburst fan, raised symmetric flutes, ivory/dark lacquer doors and relief chevrons, stepped stone and brass plinth, deterministic procedural terrazzo and mechanically revolving rosette with slowly modulated warm window luminance. Period-inspired original geometry and colors, without reference to a specific building or trademark. No flashing and no external assets. Own only this directory. Host owns and disposes all reachable resources.
-
-Focused Three.js runtime tests cover five host layouts, 1,200 sampled animation bounds, actual extrusion, detail meshes, mobile triangle/draw budgets, seeded procedural textures, reduced motion and exact-once disposal. Real GPU visuals, physical phone timing and actual QR scan remain unverified.
+- Concept: A jazz-age city at gilded twilight. Front: a stepped skyscraper opens its sunburst crown over an avenue with a touring car. Back: a three-funnel liner passes the lit skyline and a suspension bridge.
+- Technique: Setback towers with piers, zigzag parapets and painted window bays; crown vaults, car and hull are extruded or lofted; the harbour reflection is mirrored geometry under a water shader.
+- Motion: Searchlights sweep, the beacon pulses, an airship crosses, sky rays turn slowly, funnels smoke, liner, tug and buoy ride the swell.
+- Cost: 58 / 62 draws, 181k / 117k triangles (front / back, before shadows); phones 84k / 78k.
+- Provenance: original procedural work.

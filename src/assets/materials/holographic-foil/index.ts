@@ -1,138 +1,46 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { fbm, noise } from '../../kit/noise.ts'
 
-const tau=Math.PI*2
-const clamp=(x:number,l=0,h=1)=>Math.max(l,Math.min(h,x))
-const fract=(x:number)=>x-Math.floor(x)
-const smooth=(x:number)=>x*x*(3-2*x)
-function hash(x:number,y:number,seed:number){
-  let h=Math.imul(x+37,0x9e3779b1)^Math.imul(y+79,0x85ebca6b)^(seed|0)
-  h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b)
-  return ((h^(h>>>16))>>>0)/4294967296
-}
-function noise(u:number,v:number,f:number,seed:number){
-  const x=u*f,y=v*f,ix=Math.floor(x),iy=Math.floor(y)
-  const w=(i:number)=>((i%f)+f)%f
-  const sx=smooth(fract(x)),sy=smooth(fract(y))
-  const a=hash(w(ix),w(iy),seed),b=hash(w(ix+1),w(iy),seed)
-  const c=hash(w(ix),w(iy+1),seed),d=hash(w(ix+1),w(iy+1),seed)
-  return (a+(b-a)*sx)*(1-sy)+(c+(d-c)*sx)*sy
-}
-function pixel(data:Uint8Array,p:number,r:number,g=r,b=r){
-  data[p]=Math.round(clamp(r,0,255))
-  data[p+1]=Math.round(clamp(g,0,255))
-  data[p+2]=Math.round(clamp(b,0,255))
-  data[p+3]=255
-}
-
-/** Embossed diffraction-grating-inspired topography in aluminized PET.
- * This models grating slope and directional reflectance, while Three's
- * physical interference lobe models optical film thickness in nanometres.
- * It deliberately does not bake coloured rainbow pixels into albedo.
- */
-export function foilMaps(seed:number,mobile:boolean){
-  const size=mobile?128:256,n=size*size
-  const color=new Uint8Array(n*4),normal=new Uint8Array(n*4),roughness=new Uint8Array(n*4)
-  const anisotropy=new Uint8Array(n*4),thickness=new Uint8Array(n*4)
-  const relief=new Float32Array(n)
-  const phase=hash(2,7,seed)*tau,drift=hash(13,29,seed)*tau
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size,i=y*size+x,p=i*4
-    // Slanted fine grating with smoothly curved fringes. The derivative of
-    // phase controls grating tangent and packed Three.js anisotropy direction.
-    const phi=tau*(24*u+12*v)+1.8*Math.sin(tau*v+phase)+.9*Math.sin(tau*(u+v)+drift)
-    const dU=tau*24+.9*tau*Math.cos(tau*(u+v)+drift)
-    const dV=tau*12+1.8*tau*Math.cos(tau*v+phase)+.9*tau*Math.cos(tau*(u+v)+drift)
-    const tangent=Math.atan2(dU,-dV)
-    const groove=Math.cos(phi)
-    const carrier=noise(u,v,6,seed^0x622)
-    const micro=noise(u,v,32,seed^0x29bc)
-    const film=.49+.21*Math.sin(tau*(u*.85+v*1.05)+phase+.33*Math.sin(tau*v))+ .14*(carrier-.5)
-    relief[i]=(.0065+.002*carrier)*groove+.0013*(micro-.5)
-    const tone=231+3*groove+6*(carrier-.5)
-    pixel(color,p,tone,tone,tone)
-    // Grating crowns smoother than valleys; reflectance remains metallic.
-    pixel(roughness,p,190-25*groove+17*(micro-.5))
-    pixel(thickness,p,film*255)
-    pixel(anisotropy,p,127.5*(1+Math.cos(tangent)),127.5*(1+Math.sin(tangent)),229)
-  }
-  const h=(x:number,y:number)=>relief[((y+size)%size)*size+((x+size)%size)]
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const scale=size/128*8.5,nx=(h(x-1,y)-h(x+1,y))*scale,ny=(h(x,y-1)-h(x,y+1))*scale
-    const l=Math.hypot(1,nx,ny)
-    pixel(normal,(y*size+x)*4,127.5*(1+nx/l),127.5*(1+ny/l),127.5*(1+1/l))
-  }
-  return {size,color,normal,roughness,anisotropy,thickness,relief}
-}
-function map(data:Uint8Array,w:number,h=w,color=false){
-  const t=new THREE.DataTexture(data,w,h,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.RepeatWrapping
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter
-  t.generateMipmaps=true;t.anisotropy=2;t.needsUpdate=true
-  return t
-}
-function studio(){
-  const w=128,h=64,b=new Uint8Array(w*h*4)
-  const wrap=(x:number)=>x-Math.round(x)
-  const panel=(u:number,v:number,x:number,y:number,sx:number,sy:number)=>
-    Math.exp(-((wrap(u-x)/sx)**4)-(((v-y)/sy)**4))
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const u=(x+.5)/w,v=(y+.5)/h
-    // Broad light tent and silver reflectors; neutral across all angles.
-    const k=panel(u,v,.21,.35,.14,.33),r=panel(u,v,.72,.41,.045,.27)
-    const fill=panel(u,v,.48,.5,.20,.28),bounce=Math.exp(-(((v-.76)/.23)**2))
-    pixel(b,(y*w+x)*4,165+78*k+53*r+25*fill+25*bounce)
-  }
-  const t=map(b,w,h,true)
-  t.mapping=THREE.EquirectangularReflectionMapping
-  t.minFilter=THREE.LinearFilter;t.generateMipmaps=false
-  return t
-}
-/** Edge layers: hairline silver film laminated over neutral polymer stock. */
-export function foilEdge(seed:number,mobile:boolean){
-  const size=mobile?32:64,data=new Uint8Array(size*size*4)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const v=(y+.5)/size
-    const top=v<.07||v>.93
-    const laminate=v<.125||v>.875
-    const seam=Math.pow(Math.abs(Math.sin(v*7*tau)),18)
-    const t=(top?240:laminate?209:185)+8*seam+4*(hash(x,y,seed)-.5)
-    pixel(data,(y*size+x)*4,t,t,t)
-  }
-  return {size,data}
-}
-function filmBounds(mat:THREE.MeshPhysicalMaterial,min:number,max:number){
-  const physical=mat as THREE.MeshPhysicalMaterial&{
-    iridescenceThicknessMinimum?:number
-    iridescenceThicknessMaximum?:number
-  }
-  if('iridescenceThicknessMinimum' in physical){
-    physical.iridescenceThicknessMinimum=min
-    physical.iridescenceThicknessMaximum=max
-  }else mat.iridescenceThicknessRange=[min,max]
-}
-const holographicFoil={
-  kind:'material',id:'holographic-foil',title:'Holographic foil',
-  create(ctx){
-    const f=foilMaps(ctx.seed,ctx.mobile),e=foilEdge(ctx.seed,ctx.mobile)
-    const env=studio()
-    const surface=new THREE.MeshPhysicalMaterial({
-      map:map(f.color,f.size,f.size,true),normalMap:map(f.normal,f.size),
-      roughnessMap:map(f.roughness,f.size),anisotropyMap:map(f.anisotropy,f.size),
-      iridescenceThicknessMap:map(f.thickness,f.size),
-      normalScale:new THREE.Vector2(.66,.66),metalness:.93,roughness:.3,
-      anisotropy:.74,clearcoat:.72,clearcoatRoughness:.095,ior:1.49,
-      iridescence:.88,iridescenceIOR:1.65,envMap:env,envMapIntensity:1.12
-    })
-    filmBounds(surface,180,495)
-    const edge=new THREE.MeshPhysicalMaterial({
-      map:map(e.data,e.size,e.size,true),metalness:.78,roughness:.27,
-      clearcoat:.55,clearcoatRoughness:.13,envMap:env,envMapIntensity:.96
-    })
-    // All resources are reachable by the host disposal traversal.
-    // QR has its own opaque contrast panel; fallback remains pale silver.
-    return {surface,edge,ink:'#18232d',accent:'#334f61',background:'#eef1f2'}
-  }
+/** Hot-stamped rainbow foil. Baked: press grain and gentle bends.
+ * Shader: every cracked-ice facet is a diffraction grating with its own groove angle, so colour travels with tilt. */
+export default {
+ kind:'material',id:'holographic-foil',title:'Holographic foil',
+ create:ctx=>surface(ctx,{
+  id:'holographic-foil',ink:'#171226',accent:'#4a1f7a',background:'#b4b9c2',relief:.6,
+  material:{metalness:0,clearcoat:.8,clearcoatRoughness:.08,specularIntensity:1},edge:{color:0xc9ccd4,roughness:.3,metalness:1},
+  paint(x,y,o){
+   const press=noise(x*3,y*52,17),grain=noise(x*33,y*33,8),cloud=fbm(x*.5,y*.6,3,20)
+   const v=.80+.03*cloud+.010*press+.008*grain
+   o.r=v*.975;o.g=v*.985;o.b=v*1.02;o.h=.0010*press+.012*cloud;o.rough=.26+.05*press
+  },
+  glsl:{head:/* glsl */`
+   // Spectral ramp with film-like roll-off instead of a raw HSV wheel.
+   vec3 spectrum(float h){vec3 c=.5+.5*cos(6.28318*(h+vec3(.02,.36,.68)));return c*c*(3.-2.*c);}
+   vec2 hH(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+   // Cracked-ice facet: xy = random pair, z = distance to the facet border (card units), w = facet centre x.
+   vec4 facet(vec2 p){vec2 i=floor(p),f=p-i,mg=vec2(0.),mr=vec2(0.);float md=9.;
+    for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),r=g+.12+.76*hH(i+g)-f;float d=dot(r,r);if(d<md){md=d;mr=r;mg=g;}}
+    float e=9.;for(int y=-2;y<3;y++)for(int x=-2;x<3;x++){vec2 g=vec2(x,y)+mg,r=g+.12+.76*hH(i+g)-f,q=r-mr;if(dot(q,q)>.0001)e=min(e,dot(.5*(mr+r),normalize(q)));}
+    return vec4(hH(i+mg+71.),e,p.x+mr.x);}`,
+  body:/* glsl */`
+   const float S=1.45;vec4 fc=facet(vCard*S);vec2 id=fc.xy;
+   // Facets are solid beside the window and thin out, one by one, toward the calm copy side.
+   float on=step(id.y*3.6-2.3,fc.w/S-.55),px=fwidth(vCard.x)*S;
+   vec2 look=uLook+vec2(.10*sin(uTime*.31),.08*sin(uTime*.23+1.));
+   vec3 n=normalize(normal*vec3(2.2,2.2,1.));
+   float ang=mix(.62,floor(id.x*12.)*.5236,on);vec2 groove=vec2(cos(ang),sin(ang));
+   // Path difference of a grating: position under the light + tilt + local bend of the foil.
+   float path=dot(vCard*mix(.115,.17,on)+look*.55+n.xy*.8,groove)+on*id.x*2.3+.05*sin(vCard.x*.9+vCard.y*1.3);
+   vec3 c1=spectrum(path*1.25),c2=spectrum(path*2.5+.33),rainbow=mix(c1,c2,.25);
+   float l=dot(rainbow,vec3(.3,.59,.11));rainbow=rainbow/max(.40,l)*.60;
+   float order=.5+.5*cos(6.28318*(path*.9+.15)),glint=pow(.5+.5*cos(6.28318*(dot(look,groove)*.8+dot(vCard,groove)*.05+id.y*3.1)),7.);
+   // Fine ruling streaks fan across the sheet, as on real embossed security foil.
+   float ray=.5+.5*sin(dot(vCard,vec2(.80,-.60))*7.+2.2*sin(vCard.y*.7+vCard.x*.3)+look.x*5.),streak=ray*ray*ray*(1.-on);
+   // Silver shows between orders: the foil is metal first, rainbow second.
+   diffuseColor.rgb=mix(diffuseColor.rgb*.86,rainbow*mix(.98,.80,on)+mix(.03,-.02,on),mix(mix(.26,.74,order),mix(.50,.92,order),on));
+   diffuseColor.rgb*=(1.-.30*on*(1.-glint))*(1.-.10*(1.-streak)*(1.-on));
+   totalEmissiveRadiance+=mix(vec3(1.),c1,.45)*mix(pow(order,6.)*.10,glint*.46,on)+streak*.045;
+   float seam=smoothstep(.018+px,.006,fc.z)*on;totalEmissiveRadiance+=vec3(.9,.95,1.)*seam*.16;`}
+ })
 } satisfies MaterialAsset
-export default holographicFoil

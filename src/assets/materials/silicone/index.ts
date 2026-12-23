@@ -1,85 +1,31 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { clamp, fbm, noise, smooth } from '../../kit/noise.ts'
 
-// Original platinum-cured silicone: a smooth milky lavender elastomer with
-// low, diffuse specular sheen, a nearly imperceptible moulded micrograin and
-// volume absorption. Unlike etched glass, the face has no visible pits;
-// unlike rubber, there is no patterned grip texture.
-const clamp=(v:number)=>Math.max(0,Math.min(1,v))
-const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
-const smooth=(v:number)=>v*v*(3-2*v)
-function hash(x:number,y:number,s:number){
-  let h=Math.imul(x+53,0x9e3779b1)^Math.imul(y+127,0x85ebca6b)^s
-  h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b)
-  return ((h^(h>>>16))>>>0)/4294967296
-}
-function noise(u:number,v:number,c:number,seed:number){
-  const x=u*c,y=v*c,ix=Math.floor(x),iy=Math.floor(y),tx=smooth(x-ix),ty=smooth(y-iy)
-  return lerp(lerp(hash(ix,iy,seed),hash(ix+1,iy,seed),tx),
-    lerp(hash(ix,iy+1,seed),hash(ix+1,iy+1,seed),tx),ty)
-}
-function put(a:Uint8Array,p:number,r:number,g=r,b=r){
-  a[p]=Math.round(255*clamp(r/255));a[p+1]=Math.round(255*clamp(g/255))
-  a[p+2]=Math.round(255*clamp(b/255));a[p+3]=255
-}
-
-/** Very fine microrelief plus gently pooled pastel pigment; no visible grain
- * or repeating random dots. A correlated roughness map gives softly diffuse
- * optical variation, while finite differences encode a unit tangent normal.
- */
-export function siliconeMaps(seed:number,mobile:boolean){
-  const size=mobile?128:256,n=size*size
-  const body=new Uint8Array(n*4),rough=new Uint8Array(n*4),normal=new Uint8Array(n*4)
-  const height=new Float32Array(n)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const i=y*size+x,p=i*4,u=(x+.5)/size,v=(y+.5)/size
-    const bloom=.72*noise(u,v,3,seed^0x5c31)+.28*noise(u,v,11,seed^0x19d2)
-    const grain=noise(u,v,mobile?46:90,seed^0x971b)-.5
-    const soft=5*(bloom-.5)+.7*grain
-    // Slightly varied, integrated pigment: never metallic flakes or painted streaks.
-    put(body,p,230+soft,216+soft*.91,241+soft*.8)
-    put(rough,p,185+14*(bloom-.5)+8*grain)
-    height[i]=.008*(bloom-.5)+.019*grain
-  }
-  const h=(x:number,y:number)=>height[Math.max(0,Math.min(size-1,y))*size+Math.max(0,Math.min(size-1,x))]
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const dx=2.7*(h(x-1,y)-h(x+1,y)),dy=2.7*(h(x,y-1)-h(x,y+1)),l=Math.hypot(dx,dy,1)
-    put(normal,(y*size+x)*4,127.5*(1+dx/l),127.5*(1+dy/l),127.5*(1+1/l))
-  }
-  return {size,body,rough,normal,height}
-}
-function texture(data:Uint8Array,size:number,color=false){
-  const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.name=color?'Silicone integrated pastel pigment':'Silicone linear microstructure'
-  t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter
-  t.generateMipmaps=true;t.needsUpdate=true
-  return t
-}
-const silicone={
-  kind:'material',id:'silicone',title:'Silicone',
-  create(ctx){
-    const m=siliconeMaps(ctx.seed,ctx.mobile)
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#ffffff',map:texture(m.body,m.size,true),
-      roughnessMap:texture(m.rough,m.size),normalMap:texture(m.normal,m.size),
-      normalScale:new THREE.Vector2(.31,.31),roughness:.86,metalness:0,
-      // Typical silicone refractive index around 1.41, with soft
-      // volume absorption and a milkiness approximation rather than SSS.
-      ior:1.41,transmission:ctx.mobile?.10:.22,thickness:.18,
-      attenuationColor:'#c8addf',attenuationDistance:.82,
-      specularIntensity:.53,envMapIntensity:.74,clearcoat:0
-    })
-    // The cut edge uses the same dielectric, but its rounded, smoother
-    // compression face admits a little more tinted light on desktop.
-    // No second refractive material pass on mobile.
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#d2bbe9',metalness:0,ior:1.41,roughness:.42,specularIntensity:.56,
-      envMapIntensity:.78,transmission:ctx.mobile?0:.32,thickness:.14,
-      attenuationColor:'#b99bd6',attenuationDistance:.63,clearcoat:0
-    })
-    return {surface,edge,ink:'#30243b',accent:'#604577',background:'#e6d8f1'}
-  }
+/** Rounded-rectangle signed distance, for the moulded cushion. */
+const rounded=(x:number,y:number,hx:number,hy:number,r:number)=>{const qx=Math.abs(x)-hx+r,qy=Math.abs(y)-hy+r;const ox=Math.max(qx,0),oy=Math.max(qy,0);return Math.sqrt(ox*ox+oy*oy)+Math.min(Math.max(qx,qy),0)-r}
+/** Liquid silicone rubber: a milky, light-swallowing cushion with a soft moulded rim and a row of press-to-pop domes. */
+export default {
+ kind:'material',id:'silicone',title:'Silicone',
+ create:ctx=>surface(ctx,{
+  id:'silicone',ink:'#0d3a3c',accent:'#c2503f',background:'#a6d0c6',relief:1,
+  material:{metalness:0,ior:1.41,sheen:.5,sheenRoughness:.55,sheenColor:0xd8fff4,specularIntensity:.8},edge:{color:0x86c8bc,roughness:.5},
+  paint(x,y,o){
+   const d=rounded(x-5,y-3.125,4.72,2.85,.62),wall=smooth(-.20,.06,d),bead=Math.exp(-Math.pow((d-.10)/.075,2))
+   // One row of press-to-pop domes along the lower lip.
+   const gp=.52,gi=Math.round((x-5)/gp),gx=x-5-gi*gp,gr=Math.sqrt(gx*gx+(y-.66)*(y-.66))/.19,grip=Math.abs(gi)<8&&gr<1?Math.sqrt(1-gr*gr):0,moat=Math.abs(gi)<8?Math.exp(-Math.pow((gr-1.12)/.16,2)):0
+   const mist=fbm(x*.45,y*.5,3,4),skin=noise(x*30,y*30,7),lint=smooth(.965,.995,1-Math.abs(noise(x*2.3+3*noise(x*.8,y*.8,2),y*2.1,9)))*smooth(.45,.7,noise(x*1.1,y*1.1,14))
+   const t=clamp(.5+.22*mist-.45*wall*(1-bead)+.35*grip+.3*bead)
+   o.r=.55+.12*t+.02*lint;o.g=.735+.075*t+.012*lint;o.b=.715+.075*t+.012*lint
+   o.h=.085*wall+.035*bead+.075*grip-.012*moat+.0006*skin;o.rough=.47+.05*skin+.04*mist;o.metal=clamp(1-Math.abs(d)/.55);o.ao=1-.22*Math.exp(-Math.pow((d+.13)/.10,2))-.16*moat
+  },
+  glsl:{body:/* glsl */`
+   // Subsurface: light enters at the upper-left lip, diffuses through the body and leaves warm and saturated at thin edges.
+   float thin=texture2D(metalnessMap,vMetalnessMapUv).b;
+   vec2 q=vCard-vec2(-2.6+uLook.x*2.4,1.6+uLook.y*1.4);float core=exp(-dot(q,q)*.085);
+   diffuseColor.rgb*=mix(vec3(.86,.93,.94),vec3(1.03,1.02,1.01),core);
+   totalEmissiveRadiance+=vec3(.07,.15,.14)*thin*thin*(.35+.65*smoothstep(3.,-4.,dot(vCard,vec2(-.6,.8))));
+   float wrap=dot(normal,normalize(vec3(.45,-.65,.35)));
+   totalEmissiveRadiance+=vec3(.10,.20,.18)*smoothstep(.36,.75,wrap)*.8;`}
+ })
 } satisfies MaterialAsset
-export default silicone

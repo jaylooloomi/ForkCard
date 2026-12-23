@@ -1,114 +1,37 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-const vertexShader = /* glsl */ `
-varying vec2 vUv;
-void main(){
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform float uPhase;
-uniform float uSeed;
-uniform vec2 uAspect;
-uniform vec3 uDeep;
-uniform vec3 uAquamarine;
-uniform vec3 uFoam;
-varying vec2 vUv;
-
-// Sum travelling Gerstner-like height waves; slope and curvature are
-// analytic, avoiding extra fragment texture samples and derivative cost.
-void wave(in vec2 p,in vec2 dir,in float frequency,in float amplitude,
-          in float speed,in float seed,inout float height,
-          inout vec2 slope,inout float curvature){
-  float arg=dot(dir,p)*frequency - speed*uPhase + seed;
-  float s=sin(arg);
-  float c=cos(arg);
-  height+=amplitude*s;
-  slope+=amplitude*frequency*c*dir;
-  curvature-=amplitude*frequency*frequency*s;
-}
-void main(){
-  vec2 uv=vUv;
-  vec2 p=(uv-.5)*uAspect;
-  float height=0.0;
-  vec2 slope=vec2(0.0);
-  float curvature=0.0;
-  // Nonparallel swells and capillary waves: the crest network migrates
-  // rather than translating a repeating image or sliding a layer of mist.
-  wave(p,vec2(.940,.341),10.4,.035,1.0,uSeed,height,slope,curvature);
-  wave(p,vec2(-.416,.909),16.0,.022,2.0,uSeed*1.73+.9,height,slope,curvature);
-  wave(p,vec2(.530,-.848),27.0,.011,3.0,uSeed*.63+2.1,height,slope,curvature);
-#ifndef LIGHT_RIPPLES
-  wave(p,vec2(-.978,.209),43.0,.003,4.0,uSeed*1.13+3.7,height,slope,curvature);
-#endif
-  vec3 normal=normalize(vec3(-slope.x,-slope.y,1.0));
-  float fresnel=pow(1.0-clamp(normal.z,0.0,1.0),2.0);
-  vec3 lightHalf=normalize(vec3(-.37,.46,1.5));
-  float glint=pow(max(dot(normal,lightHalf),0.0),16.0);
-  // Bright sinuous convergences of differently oriented waves read as
-  // light focused through the moving surface. The crest/curvature gate
-  // suppresses flat patches and troughs, avoiding a flat bright overlay.
-  float crest=smoothstep(.009,.042,height);
-  float caustic=smoothstep(1.9,8.5,-curvature);
-  float network=crest*caustic;
-  float veil=smoothstep(.045,.19,uv.x)*(1.0-smoothstep(.81,.955,uv.x))
-             *smoothstep(.025,.15,uv.y)*(1.0-smoothstep(.85,.975,uv.y));
-  float tilt=clamp(.5+.41*normal.y+.24*normal.x,0.0,1.0);
-  vec3 water=mix(uDeep,uAquamarine,tilt);
-  water=mix(water,uFoam,min(.80,.67*network+.18*glint+.11*fresnel));
-  float alpha=veil*clamp(.075+.24*network+.20*glint+.11*fresnel,0.0,.48);
-  if(alpha<.004) discard;
-  gl_FragColor=vec4(water,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-const period=13.8
-const tau=2*Math.PI
-
-function seedPhase(seed:number,back:boolean){
-  let n=((seed>>>0)^(back?0x79da44e7:0x6cf09d33))>>>0
-  n=Math.imul(n^(n>>>16),0x7feb352d)>>>0
-  n=Math.imul(n^(n>>>15),0x846ca68b)>>>0
-  n=(n^(n>>>16))>>>0
-  return n/4294967296*tau
-}
-
+/** Shoreline from above: clear water slides up the card, lays down a lace of foam, and draws back over wet sand. */
 export default {
-  kind:'effect',id:'ocean-ripples',title:'Ocean Ripples',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='ocean-ripples'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-      w<.075||h<.075||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const pad=Math.min(w,h)*.025
-    const ww=w-2*pad,hh=h-2*pad
-    const unit=Math.min(ww,hh)
-    const geo=new THREE.PlaneGeometry(ww,hh)
-    const mat=new THREE.ShaderMaterial({
-      uniforms:{
-        uPhase:{value:0},uSeed:{value:seedPhase(ctx.seed,ctx.mode==='back')},
-        uAspect:{value:new THREE.Vector2(Math.min(ww/unit,3.5),Math.min(hh/unit,3.5))},
-        uDeep:{value:new THREE.Color('#29758b')},
-        uAquamarine:{value:new THREE.Color('#79c5c4')},
-        uFoam:{value:new THREE.Color('#d4f2e8')}
-      },
-      defines:ctx.mobile?{LIGHT_RIPPLES:1}:{},
-      vertexShader,fragmentShader,
-      transparent:true,depthWrite:false,depthTest:true,
-      blending:THREE.NormalBlending,side:THREE.FrontSide
-    })
-    const plane=new THREE.Mesh(geo,mat)
-    plane.name='crossing-water-crests';plane.renderOrder=5
-    plane.position.set((minX+maxX)/2,(minY+maxY)/2,.78)
-    group.add(plane)
-    let phase=0
-    return {group,update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))
-        phase=(((frame.time%period)+period)%period)/period*tau
-      mat.uniforms.uPhase.value=phase
-    }}
-  }
+ kind:'effect',id:'ocean-ripples',title:'Ocean ripples',
+ create:ctx=>createFx(ctx,'ocean-ripples',fx=>{
+  fx.field(/* glsl */`
+  float web(vec2 uv,float t){vec2 p=mod(uv*6.28318,6.28318)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)*200.),p.y/(cos(i.y+k)*200.)));}return pow(abs(1.17-pow(c*.25,1.4)),8.);}
+  /* Distance to the nearest drifting air pocket: foam is what is left between round holes. */
+  float lace(vec2 p,float t){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),h=h22(i+g),o=g+.5+.42*sin(t+6.283*h)-f;float d=dot(o,o);if(d<a){b=a;a=d;}else b=min(b,d);}return mix(sqrt(a),1.-(sqrt(b)-sqrt(a)),.25);}
+  float swash(float t){return t<.36?1.-pow(1.-t/.36,2.4):1.-smoothstep(.36,1.,t);}
+  float edge(float x,float k,float c){return .30*sin(x*.62+k*2.1+c*1.7)+.17*sin(x*1.37-k*1.3+c*2.9)+.10*sin(x*2.9+c*5.1+uTime*.25)+.22*(vnoise(vec2(x*1.7+c*9.,uTime*.16+k*7.))-.5);}
+  vec4 fx(vec2 p){
+   vec2 wq=p+.10*(vec2(vnoise(p*1.7+uTime*.22),vnoise(p*1.7+9.-uTime*.2))-.5);vec4 c=vec4(0);
+   
+   /* Wet sand remembers the highest reach and dries upward. */
+   float wet=0.,y=wq.y;
+   for(int k=0;k<2;k++){float ph=uTime/10.5+float(k)*.5+.17,t=fract(ph),n=floor(ph)+float(k)*31.,reach=mix(-1.75,-1.05,h11(n+3.)),top=mix(-3.3,reach,1.)+edge(p.x,float(k),n);wet=max(wet,smoothstep(top+.05,top-.10,y)*smoothstep(.12,.36,t)*(1.-smoothstep(.62,1.,t)*.75));}
+   c=over(c,body(mix(vec3(.62,.47,.32),vec3(.05,.10,.14),uDark),wet*mix(.20,.5,uDark)));
+   for(int k=0;k<2;k++){
+    float ph=uTime/10.5+float(k)*.5+.17,t=fract(ph),n=floor(ph)+float(k)*31.,reach=mix(-1.75,-1.05,h11(n+3.)),s=swash(t),line=mix(-3.35,reach,s)+edge(p.x,float(k),n)*mix(.35,1.,s),d=line-y;
+    if(d<-.1)continue;float fresh=1.-smoothstep(.30,.85,t),film=smoothstep(0.,.05,d),depth=1.-exp(-d*.85);
+    vec3 sea=mix(mix(vec3(.40,.84,.80),vec3(.04,.50,.64),depth),mix(vec3(.10,.42,.46),vec3(.02,.16,.28),depth),uDark);
+    float sl=vnoise(rot(.4)*wq*vec2(1.6,4.)+vec2(uTime*.2,-uTime*.35))-.5;sea*=1.+sl*.22;
+    c=over(c,body(vec3(.03,.16,.22),smoothstep(-.07,.03,d)*smoothstep(.16,.02,d)*.30));
+    c=over(c,body(sea,film*mix(.34,.80,depth)));
+    float w=web(wq*.16+.02*sl,uTime*.42+float(k)*4.),net=min(w,1.)*film*smoothstep(.05,.6,d);c=over(c,mix(body(vec3(.93,1.,.97),net*.72),vec4(vec3(.45,.95,.90)*net*.55,net*.1),uDark));
+    vec2 q=wq*vec2(3.1,3.5)+vec2(0.,-line*1.6)+.62*vec2(vnoise(p*2.3),vnoise(p*2.3+5.))+.34*vec2(vnoise(p*6.1+2.),vnoise(p*6.1+8.));float l1=lace(q,uTime*.5),l2=lace(q*2.3+4.,uTime*.7),patchy=vnoise(p*vec2(1.1,1.8)+n)*.8+.3;
+    float reachIn=mix(.32,1.35,smoothstep(.1,.6,t)),band=smoothstep(reachIn,.0,d)*film,hole=mix(.70,.30,band*band*(.35+.65*fresh))+.16*(vnoise(p*2.6+n)-.5);
+    float foam=max(smoothstep(hole,hole+.16,l1),.85*smoothstep(hole-.04,hole+.12,l2)*smoothstep(hole-.30,hole-.02,l1))*band*patchy*(.35+.65*fresh);
+    foam=max(foam,smoothstep(.15*fresh+.035,.0,abs(d-.03-.02*sin(p.x*9.+l2*4.)))*mix(.55,1.,fresh)*smoothstep(1.,.85,t));foam=clamp(foam*1.35,0.,1.);
+    c=over(c,body(vec3(.02,.20,.27),clamp(max(smoothstep(hole,hole+.16,lace(q+vec2(-.10,.16),uTime*.5))*band*patchy,0.)-foam,0.,1.)*.26));
+    c=over(c,body(mix(vec3(.99,1.,1.),vec3(.66,.82,.88),uDark)*(.92+.08*l2),foam*.96));}
+   return c;}`)
+ },4.6)
 } satisfies EffectAsset

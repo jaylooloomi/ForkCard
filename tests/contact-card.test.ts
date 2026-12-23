@@ -9,10 +9,10 @@ test('all eight locales have intentionally fictional inert contact rows and loca
   const info=profileForLocale(profile,locale), rows=contactRows(info,locale)
   assert.deepEqual(rows.map(row=>row.id),['telephone','email','address'])
   assert.equal(rows[0].value,'+1 415-555-0142')
-  assert.equal(rows[1].value,'hello@voyager-studio.example')
+  assert.equal(rows[1].value,'hello@small-wonder.example')
   assert.equal(info.demoContact,true);assert.ok(contactDemoLabel(locale))
   assert.equal(info.company,profile.localized?.[locale]?.company)
-  assert.ok(['行舟工作室','Voyager Studio','ボイジャー・スタジオ','보이저 스튜디오'].includes(info.company))
+  assert.ok(['見微工作室','Small Wonder Studio','スモールワンダー工房','스몰원더 스튜디오'].includes(info.company))
   assert.ok(rows.every(r=>r.label&&r.value&&contactIcons[r.id]))
   assert.equal(rows[2].value,profile.localized?.[locale]?.address)
  }

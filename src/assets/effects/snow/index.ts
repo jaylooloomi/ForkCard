@@ -1,147 +1,44 @@
-import * as THREE from 'three'
 import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-/** Soft snowfall, rather than crystallized ornament. Radius/rotation and opacity
- * vary by depth; no downloaded sprite or browser-dependent Canvas texture. */
-const vertexShader = /* glsl */ `
-attribute float aVisibility;
-attribute float aShape;
-varying vec2 vP;
-varying float vVisibility;
-varying float vShape;
-void main() {
-  vP = uv * 2.0 - 1.0;
-  vVisibility = aVisibility;
-  vShape = aShape;
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-}
-`
-const fragmentShader = /* glsl */ `
-uniform vec3 snowWhite;
-uniform vec3 iceGrey;
-varying vec2 vP;
-varying float vVisibility;
-varying float vShape;
-void main() {
-  float r = length(vP);
-  if (r > 0.99 || vVisibility < 0.001) discard;
-  // Broad, irregular aggregate snow silhouette rather than sharp six-arm crystals.
-  float angle = atan(vP.y, vP.x);
-  float contour = 0.74 + 0.09 * sin(angle*3.0 + vShape*6.283)
-                      + 0.055 * cos(angle*5.0 - vShape*5.0);
-  float softEdge = 1.0 - smoothstep(contour-0.17, contour+0.08, r);
-  float softCore = exp(-4.2 * r*r);
-  float light = 0.72 + 0.28 * smoothstep(-0.65, 0.62, vP.y);
-  float rim = softEdge * (1.0 - smoothstep(contour-0.24, contour-0.09, r));
-  // Cool silhouette reads on pale paper and white snow reads on dark materials.
-  vec3 rgb = mix(iceGrey, snowWhite, clamp(softCore*0.81 + light*0.63 - rim*0.20,0.0,1.0));
-  float alpha = vVisibility * softEdge * (0.62 + 0.38 * softCore);
-  gl_FragColor = vec4(rgb, alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}
-`
-
-type Flake = {
-  phase:number; speed:number; lane:number; radius:number;
-  sway:number; wind:number; rotation:number; depth:number;
-}
-const clamp = (x:number,lo:number,hi:number) => Math.max(lo, Math.min(hi,x))
-const unit = (x:number) => ((x%1)+1)%1
-function seeded(seed:number) {
-  let s = (seed ^ 0x6b2c9e57) >>> 0
-  return () => {
-    s = (Math.imul(s,1664525)+1013904223) >>> 0
-    return s/4294967296
-  }
-}
-
-const snow = {
-  kind:'effect', id:'snow', title:'Snow',
-  create(ctx) {
-    const group = new THREE.Group()
-    group.name = 'snowfall'
-    const {minX,maxX,minY,maxY} = ctx.bounds
-    const spanX = maxX-minX, spanY = maxY-minY
-    if (![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite) ||
-        spanX < 0.10 || spanY < 0.10 || ctx.width <= 0 || ctx.height <= 0) {
-      return {group,update(){}}
-    }
-    const rand = seeded(ctx.seed ^ (ctx.mode==='back'?0xb7609e33:0))
-    const count = ctx.mobile ? 72 : 112
-    const geometry = new THREE.PlaneGeometry(2,2)
-    const alpha = new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-      .setUsage(THREE.DynamicDrawUsage)
-    const shape = new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    geometry.setAttribute('aVisibility',alpha)
-    geometry.setAttribute('aShape',shape)
-    const material = new THREE.ShaderMaterial({
-      uniforms: {
-        snowWhite: {value:new THREE.Color('#f9feff')},
-        iceGrey: {value:new THREE.Color('#94aabb')}
-      },
-      vertexShader,fragmentShader,transparent:true,
-      depthWrite:false,depthTest:true,toneMapped:true,side:THREE.FrontSide
-    })
-    const mesh = new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='snowfall-flakes'
-    mesh.frustumCulled=false
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    mesh.renderOrder=7
-    group.add(mesh)
-    const maxRadius = Math.min(spanX*0.10,spanY*0.065,ctx.width*0.0155)
-    const flakes:Flake[]=[]
-    for(let i=0;i<count;i++){
-      // Three depth bands: softly drifting distant specks, mid-field, a few larger flakes.
-      const roll=rand()
-      const depth=roll<0.48?0.12+rand()*0.22:roll<0.88?0.44+rand()*0.20:0.80+rand()*0.20
-      const radius=maxRadius*(0.31+0.69*depth)*(0.72+0.28*rand())
-      flakes.push({
-        phase:unit(i/count+rand()*0.09),
-        speed:0.049+0.043*depth+0.016*rand(),
-        lane:rand(),
-        radius,
-        sway:Math.min(spanX*0.18, radius*3.2)*(0.50+rand()*0.5),
-        wind:rand()*2*Math.PI,
-        rotation:rand()*Math.PI*2,
-        depth
-      })
-      shape.setX(i,rand())
-    }
-    shape.needsUpdate=true
-    const temp=new THREE.Object3D()
-    function update(frame:{time:number;delta:number;motion:boolean}){
-      // A still winter composition for reduced motion; positions remain unchanged
-      // regardless of host time, but the effect remains visually recognizable.
-      const time=frame.motion && Number.isFinite(frame.time)?frame.time:1.35
-      for(let i=0;i<count;i++){
-        const f=flakes[i]
-        const phase=unit(f.phase+time*f.speed)
-        // Contract local coordinates: support quad corners too, not just disc.
-        const radius=f.radius
-        const margin=radius*Math.SQRT2*1.12
-        const x0=minX+margin+f.lane*(spanX-2*margin)
-        const breeze=f.sway*(0.76*Math.sin(time*(0.57+0.28*f.depth)+f.wind)
-                               +0.24*Math.sin(time*1.21+f.rotation))
-        const x=clamp(x0+breeze,minX+margin,maxX-margin)
-        const y=maxY-margin-phase*(spanY-2*margin)
-        const flutter=1+0.055*Math.sin(time*0.83+f.wind)
-        temp.position.set(x,y,0.65+0.30*f.depth)
-        temp.rotation.set(0,0,f.rotation+0.18*Math.sin(time*0.6+f.wind))
-        temp.scale.set(radius*flutter,radius/flutter,1)
-        temp.updateMatrix()
-        mesh.setMatrixAt(i,temp.matrix)
-        const fadeIn=THREE.MathUtils.smoothstep(phase,0,0.12)
-        const fadeOut=1-THREE.MathUtils.smoothstep(phase,0.84,1)
-        alpha.setX(i,fadeIn*fadeOut*(0.64+0.32*f.depth))
-      }
-      mesh.instanceMatrix.needsUpdate=true
-      alpha.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    // Core disposes this group's reachable geometry, material and instance buffers.
-    return {group,update}
-  }
+/** First quiet snowfall: fat clumped flakes drift past near, mid and far, settling into a moonlit bank. */
+export default {
+ kind:'effect',id:'snow',title:'Snow',
+ create:ctx=>createFx(ctx,'snow',fx=>{
+  const flake=(size:string,speed:string,soft:string)=>/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float life=uTime*(${speed})+s.y,t=fract(life),c=floor(life),r=${size},g=.35*sin(uTime*.23)+.25*sin(uTime*.11+1.);
+   pos=vec3(mix(-5.,5.,h11(c*2.3+i*797.))+g*(1.+r*4.)+.22*sin(t*9.+s.x*30.)+.10*sin(t*21.+s.z*40.),3.1-t*5.95+.05*sin(t*18.+s.x*30.),0.);
+   size=vec2(r);angle=uTime*(s.w-.5)*.9+s.x*6.3;fade=smoothstep(0.,.08,t)*smoothstep(1.,.93,t)*smoothstep(4.95,4.6,abs(pos.x))*${soft};}`
+  // Winter air and the bank. The bank is drawn before the nearer flakes so they fall in front of it.
+  const sink=fx.face==='back'?'-.38':'0.'
+  fx.field(/* glsl */`
+  float crest(float x,float s){return .62+.24*sin(x*.52+s)+.13*sin(x*1.13+s*2.3)+.05*sin(x*2.7+s*5.);}
+  vec4 bank(vec4 c,vec2 p,float s,float lift,vec3 shade,vec3 lit){
+   float y=p.y+3.1,h=crest(p.x,s)+lift,d=h-y;h+=(fbm(p*vec2(5.,2.)+s)-.5)*.07;d=h-y;float e=.022+.02*vnoise(p*22.);float a=smoothstep(-e,e,d);if(a<=0.)return c;
+   float slope=(crest(p.x+.05,s)-crest(p.x-.05,s))/.1,l=clamp(.62-slope*1.1+(fbm(rot(.35)*p*vec2(1.3,3.6)+s)-.5)*1.1+(vnoise(p*34.)-.5)*.16,0.,1.);
+   vec3 k=mix(shade,lit,l*smoothstep(1.15,.0,d));k=mix(k,vec3(1.),smoothstep(.16,.0,d)*.45);
+   vec2 g=p*17.,i=floor(g);float h0=h21(i+s*9.),sp=smoothstep(.3,.0,length(fract(g)-.2-.6*h22(i)))*step(.90,h0)*pow(.5+.5*sin(uTime*(.8+h0)+h0*90.),6.);
+   return over(c,body(mix(k,vec3(1.),sp),a*.97));}
+  vec4 fx(vec2 p){
+   float y=p.y+3.1,n=fbm(rot(.5)*vec2(p.x*.32-uTime*.05,y*.5));float air=smoothstep(4.8,.4,y)*(.35+.9*n);
+   vec4 c=body(mix(vec3(.46,.66,.92),vec3(.20,.30,.46),uDark),air*mix(.50,.5,uDark));
+   if(y<1.7){c=bank(c,p,1.3,.22+(${sink}),mix(vec3(.62,.73,.88),vec3(.20,.29,.44),uDark),mix(vec3(.84,.90,.97),vec3(.42,.54,.72),uDark));
+    c=bank(c,p,4.1,-.08+(${sink})*.6,mix(vec3(.66,.77,.92),vec3(.32,.43,.62),uDark),mix(vec3(.97,.98,1.),vec3(.72,.82,.95),uDark));}
+   return c;}`)
+  const dot=/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q),a=smoothstep(1.,.35,d),sh=smoothstep(1.,.45,length(q-vec2(.1,-.16)));
+   return over(body(vec3(.32,.45,.64),sh*.42*(1.-uDark)),body(vec3(1.),a*mix(1.,.85,uDark)))*fade;}`
+  fx.sprites(240,flake('mix(.028,.055,s.z)','mix(.055,.085,s.x)','.9'),dot)
+  // Mid flakes are clumps of dendrites: six feathered arms, lit from the upper left.
+  fx.sprites(74,flake('mix(.10,.20,s.z*s.z)','mix(.085,.13,s.x)','1.'),/* glsl */`
+  float arms(vec2 q,float k){float a=atan(q.y,q.x),r=length(q);a=mod(a+.5236,1.0472)-.5236;vec2 u=abs(vec2(cos(a),sin(a))*r);
+   float d=u.y-.055*(1.15-u.x);for(int j=0;j<3;j++){float x0=.28+float(j)*.21;vec2 v=u-vec2(x0,0.);float l=(.30-.06*float(j))*k;float w=clamp(dot(v,vec2(.5,.866)),0.,l);d=min(d,length(v-vec2(.5,.866)*w)-.036);}
+   return max(d,r-.88);}
+  vec4 fx(vec2 q,vec4 s,float fade){
+   float e=fwidth(q.x)*1.1+.015,d=arms(q,.7+.6*s.w),a=smoothstep(e,-e,d),fuzz=smoothstep(.75,.05,length(q))*.42;
+   vec2 o=rot(-(uTime*(s.w-.5)*.9+s.x*6.3))*vec2(.07,-.11);float sh=max(smoothstep(e+.12,-e,arms(q-o,.7+.6*s.w)),smoothstep(.95,.1,length(q-o))*.45);
+   vec4 c=body(vec3(.27,.40,.60),sh*.55*(1.-uDark*.55));return over(c,body(mix(vec3(.93,.97,1.),vec3(1.),a),max(a,fuzz)))*fade;}`)
+  fx.sprites(13,flake('mix(.26,.50,s.z)','mix(.13,.19,s.x)','mix(.45,.75,s.w)'),/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){
+   float d=length(q)*(1.+.03*sin(atan(q.y,q.x)*2.+s.x*20.)),a=smoothstep(1.,.25,d);vec4 c=body(vec3(.36,.49,.68),smoothstep(1.,.3,length(q-vec2(.05,-.12)))*.32*(1.-uDark));
+   return over(c,body(mix(vec3(.86,.92,1.),vec3(1.),a),a*.85))*fade;}`)
+ },4.6)
 } satisfies EffectAsset
-
-export default snow

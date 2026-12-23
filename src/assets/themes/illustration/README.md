@@ -1,6 +1,7 @@
-# Illustration (theme #24)
-Original miniature artist's atelier: a timber easel holds a fibre-textured spiral sketchbook, with an independent original gouache composition of an alpine sunrise, layered mountains and reflected water. A graphite sprig contour progressively reveals real ribbon triangles along an analytic curve; a precisely positioned hexagonal pencil follows the stroke. A six-color ceramic pigment palette, brush jar, loose brush and original swatches complete the scene. No external images, trademarks, people, or borrowed artwork.
+# Illustration
 
-All movement is analytic and seeded, with the complete still artwork and drawing pencil hidden at reduced motion or nonfinite time. Geometry fits reserved artwork bounds and is lower-subdivision on mobile. Group resources are owned by the shared renderer; no off-group resources or network accesses.
-
-Verification: strict current ThemeAsset contract TypeScript and actual Three.js Node tests (five layouts × 240 frames, safe bounds, draw/triangle budget, progressive stroke, seeded paper and motion, reduced motion, resource disposal). Actual GPU visual quality, physical mobile frame rate, and QR camera scanning remain unverified.
+**Concept** Front: a watercolour whale breaches out of the painted sea in a sketchbook. Back: a long scroll coloured in from line art, end to end.
+**Technique** Live-spine whale mesh; lofted flippers whose root rings ride the body surface, so the shoulders have no seam; vertex-colour washes, displaced water crown and ballistic droplets; one scene function yields both ink and colour versions of the scroll.
+**Motion** Swimming spine and splash (primary); brush, clouds and window light (secondary). Back: 18 s paint cycle with a feathered wet edge. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 77 draws / 92 k tris; front mobile 77 draws / 40 k tris; back desktop 105 draws / 96 k tris; back mobile 105 draws / 43 k tris.
+**Provenance** Original procedural work.

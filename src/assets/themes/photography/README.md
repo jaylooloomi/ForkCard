@@ -1,9 +1,7 @@
-# Photography / miniature still-photography studio
+# Photography
 
-Original Three.js miniature of an anonymous interchangeable-lens camera with machined top cap, viewfinder crown, ribbed focus ring, visible aperture blades, optical glazing and a working focusing barrel. Includes a tabletop ball-head tripod, matte softbox on a stand, and original geometric contact-print illustrations. No actual photographs, personal data, manufacturer marks or external assets. Gentle deterministic focus action; the light remains constant, no flash or strobe.
-
-The shared ThemeAsset contract fits all content to the reserved artwork bounds. Reduced-motion settles in a stable seeded pose; resources are reachable through the group for core disposal. Node/Three.js tests exercise device/layout geometry, 240 frames per layout, focusing and motion settings. Real GPU visuals, physical-device timing and QR camera scans are not verified.
-
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+**Concept** Front: a mechanical SLR on an ash field tripod at an alpine lake, just after sunrise. Back: the darkroom under red safelight, a print rising in the developer tray.
+**Technique** Turned lens barrel with instanced knurling, seven-blade iris behind an additive multicoating, vertex-painted alpine terrain, procedural negatives shared by the enlarger, trays and drying line.
+**Motion** Iris stops down and opens (primary); focus ring, strap, sedge and gulls (secondary); mist, glints and motes (ambient). Back: 14 s develop cycle, timer hand, tap drip, swinging prints. Pure function of time.
+**Cost** Scene objects before shadows: front desktop 95 draws / 97 k tris; front mobile 95 draws / 45 k tris; back desktop 74 draws / 35 k tris; back mobile 74 draws / 18 k tris.
+**Provenance** Original procedural work.

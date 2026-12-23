@@ -1,184 +1,41 @@
-import * as THREE from 'three'
 import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// Procedural optical approximation of a thin submerged air/water interface.
-// No external sprites, textures, framebuffer sampling or scene dependencies.
-const vertexShader = /* glsl */ `
-attribute float aVisibility;
-attribute float aTint;
-varying vec2 vUv;
-varying float vVisibility;
-varying float vTint;
-void main() {
-  vUv = uv * 2.0 - 1.0;
-  vVisibility = aVisibility;
-  vTint = aTint;
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-}
-`
-
-const fragmentShader = /* glsl */ `
-uniform vec3 coolWater;
-uniform vec3 warmRim;
-uniform vec3 pearl;
-uniform vec3 shadowWater;
-varying vec2 vUv;
-varying float vVisibility;
-varying float vTint;
-void main() {
-  vec2 p = vUv;
-  float r = length(p);
-  if (r > 1.0 || vVisibility < 0.001) discard;
-  float nz = sqrt(max(0.0, 1.0 - r*r));
-  vec3 n = normalize(vec3(p, nz));
-  // Fresnel at the curved interface: almost clear head-on, reflective at the rim.
-  float fresnel = pow(1.0 - nz, 2.6);
-  vec3 topLight = normalize(vec3(-0.43, 0.62, 0.80));
-  float broadArc = pow(max(0.0, dot(n, topLight)), 10.0);
-  float pin = pow(max(0.0, dot(n, topLight)), 68.0);
-  vec3 secondLight = normalize(vec3(0.58, -0.48, 0.64));
-  float bottomArc = pow(max(0.0, dot(n, secondLight)), 24.0);
-  float ring = smoothstep(0.72, 0.94, r) * (1.0 - smoothstep(0.955, 1.0, r));
-  float outer = 1.0 - smoothstep(0.94, 1.0, r);
-  float film = 0.5 + 0.5 * sin(8.0 * nz + 4.0 * p.y + 6.283 * vTint);
-  vec3 rimColor = mix(coolWater, warmRim, film);
-  float lower = (1.0 - smoothstep(-0.88, -0.20, p.y)) * ring;
-  vec3 tint = mix(coolWater, shadowWater, lower * 0.65);
-  vec3 rgb = mix(tint, rimColor, min(1.0, 0.25 + 0.75 * fresnel + ring * 0.36));
-  rgb = mix(rgb, pearl, min(1.0, 0.68 * pin + 0.40 * broadArc + 0.38 * bottomArc));
-  float alpha = outer * vVisibility *
-    (0.023 + 0.24 * ring + 0.32 * fresnel + 0.13 * broadArc + 0.48 * pin + 0.18 * bottomArc);
-  gl_FragColor = vec4(rgb, clamp(alpha, 0.0, 0.92));
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}
-`
-
-type Bubble = {
-  lane: number
-  phase: number
-  speed: number
-  radius: number
-  sway: number
-  wobble: number
-  depth: number
-}
-
-const clamp = (n:number, lo:number, hi:number) => Math.max(lo, Math.min(hi, n))
-function random(seed:number) {
-  let state = (seed ^ 0x57c4b6a9) >>> 0
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    return state / 4294967296
-  }
-}
-
-const underwaterBubbles = {
-  kind: 'effect',
-  id: 'underwater-bubbles',
-  title: 'Underwater bubbles',
-
-  create(ctx) {
-    const group = new THREE.Group()
-    group.name = 'underwater-bubbles'
-    const { minX, maxX, minY, maxY } = ctx.bounds
-    const spanX = maxX - minX, spanY = maxY - minY
-    // The host owns the safe region, so malformed/empty spans never draw.
-    if (![minX,maxX,minY,maxY].every(Number.isFinite) || spanX < 0.10 || spanY < 0.10) {
-      return { group, update() {} }
-    }
-
-    const rand = random(ctx.seed ^ (ctx.mode === 'back' ? 0x862bb091 : 0))
-    const count = ctx.mobile ? 40 : 70
-    const geometry = new THREE.PlaneGeometry(2, 2)
-    const visibility = new THREE.InstancedBufferAttribute(new Float32Array(count), 1)
-    visibility.setUsage(THREE.DynamicDrawUsage)
-    const tint = new THREE.InstancedBufferAttribute(new Float32Array(count), 1)
-    geometry.setAttribute('aVisibility', visibility)
-    geometry.setAttribute('aTint', tint)
-
-    const material = new THREE.ShaderMaterial({
-      uniforms: {
-        coolWater: { value: new THREE.Color('#71c9e4') },
-        warmRim: { value: new THREE.Color('#cfb9ee') },
-        pearl: { value: new THREE.Color('#f7fffe') },
-        shadowWater: { value: new THREE.Color('#234563') }
-      },
-      vertexShader, fragmentShader,
-      transparent: true,
-      depthWrite: false,
-      depthTest: true,
-      toneMapped: true,
-      side: THREE.FrontSide
-    })
-
-    const bubbles:Bubble[] = []
-    const mesh = new THREE.InstancedMesh(geometry, material, count)
-    mesh.name = 'underwater-bubbles-surface'
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    // The host confines us to an explicit decorative region; prevent stale instance
-    // bounding spheres from causing bubbles to disappear mid-cycle.
-    mesh.frustumCulled = false
-    mesh.renderOrder = 8
-    group.add(mesh)
-
-    const maxRadius = Math.min(spanX * 0.16, spanY * 0.075, ctx.width * 0.025)
-    const travelScale = Math.max(0.45, Math.min(1.4, spanY / 2.8))
-    for (let i=0; i<count; i++) {
-      const depth = rand()
-      // A handful of larger foreground bubbles; many unobtrusive fine bubbles.
-      const radius = maxRadius * (0.30 + 0.70 * Math.pow(rand(), 1.4)) * (0.74 + 0.26 * depth)
-      bubbles.push({
-        lane: rand(),
-        phase: (i/count + rand()*0.17) % 1,
-        speed: (0.095 + 0.095 * rand()) / travelScale,
-        radius,
-        sway: (0.35 + rand() * 0.7) * Math.min(spanX*0.13, radius*3.2),
-        wobble: rand()*Math.PI*2,
-        depth
-      })
-      tint.setX(i, rand())
-    }
-    tint.needsUpdate = true
-    const temp = new THREE.Object3D()
-    let hidden = false
-    function update(frame:{time:number;delta:number;motion:boolean}) {
-      if (!frame.motion) {
-        if (!hidden) group.visible = false
-        hidden = true
-        return
-      }
-      group.visible = true
-      hidden = false
-      const time = Number.isFinite(frame.time) ? frame.time : 0
-      for (let i=0; i<count; i++) {
-        const b = bubbles[i]
-        const phase = ((b.phase + time*b.speed)%1 + 1)%1
-        const lift = phase
-        const wobble = Math.sin(time*(1.16 + b.depth*0.72) + b.wobble)
-        // The radius plus deformation is kept inside the exclusion-safe bounds.
-        const envelope = b.radius * 1.20
-        const x0 = minX + envelope + b.lane * (spanX - envelope*2)
-        const x = clamp(x0 + b.sway * Math.sin(phase*Math.PI*2 + b.wobble + time*0.48), minX+envelope, maxX-envelope)
-        const y = minY + envelope + lift*(spanY - envelope*2)
-        const enter = THREE.MathUtils.smoothstep(phase, 0, 0.12)
-        const exit = 1 - THREE.MathUtils.smoothstep(phase, 0.82, 1.0)
-        const breathe = 1 + wobble * 0.035
-        temp.position.set(x, y, 0.69 + b.depth*0.21)
-        temp.rotation.set(0, 0, 0.12 * wobble)
-        temp.scale.set(b.radius*breathe, b.radius/breathe, 1)
-        temp.updateMatrix()
-        mesh.setMatrixAt(i, temp.matrix)
-        visibility.setX(i, enter * exit * (0.46 + 0.44*b.depth))
-      }
-      visibility.needsUpdate = true
-      mesh.instanceMatrix.needsUpdate = true
-    }
-
-    update({time:0, delta:0, motion:true})
-    // The core owns every geometry/material/texture attached to the returned group.
-    return { group, update }
-  }
+/** Looking up from the reef: trains of wobbling air rise from a few vents through shafts of sea light. */
+export default {
+ kind:'effect',id:'underwater-bubbles',title:'Underwater bubbles',
+ create:ctx=>createFx(ctx,'underwater-bubbles',fx=>{
+  fx.field(/* glsl */`
+  float web(vec2 uv,float t){vec2 p=mod(uv*6.28318,6.28318)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)*200.),p.y/(cos(i.y+k)*200.)));}return pow(abs(1.17-pow(c*.25,1.4)),8.);}
+  vec4 fx(vec2 p){float y=p.y+3.1,n=fbm(rot(.5)*vec2(p.x*.3+uTime*.05,p.y*.42));
+   float deep=smoothstep(5.8,.2,y)*(.55+.75*n);vec2 src=p-vec2(5.6,6.4);float a=atan(src.x,-src.y);
+   float ray=smoothstep(.42,.85,vnoise(vec2(a*9.+uTime*.10,3.))*.6+vnoise(vec2(a*21.-uTime*.13,9.))*.4)*smoothstep(-3.2,1.6,p.y);
+   float floorL=smoothstep(1.5,.2,y),c=web(vec2(p.x,y*2.3)*.17+.03*vec2(n),uTime*.42+20.)*floorL;
+   vec3 sea=mix(vec3(.10,.62,.72),vec3(.05,.34,.58),smoothstep(3.6,0.,y));
+   vec4 k=mix(body(sea,deep*.50),vec4(sea*vec3(.55,.62,.72)*deep*.55,deep*.5),uDark);
+   k=over(k,mix(body(vec3(.93,1.,.98),ray*.40*smoothstep(3.4,1.2,y+n)),vec4(vec3(.30,.78,.82)*ray*.26,0.),uDark));
+   return over(k,mix(body(vec3(.96,1.,.95),min(1.,c)*.75),vec4(vec3(.42,.95,.88)*c*.42,0.),uDark));}`)
+  const BUB=(near:boolean)=>/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){
+   float wob=uTime*(3.+3.*s.w)+s.x*40.,a0=atan(q.y,q.x);q*=1.08+.035*sin(a0*2.+wob)+.02*sin(a0*3.-wob*1.3);
+   float d=length(q),e=${near?'.09':'fwidth(d)*1.2'},a=smoothstep(1.,1.-e-.01,d);if(a<=0.)return vec4(0);
+   float z=sqrt(max(0.,1.-d*d)),fr=pow(1.-z,2.4);vec3 n=vec3(q,z);
+   vec3 water=mix(vec3(.16,.55,.66),vec3(.12,.50,.62),uDark),lift=mix(vec3(.80,.97,.98),vec3(.55,.92,.95),uDark);
+   /* A bubble is a diverging lens: sky light pools low inside, the rim goes dark, then flares. */
+   vec3 c=mix(water,lift,smoothstep(.35,-.95,q.y+q.x*-.25)*.85);float rim=smoothstep(.52,.90,d)*smoothstep(1.02,.93,d);
+   c=mix(c,mix(vec3(.02,.24,.36),vec3(.04,.26,.36),uDark),rim*smoothstep(-.7,.8,q.y)*.85);
+   float bounce=smoothstep(.11,.0,abs(d-.80))*pow(max(0.,dot(normalize(q+.0001),normalize(vec2(.45,-.90)))),3.);
+   vec3 film=.5+.5*cos(6.283*(vec3(0.,.33,.67)+d*1.6+q.y*.5+s.z));c+=film*fr*.30;c+=bounce*.75;
+   float alpha=mix(.16,.92,smoothstep(.45,.97,d))+bounce*.5;
+   vec2 h=rot(.72)*(q-vec2(-.42,.48));float glint=smoothstep(1.,.45,length(h/vec2(.27,.115)))+.75*smoothstep(1.,.3,length((q-vec2(-.66,.10))/vec2(.065,.10)));
+   vec4 k=body(c,clamp(alpha,0.,1.)*a*${near?'.62':'1.'});return over(k,body(vec3(1.),clamp(glint,0.,1.)*a*${near?'.8':'1.'}))*fade;}`
+  // Vents repeat, so bubbles arrive in trains; larger ones climb faster and zigzag wider.
+  const rise=(size:string,speed:string,loose:string)=>/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float r=${size},life=uTime*(${speed})+s.y,t=fract(life),c=floor(life),v=floor(h11(c*3.3+i*511.)*6.),vx=-4.1+v*1.62+.5*sin(v*4.7);
+   float up=t*(1.+.18*t)/1.18,z=t*mix(16.,26.,s.x)+s.z*30.;pos=vec3(vx+(h11(c*7.7+i*211.)-.5)*(${loose})*(.35+t)+.16*sin(z)*(.4+t)+.35*sin(uTime*.25+v)*t,-3.0+up*5.9,0.);
+   float q=.10*sin(z*2.);size=vec2(r*(1.+q),r*(1.-q))*mix(.82,1.12,t);angle=.22*cos(z);fade=smoothstep(0.,.05,t)*smoothstep(1.,.93,t);}`
+  fx.sprites(120,rise('mix(.022,.055,s.z)','mix(.09,.15,s.x)','2.2'),BUB(false))
+  fx.sprites(46,rise('mix(.08,.20,s.z*s.z)','mix(.10,.16,s.z)','1.9'),BUB(false))
+  fx.sprites(7,rise('mix(.30,.46,s.z)','mix(.085,.12,s.z)','3.4'),BUB(false))
+  fx.sprites(4,rise('mix(.55,.75,s.z)','mix(.10,.13,s.z)','4.'),BUB(true))
+ },4.2)
 } satisfies EffectAsset
-
-export default underwaterBubbles

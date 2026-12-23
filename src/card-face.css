@@ -1,0 +1,48 @@
+/* The printed card: two faces, their artwork and the text on them. Sizes are
+   in cqw, so the card is the same object at any size. The page around it is
+   styled in site.css. */
+.card-shell{position:relative;width:100%;aspect-ratio:5 / 3;container-type:inline-size}
+/* The same corner as the slab in scene.ts, so nothing of its edge is cut off. */
+.card{--corner:1.2cqw;position:relative;height:100%;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.card:active{cursor:grabbing}
+/* Turned upright, the card is flipped by an up or down stroke; the browser must not take it for scrolling. */
+[data-card-orientation=rotated] .card{touch-action:none}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:var(--corner);background:#f4e5d0;isolation:isolate}
+.face[aria-hidden="true"]{pointer-events:none;visibility:hidden}
+.card[data-face="0"] .front,.card[data-face="1"] .back{visibility:visible}
+.card[data-face="0"] .back,.card[data-face="1"] .front{visibility:hidden}
+.art{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit}
+.fallback-art,.real-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.real-scene{opacity:0}
+/* Without WebGL: the paper sheet, whose drawing is a little taller than the card, on real fibres. */
+.fallback-art{height:62.5cqw;top:auto;bottom:0;transform:scale(1.045);transform-origin:50% 100%}
+:root[data-renderer="fallback"] .face::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.76;background:url("./assets/legacy/materials/paper-studio/portrait-fibres.png") 0 0/100% 100% no-repeat}
+:root[data-renderer="three"] .real-scene{opacity:1}
+:root[data-renderer="three"] .fallback-art{visibility:hidden}
+:root[data-renderer="three"][data-renderer] .face{background:none}
+.card :is(h1,h2,p){margin:0}
+.foil-divider{border-radius:3px}
+.qr-link{display:flex;flex-direction:column;align-items:center;text-decoration:none;position:absolute}
+.qr-link[hidden]{display:none}
+/* qrcode writes a fixed inline width/height; constrain its display, not its bitmap. */
+#qr-code{width:100%!important;height:auto!important;max-width:100%;min-width:0;aspect-ratio:1;display:block;image-rendering:pixelated}
+#qr-caption{max-width:100%;overflow-wrap:anywhere}
+.qr-missing{position:absolute}
+#profile-links{display:flex;flex-wrap:wrap;gap:1cqw;position:absolute}
+#profile-links a{color:#62472d;text-decoration:none;padding-bottom:.2cqw}
+:root[data-custom-material=true] .face{background:var(--asset-background,#303b43)}
+:root[data-custom-material=true] #profile-links a,:root[data-custom-material=true] .qr-missing{color:var(--asset-ink,#fff);border-color:var(--asset-accent,#cda766)}
+/* Candidate WebGL canvases occupy identical layout bounds but are not
+   revealed until both front and back are complete and validated. */
+.real-scene.preview-candidate{opacity:0!important;visibility:hidden!important;pointer-events:none}
+/* Reserve the real card footprint for WebGL sizing without exposing stale art. */
+:root:is([data-boot="loading"],[data-boot="failed"]) .card-shell{visibility:hidden;pointer-events:none}
+:root:is([data-boot="loading"],[data-boot="failed"]) .card-shell *{visibility:hidden!important}
+/* Paper robots of the 2D fallback. */
+.robot-bob{animation:bob 1.28s ease-in-out infinite;animation-delay:var(--phase,0s)}
+.robot-leg,.robot-arm{animation:swing .85s ease-in-out infinite alternate;animation-delay:var(--phase,0s);transform-origin:0 5px}
+.robot-leg.alt,.robot-arm.alt{animation-direction:alternate-reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.7px)}}
+@keyframes swing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+:root[data-motion="off"] :is(.robot-bob,.robot-leg,.robot-arm),:root[data-renderer="three"] .fallback-art *{animation:none}
+@media(prefers-reduced-motion:reduce){.robot-bob,.robot-leg,.robot-arm{animation:none}}

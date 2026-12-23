@@ -1,170 +1,83 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { clamp, fbm, hash, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
-/** Original fanless edge computer and industrial panel. No external assets. */
-const industrialPc = {
-  kind:'theme', id:'industrial-pc', title:'Industrial Computer',
-  create(ctx) {
- if(ctx.mode==='front')return createFront(ctx)
-    const root=new THREE.Group(), scene=new THREE.Group()
-    root.name='industrial-pc';root.add(scene)
-    const width=Math.max(0,ctx.bounds.maxX-ctx.bounds.minX)
-    const height=Math.max(0,ctx.bounds.maxY-ctx.bounds.minY)
-    const scale=Math.min(width/6.6,height/2.7)
-    scene.scale.setScalar(Number.isFinite(scale)?scale:0)
-    scene.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2,(ctx.bounds.minY+ctx.bounds.maxY)/2,.29)
-    let seed=(ctx.seed|0)^0x9f7025bf
-    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)|0)>>>0)/4294967296
-    const aluminum=new THREE.MeshStandardMaterial({color:0xa5aaae,metalness:.70,roughness:.35})
-    const anodized=new THREE.MeshStandardMaterial({color:0x303b40,metalness:.64,roughness:.48})
-    const black=new THREE.MeshStandardMaterial({color:0x161e22,metalness:.12,roughness:.65})
-    const silver=new THREE.MeshStandardMaterial({color:0xc6c8c5,metalness:.76,roughness:.26})
-    const steel=new THREE.MeshStandardMaterial({color:0x667980,metalness:.66,roughness:.37})
-    const pcb=new THREE.MeshStandardMaterial({color:0x1c5349,roughness:.48,metalness:.12})
-    const brass=new THREE.MeshStandardMaterial({color:0xaf8650,metalness:.68,roughness:.35})
-    const deck=new THREE.MeshStandardMaterial({color:0x4b4f50,metalness:.20,roughness:.70})
-    const light=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false})
-    const panel=new THREE.MeshStandardMaterial({color:0x13282d,metalness:.09,roughness:.29,emissive:0x14252a,emissiveIntensity:.33})
-    const boxGeometry=new THREE.BoxGeometry(1,1,1)
-    const cylinderGeometry=new THREE.CylinderGeometry(.5,.5,1,ctx.mobile?8:14)
-    const box=(parent:THREE.Group,mat:THREE.Material,x:number,y:number,z:number,w:number,h:number,d:number,name='')=>{
-      const mesh=new THREE.Mesh(boxGeometry,mat)
-      mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.name=name
-      mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh
-    }
-    const object=new THREE.Object3D()
-    function instanced(parent:THREE.Group,name:string,geo:THREE.BufferGeometry,mat:THREE.Material,poses:number[][]) {
-      const result=new THREE.InstancedMesh(geo,mat,poses.length)
-      result.name=name
-      poses.forEach(([x,y,z,w,h,d,rx,ry,rz],i)=>{
-        object.position.set(x!,y!,z!);object.scale.set(w!,h!,d!)
-        object.rotation.set(rx??0,ry??0,rz??0);object.updateMatrix()
-        result.setMatrixAt(i,object.matrix)
-      })
-      result.instanceMatrix.needsUpdate=true
-      result.castShadow=true;result.receiveShadow=true;parent.add(result);return result
-    }
-    // DIN rail mounting strip, with steel rolled lip and oblong imitation hardware.
-    box(scene,deck,0,-1.18,.13,6.40,.18,.68,'industrial-platform')
-    box(scene,steel,0,-.985,.20,6.08,.13,.39,'din-rail')
-    box(scene,silver,0,-.91,.385,6.03,.06,.07,'din-rail-lip')
-    const railHoles=[]
-    for(let i=0;i<12;i++)railHoles.push([-2.75+i*.5,-.97,.404,.20,.045,.018])
-    instanced(scene,'din-rail-slots',boxGeometry,black,railHoles)
-    // Fanless embedded computer: anodized shell, heat-spreader, silver
-    // machined front plate and bolted corner tabs. Angle reveals the body depth.
-    const ipc=new THREE.Group();ipc.name='fanless-industrial-computer'
-    ipc.position.set(-1.06,.01,.40);ipc.rotation.y=-.13
-    scene.add(ipc)
-    box(ipc,anodized,0,0,0,3.08,1.74,.52,'extruded-chassis')
-    box(ipc,aluminum,0,0,.291,3.03,1.68,.115,'machined-faceplate')
-    box(ipc,steel,0,.54,.355,2.86,.52,.04,'ventilation-panel')
-    box(ipc,black,0,-.27,.358,2.85,.86,.042,'connector-recess')
-    // 18 extruded thermal ribs, across top and down sides, profile has
-    // intentional depth and alternating faces rather than a texture decal.
-    const ribs=[]
-    for(let k=0;k<18;k++){
-      const x=-1.43+k*(2.86/17)
-      ribs.push([x,.91,.012,.066,.23,.52])
-      ribs.push([x,.57,-.28,.065,.56,.11])
-    }
-    for(const side of [-1,1])for(let k=0;k<7;k++)ribs.push([side*1.58,-.69+k*.23,.005,.23,.067,.53])
-    instanced(ipc,'heat-sink-ribs',boxGeometry,aluminum,ribs)
-    const slots=[]
-    for(let i=0;i<18;i++)slots.push([-1.30+i*.153,.58,.382,.041,.30,.022])
-    instanced(ipc,'heat-sink-vent-slots',boxGeometry,black,slots)
-    const screwPos=[]
-    for(const x of [-1.38,1.38])for(const y of [-.73,.73])screwPos.push([x,y,.374,.082,.045,.082,Math.PI/2])
-    instanced(ipc,'faceplate-fasteners',cylinderGeometry,silver,screwPos)
-    const screwSlots=[]
-    for(const x of [-1.38,1.38])for(const y of [-.73,.73])screwSlots.push([x,y,.402,.052,.014,.007,0,0,.22])
-    instanced(ipc,'fastener-slots',boxGeometry,steel,screwSlots)
-    // Actual recessed I/O jacks, shielded Ethernet and USB with contact
-    // silhouettes, a serial D-sub connector and keyed terminal block.
-    const shields=[], openings=[], portContacts=[]
-    for(const x of [-.98,-.40]){
-      shields.push([x,-.17,.404,.51,.38,.11])
-      openings.push([x,-.17,.467,.39,.25,.025])
-      for(let pin=0;pin<8;pin++)portContacts.push([x-.145+pin*.041,-.073,.486,.017,.071,.027])
-    }
-    instanced(ipc,'ethernet-port-shields',boxGeometry,silver,shields)
-    instanced(ipc,'ethernet-port-recesses',boxGeometry,black,openings)
-    instanced(ipc,'ethernet-port-contacts',boxGeometry,brass,portContacts)
-    const usbShields=[],usbHoles=[],usbTongues=[]
-    for(const y of [-.08,-.43]){
-      usbShields.push([.31,y,.405,.39,.25,.11])
-      usbHoles.push([.31,y,.473,.28,.15,.025])
-      usbTongues.push([.31,y-.035,.485,.22,.045,.014])
-    }
-    instanced(ipc,'usb-shields',boxGeometry,silver,usbShields)
-    instanced(ipc,'usb-sockets',boxGeometry,black,usbHoles)
-    instanced(ipc,'usb-inserts',boxGeometry,pcb,usbTongues)
-    box(ipc,silver,1.00,-.15,.405,.56,.33,.11,'serial-port-shell')
-    box(ipc,blue(),1.00,-.15,.474,.43,.22,.022,'serial-port-insulator')
-    const serialPins=[]
-    for(let row=0;row<2;row++)for(let k=0;k<5-row;k++)serialPins.push([.85+k*.075+row*.032,-.11-row*.075,.491,.023,.025,.023,Math.PI/2])
-    instanced(ipc,'serial-pins',cylinderGeometry,brass,serialPins)
-    box(ipc,pcb,-.98,-.51,.405,.49,.20,.11,'power-terminal-block')
-    const terminals=[]
-    for(let i=0;i<4;i++)terminals.push([-1.16+i*.12,-.51,.473,.067,.067,.067,Math.PI/2])
-    instanced(ipc,'terminal-screws',cylinderGeometry,brass,terminals)
-    // Status pips have real lenses, lit with independent per-instance colors.
-    const ipcLeds=instanced(ipc,'ipc-status-leds',boxGeometry,light,[
-       [-.49,-.52,.477,.08,.055,.042],[-.33,-.52,.477,.08,.055,.042],
-       [.82,-.50,.476,.08,.055,.042],[.98,-.50,.476,.08,.055,.042],[1.14,-.50,.476,.08,.055,.042],
-    ])
-    const labelMarks=[]
-    for(let d=0;d<7;d++)labelMarks.push([-.83+d*.269,.135,.387,.078+(d%3)*.02,.018,.008])
-    instanced(ipc,'engraved-markings',boxGeometry,steel,labelMarks)
-
-    // Adjacent hardened HMI, its blue-green plotting field distinct from the
-    // computer chassis. Conducted diagnostic motion stays entirely inside.
-    const hmi=new THREE.Group();hmi.position.set(1.72,.15,.36);hmi.rotation.y=.075;hmi.name='diagnostic-hmi'
-    scene.add(hmi)
-    box(hmi,anodized,0,0,0,2.18,1.94,.25,'hmi-backplate')
-    box(hmi,steel,0,0,.14,2.12,1.86,.065,'hmi-bezel')
-    box(hmi,panel,0,.04,.182,1.91,1.61,.032,'hmi-screen')
-    box(hmi,steel,0,-1.02,-.018,.13,.25,.18,'hmi-support')
-    box(hmi,steel,0,-1.10,.10,.67,.06,.34,'hmi-stand')
-    const screensGrid=[]
-    for(let i=0;i<6;i++)screensGrid.push([-.80+i*.31,.04,.207,.014,1.40,.009])
-    for(let i=0;i<5;i++)screensGrid.push([0,-.58+i*.31,.207,1.76,.013,.009])
-    const gridMaterial=new THREE.MeshBasicMaterial({color:0x2f4f52,toneMapped:false})
-    instanced(hmi,'diagnostic-grid',boxGeometry,gridMaterial,screensGrid)
-    const traceVertices=new Float32Array(3*48)
-    const traceGeometry=new THREE.BufferGeometry()
-    traceGeometry.setAttribute('position',new THREE.BufferAttribute(traceVertices,3))
-    const trace=new THREE.Line(traceGeometry,new THREE.LineBasicMaterial({color:0x81dfaf,toneMapped:false}))
-    trace.name='diagnostic-waveform';hmi.add(trace);trace.frustumCulled=false
-    const indicators=instanced(hmi,'diagnostic-channel-indicators',boxGeometry,light,[
-      [-.68,.65,.233,.19,.06,.014],[-.39,.65,.233,.19,.06,.014],
-      [-.10,.65,.233,.19,.06,.014],[.19,.65,.233,.19,.06,.014],
-      [.48,.65,.233,.19,.06,.014]
-    ])
-    const ledColour=new THREE.Color(), phase=random()*Math.PI*2
-    const waveformSeeds=Array.from({length:48},()=>random()*.06-.03)
-    function blue() {return new THREE.MeshStandardMaterial({color:0x406b87,metalness:.05,roughness:.52})}
-    function update(frame:{time:number;delta:number;motion:boolean}) {
-      const t=frame.motion&&Number.isFinite(frame.time)?Math.max(0,frame.time):1.3
-      for(let i=0;i<5;i++){
-        const pulse=frame.motion?(Math.sin(t*(1.3+i*.47)+i+phase)>.15):i%2===0
-        ledColour.set(i===3?(pulse?0xeebf63:0x594b30):(pulse?0x78e6b1:0x285747))
-        ipcLeds.setColorAt(i,ledColour)
-        ledColour.set(i===4?(pulse?0xf2c16d:0x594b30):(pulse?0x6eceb6:0x35615c))
-        indicators.setColorAt(i,ledColour)
-      }
-      ipcLeds.instanceColor!.needsUpdate=true;indicators.instanceColor!.needsUpdate=true
-      for(let i=0;i<48;i++){
-        const x=-.83+i*(1.66/47)
-        const y=-.10+Math.sin(i*.30+t*1.8+phase)*.20+Math.sin(i*.67+t*.92)*.07+waveformSeeds[i]!
-        traceVertices[i*3]=x;traceVertices[i*3+1]=y;traceVertices[i*3+2]=.237
-      }
-      traceGeometry.attributes.position!.needsUpdate=true;traceGeometry.computeBoundingBox()
-    }
-    update({time:0,delta:0,motion:false})
-    return {group:root,update}
-  }
+const look:Look={
+ shape:'round',frame:{color:0x59636e,rough:.34},
+ sky:{top:0x9fb8c9,horizon:0xe6dcc8,ground:0x56616b,power:.7},fog:{color:0x9fb2bd,near:11,far:34},
+ sun:{dir:[-1.8,2.0,1.7],color:0xfff0dc,power:3.3,area:4.3},ambient:.6,
+ camera:{pos:[-2.7,3.5,11.2],target:[.02,2.10,0],fov:27.4,drift:.44},
+ exposure:.98,bloom:.42,bloomThreshold:1.25,tilt:.2,focusY:.5,vignette:.28,shadowTint:0x6d7888,lightTint:0x8c8576
+}
+/** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
+const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
+const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
+function weld(root:THREE.Object3D){
+ root.updateMatrixWorld(true);const sets=new Map<string,{home:THREE.Object3D;mat:THREE.Material;cast:boolean;list:THREE.Mesh[]}>()
+ const walk=(o:THREE.Object3D,home:THREE.Object3D)=>{if(o.userData.joint)home=o;if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.userData.live&&o.material instanceof THREE.MeshPhysicalMaterial&&!o.material.transparent){const k=home.uuid+o.material.uuid+o.castShadow,s=sets.get(k)??{home,mat:o.material,cast:o.castShadow,list:[]};s.list.push(o);sets.set(k,s)}for(const c of o.children)walk(c,home)}
+ walk(root,root)
+ for(const {home,mat,cast,list} of sets.values()){if(list.length<2)continue;const inv=home.matrixWorld.clone().invert(),g=mergeGeometries(list.map(m=>(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld))));for(const m of list)m.removeFromParent();const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;home.add(m)}
+}
+function palette(w:World){return{
+ body:w.mat(0x39434d,{roughness:.44,metalness:.55,clearcoat:.2}),fin:w.mat(0x55616c,{roughness:.36,metalness:.85}),face:w.mat(0x232a31,{roughness:.4,clearcoat:.5}),grey:w.mat(0xd9dcd8,{roughness:.5,clearcoat:.25}),light:w.mat(0xeef0ea,{roughness:.4,clearcoat:.4}),zinc:w.mat(0xc3cacd,{metalness:.9,roughness:.36,grain:'metal',grainScale:1,grainDepth:.25}),
+ orange:w.mat(0xff7a1f,{roughness:.35,clearcoat:.6}),yellow:w.mat(0xffc62a,{roughness:.36,clearcoat:.6}),red:w.mat(0xe2352c,{roughness:.28,clearcoat:.9}),green:w.mat(0x2fb06a,{roughness:.35,clearcoat:.6}),blue:w.mat(0x2f7fd0,{roughness:.4,clearcoat:.5}),black:w.mat(0x15181c,{roughness:.55,clearcoat:.2}),brass:w.mat(0xd9ab55,{metalness:1,roughness:.28}),steel:w.mat(0xe2e5e8,{metalness:1,roughness:.18})}}
+type P=ReturnType<typeof palette>
+const hmi={bg:rgb(0x0f2a3a),line:rgb(0x2f5d73),text:rgb(0x9fd4e6),ok:rgb(0x4fe08a),warm:rgb(0xffa53a),white:rgb(0xeaf6fa)}
+/** Operator screen: mimic of two vessels, a pump, valves, tiles and a trend plot; live parts are overlaid. */
+const mimic=(w:World,px:number,py:number,wide:boolean)=>w.paint(px,py,(u,v)=>{const A=wide?1.62:.78,x=u*A,y=v;let c=mixRGB(hmi.bg,rgb(0x133446),v);if(v>.94)return u<.05?hmi.warm:u>.9&&Math.hypot(x-A*.955,(v-.97))<.012?hmi.ok:v<.945?hmi.line:rgb(0x1b4358);
+ const T:[number,number,number,number][]=wide?[[.20,.44,.12,.36],[.62,.44,.12,.36]]:[[.20,.62,.10,.22],[.56,.62,.10,.22]];const seg=(ax:number,ay:number,bx:number,by:number,t:number,k:RGB)=>{const dx=bx-ax,dy=by-ay,q=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));if(Math.hypot(x-ax-dx*q,y-ay-dy*q)<t)c=k};const [a,b]=[T[0]!,T[1]!],low=a[1]-.07;seg(a[0],a[1],a[0],low,.010,hmi.text);seg(a[0],low,b[0],low,.010,hmi.text);seg(b[0],low,b[0],b[1],.010,hmi.text);seg(b[0],b[1]+b[3],b[0],b[1]+b[3]+.05,.010,hmi.text);seg(b[0],b[1]+b[3]+.05,A-.03,b[1]+b[3]+.05,.010,hmi.text);const mid=(a[0]+b[0])/2,pd=Math.hypot(x-mid,y-low);if(pd<.050)c=pd>.040?hmi.white:x-mid>Math.abs(y-low)*1.4-.022&&x-mid<.028?hmi.bg:hmi.ok
+ for(const [tx,ty,tw,th] of T){const qx=Math.abs(x-tx)-tw+.03,qy=Math.abs(y-ty-th/2)-th/2+.03,d=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-.03;if(d<.007)c=d>-.007?hmi.white:rgb(0x0a1f2c)}
+ const tiles=wide?[[.82,.70],[.82,.48],[1.08,.70],[1.08,.48],[1.34,.70],[1.34,.48]]:[[.06,.40],[.30,.40],[.54,.40]];for(const [i,[tx,ty]] of tiles.entries()){const X=(x-tx!)/(wide?.22:.19),Y=(y-ty!)/(wide?.18:.10);if(X>0&&X<1&&Y>0&&Y<1){c=rgb(0x18405a);if(Y>.68&&Y<.80&&X>.1&&X<.55)c=hmi.line;if(Y>.2&&Y<.55&&X>.1&&X<.78){const k=Math.floor((X-.1)/.17),f=((X-.1)/.17)%1;if(f<.7&&(hash(k,i)>.25||Math.abs(Y-.38)<.05))c=i===1?hmi.warm:hmi.white}if(X>.84)c=i===1?hmi.warm:hmi.ok}}
+ const gy=wide?.08:.07,gh=wide?.28:.26,gx=wide?.82:.06,gw=wide?.74:.67;if(x>gx&&x<gx+gw&&y>gy&&y<gy+gh){c=rgb(0x0a1f2c);if(((x-gx)/gw*8)%1<.03||((y-gy)/gh*4)%1<.03)c=rgb(0x1f4a5e)}if(wide&&v<.30&&x<.76&&x>.05&&v>.08){const k=Math.floor((x-.05)/.18),f=((x-.05)/.18)%1;if(f<.86&&k<4)c=v>.22?hmi.line:rgb(0x1b4358);if(f<.86&&k<4&&Math.hypot((f-.43)*.18,(v-.15))<.03)c=k===1?hmi.warm:hmi.ok}return c})
+const trace=(w:World)=>{const t=w.paint(512,96,(u,v)=>{const f=(k:number,s:number)=>.5+.22*Math.sin(u*TAU*k+s)+.12*Math.sin(u*TAU*(k*3+1)+s*2)+.05*Math.sin(u*TAU*17+s),a=f(2,0),b=f(3,2)*.7;return mixRGB(mixRGB([0,0,0],hmi.ok,smooth(.055,.02,Math.abs(v-a))+.22*(v<a?v/a:0)),hmi.warm,smooth(.05,.02,Math.abs(v-b)))});t.wrapS=THREE.RepeatWrapping;return t}
+/** Finned, fanless box PC. Ports face −Y, fins run along Y. Origin at its centre, front +Z. */
+function boxPC(w:World,p:P,parent:THREE.Object3D,W:number,H:number,D:number){const g=w.group(parent);w.box(W,H,D*.52,p.body,[0,0,-D*.20],g,.05);const n=Math.round(W/.105);w.scatter(n,new RoundedBoxGeometry(.042,H*.94,D*.50,2,.018),p.fin,(o,i)=>{const x=((i+.5)/n-.5)*(W-.16),c=Math.abs(x)<W*.17;o.position.set(x,0,D*.27);if(c)o.scale.set(1,1,.62)},g);for(const y of [-1,1])w.box(W+.02,.07,D*.95,p.body,[0,y*(H/2-.02),.02],g,.02);w.box(W*.40,H*.34,.06,p.face,[0,H*.06,D*.50],g,.025);w.box(W*.40,.035,.064,p.orange,[0,H*.245,D*.502],g,.01);const mark=w.paint(96,96,(u,v)=>{const x=u-.5,y=v-.5,a=Math.max(Math.abs(x),Math.abs(y)),k=(a<.24&&a>.18)||(a<.10)||(a>.24&&a<.36&&(Math.abs(Math.abs(x)-.09)<.022||Math.abs(Math.abs(y)-.09)<.022));return k?rgb(0xd9e2e8):rgb(0x232a31)});w.add(new THREE.PlaneGeometry(H*.20,H*.20),w.mat(0xffffff,{map:mark,roughness:.4}),[0,H*.05,D*.50+.0315],g).castShadow=false;for(const x of [-1,1])for(const y of [-1,1]){w.box(.18,.16,.04,p.zinc,[x*(W/2+.06),y*H*.36,-D*.42],g,.02);w.cyl(.035,.035,.03,p.steel,[x*(W/2+.09),y*H*.36,-D*.39],g,6).rotation.x=Math.PI/2}return g}
+function port(w:World,p:P,g:THREE.Object3D,x:number,y:number,z:number,kind:'eth'|'serial'|'power'){if(kind==='eth'){w.box(.17,.10,.15,p.steel,[x,y,z],g,.012);w.box(.13,.24,.11,w.mat(0x8fd4ff,{roughness:.2,clearcoat:1}),[x,y-.13,z],g,.02)}else if(kind==='serial'){w.box(.30,.09,.13,p.steel,[x,y,z],g,.03);w.box(.28,.22,.12,p.black,[x,y-.13,z],g,.03);for(const d of [-1,1])w.cyl(.022,.022,.12,p.steel,[x+d*.115,y-.22,z],g,10)}else{w.box(.24,.09,.14,p.green,[x,y,z],g,.012);w.box(.22,.16,.12,p.green,[x,y-.11,z],g,.015)}}
+/** Rail-mounted module with vents, terminals and status lights. */
+function module(w:World,p:P,g:THREE.Object3D,x:number,W:number,H:number,mat:THREE.Material,accent:THREE.Material,leds:V3[]){w.box(W-.012,H,.52,mat,[x,0,.26],g,.03);w.box(W-.03,H*.56,.08,p.face,[x,0,.53],g,.02);w.box(W-.03,.035,.09,accent,[x,H*.20,.532],g,.008);for(const s of [-1,1])for(let i=0;i<Math.max(1,Math.round(W/.12));i++)w.box(.075,.09,.05,s>0?accent:p.black,[x+(i-(Math.max(1,Math.round(W/.12))-1)/2)*.115,s*H*.40,.52],g,.01);for(let i=0;i<4;i++)leds.push([x-W*.22+(i%2)*W*.2,H*.12-Math.floor(i/2)*.07,.575])}
+function ledField(w:World,g:THREE.Object3D,at:V3[],r:number){const m=live(w.scatter(at.length,new THREE.CircleGeometry(r,12),new THREE.MeshBasicMaterial(),(o,i)=>{o.position.set(...at[i]!);return 0xffffff},g));m.castShadow=false;const c=new THREE.Color();return(t:number)=>{for(let i=0;i<at.length;i++){const kind=hash(i,4),on=kind<.45?1:smooth(-.1,.3,Math.sin(t*(2+hash(i,1)*6)+i*2.3));c.set(kind<.72?0x3dff95:kind<.9?0xffb02e:0x58b8ff).multiplyScalar(.18+2.1*on);m.setColorAt(i,c)}if(m.instanceColor)m.instanceColor.needsUpdate=true;m.position.z=.0004*Math.sin(t*3)}}
+/** Rotating warning light with a sweeping lens. */
+function beacon(w:World,p:P,pos:V3,s:number){const g=w.group(w.scene,...pos);g.scale.setScalar(s);w.cyl(.22,.24,.10,p.black,[0,.05,0],g,32);const dome=w.lathe([[.19,.10],[.195,.34],[.16,.45],[.08,.50],[.001,.51]],w.glass(0xff8a1c,.55,{emissive:0xff7a10,emissiveIntensity:.5}),[0,0,0],g,false);dome.renderOrder=4;dome.castShadow=false;const spin=joint(w,g,0,.27,0);const refl=w.add(new THREE.SphereGeometry(.10,w.seg(20),w.seg(12),0,Math.PI),w.mat(0xffe0a8,{metalness:1,roughness:.12,side:THREE.DoubleSide}),[0,0,-.02],spin);refl.scale.z=.7;w.ball(.045,w.mat(0xffc46a,{glow:6}),[0,0,.02],spin,14);return spin}
+/** Hero: the operator pedestal at the heart of the plant. */
+function hero(w:World){
+ const p=palette(w),floor=w.paint(256,256,(u,v)=>{const x=(u-.5)*12,z=(v-.5)*12,n=clamp(.5+fbm(x*.8,z*.8,4,5)*.5),band=Math.abs(z+1.62)<.19;let c=mixRGB(rgb(0x808d92),rgb(0xa3adae),n);if(band)c=((x+z)*1.9%1+1)%1<.5?rgb(0xf2ba2a):rgb(0x2b3034);return c});w.add(new THREE.PlaneGeometry(12,12),w.mat(0xffffff,{map:floor,roughness:.42,clearcoat:.4,clearcoatRoughness:.3}),[0,0,0],w.scene,[-Math.PI/2,0,0])
+ // Plant hall: vessels, pipes, gantry
+ w.box(26,14,.3,w.mat(0x94a9b5,{roughness:.9}),[0,6,-13]);w.scatter(7,new THREE.BoxGeometry(1.8,2.6,.1),w.mat(0xfff0cf,{glow:1.1}),(o,i)=>{o.position.set((i-3)*2.6,7.0,-12.8)}).castShadow=false;for(const [x,z,r,h] of [[-2.7,-6.2,1.05,5.2],[2.4,-7.4,1.25,6.4],[.1,-9.4,1.0,4.6]] as const){w.lathe([[.001,.3],[r*.6,.42],[r,.95],[r,h-.7],[r*.62,h-.12],[.001,h]],p.zinc,[x,0,z]);for(const y of [1.3,h-1.1])w.torus(r+.02,.05,p.grey,[x,y,z]).rotation.x=Math.PI/2;for(const a of [.6,2.5,4.5])w.cyl(.07,.07,1.1,p.grey,[x+Math.cos(a)*r*.8,.5,z+Math.sin(a)*r*.8],undefined,10)}
+ w.tube([[-6,3.1,-4.6],[-1.0,3.1,-4.6],[-.4,3.1,-4.6],[-.2,3.4,-4.6],[-.2,7,-4.6]],.15,p.blue);w.tube([[6,2.35,-4.9],[1.2,2.35,-4.9],[.75,2.35,-4.9],[.6,2.1,-4.9],[.6,0,-4.9]],.13,p.green);w.tube([[-6,2.6,-4.4],[6,2.6,-4.4]],.09,p.orange);for(const x of [-1.9,1.7])for(const [y,m] of [[3.1,p.zinc],[2.6,p.zinc]] as const)w.cyl(.2,.2,.09,m,[x,y,-4.5],undefined,20).rotation.z=Math.PI/2;const wheel=joint(w,w.scene,-1.25,3.55,-4.42);w.torus(.26,.035,p.red,[0,0,0],wheel);for(let i=0;i<3;i++)w.box(.48,.035,.035,p.red,[0,0,0],wheel,.01).rotation.z=i*Math.PI/3;w.cyl(.03,.03,.4,p.steel,[-1.25,3.32,-4.5],undefined,10)
+ // Pedestal
+ w.box(2.02,.10,1.34,p.black,[0,.05,-.05],undefined,.03);w.box(1.82,2.02,1.05,p.grey,[0,1.09,-.10],undefined,.06);w.contact(0,0,1.5,1.05,.65);w.box(1.60,1.66,.04,p.black,[0,1.10,.42],undefined,.03);const bay=w.group(w.scene,0,0,.36);w.box(1.52,1.58,.04,p.zinc,[0,1.10,.075],bay,.01)
+ const pc=boxPC(w,p,bay,1.02,.92,.40);pc.position.set(0,1.40,.31);const spots:V3[]=[];for(let i=0;i<4;i++)spots.push([-.135+i*.09,1.265,.31+.232]);for(const [x,k] of [[-.36,'power'],[-.08,'eth'],[.14,'eth'],[.38,'serial']] as const)port(w,p,pc,x,-.50,-.06,k)
+ w.tube([[-.36,.76,.25],[-.38,.60,.30],[-.52,.44,.30],[-.62,.34,.22]],.030,p.black,bay);w.tube([[-.08,.68,.25],[-.08,.52,.32],[-.22,.42,.36],[-.40,.36,.24]],.026,p.blue,bay);w.tube([[.14,.68,.25],[.15,.54,.34],[.05,.44,.38],[-.12,.36,.24]],.026,p.yellow,bay);w.tube([[.38,.70,.25],[.40,.54,.32],[.34,.44,.32],[.20,.36,.24]],.036,p.black,bay);w.box(1.42,.17,.20,p.light,[0,.335,.17],bay,.02);w.scatter(17,new THREE.BoxGeometry(.028,.12,.02),p.black,(o,i)=>{o.position.set(-.64+i*.08,.345,.275)},bay)
+ // Sloped operator shelf with real controls
+ const sh=w.group(w.scene,0,2.17,.36);sh.rotation.x=.42;w.box(1.92,.13,.74,p.grey,[0,0,0],sh,.04);w.box(1.78,.02,.62,p.body,[0,.07,0],sh,.01);w.cyl(.135,.135,.05,p.yellow,[.62,.10,.02],sh,36);w.cyl(.07,.07,.09,p.red,[.62,.15,.02],sh,24);w.lathe([[.001,.0],[.10,.0],[.125,.03],[.115,.075],[.001,.095]],p.red,[.62,.18,.02],sh);for(const [i,m] of [p.green,p.red,p.blue].entries()){w.cyl(.075,.075,.03,p.steel,[.30,.09,-.18+i*.18],sh,24);w.cyl(.055,.055,.05,m,[.30,.115,-.18+i*.18],sh,24)}w.scatter(24,new RoundedBoxGeometry(.105,.05,.105,2,.018),p.light,(o,i)=>{o.position.set(-.74+(i%6)*.135,.10,-.20+Math.floor(i/6)*.135);return i===23?0xff7a1f:i%6===5?0x8fa3ad:0xffffff},sh)
+ // Rugged panel computer on its arm
+ w.cyl(.09,.11,.42,p.body,[0,2.42,-.32],undefined,24);const pan=w.group(w.scene,0,3.42,-.10);pan.rotation.x=-.07;w.box(1.98,2.02,.22,p.body,[0,0,0],pan,.09);w.box(1.86,1.90,.06,p.face,[0,0,.10],pan,.07);w.scatter(14,new THREE.BoxGeometry(.05,1.6,.16),p.fin,(o,i)=>{o.position.set(-.78+i*.12,0,-.16)},pan);for(const x of [-1,1])for(const y of [-1,1])w.cyl(.034,.034,.02,p.steel,[x*.87,y*.89,.135],pan,6).rotation.x=Math.PI/2;for(const y of [-1,1])w.box(.62,.06,.05,p.orange,[0,y*.985,.06],pan,.02)
+ const base=mimic(w,320,416,false),scr=w.add(new THREE.PlaneGeometry(1.34,1.72),new THREE.MeshBasicMaterial({map:base,color:new THREE.Color(1.2,1.2,1.2)}),[-.13,0,.133],pan);scr.castShadow=false;for(let i=0;i<6;i++){w.box(.20,.17,.03,i===5?p.orange:p.body,[.74,.66-i*.265,.13],pan,.03)}
+ const X=(x:number)=>-.13+(x/.78-.5)*1.34,Y=(y:number)=>(y-.5)*1.72,levels=[.20,.56].map((x,i)=>{const m=live(w.add(new THREE.PlaneGeometry(.165/.78*1.34,1),new THREE.MeshBasicMaterial({color:i?new THREE.Color(1.3,.62,.12):new THREE.Color(.12,.72,1.2)}),[X(x),0,.1345],pan));m.castShadow=false;return m}),tr=trace(w);tr.repeat.x=.42;const plot=live(w.add(new THREE.PlaneGeometry(.67/.78*1.34,.26*1.72),new THREE.MeshBasicMaterial({map:tr,color:new THREE.Color(1.5,1.5,1.5),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),[X(.395),Y(.20),.135],pan));plot.castShadow=false
+ const spin=beacon(w,p,[.62,4.43,-.14],.74);w.cyl(.05,.05,.10,p.black,[.62,4.40,-.14],undefined,16);w.cyl(.022,.022,.55,p.black,[-.70,4.68,-.14],undefined,10);w.ball(.032,p.orange,[-.70,4.97,-.14],undefined,12);const halo=w.lamp(0xff8a24,3,[.62,4.68,.2],3.6);w.lamp(0x9fe2ff,2.2,[-.1,3.3,1.0],2.6);w.lamp(0xffe6c0,7,[2.2,3.2,2.4],6);const leds=ledField(w,bay,spots,.017);w.motes(26,{box:[4,5,3],center:[0,2.5,.6],size:.03,color:0xfff2dc,power:.9,flow:[.03,.02,0]});weld(w.scene)
+ return(t:number)=>{leds(t);spin.rotation.y=t*3.2;halo.intensity=2.6+2.0*Math.max(0,Math.cos(t*3.2))**2;const l=[.42+.34*Math.sin(t*.38),.45-.30*Math.sin(t*.38+.5)];levels.forEach((m,i)=>{const h=.205*(.12+.86*clamp(l[i]!));m.scale.y=h*1.72;m.position.y=Y(.627+h/2)});tr.offset.x=t*.028%1;wheel.rotation.z=.8*Math.sin(t*.25)}
+}
+/** Wide: an open control cabinet, wired and alive. */
+function cabinet(w:World){
+ const p=palette(w);w.box(24,8,.2,p.zinc,[0,1.6,-.62]);w.box(26,.16,1.6,p.grey,[0,2.60,.0],undefined,.04);w.box(26,.22,1.8,p.grey,[0,-.20,.1],undefined,.04);for(const x of [-5.55,5.55])w.box(.16,3,1.7,p.grey,[x,1.2,.1],undefined,.04)
+ // Slotted wiring ducts and rails
+ for(const y of [2.24,.24]){w.box(12,.26,.40,p.light,[0,y,-.28],undefined,.02);w.scatter(96,new THREE.BoxGeometry(.045,.17,.02),w.mat(0x9aa4a6),(o,i)=>{o.position.set((i-47.5)*.118,y,-.075)})}for(const x of [-1.62,1.92]){w.box(.24,1.72,.40,p.light,[x,1.24,-.28],undefined,.02)}w.box(3.5,.16,.10,p.steel,[-3.45,1.28,-.46],undefined,.01);w.box(3.4,.16,.10,p.steel,[3.75,1.28,-.46],undefined,.01)
+ const spots:V3[]=[],left=w.group(w.scene,-3.42,1.30,-.42);let x=-1.55;for(const [W,m,a] of [[.52,p.light,p.orange],[.40,p.body,p.green],[.24,p.light,p.blue],[.24,p.light,p.blue],[.24,p.light,p.blue],[.24,p.light,p.green],[.24,p.light,p.green],[.24,p.light,p.yellow],[.40,p.body,p.orange]] as const){module(w,p,left,x+W/2,W,1.12,m,a,spots);x+=W+.02}
+ const right=w.group(w.scene,3.45,1.30,-.42);x=-1.32;for(let i=0;i<6;i++){w.box(.205,.96,.50,p.light,[x+.1,0,.25],right,.025);w.box(.17,.34,.10,p.grey,[x+.1,0,.52],right,.02);w.box(.075,.17,.12,i===2?p.red:p.black,[x+.1,i===2?-.04:.04,.58],right,.02);w.box(.13,.05,.02,i%3?p.green:p.orange,[x+.1,.27,.505],right,.006);for(const s of [-1,1])w.cyl(.034,.034,.03,p.brass,[x+.1,s*.40,.505],right,12).rotation.x=Math.PI/2;x+=.215}
+ // The fanless computer
+ const pc=boxPC(w,p,w.scene,1.86,1.24,.72);pc.position.set(.15,1.36,.02);for(let i=0;i<5;i++)spots.push([.15+3.42-.20+i*.10,.0,.02+.42+.415]);(['power','eth','eth','eth','serial','serial'] as const).forEach((k,i)=>port(w,p,pc,-.72+i*.285,-.66,.02,k));[p.black,p.blue,p.yellow,p.blue,p.black,p.black].forEach((m,i)=>w.tube([[.15-.72+i*.285,.50,.04],[.15-.72+i*.285,.36,.10],[(.15-.72+i*.285)*.6+(-.95+i*.36)*.4,.18,.20],[-.95+i*.36,-.08,.24]],i>3?.036:.028,m))
+ // Wires fan out of the ducts to every module
+ const tones=[p.blue,p.orange,p.black,p.green,p.red,p.yellow];for(let i=0;i<13;i++){const X=-4.86+i*.225,m=tones[i%6]!;w.tube([[X,.74,.09],[X+.01,.60,.17],[X+.03*((i%3)-1),.48,.12],[X+.04*((i%3)-1),.34,-.12]],.017,m);w.tube([[X,1.82,.09],[X,1.95,.16],[X+.03*((i%3)-1),2.06,.08],[X+.03,2.14,-.12]],.017,tones[(i+2)%6]!)}for(let i=0;i<6;i++){const X=2.23+i*.215;w.tube([[X,.94,.06],[X+.01,.74,.14],[X,.55,.10],[X+.02,.36,-.12]],.017,tones[(i*2+1)%6]!)}
+ const leds=ledField(w,w.scene,spots.map(([a,b,c])=>[a-3.42,b+1.30,c-.42] as V3),.020)
+ const door=w.group(w.scene,4.22,1.30,.40);door.rotation.y=-.30;w.box(1.42,1.16,.14,p.body,[0,0,0],door,.05);w.box(1.34,1.08,.04,p.face,[0,0,.06],door,.04);const base=mimic(w,416,256,true),scr=w.add(new THREE.PlaneGeometry(1.22,.78),new THREE.MeshBasicMaterial({map:base,color:new THREE.Color(1.25,1.25,1.25)}),[0,.06,.082],door);scr.castShadow=false;for(let i=0;i<6;i++)w.box(.13,.09,.03,i===5?p.orange:p.body,[-.45+i*.18,-.44,.085],door,.02);const X=(q:number)=>(q/1.62-.5)*1.22,Y=(q:number)=>.06+(q-.5)*.78,levels=[.20,.62].map((q,i)=>{const m=live(w.add(new THREE.PlaneGeometry(.205/1.62*1.22,1),new THREE.MeshBasicMaterial({color:i?new THREE.Color(1.3,.62,.12):new THREE.Color(.12,.72,1.2)}),[X(q),0,.0835],door));m.castShadow=false;return m}),tr=trace(w);tr.repeat.x=.42;const plot=live(w.add(new THREE.PlaneGeometry(.74/1.62*1.22,.28*.78),new THREE.MeshBasicMaterial({map:tr,color:new THREE.Color(1.5,1.5,1.5),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),[X(1.19),Y(.22),.084],door));plot.castShadow=false
+ // Cabinet light, cooling fan, engineer's torch
+ w.box(3.2,.05,.12,w.mat(0xffffff,{glow:2.6}),[.1,2.50,.62],undefined,.02);w.lamp(0xf4fbff,9,[.1,2.6,2.6],7);w.lamp(0xffb070,6,[-4.4,1.6,1.8],5);w.lamp(0xffd9a8,4,[3.6,2.6,2.6],5);const pulse=live(w.scatter(18,new THREE.SphereGeometry(.024,10,8),w.mat(0x9fe8ff,{glow:4}),()=>{}));pulse.castShadow=false;w.motes(30,{box:[10,2.2,1],center:[0,1.2,1.0],size:.018,color:0xfff2dc,power:.8,flow:[.02,.03,0]});weld(w.scene);const o=new THREE.Object3D()
+ return(t:number)=>{leds(t);const l=[.42+.34*Math.sin(t*.38),.45-.30*Math.sin(t*.38+.5)];levels.forEach((m,i)=>{const h=.345*(.10+.88*clamp(l[i]!));m.scale.y=h*.78;m.position.y=Y(.447+h/2)});tr.offset.x=t*.028%1;for(let i=0;i<18;i++){const c=1+(i%3),k=(t*.55+i*.19+hash(i,2))%1,x0=.15-.72+c*.285,x1=-.95+c*.36;o.position.set(x0+(x1-x0)*k*k,.49-.55*k,.07+.19*Math.sqrt(k));o.scale.setScalar(.9*Math.sin(Math.PI*k)+.001);o.updateMatrix();pulse.setMatrixAt(i,o.matrix)}pulse.instanceMatrix.needsUpdate=true}
+}
+export default {
+ kind:'theme',id:'industrial-pc',title:'Industrial PC',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.75,10.6],target:[0,1.22,0],fov:14.0,drift:.5},sun:{...look.sun,dir:[-1.4,1.6,2.2],power:2.2,area:7},ambient:.55,focusY:.52},cabinet)
 } satisfies ThemeAsset
-
-export default industrialPc

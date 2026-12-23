@@ -1,121 +1,35 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// Each tiny talisman is an original procedural line drawing: a broken outer
-// orbit, a tilted lozenge and a trio of linked strokes. A slowly turning
-// trailing arc gives a soft, continuous magical-wisp impression.
-const vertexShader = /* glsl */ `
-attribute float aPhase;
-attribute float aTint;
-varying vec2 vUv;
-varying float vPhase;
-varying float vTint;
-void main(){
-  vUv=uv;vPhase=aPhase;vTint=aTint;
-  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
-}`
-const fragmentShader = /* glsl */ `
-varying vec2 vUv;
-varying float vPhase;
-varying float vTint;
-float stroke(vec2 p,vec2 a,vec2 b,float width){
-  vec2 ab=b-a;
-  float u=clamp(dot(p-a,ab)/dot(ab,ab),0.,1.);
-  return 1.-smoothstep(width,width+.016,length(p-a-u*ab));
-}
-void main(){
-  vec2 p=(vUv-.5)*2.;
-  float r=length(p);
-  float a=atan(p.y,p.x);
-  float angle=vPhase*6.2831853;
-  float ring=1.-smoothstep(.016,.052,abs(r-.49));
-  ring*=smoothstep(-.22,.08,cos(3.*a+.65));
-  float diamond=1.-smoothstep(.007,.034,abs(abs(p.x)*.92+abs(p.y)-.25));
-  float links=max(stroke(p,vec2(-.24,.04),vec2(-.10,.16),.017),
-    max(stroke(p,vec2(-.10,.16),vec2(.09,-.14),.017),
-        stroke(p,vec2(.09,-.14),vec2(.23,-.02),.017)));
-  float glyph=max(ring*.72,max(diamond*.82,links));
-  // A single coherent orbit trail around each talisman, gradually vanishing
-  // behind its leading tip; not a star-shaped sparkle or a flash.
-  float tailPhase=mod(a-angle+6.2831853,6.2831853);
-  float tailMask=(1.-smoothstep(.10,2.9,tailPhase))*smoothstep(.0,.10,tailPhase);
-  float arc=exp(-pow((r-.72+.025*sin(2.*a+angle))/.054,2.))*tailMask;
-  float aura=exp(-r*r*5.4)*(1.-smoothstep(.78,.99,r));
-  vec3 teal=vec3(.18,.70,.61);
-  vec3 violet=vec3(.55,.38,.90);
-  vec3 gold=vec3(.93,.70,.32);
-  vec3 color=(vTint<.5)?mix(teal,violet,vTint*2.):mix(violet,gold,(vTint-.5)*2.);
-  color=mix(color,vec3(.92,.95,.86),glyph*.38);
-  float breath=.91+.09*sin(angle);
-  float opacity=clamp((glyph*.40+arc*.25+aura*.12)*breath,0.,.47);
-  gl_FragColor=vec4(color,opacity);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-function rng(seed:number) {
-  let n=(seed^0x91cb650b)>>>0
-  return ()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296}
-}
-
-type Mote={x:number;y:number;orbitX:number;orbitY:number;radius:number;phase:number;period:number;depth:number;roll:number}
-const tau=Math.PI*2
-
+/** Three will-o'-wisps write loops in the air; the stardust they shed keeps its own momentum, coils, sinks and goes out. */
+const WISP=/* glsl */`uniform float uBack;
+vec2 wisp(float k,float t){t=t*.31+k*2.35;
+ vec2 p=vec2(mix(-.75,-.2,uBack)+(k-1.)*1.15+2.35*sin(t*.73+k)+1.05*sin(t*1.9+k*2.),-1.62+.72*sin(t*1.31+k*1.7)+.42*sin(t*2.63+k)+.30*sin(t*.37+k*4.));
+ p.y+=uBack*.25;return p;}
+vec3 spell(float k,float h){return k<.5?mix(vec3(.50,.25,1.),vec3(.82,.36,1.),h):k<1.5?mix(vec3(.08,.72,.80),vec3(.28,.92,.86),h):mix(vec3(1.,.58,.16),vec3(1.,.78,.32),h);}
+`
 export default {
-  kind:'effect',id:'magic-motes',title:'Magic Motes',
-  create(ctx) {
-    const group=new THREE.Group();group.name='magic-motes'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||w<.06||h<.06||ctx.width<=0||ctx.height<=0)
-      return {group,update(){}}
-    const rand=rng(ctx.seed^(ctx.mode==='back'?0x45b17da3:0))
-    const wide=w>5&&h>3,count=wide?(ctx.mobile?16:24):(ctx.mobile?10:16)
-    const geometry=new THREE.PlaneGeometry(2,2)
-    const phases=new THREE.InstancedBufferAttribute(new Float32Array(count),1).setUsage(THREE.DynamicDrawUsage)
-    const tints=new THREE.InstancedBufferAttribute(new Float32Array(count),1)
-    geometry.setAttribute('aPhase',phases);geometry.setAttribute('aTint',tints)
-    const material=new THREE.ShaderMaterial({
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,depthTest:true,
-      blending:THREE.NormalBlending,toneMapped:true,side:THREE.DoubleSide
-    })
-    material.forceSinglePass=true
-    const mesh=new THREE.InstancedMesh(geometry,material,count)
-    mesh.name='orbiting-runic-motes';mesh.frustumCulled=false;mesh.renderOrder=7
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-    const maxRadius=Math.min(w*.105,h*.065,ctx.width*(wide?.029:.022))
-    const motes:Mote[]=[]
-    for(let i=0;i<count;i++){
-      const cols=wide?4:2,row=Math.floor(i/cols),rows=Math.ceil(count/cols)
-      const orbitX=.065+.075*rand(),orbitY=.035+.045*rand()
-      motes.push({
-        x:(i%cols+.27+.46*rand())/cols,
-        y:(row+.24+.52*rand())/rows,
-        orbitX,orbitY,radius:maxRadius*(.55+.45*rand()),phase:rand()*tau,
-        period:(wide?8:12)+9*rand(),depth:rand(),roll:rand()*tau
-      })
-      tints.setX(i,(i%3)/2)
-    }
-    const pose=new THREE.Object3D()
-    let lastTime=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))lastTime=frame.time
-      for(let i=0;i<count;i++){
-        const m=motes[i],angle=m.phase+tau*(lastTime%m.period)/m.period
-        // Elliptical orbit, always inset far enough for all four quad corners.
-        const margin=m.radius*Math.SQRT2+.00001
-        const nx=THREE.MathUtils.clamp(m.x+m.orbitX*Math.cos(angle),0,1)
-        const ny=THREE.MathUtils.clamp(m.y+m.orbitY*Math.sin(angle),0,1)
-        pose.position.set(minX+margin+(w-2*margin)*nx,minY+margin+(h-2*margin)*ny,.72+.09*m.depth)
-        pose.rotation.set(.17*Math.sin(angle),.22*Math.cos(angle),m.roll+.33*Math.sin(angle))
-        pose.scale.setScalar(m.radius)
-        pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
-        phases.setX(i,((angle/tau)%1+1)%1)
-      }
-      mesh.instanceMatrix.needsUpdate=true;phases.needsUpdate=true
-    }
-    update({time:0,delta:0,motion:true})
-    return {group,update}
-  }
+ kind:'effect',id:'magic-motes',title:'Magic motes',
+ create:ctx=>{
+  const uBack={value:ctx.mode==='back'?1:0}
+  return createFx(ctx,'magic-motes',fx=>{
+  fx.field(WISP+/* glsl */`vec4 fx(vec2 p){
+   vec4 c=vec4(0.);vec2 q=p+curl(p*.8+uTime*.06)*.5;float n=fbm(q*1.05+vec2(0.,-uTime*.07));
+   for(float k=0.;k<3.;k++){vec2 w=wisp(k,uTime);float d=length(q-w),m=exp(-d*d*mix(1.1,.6,uDark))*smoothstep(.20,.78,n);
+    c=over(c,body(vec3(.17,.07,.34),m*mix(.34,.22,uDark)));c=over(c,glow(spell(k,.3),m*.30,0.));}
+   return c;}`,{uBack})
+  /* shed dust: born on the path, then on its own */
+  fx.sprites(960,WISP+/* glsl */`varying float vK;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float k=mod(floor(i*3000.),3.),life=mix(1.8,8.5,s.y),age=fract(uTime/life+s.x)*life,born=uTime-age;vK=k;
+   vec2 a=wisp(k,born),b=wisp(k,born-.05),v=(a-b)/.05,n=normalize(vec2(-v.y,v.x)+1e-4);
+   float coil=born*5.5+k*2.,R=.10+.20*sqrt(age)*(.5+s.w);vec2 p=a+n*sin(coil+s.z*1.6)*R+v*.16*(1.-exp(-age*1.6));p+=curl(p*.9+vec2(k,uTime*.10))*.16*age;p.y-=.035*age*age*(.5+s.w);
+   pos=vec3(p,0.);float big=pow(s.w,7.);size=vec2(mix(.048,.24,big));angle=s.z*.6+uTime*(s.x-.5);float x=age/life;fade=smoothstep(0.,.05,x)*pow(1.-x,.9)*(.70+.30*sin(uTime*(2.+5.*s.z)+s.w*60.));}`,
+  WISP+/* glsl */`varying float vK;vec4 fx(vec2 q,vec4 s,float fade){float d=length(q);vec2 a=abs(q);float big=smoothstep(.55,.9,s.w),star=exp(-a.y*22.)*pow(max(0.,1.-a.x),2.)+exp(-a.x*22.)*pow(max(0.,1.-a.y),2.);
+   float dot0=smoothstep(.62,.18,d),halo=pow(max(0.,1.-d),2.);return glow(spell(vK,s.z),mix(dot0,halo*.8+star,big)*fade,mix(smoothstep(.34,.08,d),exp(-d*d*60.)+star*.6,big)*fade*fade);}`,{uBack})
+  /* the wisps: hot heart, soft corona, one slow orbiting ring of light */
+  fx.sprites(5,WISP+/* glsl */`varying float vK;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float k=min(2.,floor(i*3.));vK=k;pos=vec3(wisp(k,uTime),0.);size=vec2(.62*(1.+.06*sin(uTime*2.3+k*2.)));angle=.3*sin(uTime*.5+k);fade=1.;}`,
+  WISP+/* glsl */`varying float vK;vec4 fx(vec2 q,vec4 s,float fade){float d=length(q);vec2 a=abs(q);float halo=pow(max(0.,1.-d),2.6),star=exp(-a.y*38.)*pow(max(0.,1.-a.x),2.4)+exp(-a.x*38.)*pow(max(0.,1.-a.y),2.4);
+   vec2 r=rot(uTime*.7+vK)*q;r.y*=2.6;float ring=exp(-abs(length(r)-.50)*34.)*(.35+.65*smoothstep(-.4,.5,r.x));vec4 c=body(vec3(.14,.06,.30),halo*.5*(1.-uDark));
+   return over(c,glow(spell(vK,.6),halo*.9+star*.6+ring*.8,exp(-d*d*110.)+star*.45+ring*.25));}`,{uBack})
+ },5)}
 } satisfies EffectAsset
-

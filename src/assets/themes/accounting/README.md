@@ -1,7 +1,7 @@
-# Accounting (#03)
+# Accounting
 
-Original procedural Three.js miniature double-entry desk: grain-bumped walnut base, paired cloth-bound cotton ledger pages, matching abstract entries and totals, enamel adding machine with seven-segment display and tactile keys, advancing receipt and brass-tipped mechanical pencil. No remote textures, user identity, invented personal information, fonts or proprietary model assets.
-
-The receipt feed, pencil marks, and reconcile key move in a restrained 5.6-second loop; reduced motion restores the same static composition. The scene scales to the caller's art-safe rectangle with animation margins. Invalid rectangles hide an empty group. The core owns disposal of all reachable geometry, materials and two seeded DataTexture bump maps.
-
-Acceptance (local Node using installed Three.js): 6/6 tests; strict TypeScript passed with coordinator-supplied contract shim. Four front/back, mobile/desktop rectangles tested across 120 frames each. Mobile 33 estimated draw calls / 4,408 triangles; desktop 33 / 4,504 (mesh instance count included; shadow passes excluded). Deterministic textures and poses, reduced motion, non-finite timer, invalid bounds and resource disposal tested. Test command from integrated module: `node --experimental-strip-types --test src/assets/themes/accounting/asset.test.mjs`. Actual WebGL rendering and phone/screenshot visual quality are not yet verified.
+- Concept: Front: an enamel ten-key adding machine prints its tape beside coins, binders and a pen. Back: a desk with abacus, ledger, banker's lamp, adder, coin stacks and stamp.
+- Technique: Portal world; bevelled enamel, brass and paper materials with procedural printed figures.
+- Motion: Keys press, the tape feeds, abacus beads slide and the pen writes. Every frame is a pure function of time.
+- Measured cost (desktop, whole card including shadow pass): front 90 draws / 177k triangles; back 108 / 250k.
+- Provenance: original procedural work.

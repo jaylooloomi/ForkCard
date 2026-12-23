@@ -1,8 +1,7 @@
-# Retro Arcade (theme #47)
+# Retro arcade
 
-Original procedural miniature of an arcade machine with a sculpted extruded case and side cladding, reflective convex CRT glass, original low-resolution Orbit Loom circuit-path puzzle, mechanical joystick and depressible buttons, speaker grille, coin door, geometric marquee, original patterned carpet, matching stool and token stand. Genuine Three.js meshes/physical materials; all graphics are generated, no external or classic arcade IP. Animated shuttle advances in gentle fixed color steps, joystick and buttons animate smoothly. Reduced motion freezes. Uses seeded motion and carpet variation. No rapid flashes.
-
-Uses actual ThemeAsset contract, owns only this directory. All reachable geometry, material and texture resources are host-owned. Tests verify five host layouts, 1,200 sampled frames, physical curved CRT, animation determinism, reduced motion, mobile geometry budget and disposal. Real GPU visuals, physical mobile frame timing and QR camera scan unverified.
-
-
-Face redesign: front uses a dedicated original hero scene in front.ts (not the back scene resized). Back preserves the original detailed scene and its animation. Both use the host protected composition bounds. GPU visual acceptance remains separate.
+- Concept: A warm late-night arcade in plum and orange. Front: one glowing cabinet mid-game. Back: a full row of cabinets with players at the controls, a prize grabber and a pinball table.
+- Technique: Bevelled cabinets, sticks and buttons merged per material; the games are original and run entirely in shader on curved-tube screens; patterned carpet and neon are procedural.
+- Motion: Games play themselves, sticks move, the mirror ball turns and scatters light, the claw drops and grips, dust drifts.
+- Cost: 82 / 120 draws, 78k / 176k triangles (front / back, before shadows); phones 43k / 82k with 109 draws on the back, where one player is left out.
+- Provenance: original procedural work.

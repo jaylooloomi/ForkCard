@@ -1,7 +1,7 @@
-# Granite (#20)
+# Granite · 花崗岩
 
-Original procedural polished granite material (no downloaded textures). Weighted warped crystalline cells yield differently sized interlocking quartz, feldspar, mica and plagioclase grains. Mineral-specific roughness and correlated microfacet normal give sparse mica reflections without a metallic mask; narrow contact boundaries distinguish granite from marble or cement. Pale pinkish-grey body and polished stone edge use dark high-contrast ink and warm charcoal accent.
-
-Mobile: three 128×128 RGBA procedural maps and a 128×64 equirectangular studio map, reused by edge; desktop 256×256 and 256×128. Deterministic, opaque dielectric, no transmission or external assets; unique textures are owned by core disposal.
-
-Focused tests cover seeded determinism, grain count and variability, mineral-correlated roughness/color, real Three.js types and maps, mobile limits, fallback contrast and resource disposal. GPU visual/device performance and real-phone QR scans remain unverified.
+- **Concept:** Dark polished granite quarried across a contact: a fine-grained body behind all type, coarse crystals at the base and edges.
+- **Technique:** Interlocking cells typed as zoned feldspar, smoky quartz or biotite. Each crystal is kept or dropped whole by where its centre lies, in three grain sizes; noise only pushes the contact away from the text, and the text field skips the coarse work.
+- **Motion:** Studio reflections only.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 2.1 s desktop / 1.0 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 78 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

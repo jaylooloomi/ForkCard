@@ -1,5 +1,7 @@
-# Waterfall Mist (#17)
+# Waterfall mist
 
-Original procedural Three.js effect: a narrow turquoise descending water curtain with layered ribbons and fast highlights, a brighter foam plume at the foot, and individually staggered tiny outward/upward spray glints. No external textures. The effect is inset within the host's reserved bounds and caps opacity at .48. Single transparent 2-triangle mesh, no depth writes; 5 spray particles evaluated per fragment on mobile and 9 on desktop. Seed and face select deterministic phasing. Reduced motion freezes the current phase; a newly created still frame starts at phase zero. Geometry/material use the shared host resource disposal contract.
-
-Verification: strict TypeScript against shared contract, actual Three.js runtime tests for geometry, budgets, deterministic phase and downward direction, 1,920 safe frame/layout samples, invalid bounds, reduced motion and cleanup. Run `node --experimental-strip-types --test src/assets/effects/waterfall-mist/asset.test.mjs` in the integrated repo. WebGL shader compilation, visual fidelity, real phone performance and camera QR scanning are not established by Node tests.
+Concept: the foot of a mountain fall with a faint spray bow.
+Technique: cascades stretched by fall time, two self-shadowed spray clouds, ballistic droplets.
+Motion: water accelerates down, spray rolls up and out, droplets arc.
+Cost: 2 draws, about 300 triangles.
+Provenance: original procedural work; no imported media.

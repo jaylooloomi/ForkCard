@@ -1,131 +1,41 @@
-import * as THREE from 'three'
-import type { AssetFrame, EffectAsset } from '../../contract'
+import type { Mesh, ShaderMaterial } from 'three'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// A single transparent procedural plane contains a miniature, two-armed
-// logarithmic spiral. The dust and the stellar distribution are both sampled
-// in the rotating galaxy coordinate system, so they move as one image.
-const vertexShader = /* glsl */ `
-varying vec2 vUv;
-void main(){
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform float uPhase;
-uniform float uSeed;
-uniform vec3 uTeal;
-uniform vec3 uViolet;
-uniform vec3 uIvory;
-varying vec2 vUv;
-
-float hash(vec2 p){
-  p=fract(p*vec2(.1031,.11369)+vec2(uSeed*.071,uSeed*.103));
-  p+=dot(p,p.yx+31.32);
-  return fract((p.x+p.y)*p.x);
-}
-float noise(vec2 p){
-  vec2 i=floor(p),t=fract(p);
-  t=t*t*(3.0-2.0*t);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),t.x),
-             mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),t.x),t.y);
-}
-float densityNoise(vec2 p){
-  float x=.66*noise(p)+.27*noise(p*2.17+vec2(13.7,8.3));
-#ifndef LIGHT_GALAXY
-  x+=.07*noise(p*4.31+vec2(7.1,18.9));
-#endif
-  return x;
-}
-void main(){
-  // Ellipse only in the reserved safe rectangle. Principal axis precesses
-  // gently in its own coordinates; no camera-facing quad rotation required.
-  vec2 q=(vUv-.5)*2.;
-  float edge=(1.-smoothstep(.83,1.06,length(q)));
-  float angle=.33+.18*sin(uPhase);
-  mat2 view=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
-  vec2 p=view*q; p.y*=1.23;
-  float r=length(p);
-  float theta=atan(p.y,p.x);
-  // A logarithmic spiral naturally wraps by ~1.4 turns from the core to
-  // the rim. The two arms have soft, narrow ridges and diffuse outskirts.
-  float a=theta-1.55*log(max(r,.06))+.52*sin(uPhase);
-  float ridge=pow(.5+.5*cos(2.*a),4.5);
-  float outskirts=pow(.5+.5*cos(2.*a),1.7);
-  float field=(1.-smoothstep(.72,1.,r));
-  float radial=exp(-r*1.30)*field;
-  float n=densityNoise(p*9.7+vec2(11.3,18.6));
-  float dust=radial*(.07+.64*ridge+.29*outskirts)*smoothstep(.12,.87,n);
-  float nucleus=exp(-r*r*26.)*.43;
-  // Sparse stellar pinpoints, advected with the arms rather than flickering.
-  // The two-arm bias and radial envelope prevent the appearance of generic
-  // randomly floating particles. Hash jitter places one sub-grid star per cell.
-#ifdef LIGHT_GALAXY
-  float cells=20.;
-#else
-  float cells=29.;
-#endif
-  vec2 stellar=p*cells+vec2(uSeed*.13,uSeed*.17);
-  vec2 cell=floor(stellar),uv=fract(stellar)-.5;
-  float code=hash(cell+vec2(4.1,8.5));
-  vec2 offset=(vec2(hash(cell+vec2(17.2,3.7)),hash(cell+vec2(8.3,29.1)))-.5)*.52;
-  float d=length(uv-offset);
-  float core=exp(-d*d*160.);
-  float halo=exp(-d*d*22.)*.13;
-  float starMask=step(.82,code)*(.19+.81*ridge)*radial;
-  float stars=(core+halo)*starMask*.43;
-  float alpha=min(edge*(dust*.65+nucleus+stars),.59);
-  if(alpha<.003)discard;
-  vec3 tint=mix(uTeal,uViolet,smoothstep(.25,.74,n));
-  tint=mix(tint,uIvory,clamp(nucleus*1.9+stars*1.2,0.,.78));
-  gl_FragColor=vec4(tint,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-const period=126
-const tau=Math.PI*2
-function seeded(seed:number,back:boolean){
-  let n=((seed>>>0)^(back?0x713bc091:0xa455629f))>>>0
-  n=Math.imul(n^(n>>>16),0x7feb352d)>>>0
-  n=Math.imul(n^(n>>>15),0x846ca68b)>>>0
-  return ((n^(n>>>16))>>>0)/4294967296*113+.1
-}
-
+const free=<T extends Mesh>(m:T)=>{const s=m.material as ShaderMaterial;s.vertexShader=s.vertexShader.replace('p.xy=clamp(p.xy,-lim,lim);','');return m}
+/** Grand-design spiral across the whole card: warm bulge, indigo arms, carved dust lanes, rose nurseries. */
 export default {
-  kind:'effect',id:'galaxy-dust',title:'Galaxy Dust',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='galaxy-dust'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-       w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const pad=Math.min(w,h)*.025
-    const geo=new THREE.PlaneGeometry(w-pad*2,h-pad*2)
-    const mat=new THREE.ShaderMaterial({
-      uniforms:{
-        uPhase:{value:0},
-        uSeed:{value:seeded(ctx.seed,ctx.mode==='back')},
-        uTeal:{value:new THREE.Color('#176c72')},
-        uViolet:{value:new THREE.Color('#74618e')},
-        uIvory:{value:new THREE.Color('#e6d8b8')}
-      },
-      defines:ctx.mobile?{LIGHT_GALAXY:1}:{},
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,depthTest:true,
-      blending:THREE.NormalBlending,side:THREE.FrontSide
-    })
-    const plane=new THREE.Mesh(geo,mat)
-    plane.name='two-arm-spiral-dust';plane.renderOrder=5
-    plane.position.set((minX+maxX)/2,(minY+maxY)/2,.78)
-    group.add(plane)
-    let phase=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))
-        phase=(((frame.time%period)+period)%period)/period*tau
-      mat.uniforms.uPhase.value=phase
-    }
-    // Group traversal owns geometry/material; there are no external textures,
-    // animations, subscriptions or resources beyond this single mesh.
-    return {group,update}
-  }
+ kind:'effect',id:'galaxy-dust',title:'Galaxy dust',
+ create:ctx=>createFx(ctx,'galaxy-dust',fx=>{
+  const front=fx.face==='front'
+  const DISC=/* glsl */`
+  const vec2 C=${front?'vec2(-.55,-1.62)':'vec2(-.55,-.85)'};const float RO=${front?'.42':'.17'},TI=${front?'.47':'.36'},PITCH=2.55;
+  float turn(){return uTime*.032;}
+  vec2 disc(vec2 p){vec2 q=rot(-RO)*(p-C);q.y/=TI;return q;}vec2 undisc(vec2 q){q.y*=TI;return C+rot(RO)*q;}
+  /* 0 on an arm ridge, ±.5 between arms */
+  float arm(vec2 q){float r=length(q)+.02;return fract((atan(q.y,q.x)+turn()+PITCH*log(r))/3.14159+.5)-.5;}`
+  fx.field(DISC+/* glsl */`
+  vec4 fx(vec2 p){vec2 q=disc(p);float r=length(q);vec2 w=rot(-turn())*q;
+   // Shear the noise along the arms so gas looks wound, never sprinkled.
+   float lr=log(r+.05),an=atan(w.y,w.x),sh=an+PITCH*lr;vec2 f=vec2(cos(sh),sin(sh))*(1.1+.25*r)+vec2(lr*2.6,lr*1.3);float n1=fbm(f*1.5+3.),n2=fbm(w*1.7+n1*1.4+9.),n3=fbm(w*4.3+n2*1.8);
+   float a=arm(q)+(n1-.5)*.26,ridge=exp(-a*a*mix(26.,13.,smoothstep(.5,4.,r))),disk=exp(-r*.36)*smoothstep(6.8,3.2,r);
+   float gas=ridge*disk*(.38+1.15*n2)+disk*.20*n1;
+   float al=arm(q)-.115+(n2-.5)*.16,lane=exp(-al*al*150.)*smoothstep(.25,.8,r)*smoothstep(5.,2.,r)*smoothstep(.25,.6,n3+.15);
+   float bulge=exp(-r*r*2.6)*1.05+exp(-r*1.55)*.55,core=exp(-r*r*17.);
+   float hii=smoothstep(.60,.78,n3)*ridge*smoothstep(.5,1.1,r)*disk*1.7;
+   vec3 cool=mix(mix(vec3(.34,.22,.72),vec3(.12,.34,.78),smoothstep(.6,3.6,r)),mix(vec3(.55,.42,.98),vec3(.26,.52,1.),smoothstep(.6,3.6,r)),uDark);cool=mix(cool,mix(vec3(.10,.55,.72),vec3(.35,.85,1.),uDark),smoothstep(.55,.8,n2)*.45);
+   vec4 o=glow(cool,clamp(gas*mix(.74,1.05,uDark),0.,.95),pow(gas,3.)*.12*uDark);
+   o=over(o,glow(mix(vec3(.93,.20,.46),vec3(1.,.36,.58),uDark),hii*mix(.60,.85,uDark),smoothstep(.6,1.,hii)*.3));
+   o=over(o,glow(mix(vec3(.96,.58,.20),vec3(1.,.74,.42),uDark),min(1.,bulge*mix(.80,.9,uDark)),core*.95));
+   o=over(o,body(mix(vec3(.24,.09,.13),vec3(.045,.02,.05),uDark),lane*mix(.50,.80,uDark)*(1.-core)));
+   return o;}`)
+  free(fx.sprites(520,DISC+/* glsl */`varying float vR;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+    float r=.22+4.9*pow(s.x,.85),side=step(.5,s.w)*3.14159,scat=(s.y-.5);scat=scat*abs(scat)*4.*.55*(1.+.4*step(.8,s.z));float a=-PITCH*log(r+.02)+side+scat-turn();vec2 q=vec2(cos(a),sin(a))*r;pos=vec3(undisc(q),0.);
+    pos.y+=.05*sin(uTime*.5+s.z*40.)*r*.3;vR=r;float big=pow(s.z,9.);size=vec2(mix(.013,.085,big));angle=0.;fade=(.40+.60*fract(s.z*7.))*smoothstep(5.3,3.2,r)*(.72+.28*sin(uTime*mix(.8,2.4,s.y)+s.z*90.));}`,
+   /* glsl */`varying float vR;vec4 fx(vec2 q,vec4 s,float fade){float d=length(q),b=step(.80,s.z),x=max(smoothstep(.09,.0,abs(q.x))*smoothstep(1.,.1,abs(q.y)),smoothstep(.09,.0,abs(q.y))*smoothstep(1.,.1,abs(q.x)))*b;
+    vec3 c=mix(vec3(1.,.72,.38),mix(vec3(.42,.52,1.),vec3(1.,.42,.62),step(.8,fract(s.z*13.))),smoothstep(.5,1.6,vR));return glow(c,(pow(max(0.,1.-d),1.8)*.95+x*.55)*fade,smoothstep(.42,.10,d)*fade*mix(.55,1.,uDark));}`))
+  // Near motes, out of focus, drifting across the lens.
+  free(fx.sprites(34,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float t=fract(s.x+uTime*mix(.008,.018,s.w));pos=vec3(mix(-5.2,5.2,t),mix(-3.,3.,s.y)+.25*sin(uTime*.2+s.z*30.),0.);size=vec2(mix(.05,.17,s.z*s.z));angle=0.;fade=smoothstep(0.,.1,t)*smoothstep(1.,.9,t);}`,
+   /* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float d=length(q);return glow(mix(vec3(.45,.38,.95),vec3(1.,.55,.50),step(.6,s.w)),smoothstep(1.,.35,d)*.16*fade,0.);}`))
+ })
 } satisfies EffectAsset

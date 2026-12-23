@@ -1,5 +1,8 @@
-# Blackened steel (#09)
+# Blackened steel
 
-Fine, dark gunmetal with a mottled conversion-oxide layer over reflective steel. Four seeded, tileable procedural maps place exposed gray-blue metal, rougher darker oxide and sparse interrupted diagonal wear in a coherent material. The thin bright chamfer catches a warm strip-light reflection; all textures and the studio environment are original local DataTextures. The profile uses near-white type and muted brass accents on a dark fallback. Four 128² RGBA maps plus 128×64 environment on mobile (approx. 0.37 MiB with mipmaps), or four 256² maps on desktop (approx. 1.4 MiB), excluding renderer environment filtering/cache. Shared textures are disposed by the host once.
+Ground steel under a hand-wiped black oxide, with temper blues and edges rubbed bright.
 
-Run `node --experimental-strip-types --test src/assets/materials/blackened-steel/asset.test.mjs` after integration. The tests cover deterministic correlated maps, darkness/contrast, actual physical material, texture budget and disposal. Real GPU/phone appearance remains a separate visual acceptance gate.
+- Technique: Warped oxide clouds over fine horizontal grinding, bronze burn marks, broken edge wear and six shallow handling slides.
+- Motion: two soft sheens cross the oil film.
+- Cost: desktop bake about 2.35 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

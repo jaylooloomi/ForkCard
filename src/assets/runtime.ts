@@ -6,8 +6,8 @@ export const ART_WIDTH=10, ART_HEIGHT=6.25
 export function artworkBounds(mode:AssetContext['mode'],axis:'theme'|'effect',mobile:boolean):Bounds{
   // Themes retain their tailored bounds; effect envelopes span the canvas, with a soft print/QR mask.
   return axis==='theme'
-    ? (mode==='front'?{minX:1.9,maxX:4.65,minY:-2.65,maxY:2.1}:mobile?{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7})
-    : {minX:-4.68,maxX:4.68,minY:-2.84,maxY:2.84}
+    ? (mode==='front'?{minX:1.8,maxX:4.8,minY:-2.93,maxY:2.93}:{minX:-4.8,maxX:4.8,minY:-2.93,maxY:-.42})
+    : {minX:-4.98,maxX:4.98,minY:-3.1,maxY:3.1}
 }
 /** Effects with a source/plume must keep an art-directed emission area, rather than
  * generating a huge central fire. All other effects use the broad safe envelope. */
@@ -20,11 +20,12 @@ const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
  varying vec2 vForkEffectNdc;
  float forkEffectMask(){
    vec2 p=vForkEffectNdc*.5+.5;
-   float copyMask=(1.0-smoothstep(.65,.76,p.x))*smoothstep(${mode==='front'?'.46,.63':'.35,.54'},p.y);
+   float copyMask=(1.0-smoothstep(.65,.76,p.x))*smoothstep(${mode==='front'?'.20,.33':'.36,.46'},p.y);
    float qrMask=${mode==='back'?'smoothstep(.68,.76,p.x)*smoothstep(.48,.60,p.y)':'0.0'};
-   // The corner/edge fade hides any cutout near the paper edge; typography
-   // stays readable without making the entire left half completely invisible.
-   float margin=smoothstep(.0,.045,min(p.x,1.0-p.x))*smoothstep(.0,.045,min(p.y,1.0-p.y));
+   // The copy mask reaches down to the last printed line (front y 70 %, back
+   // y 57 %): artwork stays visible behind the text, at under half strength.
+   // Only the outermost sliver fades, so effects run to the card edge.
+   float margin=smoothstep(.001,.012,min(p.x,1.0-p.x))*smoothstep(.001,.016,min(p.y,1.0-p.y));
    return (.96-.51*copyMask)*(1.0-.98*qrMask)*margin;
  }
 `
@@ -48,7 +49,7 @@ export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode']){
      if(material instanceof THREE.ShaderMaterial){
        // All current native shaders have gl_Position and gl_FragColor main outputs.
        material.vertexShader=maskDeclaration+'\n'+endMain(material.vertexShader,maskVertex)
-       material.fragmentShader=screenMask(mode)+'\n'+endMain(material.fragmentShader,'gl_FragColor.a*=forkEffectMask();')
+       material.fragmentShader=screenMask(mode)+'\n'+endMain(material.fragmentShader,material.userData.premultiplied?'gl_FragColor*=forkEffectMask();':'gl_FragColor.a*=forkEffectMask();')
      }else{
        const before=material.onBeforeCompile
        const oldKey=material.customProgramCacheKey.bind(material)

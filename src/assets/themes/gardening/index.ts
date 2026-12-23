@@ -1,164 +1,177 @@
-import { frontC } from "../front-c.ts"
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { AssetFrame, ThemeAsset } from '../../contract'
+import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3, type MatOptions } from '../../kit/world.ts'
+import { clamp, fbm, smooth, mix, mixRGB, ramp, rgb, noise, hash, fract, TAU, type RGB } from '../../kit/noise.ts'
 
-const TAU = 2 * Math.PI
-const fract = (a: number) => a - Math.floor(a)
-const rand = (i: number, seed: number) => fract(Math.sin(i*127.1 + seed*.017 + 12.17) * 43758.5453)
-type P = readonly [number,number]
-/** A raised central rib, taper and camber create real leaf volume, not a billboard. */
-function leafGeometry(mobile: boolean) {
-  const steps=mobile?7:11, widthSteps=4
-  const pos:number[]=[], uv:number[]=[], ix:number[]=[]
-  for(let j=0;j<=steps;j++){
-    const t=j/steps, span=.002 + .5*Math.pow(Math.sin(Math.PI*t),1.15)*(1-.22*t)
-    for(let k=0;k<=widthSteps;k++){
-      const u=k/widthSteps*2-1
-      pos.push(u*span,t,.105*(1-u*u)*Math.sin(Math.PI*t)-.14*t*t)
-      uv.push(k/widthSteps,t)
-      if(j<steps&&k<widthSteps){const i=j*(widthSteps+1)+k;ix.push(i,i+1,i+widthSteps+1,i+1,i+widthSteps+2,i+widthSteps+1)}
-    }
-  }
-  const g=new THREE.BufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
-  g.setIndex(ix);g.computeVertexNormals();return g
+const look:Look={
+ shape:'arch',frame:{color:0x5f8f80,metal:.85,rough:.42},
+ sky:{top:0x0070ff,horizon:0xd9f2ff,ground:0x6f8a4a,power:.86},fog:{color:0xd3e6d8,near:16,far:70},
+ sun:{dir:[1.25,1.75,1.15],color:0xfff0cc,power:4.7,area:4.8},ambient:.85,
+ camera:{pos:[0,2.5,9.8],target:[0,2.02,0],fov:35,drift:.28},
+ exposure:.90,bloom:.4,tilt:.2,focusY:.38,shadowTint:0x5f7f86,lightTint:0x8c8874,saturation:1.1
 }
-function soilTexture(seed:number, n:number) {
-  const a=new Uint8Array(n*n*4)
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const i=x+y*n, r=rand(i,seed), low=rand(Math.floor(x/5)+n*Math.floor(y/5),seed+119)
-    const light=.63*r+.37*low, fleck=r>.975&&low>.48
-    a.set(fleck?[151,133,97,255]:[42+47*light,27+31*light,19+17*light,255],4*i)
-  }
-  const t=new THREE.DataTexture(a,n,n,THREE.RGBAFormat)
-  t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true
-  t.name='gardening:seeded-potting-mix';return t
+/** Weather over the kit gradient: drifting, sun-lit cloud with a real terminator, sun disc and forward glow. */
+function weather(w:World,o:{sun:V3;sunColor:number;disc?:number;glow?:number;light:number;shade:number;power?:number;cover:number;scale?:V3;speed?:number;base?:number;top?:number}){
+ const t={value:0},c=(h:number,k=1)=>({value:new THREE.Color(h).multiplyScalar(k)}),z=o.scale??[5,13,0],p=o.power??1;w.clocks.push(t)
+ const m=new THREE.Mesh(new THREE.SphereGeometry(170,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,fog:false,uniforms:{uTime:t,sun:{value:new THREE.Vector3(...o.sun).normalize()},sc:c(o.sunColor),lc:c(o.light,p),dc:c(o.shade,p),k:{value:new THREE.Vector4(o.cover,o.disc??0,o.glow??.5,o.speed??.012)},z:{value:new THREE.Vector3(...z)},r:{value:new THREE.Vector2(o.base??0,o.top??.5)}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform float uTime;uniform vec3 sun,sc,lc,dc,z;uniform vec4 k;uniform vec2 r;
+ float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float b(vec2 p){float a=.5,v=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<6;i++){v+=a*n(p);p=m*p+3.1;a*=.5;}return v;}
+ float dens(vec2 p){return b(p+.55*vec2(b(p*1.7+3.),b(p*1.7-5.)));}
+ void main(){vec3 v=normalize(d);float s=max(0.,dot(v,sun)),y=v.y;vec2 p=vec2(atan(v.x,-v.z)*z.x+uTime*k.w+z.z,y*z.y);vec2 l=normalize(vec2(sun.x*1.2-v.x,max(.15,sun.y-v.y)+.25))*.22;float q=dens(p),e=k.x+.10*sin(y*9.),a=smoothstep(e,e+.17,q)*smoothstep(r.x-.02,r.x+.05,y)*smoothstep(r.y,r.y*.6,y);float li=clamp(.5+(q-dens(p+l))*3.4,0.,1.);li=mix(li,1.,.25*smoothstep(e+.02,e-.05,q));vec3 c=mix(dc,lc,li)+sc*pow(s,24.)*k.z*(1.-smoothstep(e,e+.35,q)*.7);vec3 g=sc*(pow(s,6.)*.18+pow(s,60.)*.55)*k.z+sc*smoothstep(.99955,.9998,s)*k.y;gl_FragColor=vec4(c*a+g*(1.-a*.85),clamp(a+dot(g,vec3(.12)),0.,1.));}`,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}))
+ m.renderOrder=-9;w.scene.add(m);return m
 }
-const gn = {
-  kind:'theme',id:'gardening',title:'Gardening',
-  create(ctx) {
-    if(ctx.mode==="front")return frontC("gardening",ctx)
-    const group=new THREE.Group();group.name='theme:gardening'
-    const {minX,maxX,minY,maxY}=ctx.bounds,w=maxX-minX,h=maxY-minY
-    if(!(w>0&&h>0&&[minX,minY,maxX,maxY,w,h].every(Number.isFinite)))return {group,update(){}}
-    const rig=new THREE.Group();rig.name='gardening:miniature-potting-bench';group.add(rig)
-    const mobile=ctx.mobile, segments=mobile?14:28
-    function material(c:number, roughness=.66, metalness=0){return new THREE.MeshStandardMaterial({color:c,roughness,metalness})}
-    const oak=material(0x946748,.78), endgrain=material(0xd6ab79,.71), darkOak=material(0x72513b,.86)
-    const terra=material(0xb96b48,.77), terraPale=material(0xcd835f,.81), rim=material(0x945333,.75)
-    const soil=new THREE.MeshStandardMaterial({color:0xffffff,map:soilTexture(ctx.seed,mobile?64:128),roughness:.96})
-    const sage=material(0x547568,.53,.21), brass=material(0xb1955d,.37,.72)
-    const steel=material(0x9ca9a8,.31,.83), black=material(0x425149,.76)
-    const stemMat=material(0x637b3c,.85), paleStem=material(0x7f9254,.76)
-    const foliage=[0x6c9847,0x397950,0x8fad4c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.63,side:THREE.DoubleSide}))
-    const water=new THREE.MeshPhysicalMaterial({color:0x95cecb,roughness:.15,transparent:true,opacity:.64,metalness:.07,clearcoat:1})
-    function mesh(p:THREE.Object3D,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0,name=''){
-      const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true
-      if(name)o.name='gardening:'+name;p.add(o);return o
-    }
-    function box(p:THREE.Object3D,x:number,y:number,z:number,W:number,H:number,D:number,r:number,m:THREE.Material,name=''){
-      return mesh(p,new RoundedBoxGeometry(W,H,D,mobile?1:2,r),m,x,y,z,name)
-    }
-    function cyl(p:THREE.Object3D,r1:number,r2:number,H:number,m:THREE.Material,x:number,y:number,z:number,name=''){
-      return mesh(p,new THREE.CylinderGeometry(r1,r2,H,segments),m,x,y,z,name)
-    }
-    function lathe(p:THREE.Object3D,pts:P[],m:THREE.Material,x:number,y:number,z:number,name=''){
-      return mesh(p,new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),segments),m,x,y,z,name)
-    }
-    function tube(p:THREE.Object3D,pts:number[][],r:number,m:THREE.Material,name=''){
-      return mesh(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x,y,z])=>new THREE.Vector3(x,y,z))),mobile?10:19,r,mobile?5:7,false),m,0,0,0,name)
-    }
-    // Slatted gardener's workbench with visible warm hardwood front edge and joints.
-    box(rig,0,.12,0,4.82,.24,1.57,.055,oak,'bench')
-    const slats=new THREE.InstancedMesh(new RoundedBoxGeometry(4.68,.065,.218,1,.015),endgrain,6)
-    const dummy=new THREE.Object3D()
-    for(let i=0;i<6;i++){dummy.position.set(0,.27,-.65+i*.258);dummy.updateMatrix();slats.setMatrixAt(i,dummy.matrix)}
-    slats.receiveShadow=true;rig.add(slats)
-    box(rig,0,.09,.77,4.62,.13,.035,.015,darkOak)
-    // Open, restrained greenhouse frame + a thin shelf, behind the living plants.
-    for(const x of [-2.14,2.14])box(rig,x,1.25,-.68,.062,1.93,.065,.012,sage)
-    box(rig,0,2.18,-.68,4.34,.074,.076,.012,sage,'greenhouse-crossbar')
-    box(rig,0,.82,-.69,4.34,.056,.07,.012,sage)
-    // Real hollow terracotta planters with rolled lip and inset growing substrate.
-    const potProfile:P[]=[[.001,0],[.255,0],[.285,.04],[.345,.46],[.378,.47],[.386,.53],[.372,.58],[.323,.58],[.312,.54],[.31,.48],[.238,.076],[.001,.076],[.001,0]]
-    const leafGeo=leafGeometry(mobile), plantRoots:THREE.Group[]=[], leafList:{o:THREE.Mesh,angle:number,tilt:number,phase:number}[]=[]
-    function plant(x:number,z:number,s:number,i:number,height:number,palette:number){
-      const pot=new THREE.Group();pot.position.set(x,.307,z);pot.scale.setScalar(s);rig.add(pot)
-      lathe(pot,potProfile,i===0?terraPale:terra,0,0,0,'hollow-terracotta-planter')
-      const band=mesh(pot,new THREE.TorusGeometry(.353,.018,mobile?5:8,segments*2),rim,0,.50,0,'planter-rolled-lip');band.rotation.x=Math.PI/2
-      cyl(pot,.302,.302,.035,soil,0,.477,0,'seeded-soil')
-      const root=new THREE.Group();root.name='gardening:living-seedling-'+i;root.position.y=.494;pot.add(root);plantRoots.push(root)
-      const stem= tube(root,[[0,0,0],[.03,height*.34,0],[-.018,height*.69,.025],[.016,height,.015]],.024,i===1?paleStem:stemMat,'central-growing-stem')
-      stem.castShadow=true
-      const count=i===1?7:5
-      for(let j=0;j<count;j++){
-        const frac=.24+(j/(count-1))*.67, a=j*2.399+rand(i,ctx.seed)*TAU, length=(i===1?.43:.54)*(1-.25*frac)
-        const leaf=new THREE.Mesh(leafGeo,foliage[(palette+j%2)%foliage.length]);leaf.name='gardening:seedling-leaf'
-        leaf.position.set(.018*Math.sin(j),height*frac,.02);leaf.scale.set(length*.86,length,length*.9)
-        leaf.rotation.set(.26+.22*frac,a,(j%2?1:-1)*(.88+.19*(1-frac)),'YXZ')
-        leaf.castShadow=true;root.add(leaf)
-        leafList.push({o:leaf,angle:a,tilt:leaf.rotation.z,phase:rand(101+i*13+j,ctx.seed)*TAU})
-      }
-      // A pair of just-unfurled, upright young leaves.
-      for(let j=0;j<2;j++){
-        const a=j*Math.PI+.49, o=new THREE.Mesh(leafGeo,foliage[(palette+1)%3]);o.name='gardening:new-leaf'
-        o.position.set(.015,height*.97,.01);o.scale.set(.21,.32,.24);o.rotation.set(.08,a,j===0?.38:-.38,'YXZ');root.add(o)
-        leafList.push({o,angle:a,tilt:o.rotation.z,phase:rand(150+i*4+j,ctx.seed)*TAU})
-      }
-    }
-    plant(-1.53,.08,1.05,0,.83,0)
-    plant(-.55,-.13,1.18,1,1.01,1)
-    plant(.45,.37,.78,2,.62,2)
-    // Ceramic seedling tray with tiny fresh green shoots, foreground.
-    box(rig,-.54,.37,.64,1.07,.12,.44,.055,sage,'seedling-propagation-tray')
-    for(let j=0;j<4;j++){
-      cyl(rig,.105,.105,.026,soil,-.91+j*.246,.442,.63)
-      const young=new THREE.Mesh(leafGeo,foliage[j%3])
-      young.position.set(-.91+j*.246,.453,.63);young.scale.set(.14,.22,.15);young.rotation.set(.08,j*1.3,.31+(j%2)*.24,'YXZ');rig.add(young)
-    }
-    // Garden tool: a sculpted blade with pointed tip and subtle bowl curve.
-    const trowel=new THREE.Group();trowel.name='gardening:trowel';trowel.position.set(1.53,.38,.60);trowel.rotation.set(-Math.PI/2,0,-.96);rig.add(trowel)
-    const blade=new THREE.Shape();blade.moveTo(0,-.12);blade.bezierCurveTo(-.17,.04,-.23,.28,-.15,.40);blade.quadraticCurveTo(0,.62,.15,.40);blade.bezierCurveTo(.23,.28,.17,.04,0,-.12)
-    const bladeGeo=new THREE.ExtrudeGeometry(blade,{depth:.024,steps:1,bevelEnabled:true,bevelThickness:.015,bevelSize:.013,bevelSegments:1,curveSegments:mobile?5:9})
-    const bladeMesh=mesh(trowel,bladeGeo,steel,0,0,0,'steel-trowel-blade');bladeMesh.scale.set(.86,.85,1)
-    cyl(trowel,.038,.03,.23,steel,0,-.19,.01)
-    const handle=cyl(trowel,.082,.064,.35,endgrain,0,-.42,.01,'wooden-trowel-handle');handle.rotation.z=.025
-    // Enamel watering can: classic round rolled body, loop handle, long tapered spout, perforated rose.
-    const can=new THREE.Group();can.name='gardening:watering-can';can.position.set(1.5,.31,-.11);rig.add(can)
-    lathe(can,[[.001,0],[.30,0],[.34,.055],[.36,.37],[.31,.46],[.27,.51],[.235,.51],[.23,.45],[.28,.38],[.27,.065],[.001,.065],[.001,0]],sage,0,0,0,'enamel-can-body')
-    tube(can,[[.23,.42,0],[.50,.54,0],[.58,.40,0],[.50,.12,0],[.29,.10,0]],.055,sage,'loop-handle')
-    tube(can,[[-.24,.15,0],[-.43,.23,0],[-.65,.49,0],[-.86,.66,0]],.055,sage,'water-spout')
-    const nozzle=cyl(can,.115,.09,.065,brass,-.86,.66,0,'perforated-rose');nozzle.rotation.z=.91
-    cyl(can,.16,.16,.027,black,0,.48,0)
-    const dropGeo=new THREE.SphereGeometry(1,mobile?7:10,mobile?5:7)
-    const droplets=new THREE.InstancedMesh(dropGeo,water,8);droplets.name='gardening:watering-drops';droplets.frustumCulled=false;rig.add(droplets)
-    const phase=rand(99,ctx.seed)*TAU
-    function update(frame:AssetFrame){
-      const active=frame.motion&&Number.isFinite(frame.time), t=active?frame.time:0
-      const p=fract(t/10+phase/TAU), pour=active?THREE.MathUtils.smoothstep(p,.25,.39)*(1-THREE.MathUtils.smoothstep(p,.61,.76)):0
-      can.rotation.z=.25*pour
-      plantRoots.forEach((o,i)=>{o.rotation.z=active?.029*Math.sin(t*.92+phase+i):0;o.rotation.x=active?.016*Math.sin(t*.74+i):0})
-      leafList.forEach(({o,angle,tilt,phase})=>{
-        o.rotation.y=angle+(active?.043*Math.sin(t*1.12+phase):0)
-        o.rotation.z=tilt+(active?.035*Math.cos(t*1.03+phase):0)
-      })
-      droplets.visible=pour>.1
-      for(let j=0;j<8;j++){
-        const q=fract(t*1.12+j/8)
-        // Stream spans the can rose to the foreground seedling soil, never above the greenhouse.
-        dummy.position.set(.51-.08*q+.026*Math.sin(j*2.3),.87-.42*q,.02+.13*q)
-        const sz=Math.max(.002,.025*pour*(.83+.17*Math.sin(j*1.7)))
-        dummy.scale.set(sz,sz*(1+.9*q),sz);dummy.rotation.set(0,0,0);dummy.updateMatrix();droplets.setMatrixAt(j,dummy.matrix)
-      }
-      droplets.instanceMatrix.needsUpdate=true
-    }
-    // Safe-world fit leaves room both above and below the rigid greenhouse frame.
-    const s=.88*Math.min(w/4.95,h/2.49)
-    group.scale.set(s,s,Math.min(s,.44));group.position.set((minX+maxX)/2,(minY+maxY)/2-1.12*s,.54)
-    update({time:0,delta:0,motion:false});return {group,update}
-  },
+/** Heightfield with colour painted per vertex from altitude and slope. */
+function land(w:World,wd:number,dp:number,segs:number,h:(x:number,z:number)=>number,color:(x:number,y:number,z:number,slope:number)=>RGB,o:MatOptions={},cx=0,cz=0){
+ const m=w.terrain(wd,dp,segs,(x,z)=>h(x+cx,z+cz),w.mat(0xffffff,{vertexColors:true,roughness:.92,...o}),[cx,0,cz]),p=m.geometry.getAttribute('position'),n=m.geometry.getAttribute('normal'),c=new Float32Array(p.count*3),q=new THREE.Color()
+ for(let i=0;i<p.count;i++){const k=color(p.getX(i)+cx,p.getY(i),p.getZ(i)+cz,1-n.getY(i));q.setRGB(k[0],k[1],k[2],THREE.SRGBColorSpace).toArray(c,i*3)}m.geometry.setAttribute('color',new THREE.BufferAttribute(c,3));return m
+}
+/** Skin a changing section along a path. section(u,a) → [out, up] offsets in the path frame, colour painted per vertex. */
+function loft(w:World,su:number,sv:number,path:(u:number)=>V3,section:(u:number,a:number)=>readonly [number,number],color:(u:number,a:number)=>RGB){
+ const nu=w.seg(su),nv=w.seg(sv),pos:number[]=[],col:number[]=[],ix:number[]=[],q=new THREE.Color(),T=new THREE.Vector3(),S=new THREE.Vector3(),U=new THREE.Vector3(),P=new THREE.Vector3(),e=1e-3
+ for(let i=0;i<=nu;i++){const u=i/nu;T.set(...path(Math.min(1,u+e))).sub(P.set(...path(Math.max(0,u-e)))).normalize();S.crossVectors(T,U.set(0,Math.abs(T.y)>.98?0:1,Math.abs(T.y)>.98?1:0)).normalize();U.crossVectors(S,T);P.set(...path(u))
+  for(let j=0;j<=nv;j++){const a=j/nv*TAU,[x,y]=section(u,a);pos.push(P.x+S.x*x+U.x*y,P.y+S.y*x+U.y*y,P.z+S.z*x+U.z*y);const k=color(u,a);q.setRGB(k[0],k[1],k[2],THREE.SRGBColorSpace);col.push(q.r,q.g,q.b);if(i<nu&&j<nv){const m=i*(nv+1)+j,n=m+nv+1;ix.push(m,n,m+1,n,n+1,m+1)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals()
+ // Weld shading across the seam where the section closes.
+ const n=g.getAttribute('normal'),v=new THREE.Vector3(),z=new THREE.Vector3();for(let i=0;i<=nu;i++){const a=i*(nv+1),b=a+nv;v.fromBufferAttribute(n,a).add(z.fromBufferAttribute(n,b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}
+ return g
+}
+/** One cupped petal, root at the origin, growing along +Y and facing +Z. */
+function petal(rows:number,cols:number,len:number,wd:number,cup:number,curl:number,ruffle:number,seed:number,tilt:number,yaw:number,rise:number,shade:number,pos:number[],col:number[],ix:number[]){
+ const b=pos.length/3,q=new THREE.Vector3(),e=new THREE.Euler(tilt,yaw,0,'YXZ');for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const v=j/rows,x=i/cols*2-1,w=wd*Math.pow(Math.sin(Math.PI*clamp(v*.72+.16)),.62);q.set(x*w,v*len*(1-.24*x*x*v*v),-cup*w*x*x*1.15*(.35+.65*v)+curl*v*v*v*len+ruffle*v*v*Math.sin(x*4+seed)).applyEuler(e);pos.push(q.x,q.y+rise,q.z);const k=mix(shade,1,Math.pow(v,.8))*(1-.10*Math.abs(Math.sin(x*9))*(1-v));col.push(k,k*mix(.86,1,v),k*mix(.88,1,v));if(j<rows&&i<cols){const m=b+j*(cols+1)+i,n=m+cols+1;ix.push(m,m+1,n,n,m+1,n+1)}}
+}
+type Whorl=readonly [n:number,len:number,wd:number,tilt:number,cup:number,curl:number,ruffle:number,shade:number,rise?:number]
+/** Build a bloom from the heart outward; every whorl sits in the gaps of the last. */
+function bloom(w:World,whorls:readonly Whorl[],q=1){const pos:number[]=[],col:number[]=[],ix:number[]=[];whorls.forEach(([n,len,wd,tilt,cup,curl,ruffle,shade,rise],l)=>{for(let i=0;i<n;i++){const s=hash(i,l,7);petal(q<1?(w.mobile?2:3):w.mobile?3:5,q<1?(w.mobile?2:3):w.mobile?3:6,len*(.92+.16*s),wd,cup,curl,ruffle,s*9,tilt*(.92+.16*hash(l,i,3)),(i+(l%2)*.5+s*.16)/n*TAU,rise??0,shade,pos,col,ix)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();return g}
+/** Modelled organic form: a sphere pushed along each direction, with colour painted per vertex. */
+function sculpt(w:World,su:number,sv:number,f:(x:number,y:number,z:number)=>[number,RGB]){
+ const g=new THREE.SphereGeometry(1,w.seg(su),w.seg(sv)),p=g.getAttribute('position'),c=new Float32Array(p.count*3),q=new THREE.Color()
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),[r,k]=f(x,y,z);p.setXYZ(i,x*r,y*r,z*r);q.setRGB(k[0],k[1],k[2],THREE.SRGBColorSpace).toArray(c,i*3)}
+ g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g
+}
+/** Curved grass blade, root at the origin. */
+function bladeGeometry(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-.05,0,0,.05,0,0,-.035,.5,.06,.035,.5,.06,0,1,.24],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([-.3,.9,.3,.3,.9,.3,-.3,.9,.3,.3,.9,.3,0,.9,.3],3));g.setIndex([0,1,2,2,1,3,2,3,4]);return g}
+/** Broadleaf canopy: thousands of leaf blades wrapped on hidden clumps, normals facing out so the mass shades softly. */
+function canopy(w:World,clumps:readonly (readonly [number,number,number,number])[],per:number,size:number,tint:(light:number,i:number)=>RGB,parent?:THREE.Object3D,flat=.8){
+ const s=new THREE.Shape();s.moveTo(0,-1);s.quadraticCurveTo(.62,-.2,0,1);s.quadraticCurveTo(-.62,-.2,0,-1);const g=new THREE.ShapeGeometry(s,w.mobile?1:2),n=w.mobile?Math.ceil(per*.55):per,a=new THREE.Vector3()
+ return w.scatter(clumps.length*n,g,w.mat(0xffffff,{roughness:.62,side:THREE.DoubleSide}),(o,i)=>{const c=clumps[Math.floor(i/n)]!;const y=1-2*((i%n)+.5)/n,b=(i%n)*2.39996+w.rand(),r=Math.sqrt(1-y*y),k=c[3]*(.82+.26*w.rand());o.position.set(c[0]+Math.cos(b)*r*k,c[1]+y*k*flat,c[2]+Math.sin(b)*r*k);a.set(Math.cos(b)*r+(w.rand()-.5)*.9,y+.35+(w.rand()-.5)*.9,Math.sin(b)*r+(w.rand()-.5)*.9).add(o.position);o.lookAt(a);o.rotateZ(w.rand()*TAU);o.scale.setScalar(size*(.65+w.rand()*.7)*(w.mobile?1.3:1));const q=tint(clamp(.5+y*.5+(w.rand()-.5)*.4),i);return new THREE.Color().setRGB(q[0],q[1],q[2],THREE.SRGBColorSpace)},parent)
+}
+/** Bake every still part under `root` into one mesh per material, so a detailed model costs a handful of draws. */
+function fuse(root:THREE.Object3D,keep:readonly THREE.Object3D[]=[]){
+ const by=new Map<THREE.Material,THREE.Mesh[]>();root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),walk=(o:THREE.Object3D)=>{if(keep.includes(o))return;if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!(o.material instanceof THREE.ShaderMaterial)&&o.castShadow){const l=by.get(o.material)??[];l.push(o);by.set(o.material,l)}for(const c of o.children)walk(c)};walk(root)
+ for(const [mat,list] of by){if(list.length<2)continue;const pos:number[]=[],nor:number[]=[],uv:number[]=[],col:number[]=[],v=new THREE.Vector3(),N=new THREE.Matrix3()
+  for(const m of list){const M=inv.clone().multiply(m.matrixWorld),g=m.geometry as THREE.BufferGeometry,P=g.getAttribute('position'),R=g.getAttribute('normal'),U=g.getAttribute('uv'),C=g.getAttribute('color'),ix=g.index,n=ix?ix.count:P.count,flip=M.determinant()<0;N.getNormalMatrix(M);for(let i=0;i<n;i++){const j=flip?i-i%3+[0,2,1][i%3]!:i,k=ix?ix.getX(j):j;v.fromBufferAttribute(P,k).applyMatrix4(M);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(R,k).applyMatrix3(N).normalize();nor.push(v.x,v.y,v.z);uv.push(U?U.getX(k):0,U?U.getY(k):0);if(C)col.push(C.getX(k),C.getY(k),C.getZ(k))}m.removeFromParent();g.dispose()}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(col.length===pos.length)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;root.add(o)}
+}
+/** Clear glass as the eye reads it: almost nothing face-on, bright at the rim, with soft-box streaks. */
+const clear=(color=0xffffff,k=1,body=.05)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{c:{value:new THREE.Color(color)},k:{value:k},b:{value:body}},vertexShader:'varying vec3 n,e;void main(){vec4 v=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-v.xyz);gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec3 n,e;uniform vec3 c;uniform float k,b;void main(){vec3 m=normalize(n);m*=sign(dot(m,e));vec3 r=reflect(-e,m);float f=pow(1.-abs(dot(m,e)),2.6),s=smoothstep(.10,.03,abs(r.x+.52))*smoothstep(-.1,.2,r.y)*smoothstep(.95,.6,r.y),q=smoothstep(.05,.0,abs(r.x-.66))*smoothstep(-.4,.1,r.y)*.5;gl_FragColor=vec4(c*(.55*f+2.2*s+1.2*q+b)*k,clamp(b+.55*f+.8*s+.4*q,0.,1.));}'})
+/** Tapered limb of unit length along +Y; `aim` stretches it between two joints so poses stay connected. */
+function limbGeometry(w:World,r0:number,r1:number,bulge=1.12,round=18){const p=new THREE.SplineCurve(([[.001,-r0*.9],[r0*.72,-r0*.62],[r0,0],[r0*bulge,.28],[(r0+r1)*.52,.62],[r1,1],[r1*.72,1+r1*.62],[.001,1+r1*.9]] as const).map(([x,y])=>new THREE.Vector2(x,y))).getPoints(w.seg(round)).map(v=>v.set(Math.max(0,v.x),v.y));return new THREE.LatheGeometry(p,w.seg(r0<.02?6:round))}
+function limb(w:World,r0:number,r1:number,mat:THREE.Material,parent:THREE.Object3D,bulge=1.12){const g=w.group(parent);w.add(limbGeometry(w,r0,r1,bulge),mat,[0,0,0],g);return g}
+const UP=new THREE.Vector3(0,1,0),D1=new THREE.Vector3(),D2=new THREE.Vector3()
+function aim(g:THREE.Object3D,a:V3,b:V3){D1.set(...a);D2.set(...b).sub(D1);const l=D2.length();g.position.copy(D1);g.quaternion.setFromUnitVectors(UP,D2.divideScalar(l||1));g.scale.set(1,l,1)}
+/** Middle joint of a two-bone chain; `bend` picks the side it folds to. */
+function joint(a:V3,b:V3,l0:number,l1:number,bend:V3):V3{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=Math.min(d.length(),(l0+l1)*.999);d.normalize();const x=(l0*l0-l1*l1+L*L)/(2*L),h=Math.sqrt(Math.max(0,l0*l0-x*x)),n=new THREE.Vector3(...bend);n.addScaledVector(d,-n.dot(d)).normalize();return[a[0]+d.x*x+n.x*h,a[1]+d.y*x+n.y*h,a[2]+d.z*x+n.z*h]}
+/** A company of articulated figures drawn as instanced body parts, posed every frame from joint positions. */
+function cast(w:World,parent:THREE.Object3D,n:number){
+ const made:THREE.InstancedMesh[]=[],m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),e=new THREE.Euler(),d=new THREE.Vector3(),up=new THREE.Vector3(0,1,0)
+ const part=(geo:THREE.BufferGeometry,mat:THREE.Material,count=1,tint?:(figure:number)=>number)=>{const mesh=w.scatter(n*count,geo,mat,(_,i)=>tint?.(Math.floor(i/count)),parent);made.push(mesh);return{mesh,
+  bone(i:number,a:V3,b:V3,k=1){d.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const l=d.length()||1e-4;q.setFromUnitVectors(up,d.divideScalar(l));mesh.setMatrixAt(i,m.compose(p.set(...a),q,s.set(k,l,k)))},
+  put(i:number,a:V3,r:V3=[0,0,0],k:number|V3=1){q.setFromEuler(e.set(r[0],r[1],r[2],'YXZ'));if(typeof k==='number')s.setScalar(k);else s.set(...k);mesh.setMatrixAt(i,m.compose(p.set(...a),q,s))}}}
+ return{part,flush(){for(const x of made)x.instanceMatrix.needsUpdate=true}}
+}
+const dirt=(w:World)=>w.mat(0x5b3f2a,{roughness:1,grain:'soil',grainScale:3,grainDepth:1.4})
+const leafy=(w:World)=>w.mat(0xffffff,{vertexColors:true,roughness:.55,side:THREE.DoubleSide})
+/** Simple pointed leaf, root at origin, along +Y. */
+const leaf=(w:World,wd:number,fold=.4,droop=.25)=>{const g=new THREE.PlaneGeometry(1,1,w.mobile?2:4,w.seg(6)),q=g.getAttribute('position');for(let i=0;i<q.count;i++){const v=q.getY(i)+.5,x=q.getX(i)*2;q.setXYZ(i,x*wd*Math.pow(Math.sin(Math.PI*clamp(v*.92+.04)),.75),v,fold*wd*Math.abs(x)-droop*v*v)}g.computeVertexNormals();return g}
+const cabbage=(w:World,q=1)=>bloom(w,[[4,.36,.26,.10,1.2,-.1,.02,.75,.03],[5,.46,.32,.42,1.0,-.05,.035,.82,.02],[6,.58,.36,.80,.8,.02,.05,.92,0],[6,.66,.38,1.18,.5,.05,.06,1,-.02]],q)
+const lettuce=(w:World,q=1)=>bloom(w,[[5,.34,.22,.14,.9,0,.06,.8,.03],[7,.44,.28,.50,.7,.08,.09,.9,.02],[8,.50,.30,.95,.5,.12,.10,1,0]],q)
+const tomatoG=(w:World,q=1)=>sculpt(w,Math.round(26*q),Math.round(18*q),(x,y,z)=>{const a=Math.atan2(z,x),l=Math.hypot(x,z);return[(1+.03*Math.cos(a*5)*l)*(1-.16*Math.exp(-((l/.3)**2))*(y>0?1:.3))*(1-.10*Math.abs(y)),mixRGB(rgb(0xd8261a),rgb(0xf06a30),smooth(.4,1,y)*.7)]})
+const potProfile=[[.001,0],[.20,0],[.265,.36],[.31,.37],[.315,.46],[.27,.465],[.25,.38],[.001,.38]] as const
+/** Sunflower: rays, green bracts and a seed disc laid out by the golden angle. */
+function sunflowers(w:World,heads:readonly {p:V3;yaw:number;tilt:number;s:number;root:V3}[]){
+ const ray=bloom(w,[[21,.64,.105,1.50,.5,.10,.01,.72],[19,.56,.10,1.34,.5,.06,.01,.86,.02]]),bract=bloom(w,[[14,.42,.12,1.62,.4,-.05,0,.8,-.03]]),groups=heads.map(h=>{const g=w.group(w.scene,...h.p);g.rotation.order='YXZ';g.rotation.set(h.tilt,h.yaw,0);g.scale.setScalar(h.s);const f=w.group(g);f.rotation.x=Math.PI/2;w.add(ray,w.mat(0xffd21c,{vertexColors:true,roughness:.55,side:THREE.DoubleSide,sheen:.5,emissive:0xffa000,emissiveIntensity:.20}),[0,0,0],f);w.add(bract,w.mat(0x6f9a3c,{vertexColors:true,roughness:.6,side:THREE.DoubleSide}),[0,-.05,0],f);w.ball(.33,w.mat(0x3d2412,{roughness:1,grain:'soil',grainScale:3}),[0,.0,0],f,26).scale.y=.34;return g})
+ const n=w.mobile?90:190;for(let k=0;k<heads.length;k++){const f=groups[k]!.children[0]!;w.scatter(n,new THREE.ConeGeometry(.018,.055,5),w.mat(0xffffff,{roughness:.8}),(o,i)=>{const r=.325*Math.sqrt((i+.5)/n),a=i*2.39996;o.position.set(Math.cos(a)*r,.112*Math.sqrt(Math.max(0,1-(r/.335)**2))+.012,Math.sin(a)*r);o.rotation.set(Math.sin(a)*r*1.6,0,-Math.cos(a)*r*1.6);return r>.24?0xd98a1c:r>.13?0x6b3c16:0x8a7a2c},f)}
+ const stalk=w.mat(0x7da04a,{roughness:.7}),lv:{p:THREE.Vector3;a:number;s:number}[]=[];heads.forEach((h,k)=>{const c=new THREE.CatmullRomCurve3([new THREE.Vector3(...h.root),new THREE.Vector3(mix(h.root[0],h.p[0],.35),mix(h.root[1],h.p[1],.5),h.root[2]),new THREE.Vector3(h.p[0]-Math.sin(h.yaw)*.12,h.p[1]-.16,h.p[2]-.20),new THREE.Vector3(h.p[0]-Math.sin(h.yaw)*.05,h.p[1],h.p[2]-.08)]);w.add(new THREE.TubeGeometry(c,w.seg(26),.045*h.s+.012,w.seg(9)),stalk);for(let i=0;i<8;i++)lv.push({p:c.getPoint(.16+.085*i),a:i*2.4+k,s:(.62-.04*i)*h.s*1.1})});w.scatter(lv.length,leaf(w,.36,.35,.45),w.mat(0xffffff,{roughness:.6,side:THREE.DoubleSide}),(o,i)=>{const l=lv[i]!;o.position.copy(l.p);o.rotation.set(1.05,l.a,0,'YXZ');o.scale.setScalar(l.s);return new THREE.Color([0x5c8f36,0x74a645,0x4c7d33][i%3]!)});return groups
+}
+/** Robin: egg-shaped body, rust breast, folded wings, needle legs. Facing +X. */
+function robin(w:World,parent:THREE.Object3D){
+ const g=w.group(parent),back=rgb(0x7d6a4c),rust=rgb(0xe8632a),belly=rgb(0xf2ece0),vc=w.mat(0xffffff,{vertexColors:true,roughness:.85,grain:'foliage',grainScale:2,grainDepth:.5}),dk=w.mat(0x2b231c,{roughness:.5}),body=w.group(g,0,.30,0);
+ const b=w.add(sculpt(w,34,26,(x,y,z)=>{const front=smooth(-.05,.45,x+.45*y),low=smooth(.25,-.35,y);return[1+.10*Math.max(0,x)*(y<0?1:.4)-.10*Math.max(0,-x),mixRGB(mixRGB(back,belly,low),rust,front*smooth(-.55,-.15,y)*smooth(-.1,.25,x+.2*y))]}),vc,[0,0,0],body);b.scale.set(.215,.185,.170);b.rotation.z=.42
+ const head=w.group(body,.135,.175,0),hd=w.add(sculpt(w,28,20,(x,y)=>[1,mixRGB(back,rust,smooth(.05,.35,x-.25*y+.12))]),vc,[0,0,0],head);hd.scale.set(.120,.112,.108);const bk=w.add(new THREE.ConeGeometry(.018,.085,8),dk,[.142,.0,0],head,[0,0,-Math.PI/2]);bk.scale.z=.8;for(const s of [-1,1]){w.ball(.0195,w.mat(0x0d0a08,{roughness:.03,clearcoat:1}),[.062,.026,s*.084],head,14);w.ball(.005,w.mat(0xffffff,{glow:1.5}),[.071,.034,s*.099],head,6).castShadow=false}
+ const wing=w.mat(0x65543b,{roughness:.8,side:THREE.DoubleSide});for(const s of [-1,1]){const e=w.add(sculpt(w,18,12,(x,y)=>[1,mixRGB(rgb(0x6b5a40),rgb(0x9a8660),smooth(.2,-.4,y+.3*Math.sin(x*9)))]),vc,[-.055,.01,s*.140],body);e.scale.set(.185,.095,.040);e.rotation.set(s*.10,s*.12,.38)}const tail=w.group(body,-.17,-.055,0);for(const s of [-1,0,1]){const f=w.box(.21,.014,.040,wing,[-.10,s?-.003:0,s*.026],tail,.006);f.rotation.y=s*-.07}tail.rotation.z=.28
+ for(const s of [-1,1]){w.tube([[.0,.17,s*.05],[.02,.09,s*.055],[.0,.01,s*.06]],.0085,w.mat(0x7a4c36,{roughness:.6}),g);for(const a of [-.5,0,.5])w.tube([[0,.01,s*.06],[.05*Math.cos(a),.008,s*.06+.05*Math.sin(a)]],.006,w.mat(0x7a4c36,{roughness:.6}),g)}fuse(head);fuse(body,[head,tail]);fuse(g,[body]);return{g,body,head,tail}
+}
+/** Galvanised watering can, spout toward −X. */
+function wateringCan(w:World,parent:THREE.Object3D,m:THREE.Material,brass:THREE.Material){const g=w.group(parent);w.lathe([[.001,0],[.42,0],[.445,.03],[.44,.10],[.452,.125],[.44,.15],[.43,.58],[.445,.605],[.43,.63],[.36,.70],[.345,.70],[.40,.60],[.40,.5],[.001,.5]],m,[0,0,0],g,false);const lid=w.add(new THREE.CylinderGeometry(.385,.42,.05,w.seg(40),1,false,Math.PI,Math.PI),m,[0,.665,0],g);void lid;w.add(limbGeometry(w,.085,.052,1,16),m,[0,0,0],aimed(w,g,[-.36,.14,0],[-1.02,.86,0]));w.tube([[-.38,.50,0],[-.62,.44,0]],.018,m,g);const rose=w.group(g,-1.05,.89,0);rose.rotation.z=.86;w.lathe([[.050,-.04],[.062,0],[.150,.115],[.155,.14],[.001,.165]],brass,[0,0,0],rose);w.scatter(26,new THREE.SphereGeometry(.0085,6,4),w.mat(0x3a2a16,{roughness:.9}),(o,i)=>{const r=.12*Math.sqrt((i+.5)/26),a=i*2.4;o.position.set(Math.cos(a)*r,.158,Math.sin(a)*r)},rose)
+ w.tube([[.40,.16,0],[.70,.26,0],[.80,.58,0],[.62,.88,0],[.30,.92,0],[.0,.80,0],[-.12,.70,0]],.036,m,g);for(const p of [[.41,.17],[-.10,.70]] as const)w.ball(.05,m,[p[0],p[1],0],g,12).scale.set(1,.6,1.4);return g}
+const aimed=(w:World,p:THREE.Object3D,a:V3,b:V3)=>{const h=w.group(p);aim(h,a,b);return h}
+/** Glasshouse: painted ribs, gable and panes that catch the sky. */
+function glasshouse(w:World,x:number,y:number,z:number,s:number,L:number,yaw:number){
+ const g=w.group(w.scene,x,y,z);g.scale.setScalar(s);g.rotation.y=yaw;const fr=w.mat(0xf6f8f4,{roughness:.45,clearcoat:.4}),brick=w.mat(0xb5694a,{roughness:.9,grain:'stone',grainScale:3}),W=2.4,H=1.5,R=1.05,rib=(a:V3,b:V3,t=.035)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),m=w.box(t,l,t,fr,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],g,.006);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};w.box(W+.1,.42,.10,brick,[0,.2,L/2],g,.01);w.box(.10,.42,L,brick,[-W/2,.2,0],g,.01);w.box(.10,.42,L,brick,[W/2,.2,0],g,.01);const n=Math.round(L/.62);for(let i=0;i<=n;i++){const Z=-L/2+i*L/n;for(const s2 of [-1,1]){rib([s2*W/2,.4,Z],[s2*W/2,H,Z]);rib([s2*W/2,H,Z],[0,H+R,Z])}}for(const s2 of [-1,1]){for(const Y of [.42,H])rib([s2*W/2,Y,-L/2],[s2*W/2,Y,L/2],.05);rib([s2*W/4,H+R/2,-L/2],[s2*W/4,H+R/2,L/2],.03)}rib([0,H+R,-L/2],[0,H+R,L/2],.06);for(const X of [-.8,-.4,.4,.8])rib([X,.4,L/2],[X,H+R*(1-Math.abs(X)/(W/2)),L/2],.03);rib([-W/2,H,L/2],[W/2,H,L/2],.045);rib([-.4,.95,L/2],[.4,.95,L/2],.03)
+ const ball=w.ball(.07,fr,[0,H+R+.10,L/2],g,12);void ball;const pos:number[]=[],q=(a:V3,b:V3,c:V3,d:V3)=>{pos.push(...a,...b,...c,...a,...c,...d)},h=L/2;q([-W/2,.4,h],[W/2,.4,h],[W/2,H,h],[-W/2,H,h]);pos.push(-W/2,H,h,W/2,H,h,0,H+R,h);for(const s2 of [-1,1]){q([s2*W/2,.4,-h],[s2*W/2,.4,h],[s2*W/2,H,h],[s2*W/2,H,-h]);q([s2*W/2,H,-h],[s2*W/2,H,h],[0,H+R,h],[0,H+R,-h])}const p=new THREE.BufferGeometry();p.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));p.computeVertexNormals();const m=w.add(p,w.glass(0xd6f0f2,.26,{envMapIntensity:1.2}),[0,0,0],g);m.castShadow=false;m.renderOrder=3
+ const inside:[number,number,number,number][]=[];for(let i=0;i<Math.round(L*2.2);i++)inside.push([(i%2?.62:-.62)+.1*hash(i,1,1),.62+.22*hash(i,2,2),-h+.3+i/Math.round(L*2.2)*(L-.5),.30]);canopy(w,inside,w.mobile?40:70,.12,l=>ramp([rgb(0x2f6a35),rgb(0x5f9f48),rgb(0xa8cf68)],l),g);fuse(g);return g
+}
+const hills=(w:World,k=1)=>land(w,130,40,70,(x,z)=>{const d=-z-14;return -.35+smooth(0,32,d)*6.5*k*(.55+.6*noise(x*.055,z*.05,4))+.3*noise(x*.3,z*.3,2)},(x,_y,z)=>{const f=noise(Math.floor(x*.14+z*.05)*3.1,Math.floor(z*.16)*2.7,5);return mixRGB(mixRGB(rgb(0x6fa548),rgb(0xb3c65c),.5+.8*f),rgb(0x55864a),smooth(.25,.5,noise(x*.35,z*.35,7)))},{},0,-33)
+/** Hero: a July morning by the raised bed. The robin has claimed the fork. */
+function hero(w:World){
+ weather(w,{sun:[1.2,1,-.3],sunColor:0xfff3d6,glow:.25,light:0xffffff,shade:0xa5bfd2,power:1.1,cover:.50,scale:[4.4,10,2.6],speed:.012,base:.05,top:1.2});hills(w)
+ const hedge:[number,number,number,number][]=[];for(let i=0;i<13;i++)hedge.push([-6+i*1.0,.35+.25*hash(i,1,1),-11.5-1.2*hash(i,2,2),.95+.4*hash(i,3,3)]);canopy(w,hedge,w.mobile?120:240,.17,l=>ramp([rgb(0x2f5f33),rgb(0x568a42),rgb(0x93b95a)],l))
+ glasshouse(w,-1.35,-.02,-6.6,1.12,4.2,.42)
+ // Lawn, gravel path
+ land(w,16,17,70,(x,z)=>.03*fbm(x*.8,z*.8,3,2)-.02,(x,_y,z)=>mixRGB(mixRGB(rgb(0x86a848),rgb(0xa9bf5e),.5+.5*fbm(x*1.2,z*1.2,3,4)),rgb(0xcdbb95),smooth(.12,-.05,Math.abs(x+.5+.35*Math.sin(z*.6))-.55)*smooth(-1.6,-2.2,z)),{grain:'soil',grainScale:8},0,-3.6)
+ // Raised bed
+ const oak=w.mat(0xa37a52,{roughness:.8,grain:'wood',grainScale:1,grainDepth:.6}),zinc=w.mat(0xc3cccf,{metalness:.82,roughness:.40,grain:'metal',grainScale:1,grainDepth:.3}),brass=w.mat(0xd9a852,{metalness:1,roughness:.3}),steel=w.mat(0xb9bec2,{metalness:.9,roughness:.4}),clay=w.mat(0xc9724a,{roughness:.85,grain:'plaster',grainScale:2}),bed=w.group(w.scene,.15,0,-.55);for(const y of [.14,.41]){w.box(3.5,.25,.10,oak,[0,y,.95],bed,.02);w.box(3.5,.25,.10,oak,[0,y,-.95],bed,.02);for(const s of [-1,1])w.box(.10,.25,1.9,oak,[s*1.72,y,0],bed,.02)}for(const s of [-1,1])w.box(.13,.66,.13,oak,[s*1.62,.33,1.0],bed,.02);const soil=w.terrain(3.4,1.8,40,(x,z)=>.44+.045*fbm(x*3,z*3,4,3)+.03*Math.cos(z*7),dirt(w),[.15,0,-.55]);void soil
+ const cab=cabbage(w),let2=lettuce(w),vc=leafy(w);w.scatter(4,cab,vc,(o,i)=>{o.position.set([-1.08,-.40,.32,1.42][i]!,.50,.08+.06*(i%2));o.rotation.y=i*1.3;o.scale.setScalar(.60+.05*(i%2));return[0x8fc06a,0x7fb574,0x9acb78,0x86ba66][i]!});w.scatter(4,let2,vc,(o,i)=>{o.position.set([-.80,-.12,.62,1.15][i]!,.49,-.58);o.rotation.y=i;o.scale.setScalar(.72);return[0xb7d95c,0xa8486a,0xc3e06c,0x9a3f62][i]!})
+ // Carrots shouldering out of the soil
+ const cr=w.scatter(5,new THREE.LatheGeometry([[.001,-.2],[.07,-.05],[.082,.02],[.06,.055],[.001,.06]].map(([r,y])=>new THREE.Vector2(r,y)),w.seg(18)),w.mat(0xf07f22,{roughness:.45,clearcoat:.3}),(o,i)=>{o.position.set(-1.15+i*.30,.49,-.18+.05*(i%2));o.rotation.z=(w.rand()-.5)*.2});void cr;w.scatter(60,leaf(w,.10,.2,.35),w.mat(0xffffff,{roughness:.6,side:THREE.DoubleSide}),(o,i)=>{const c=i%5;o.position.set(-1.15+c*.30,.53,-.18+.05*(c%2));o.rotation.set(.15+w.rand()*.55,w.rand()*TAU,0,'YXZ');o.scale.set(.5,.30+w.rand()*.22,.4);return new THREE.Color([0x5fa03c,0x7cba4e][i%2]!)})
+ // Tomatoes on hazel canes
+ const cane=w.mat(0x9c7a4e,{roughness:.8,grain:'wood',grainScale:1});for(const[x,z]of [[.95,-1.05],[1.50,-1.05],[1.22,-.60]] as const){const h=aimed(w,w.scene,[x,.45,z],[1.22+(x-1.22)*.15,2.55,-.90+(z+.9)*.15]);w.add(limbGeometry(w,.022,.017,1,8),cane,[0,0,0],h)}const tc:[number,number,number,number][]=[[1.18,.85,-.85,.34],[1.30,1.25,-.82,.36],[1.10,1.62,-.86,.33],[1.28,1.98,-.88,.27],[1.2,2.28,-.88,.18]];canopy(w,tc,w.mobile?55:95,.15,l=>ramp([rgb(0x2f6a30),rgb(0x5a9a40),rgb(0x9cc65c)],l));w.scatter(11,tomatoG(w,.8),w.mat(0xffffff,{vertexColors:true,roughness:.14,clearcoat:1}),(o,i)=>{const c=tc[i%4]!,a=.4+i*1.9;o.position.set(c[0]+Math.sin(a)*c[3]*.75,c[1]-.10+.12*Math.cos(i*3),c[2]+.16+Math.abs(Math.cos(a))*c[3]*.75);o.scale.setScalar(.085+.022*hash(i,2,1));return i%5===3?0xffc04a:0xffffff})
+ // Sunflowers against the sky
+ const suns=sunflowers(w,[{p:[-.62,3.62,-.95],yaw:.25,tilt:.10,s:.92,root:[-.75,.40,-1.1]},{p:[.42,4.22,-1.15],yaw:-.12,tilt:.02,s:.80,root:[.25,.40,-1.2]},{p:[-1.28,2.60,-.75],yaw:.35,tilt:.16,s:.66,root:[-1.35,.40,-1.0]}])
+ // Fork with its tenant
+ const fork=w.group(w.scene,.36,.10,.92);fork.rotation.set(.10,.25,-.08);w.add(limbGeometry(w,.032,.028,1,12),w.mat(0xb98a58,{roughness:.55,grain:'wood',grainScale:1,grainDepth:.4}),[0,0,0],aimed(w,fork,[0,.55,0],[0,1.72,0]));w.lathe([[.040,0],[.046,.04],[.034,.20]],steel,[0,.42,0],fork);w.box(.36,.05,.045,steel,[0,.40,0],fork,.015);for(let i=0;i<4;i++)w.add(limbGeometry(w,.017,.007,1,8),steel,[0,0,0],aimed(w,fork,[-.16+i*.107,.40,0],[-.15+i*.10,-.12,.03]));for(const s of [-1,1])w.add(limbGeometry(w,.020,.018,1,10),steel,[0,0,0],aimed(w,fork,[0,1.68,0],[s*.14,1.88,0]));const grip=w.cyl(.034,.034,.34,w.mat(0x9a3f2c,{roughness:.5,clearcoat:.4}),[0,1.90,0],fork,18);grip.rotation.z=Math.PI/2;fuse(fork);w.contact(.36,.95,.34,.20,.5,.03);const bird=robin(w,w.scene);bird.g.position.set(.54,1.985,1.02);bird.g.scale.setScalar(1.12);bird.g.rotation.y=2.75
+ // Can, pots, gloves
+ const can=wateringCan(w,w.scene,zinc,brass);can.position.set(-.13,.0,1.72);can.rotation.y=.42;can.scale.setScalar(.80);w.contact(-.13,1.72,.54,.46,.65,.03);const pg=new THREE.LatheGeometry(potProfile.map(([r,y])=>new THREE.Vector2(r,y)),w.seg(36)),pots:[number,number,number][]=[[1.00,1.80,.88],[1.30,1.25,.80],[.70,2.40,.56]];w.scatter(3,pg,clay,(o,i)=>{const[x,z,s]=pots[i]!;o.position.set(x,.0,z);o.scale.setScalar(s);const k=.92+.12*hash(i,1,1);return new THREE.Color(k,k,k)});for(const[x,z,s]of pots)w.contact(x,z,.42*s,.38*s,.55,.03);const bloomG=bloom(w,[[5,.34,.24,.55,.8,.10,.03,.7,.02],[7,.42,.28,1.05,.6,.15,.04,1]]);w.scatter(17,bloomG,w.mat(0xffffff,{vertexColors:true,roughness:.6,side:THREE.DoubleSide}),(o,i)=>{const[x,z,s]=pots[i%2]!,a=i*2.4,r=.25*s*Math.sqrt((i+.5)/17);o.position.set(x+Math.cos(a)*r,(.72-.5*r)*s,z+Math.sin(a)*r);o.rotation.set(Math.sin(a)*r*2.6+.3,a,-Math.cos(a)*r*2.6);o.scale.setScalar(.30*s);return i%2?[0xf0506a,0xf77f92][i%3?0:1]!:[0xff9b2f,0xffc24a][i%3?0:1]!})
+ w.scatter(110,leaf(w,.26),w.mat(0xffffff,{roughness:.55,side:THREE.DoubleSide}),(o,i)=>{const k=i%3,[x,z,s]=pots[k]!,a=i*2.4,r=.24*s*Math.sqrt(hash(i,1,1));o.position.set(x+Math.cos(a)*r,.40*s,z+Math.sin(a)*r);o.rotation.set(.15+r*3,Math.PI/2-a,0,'YXZ');o.scale.setScalar((k===2?.42:.30)*s*(.8+.5*hash(i,2,1)));return new THREE.Color([0x5a9a45,0x79b553,0x447f3c][i%3]!)})
+ w.scatter(w.mobile?380:760,bladeGeometry(),w.mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),(o,i)=>{const nr=i%3>0,x=(w.rand()-.5)*5.5,z=nr?.55+w.rand()*2.6:-1.7-w.rand()*3;o.position.set(x,-.02,z);o.rotation.set((w.rand()-.35)*.6,(w.rand()-.5)*2.7,0,'YXZ');o.scale.set(.30,.07+w.rand()*.13,.35);return new THREE.Color([0x9cc84e,0xb4d45e,0xd0de7c,0x86b448][i%4]!)})
+ // Butterflies and bees
+ const ws=new THREE.Shape();ws.moveTo(0,0);ws.bezierCurveTo(.05,.16,.20,.19,.21,.08);ws.bezierCurveTo(.21,0,.13,-.02,.11,-.03);ws.bezierCurveTo(.17,-.08,.10,-.17,.03,-.10);ws.lineTo(0,0);const wg=new THREE.ShapeGeometry(ws,w.seg(8));wg.rotateX(-Math.PI/2);const wings=w.scatter(4,wg,w.mat(0xffffff,{side:THREE.DoubleSide,roughness:.6,emissive:0xffb070,emissiveIntensity:.30}),(o,i)=>i<2?0xf58a2a:0xfdf7e2),bees=w.scatter(5,new THREE.SphereGeometry(.028,10,7),w.mat(0xf0a81e,{roughness:.7}),()=>{}),bw=w.scatter(5,new THREE.SphereGeometry(.026,8,5),w.glass(0xffffff,.5),()=>{}),o=new THREE.Object3D()
+ w.motes(60,{box:[4.4,5,3.4],center:[0,2.4,.8],size:.026,color:0xfff5cf,power:1.1,flow:[.05,.03,0]})
+ // Late drops from the rose
+ const drip=w.scatter(5,new THREE.SphereGeometry(.013,10,8),w.mat(0xeaf6ff,{roughness:.02,clearcoat:1,transparent:true,opacity:.8}),()=>{}),tip=new THREE.Vector3(-1.13,.80,0);can.updateMatrixWorld(true);can.localToWorld(tip)
+ return(t:number)=>{suns.forEach((g,i)=>{g.rotation.z=.030*Math.sin(t*.8+i*1.4);g.rotation.x=[.10,.02,.16][i]!+.025*Math.sin(t*.63+i)});
+  const c=t%7.4,q=(a:number,b:number,s=.09)=>smooth(a,a+s,c)*(1-smooth(b,b+s,c)),hop=clamp((c-5.1)/.30);bird.head.rotation.set(.45*q(.8,1.7)-.4*q(3.4,4.1),.9*q(.8,1.7)-.75*q(2.2,3.2)+.4*q(6,6.9),.35*q(3.4,4.1));bird.body.rotation.z=-.14*q(4.2,4.7,.14)+.02*Math.sin(t*2.6);bird.body.scale.setScalar(1+.012*Math.sin(t*5.2));bird.tail.rotation.z=.28+.34*Math.abs(Math.sin(t*9))*q(1.9,2.4)+.4*Math.sin(hop*Math.PI);bird.g.position.y=1.985+.13*Math.sin(hop*Math.PI);bird.g.rotation.y=2.75-.55*q(5.2,7.2,.12)
+  for(let i=0;i<4;i++){const b=i>>1,s=i&1?-1:1,u=t*(.46+.08*b)+b*2.6;o.position.set((b?.75:-.35)+.75*Math.sin(u),(b?2.75:1.62)+.28*Math.sin(u*2.1)+.04*Math.sin(t*8+b),(b?.6:1.5)+.3*Math.cos(u*1.3));o.rotation.set(-.35,u*1.1+b,s*(.15+1.0*(.5+.5*Math.sin(t*13+b*2))),'YXZ');o.scale.set(s*(b?.8:1),1,b?.8:1);o.updateMatrix();wings.setMatrixAt(i,o.matrix)}wings.instanceMatrix.needsUpdate=true
+  for(let i=0;i<5;i++){const u=t*(.9+.1*i)+i*2.1,h=[[-.62,3.62],[.42,4.22],[-1.0,2.7]][i%3]!;o.position.set(h[0]!+.55*Math.sin(u)+.05*Math.sin(t*5+i),h[1]!+.30*Math.sin(u*1.7),-.35+.35*Math.cos(u*1.2));o.rotation.set(0,u,0);o.scale.set(1.5,1,1);o.updateMatrix();bees.setMatrixAt(i,o.matrix);o.position.y+=.03;o.scale.set(.8,.35,1.7+.4*Math.sin(t*40+i));o.updateMatrix();bw.setMatrixAt(i,o.matrix)}bees.instanceMatrix.needsUpdate=bw.instanceMatrix.needsUpdate=true
+  for(let i=0;i<5;i++){const k=fract(t/2.8+i/5),f=clamp((k-.55)/.28);o.position.set(tip.x+(hash(i,1,1)-.5)*.16,mix(tip.y-.02*smooth(0,.5,k),.02,f*f),tip.z+(hash(i,2,2)-.5)*.10+.06);o.rotation.set(0,0,0);const s=f>=1?.001:smooth(0,.5,k);o.scale.set(s,s*(1+.5*f),s);o.updateMatrix();drip.setMatrixAt(i,o.matrix)}drip.instanceMatrix.needsUpdate=true}
+}
+/** Wide: the whole plot, hens let in after the rain. */
+function plot(w:World){
+ weather(w,{sun:[1.2,.8,-.4],sunColor:0xfff3d6,glow:.25,light:0xffffff,shade:0x9fb9d6,power:1.15,cover:.47,scale:[6,24,4.1],speed:.008,base:.02,top:.5});hills(w,.42)
+ const oak=w.mat(0xa37a52,{roughness:.8,grain:'wood',grainScale:1,grainDepth:.6}),zinc=w.mat(0xc3cccf,{metalness:.82,roughness:.40}),brass=w.mat(0xd9a852,{metalness:1,roughness:.3}),clay=w.mat(0xc9724a,{roughness:.85,grain:'plaster',grainScale:2}),vc=leafy(w)
+ land(w,30,16,90,(x,z)=>.03*fbm(x*.8,z*.8,3,2)-.02,(x,_y,z)=>mixRGB(mixRGB(rgb(0x86a848),rgb(0xa9bf5e),.5+.5*fbm(x*1.2,z*1.2,3,4)),rgb(0xcfbd97),smooth(.10,-.05,Math.abs(z-1.15+.12*Math.sin(x*.8))-.36)),{grain:'soil',grainScale:12},0,-3.4)
+ const hedge:[number,number,number,number][]=[];for(let i=0;i<17;i++)hedge.push([-12+i*1.5,.5+.3*hash(i,1,1),-10.5-1.2*hash(i,2,2),1.05+.35*hash(i,3,3)]);canopy(w,hedge,w.mobile?150:330,.155,l=>ramp([rgb(0x2f5f33),rgb(0x568a42),rgb(0x93b95a)],l));glasshouse(w,-3.75,-.02,-4.4,.86,4.6,1.22)
+ // Apple tree with a swing-free, heavy crown
+ const bark=w.mat(0x7a614a,{roughness:.95,grain:'wood',grainScale:1}),tx=5.0,tz=-4.6;w.tube([[tx,-.1,tz],[tx+.05,.6,tz],[tx-.05,1.1,tz]],.17,bark);for(const[a,b,c]of [[-.8,1.75,.1],[.75,1.8,-.1],[.1,1.95,.3]] as const)w.tube([[tx-.02,.95,tz],[tx+a*.5,1.35,tz+c*.5],[tx+a,b,tz+c]],.07,bark);const crown:[number,number,number,number][]=[[tx,2.05,tz,.95],[tx-.85,1.75,tz+.2,.72],[tx+.88,1.8,tz+.1,.74],[tx+.1,1.6,tz+.6,.66]];canopy(w,crown,w.mobile?230:560,.125,l=>ramp([rgb(0x2f5f2c),rgb(0x5f9440),rgb(0xaac65e)],l));w.scatter(24,new THREE.SphereGeometry(.085,w.seg(14),w.seg(10)),w.mat(0xffffff,{roughness:.25,clearcoat:.7}),(o,i)=>{const c=crown[i%4]!,a=i*2.4;o.position.set(c[0]+Math.cos(a)*c[3]*.9,c[1]-.25+.4*hash(i,1,1),c[2]+Math.abs(Math.sin(a))*c[3]*.95);return[0xd8382a,0xe8603a,0xc92a2a][i%3]!})
+ // Three beds: cabbages, mixed salad, beans on a wigwam
+ const box=(x:number,z:number,wd:number,d:number)=>{const g=w.group(w.scene,x,0,z);for(const s of [-1,1]){w.box(wd,.26,.07,oak,[0,.12,s*d/2],g,.015);w.box(.07,.26,d,oak,[s*wd/2,.12,0],g,.015)}w.box(wd-.05,.2,d-.05,dirt(w),[0,.10,0],g,.02);fuse(g)};box(-1.35,-.55,2.5,1.25);box(1.55,-.55,2.5,1.25);const cab=cabbage(w,.6),let2=lettuce(w,.6);w.scatter(10,cab,vc,(o,i)=>{o.position.set(-2.32+(i%5)*.49,.23,-.28-Math.floor(i/5)*.54);o.rotation.y=i*1.3;o.scale.setScalar(.42+.05*hash(i,1,1));return[0x8fc06a,0x76ae74,0x9a78a8][i>4?2:i%2]!});w.scatter(12,let2,vc,(o,i)=>{o.position.set(.55+(i%6)*.40,.22,-.20-Math.floor(i/6)*.30);o.rotation.y=i;o.scale.setScalar(.40);return i%2?0xa8486a:0xb7d95c})
+ const bx=2.05,bz=-.92,tops:V3[]=[];for(let i=0;i<6;i++){const a=i/6*TAU,p:V3=[bx+Math.cos(a)*.34,.18,bz+Math.sin(a)*.22];tops.push(p);w.add(limbGeometry(w,.018,.013,1,7),oak,[0,0,0],aimed(w,w.scene,p,[bx-Math.cos(a)*.05,1.78,bz-Math.sin(a)*.04]))}const bc:[number,number,number,number][]=[];for(let i=0;i<14;i++){const a=i*1.1,f=i/13;bc.push([bx+Math.cos(a)*.30*(1-f*.85),.36+f*1.28,bz+Math.sin(a)*.22*(1-f*.85),.17-.05*f])}canopy(w,bc,w.mobile?22:36,.11,l=>ramp([rgb(0x3a7534),rgb(0x68a545),rgb(0xa9cf62)],l));const bl=bloom(w,[[4,.4,.26,.8,.7,.1,.03,.8]],.6);w.scatter(18,bl,w.mat(0xe8442e,{vertexColors:true,roughness:.6,side:THREE.DoubleSide}),(o,i)=>{const c=bc[i%14]!,a=i*2.4;o.position.set(c[0]+Math.cos(a)*c[3],c[1]+.05,c[2]+Math.abs(Math.sin(a))*c[3]+.05);o.scale.setScalar(.13);o.rotation.set(.9,a,0)})
+ // Barrow of squash
+ const wb=w.group(w.scene,3.75,0,.62);wb.rotation.y=-.30;const grn=w.mat(0x3f7a63,{roughness:.4,clearcoat:.6}),tub=new THREE.BufferGeometry();{const a:V3[]=[[-.46,.62,-.34],[.52,.66,-.32],[.52,.66,.32],[-.46,.62,.34],[-.26,.26,-.20],[.24,.26,-.19],[.24,.26,.19],[-.26,.26,.20]],f=[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],p:number[]=[];for(const q of f){const[A,B,C,D]=q.map(i=>a[i]!) as [V3,V3,V3,V3];p.push(...A,...B,...C,...A,...C,...D)}tub.setAttribute('position',new THREE.Float32BufferAttribute(p,3));tub.computeVertexNormals()}w.add(tub,w.mat(0x3f7a63,{roughness:.4,clearcoat:.6,side:THREE.DoubleSide}),[0,0,0],wb);w.tube([[-.46,.62,-.34],[.52,.66,-.32],[.52,.66,.32],[-.46,.62,.34]],.017,grn,wb,true);for(const s of [-1,1]){w.tube([[.62,.17,s*.05],[.20,.24,s*.17],[-.40,.36,s*.24],[-.98,.52,s*.27]],.022,oak,wb);w.tube([[-.30,.34,s*.22],[-.38,.02,s*.24]],.018,w.mat(0x565c60,{metalness:.7,roughness:.5}),wb)}const wl=w.torus(.155,.036,w.mat(0x26282a,{roughness:.8}),[.64,.185,0],wb);void wl;w.cyl(.10,.10,.03,w.mat(0xd8a23c,{roughness:.5}),[.64,.185,0],wb,18).rotation.x=Math.PI/2;fuse(wb);w.contact(3.80,.62,.75,.42,.5,.03)
+ const pk=sculpt(w,48,22,(x,y,z)=>{const a=Math.atan2(z,x),l=Math.hypot(x,z),r=Math.abs(Math.cos(a*5));return[(1-.16*(1-Math.pow(r,.5))*l)*(1-.30*Math.exp(-((l/.25)**2)))*(1-.25*Math.abs(y)),mixRGB(rgb(0xf0862a),rgb(0xc85a16),(1-r)*l)]});w.scatter(4,pk,w.mat(0xffffff,{vertexColors:true,roughness:.4,clearcoat:.3}),(o,i)=>{const[x,y,z,s]=[[-.18,.62,.06,.20],[.20,.64,-.06,.23],[.02,.80,.10,.17],[-.95,.14,.45,.21]][i]!;o.position.set(x!,y!,z!);o.scale.setScalar(s!);o.rotation.set(.15,i,.1);return i===2?0xfff0b0:0xffffff},wb);w.scatter(4,new THREE.CylinderGeometry(.018,.028,.10,7),w.mat(0x6f8a45,{roughness:.8}),(o,i)=>{const[x,y,z]=[[-.18,.76,.06],[.20,.80,-.06],[.02,.92,.10],[-.95,.29,.45]][i]!;o.position.set(x!,y!,z!);o.rotation.z=.25},wb)
+ const can=wateringCan(w,w.scene,zinc,brass);can.position.set(-3.55,0,.55);can.scale.setScalar(.56);can.rotation.y=.25;fuse(can);w.contact(-3.55,.55,.42,.32,.55,.03);const pg=new THREE.LatheGeometry(potProfile.map(([r,y])=>new THREE.Vector2(r,y)),w.seg(26)),pots:[number,number,number][]=[[-4.75,.75,.80],[-4.25,.30,.66],[-4.40,1.12,.55],[.10,-.10,.62]];w.scatter(4,pg,clay,(o,i)=>{const[x,z,s]=pots[i]!;o.position.set(x,0,z);o.scale.setScalar(s)});w.scatter(120,leaf(w,.24),w.mat(0xffffff,{roughness:.55,side:THREE.DoubleSide}),(o,i)=>{const[x,z,s]=pots[i%4]!,a=i*2.4,r=.24*s*Math.sqrt(hash(i,1,1));o.position.set(x+Math.cos(a)*r,.40*s,z+Math.sin(a)*r);o.rotation.set(.15+r*3,Math.PI/2-a,0,'YXZ');o.scale.setScalar(.40*s*(.8+.5*hash(i,2,1)));return new THREE.Color([0x5a9a45,0x79b553,0x447f3c][i%3]!)});const rd=bloom(w,[[5,.34,.24,.55,.8,.10,.03,.7,.02],[7,.42,.28,1.05,.6,.15,.04,1]],.6);w.scatter(30,rd,w.mat(0xffffff,{vertexColors:true,roughness:.6,side:THREE.DoubleSide}),(o,i)=>{const[x,z,s]=pots[i%4]!,a=i*2.4,r=.27*s*Math.sqrt((i+.5)/30);o.position.set(x+Math.cos(a)*r,(.74-.4*r)*s,z+Math.sin(a)*r);o.rotation.set(Math.sin(a)*r*3+.3,a,-Math.cos(a)*r*3);o.scale.setScalar(.26*s);return[0xf0506a,0xff9b2f,0xfff3ea,0xb55ad0][i%4]!})
+ const suns=sunflowers(w,[{p:[.02,1.86,-1.55],yaw:.1,tilt:.06,s:.50,root:[.05,0,-1.65]},{p:[-.72,1.66,-1.70],yaw:.3,tilt:.10,s:.44,root:[-.75,0,-1.8]},{p:[.70,1.58,-1.75],yaw:-.2,tilt:.08,s:.42,root:[.66,0,-1.85]}])
+ w.scatter(w.mobile?420:900,bladeGeometry(),w.mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),(o,i)=>{const nr=i%4>0,x=(w.rand()-.5)*12,z=nr?1.55+w.rand()*1.5:-1.5-w.rand()*3;o.position.set(x,-.02,z);o.rotation.set((w.rand()-.35)*.6,(w.rand()-.5)*2.7,0,'YXZ');o.scale.set(.30,.07+w.rand()*.13,.35);return new THREE.Color([0xa4cf55,0xbcda66,0xd8e484,0x90bd4e][i%4]!)})
+ // Hens
+ const hen=(tone:number,dark:number)=>{const g=w.group(w.scene),A=rgb(tone),B=rgb(dark),fm=w.mat(0xffffff,{vertexColors:true,roughness:.8,grain:'foliage',grainScale:2,grainDepth:.6}),comb=w.mat(0xd8302a,{roughness:.5}),lg=w.mat(0xe0a23a,{roughness:.6}),fe=(x:number,y:number,z:number):RGB=>mixRGB(A,B,clamp(.35+.5*Math.sin(x*16+Math.sin(z*14)*1.5+y*9)*.5+.5*noise(x*5,y*5+z*5,3)));const body=w.group(g,0,.27,0),b=w.add(sculpt(w,36,24,(x,y,z)=>[1+.32*smooth(.0,1,-x)*smooth(-.1,.8,y)+.12*Math.max(0,x)*smooth(.4,-.4,y),fe(x,y,z)]),fm,[0,0,0],body);b.scale.set(.235,.185,.155);b.rotation.z=.10;for(let i=0;i<7;i++){const f=w.box(.20,.012,.055,w.mat(dark,{roughness:.8}),[-.24-.012*Math.abs(i-3),.16+.02*(3-Math.abs(i-3)),(i-3)*.020],body,.005);f.rotation.set((i-3)*.10,0,-.95)}for(const s of [-1,1]){const e=w.add(sculpt(w,18,12,(x,y,z)=>[1,fe(x*.7,y*.7,z+2)]),fm,[-.03,.02,s*.135],body);e.scale.set(.155,.095,.035);e.rotation.set(s*.12,s*.10,.14)}
+  const neck=w.group(body,.155,.09,0);w.add(loft(w,14,16,u=>[u*.10,u*.21,0],(u,a)=>{const r=mix(.095,.050,smooth(0,.9,u));return[Math.cos(a)*r,Math.sin(a)*r*.9]},(u,a)=>fe(u*.8,a*.3,u)),fm,[0,0,0],neck);w.add(sculpt(w,18,14,(x,y,z)=>[1,fe(x*.4,y*.4,z*.4)]),fm,[.115,.225,0],neck).scale.setScalar(.056);const bk=w.add(new THREE.ConeGeometry(.018,.055,7),lg,[.185,.220,0],neck,[0,0,-Math.PI/2-.12]);bk.scale.z=.8;for(let i=0;i<4;i++)w.ball(.017,comb,[.085+i*.021,.285+.010*Math.sin(i*1.2+.5),0],neck,8).scale.set(1,1.5,.5);for(const s of [-1,1]){w.ball(.015,comb,[.155,.180,s*.014],neck,8).scale.y=1.7;w.ball(.0095,w.mat(0x140d08,{roughness:.04,clearcoat:1}),[.137,.240,s*.044],neck,8)}
+  const legs=[-1,1].map(s=>{const l=w.group(g,-.01,.15,s*.055);w.add(limbGeometry(w,.036,.020,1,10),w.mat(tone,{roughness:.85}),[0,0,0],aimed(w,l,[0,.03,0],[0,-.045,0]));w.tube([[0,-.04,0],[.012,-.09,0],[0,-.142,0]],.0085,lg,l);for(const a of [-.55,0,.55,Math.PI])w.tube([[0,-.142,0],[.055*Math.cos(a),-.146,.055*Math.sin(a)]],.0065,lg,l);fuse(l);return l});fuse(neck);fuse(body,[neck]);const sh=w.contact(0,0,.24,.17,.5,.035);return{g,body,neck,legs,sh}},hens=[hen(0xc06a34,0x7a3518),hen(0xf4ead8,0xcdbb9c),hen(0x5a4a4c,0x2a2226)],home=[[-1.55,1.20,.2],[1.35,1.05,2.7],[2.45,1.42,-.4]] as const
+ w.scatter(34,new THREE.SphereGeometry(.014,6,4),w.mat(0xf2c64a,{roughness:.6}),(o,i)=>{const h=home[i%3]!;o.position.set(h[0]+(w.rand()-.3)*.9,.02,h[1]+(w.rand()-.5)*.35)});const ws=new THREE.Shape();ws.moveTo(0,0);ws.bezierCurveTo(.03,.10,.13,.12,.135,.05);ws.bezierCurveTo(.135,0,.08,-.012,.07,-.02);ws.bezierCurveTo(.11,-.05,.06,-.11,.02,-.065);ws.lineTo(0,0);const wg=new THREE.ShapeGeometry(ws,w.seg(6));wg.rotateX(-Math.PI/2);const wings=w.scatter(6,wg,w.mat(0xffffff,{side:THREE.DoubleSide,roughness:.6,emissive:0xffffff,emissiveIntensity:.22}),(o,i)=>[0xfdf7e2,0xf58a2a,0x6f9ae0][i>>1]!),o=new THREE.Object3D();w.motes(60,{box:[12,2.4,2],center:[0,1.1,.6],size:.018,color:0xfff5cf,power:1,flow:[.05,.02,0]})
+ return(t:number)=>{suns.forEach((g,i)=>{g.rotation.z=.030*Math.sin(t*.8+i*1.4)});
+  hens.forEach((h,i)=>{const T=9.6+i*1.3,c=fract(t/T+i*.37)*T,[X,Z,r]=home[i]!,go=smooth(.2,1.8,c)*(1-smooth(T-2.6,T-1.0,c)),walk=smooth(.2,.5,c)*(1-smooth(1.5,1.8,c))+smooth(T-2.6,T-2.3,c)*(1-smooth(T-1.3,T-1.0,c)),turn=smooth(T-3.4,T-2.7,c)*(1-smooth(T-.9,T-.2,c)),peck=smooth(2.2,2.5,c)*(1-smooth(T-4.2,T-3.8,c)),p=peck*Math.pow(Math.max(0,Math.sin(t*3.1+i)),.7),dx=Math.cos(r)*.55*go,dz=-Math.sin(r)*.18*go,st=t*11;h.g.position.set(X+dx,.005+.012*walk*Math.abs(Math.sin(st)),Z+dz);h.g.rotation.y=r+Math.PI*turn;h.sh.position.x=X+dx;h.sh.position.z=Z+dz;h.body.rotation.z=-.42*p+.03*Math.sin(t*1.7+i);h.neck.rotation.z=-1.55*p+.12*walk*Math.sin(st*2);h.neck.rotation.y=(1-peck)*(1-walk)*.7*Math.sin(Math.floor(t*1.4+i)*2.1)*smooth(0,.15,fract(t*1.4+i));h.neck.position.x=.155+.022*walk*Math.sin(st*2);h.legs.forEach((l,k)=>{l.rotation.z=.55*walk*Math.sin(st+k*Math.PI)})})
+  for(let i=0;i<6;i++){const b=i>>1,s=i&1?-1:1,u=t*(.42+.07*b)+b*2.6;o.position.set([-2.4,.6,3.4][b]!+.9*Math.sin(u),[1.15,1.55,1.25][b]!+.20*Math.sin(u*2.1)+.03*Math.sin(t*8+b),.5+.3*Math.cos(u*1.3));o.rotation.set(-.35,u*1.1+b,s*(.15+1.0*(.5+.5*Math.sin(t*13+b*2))),'YXZ');o.scale.set(s,1,1);o.updateMatrix();wings.setMatrixAt(i,o.matrix)}wings.instanceMatrix.needsUpdate=true}
+}
+export default {
+ kind:'theme',id:'gardening',title:'Gardening',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,1.75,9.6],target:[0,.92,0],fov:17,drift:.3},sun:{dir:[1.75,1.45,1.0],color:0xffe9b8,power:6.6,area:7},ambient:.52,exposure:.93,shadowTint:0x4f6f80,fog:{color:0xc4dcd6,near:19,far:95},focusY:.4,tilt:.12},plot)
 } satisfies ThemeAsset
-export default gn
-

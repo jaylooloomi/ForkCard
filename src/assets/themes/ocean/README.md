@@ -1,5 +1,7 @@
-# Ocean (#42)
-Original miniature coral-reef ocean floor, entirely modeled in Three.js. Elliptical sandy seabed with seeded procedural grain and ripples, layered translucent turquoise water, coral branches of varying forms, sculpted seagrass and individual reef rocks, and a school of four (mobile) or five (desktop) three-dimensional fish with tapered closed bodies, independent tail hinges and flapping fins. Fish gently drift and turn; seagrass and water layers sway. No external photography, logos or assets.
-  
-Uses the host artwork bounds to protect the name, text and QR. Seeded deterministic motion, reduced-motion freeze and non-finite timer handling. Real Three.js runtime verification against the current host contract: strict TypeScript and 2/2 tests (five real/custom layouts × 240 sampled frames, fish outward normals, seeded movement and resource disposal exactly once); mobile 48 estimated draws / 5,872 triangles, desktop 57 draws / 17,464 triangles prior to shadow passes (small final body endpoint correction does not change counts). Actual GPU rendering, physical handset visual/performance and real QR scanning not verified. No standalone GitHub commit; central architecture/QA merge only.
+# Ocean
 
+- Concept: A clear tropical reef. Front: a green turtle glides under the rippling surface. Back: a manta ray, a turtle and a wheeling shoal pass over coral gardens.
+- Technique: Lofted animals with GPU morph poses, painted shell scutes, branching coral limbs, displaced rock and shader god rays with caustics; the shoals are instanced, with half-detail fish far away.
+- Motion: Flippers and wings beat, shoals follow curved paths, anemones, soft coral and seagrass sway, light shafts and caustics travel.
+- Cost: 35 / 44 draws, 164k / 232k triangles (front / back, before shadows); phones 66k / 100k.
+- Provenance: original procedural work.

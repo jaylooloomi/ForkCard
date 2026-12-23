@@ -1,4 +1,7 @@
-# Denim (#29)
-Original mid-washed indigo cotton denim with a genuine right-hand 3/1 twill weave. Each lengthwise dyed warp end floats over three ivory wefts, then passes beneath one; adjacent ends offset by one pick, giving a recognizable diagonal weave. Seeded rounded yarn relief, fine cotton twist/fuzz, irregular washed dye and compressed backfill produce correlated color, normal, and roughness maps. The edge has separate layered cross-sectional fabric grain and exposed pale cotton bundle ends. Matte dielectric physical material with subtle textile sheen; unlike plain cotton canvas, the dyed warp dominates the face and diagonal ribs are structurally generated. No externally sourced imagery.
+# Denim · 丹寧
 
-Mobile: 128² color/normal/roughness and 64² cut-edge color/bump; desktop doubles dimensions. The core owns all reachable textures and materials. Tests verify all 256 crossing centers and 192:64 warp/weft distribution, dye contrast, weave relief, seed, Three.js material parameters and cleanup, mobile budget, and source/fallback lettering contrast. Contrast is calculated from map values, not a rendered GPU image; actual GPU performance, phone presentation and QR camera scan remain unverified.
+- **Concept:** Indigo 3/1 right-hand twill with tobacco topstitching.
+- **Technique:** Per-crossing warp floats and pale weft picks, slubby ring-dyed yarns, wear on crowns and creases, and a double-stitched hem kept outside both windows.
+- **Motion:** Static matte surface under the moving light.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 1.5 s desktop / 0.7 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

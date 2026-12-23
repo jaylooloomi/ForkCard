@@ -1,190 +1,62 @@
 import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
+import { random } from '../../kit/noise.ts'
 
-// A small distant electrically lit storm inside the card's reserved strip.
-// Normal blending and a single rounded pulse avoid intrusive white flashes.
-const strokeVertex=/* glsl */`
-attribute float aAcross;
-attribute float aStrength;
-varying float vAcross;
-varying float vStrength;
-void main(){
-  vAcross=aAcross;
-  vStrength=aStrength;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-}`
-const strokeFragment=/* glsl */`
-uniform float uPulse;
-uniform vec3 uInner;
-uniform vec3 uOuter;
-varying float vAcross;
-varying float vStrength;
-void main(){
-  float a=abs(vAcross);
-  float feather=1.0-smoothstep(.72,1.0,a);
-  float center=exp(-a*a*19.0);
-  float halo=exp(-a*a*3.5)*.40;
-  float opacity=clamp((center*.94+halo)*feather*vStrength*uPulse,0.0,.58);
-  if(opacity<.003)discard;
-  vec3 rgb=mix(uOuter,uInner,center*.86);
-  gl_FragColor=vec4(rgb,opacity);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-const ambientVertex=/* glsl */`
-varying vec2 vUv;
-void main(){
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-}`
-const ambientFragment=/* glsl */`
-varying vec2 vUv;
-uniform float uPulse;
-uniform vec3 uTint;
-uniform vec2 uCenter;
-void main(){
-  vec2 p=(vUv-uCenter)*vec2(2.5,2.8);
-  float r=dot(p,p);
-  float soft=exp(-r*2.1);
-  float feather=smoothstep(.015,.17,vUv.x)*(1.0-smoothstep(.83,.985,vUv.x))
-    *smoothstep(.015,.17,vUv.y)*(1.0-smoothstep(.83,.985,vUv.y));
-  float alpha=clamp(uPulse*soft*feather*.31,0.0,.20);
-  if(alpha<.002)discard;
-  gl_FragColor=vec4(uTint,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-type Point={x:number;y:number}
-type Path={points:Point[];weight:number;primary:boolean}
-const period=8.4
-const still=.22
-const clamp=THREE.MathUtils.clamp
-const smooth=THREE.MathUtils.smoothstep
-function randomFrom(seed:number){
-  let state=(seed^0x28a49bc5)>>>0
-  return ()=>{
-    state=(Math.imul(state,1664525)+1013904223)>>>0
-    return state/4294967296
-  }
-}
-function boltPaths(random:()=>number,mobile:boolean):Path[]{
-  const sign=random()<.5?-1:1
-  const count=mobile?9:13
-  // A coherent descending leader, not a random point cloud. A seeded
-  // zigzag varies the local step length and x displacement.
-  const main:Point[]=[]
-  for(let i=0;i<=count;i++){
-    const t=i/count
-    const x=.48+sign*(.17*t-.085)+(.21+.075*Math.sin(t*Math.PI))*(random()-.5)
-    const y=.90-.79*t+(i===0||i===count?0:(random()-.5)*.021)
-    main.push({x,y})
-  }
-  const paths:Path[]=[{points:main,weight:1,primary:true}]
-  const roots=mobile?[.22,.47,.69]:[.17,.32,.49,.62,.76]
-  roots.forEach((f,index)=>{
-    const point=main[Math.round(f*count)]
-    const dir=index%2===0?sign:-sign
-    const tip={x:clamp(point.x+dir*(.20+.14*random()),.13,.87),
-      y:Math.max(.075,point.y-(.11+.16*random()))}
-    const sub:Point[]=[point]
-    const cuts=mobile?3:4
-    for(let j=1;j<cuts;j++){
-      const t=j/cuts
-      sub.push({x:THREE.MathUtils.lerp(point.x,tip.x,t)+.095*(random()-.5),
-        y:THREE.MathUtils.lerp(point.y,tip.y,t)+.046*(random()-.5)})
-    }
-    sub.push(tip)
-    paths.push({points:sub,weight:.57-index*.035,primary:false})
-    if(!mobile&&index<3){
-      // A smaller fork begins at an actual junction and dies out, rather
-      // than detached luminous dashes.
-      const s=sub[2]
-      paths.push({points:[s,{x:clamp(s.x-dir*.055,.12,.88),y:Math.max(.09,s.y-.055)},
-        {x:clamp(s.x-dir*.13,.12,.88),y:Math.max(.07,s.y-.115)}],
-        weight:.27,primary:false})
-    }
-  })
-  return paths
-}
-function makeRibbons(paths:Path[],w:number,h:number){
-  const p:number[]=[], across:number[]=[], power:number[]=[],idx:number[]=[]
-  const base=Math.min(w,h)*.033
-  const world=(v:Point)=>new THREE.Vector2((v.x-.5)*w,(v.y-.5)*h)
-  for(const path of paths){
-    const pts=path.points.map(world)
-    const first=p.length/3
-    pts.forEach((v,i)=>{
-      const t=i/(pts.length-1)
-      const previous=pts[Math.max(i-1,0)],next=pts[Math.min(i+1,pts.length-1)]
-      const n=next.clone().sub(previous)
-      if(n.lengthSq()<1e-12)n.set(0,-1)
-      n.normalize()
-      const taper=path.primary?(.68+.32*Math.sin(t*Math.PI)):(1-.78*t)
-      const radius=base*(path.primary?1:.68)*taper
-      const start=path.primary?smooth(t,0,.13):1
-      const fade=(1-smooth(t,path.primary?.83:.56,1))*start*path.weight
-      for(const side of [-1,1]){
-        p.push(v.x+side*n.y*radius,v.y-side*n.x*radius,0)
-        across.push(side)
-        power.push(fade)
-      }
-      if(i<pts.length-1){
-        const a=first+i*2
-        idx.push(a,a+1,a+2,a+1,a+3,a+2)
-      }
-    })
-  }
-  const geo=new THREE.BufferGeometry()
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3))
-  geo.setAttribute('aAcross',new THREE.Float32BufferAttribute(across,1))
-  geo.setAttribute('aStrength',new THREE.Float32BufferAttribute(power,1))
-  geo.setIndex(idx)
-  geo.computeBoundingSphere()
-  return geo
+const NOISE=/* glsl */`
+float gn(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+ float a=dot(h22(i)*2.-1.,f),b=dot(h22(i+vec2(1,0))*2.-1.,f-vec2(1,0)),c=dot(h22(i+vec2(0,1))*2.-1.,f-vec2(0,1)),d=dot(h22(i+vec2(1,1))*2.-1.,f-vec2(1,1));
+ return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);}
+float gf(vec2 p){float a=.6,v=0.;for(int i=0;i<FX_OCTAVES-1;i++){v+=a*gn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`
+type P=[number,number]
+const PERIOD='7.'
+/** Jagged channel by midpoint displacement, plus branches that fork forward and thin out. */
+function bolt(from:P,to:P,rand:()=>number){
+ const jag=(a:P,b:P,amp:number,depth:number):P[]=>{if(!depth)return[a,b];const dx=b[0]-a[0],dy=b[1]-a[1],k=(rand()-.5)*amp,m:P=[(a[0]+b[0])/2-dy*k,(a[1]+b[1])/2+dx*k];return[...jag(a,m,amp*.92,depth-1),...jag(m,b,amp*.92,depth-1).slice(1)]}
+ const main=jag(from,to,.42,6),out=[{path:main,wide:1,start:0,span:1}],n=main.length
+ for(const at of [.16,.30,.41,.55,.68,.80]){const i=Math.floor(at*n+rand()*4),o=main[i]!,q=main[Math.min(n-1,i+6)]!,len=(1-at)*1.9+.55,a=Math.atan2(q[1]-o[1],q[0]-o[0])+(rand()<.5?-1:1)*(.45+rand()*.5)
+  const end:P=[o[0]+Math.cos(a)*len,o[1]+Math.sin(a)*len*.8],b=jag(o,end,.5,5);out.push({path:b,wide:.48,start:at,span:.45})
+  const j=Math.floor(b.length*(.35+rand()*.3)),u=b[j]!,a2=a+(rand()<.5?-1:1)*.6;out.push({path:jag(u,[u[0]+Math.cos(a2)*len*.45,u[1]+Math.sin(a2)*len*.36],.5,4),wide:.26,start:at+.2,span:.3})}
+ return out
 }
 
+/** Heat lightning over a storm front: one slow stroke at a time blooms inside billowing thunderheads, then ebbs. */
 export default {
-  kind:'effect',id:'lightning-glow',title:'Lightning glow',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='lightning-glow'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,w,h,ctx.width,ctx.height].every(Number.isFinite)
-      ||w<.06||h<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const random=randomFrom(ctx.seed^(ctx.mode==='back'?0x4eb8db31:0))
-    const offset=random()*period
-    const inset=Math.min(w,h)*.045
-    const ww=w-inset*2,hh=h-inset*2
-    const paths=boltPaths(random,ctx.mobile)
-    const pulse={value:still}
-    const centerX=(minX+maxX)*.5,centerY=(minY+maxY)*.5
-    const ambient=new THREE.Mesh(new THREE.PlaneGeometry(ww,hh),new THREE.ShaderMaterial({
-      uniforms:{uPulse:pulse,uTint:{value:new THREE.Color('#83a5d5')},
-        uCenter:{value:new THREE.Vector2(paths[0].points[0].x,.66)}},
-      vertexShader:ambientVertex,fragmentShader:ambientFragment,
-      transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending
-    }))
-    ambient.name='distant-storm-radial-glow'
-    ambient.position.set(centerX,centerY,.75);ambient.renderOrder=5
-    const ribbon=new THREE.Mesh(makeRibbons(paths,ww,hh),new THREE.ShaderMaterial({
-      uniforms:{uPulse:pulse,uInner:{value:new THREE.Color('#dce6ff')},uOuter:{value:new THREE.Color('#7e93b7')}},
-      vertexShader:strokeVertex,fragmentShader:strokeFragment,
-      transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,
-      side:THREE.DoubleSide
-    }))
-    ribbon.name='lightning-leader-and-forks'
-    ribbon.position.set(centerX,centerY,.77);ribbon.renderOrder=6
-    group.add(ambient,ribbon)
-    return {group,update(frame:AssetFrame){
-      if(!frame.motion){pulse.value=still;return}
-      if(!Number.isFinite(frame.time))return
-      const t=(((frame.time+offset)%period)+period)%period
-      // One slow swell per 8.4 seconds: a .95-second ramp and 2.2-second
-      // fade, no sudden flashes, no repeated return strokes.
-      pulse.value=still+.48*smooth(t,.3,1.25)*(1-smooth(t,1.42,3.62))
-    }}
-    // All reachable mesh/geometry/materials are disposed by the host.
-  }
+ kind:'effect',id:'lightning-glow',title:'Lightning glow',
+ create:ctx=>createFx(ctx,'lightning-glow',fx=>{
+  // One soft stroke per seven seconds: eased attack, long exponential ebb. Never a strobe.
+  const STROKE=/* glsl */`
+  float phase(){return mod(uTime,${PERIOD});}float pick(){return mod(floor(uTime/${PERIOD}),3.);}
+  float power(){float t=phase()-1.1;return t<0.?0.:smoothstep(0.,.34,t)*exp(-max(0.,t-.34)*.95)*smoothstep(5.8,4.6,t);}`
+  const bank=(front:boolean)=>NOISE+STROKE+/* glsl */`
+  float ridge(float x,float s){return s<4.?-1.38+.42*sin(x*.62+1.4)+.26*sin(x*1.35+.3):-2.18+.34*sin(x*.78+4.4)+.20*sin(x*1.7+2.);}
+  float puff(vec2 p){float a=.52,v=0.;for(int i=0;i<FX_OCTAVES;i++){float n=gn(p);v+=a*sqrt(n*n+.004)*2.3;p=mat2(1.6,1.2,-1.2,1.6)*p*1.08+3.7;a*=.5;}return v;}
+  float den(vec2 p,float s,float k){return (ridge(p.x-uTime*.03*(s<4.?1.:1.8),s)-p.y)*1.15+(puff(vec2(p.x-uTime*.03*(s<4.?1.:1.8),p.y-uTime*.008)*k+s)-.62)*1.15;}
+  vec4 storm(vec2 p,float k,float s,vec2 hot){
+   vec2 q=p+.13*vec2(gn(p*1.7+s),gn(p*1.7+s+6.));float d=den(q,s,k);if(d<=0.)return vec4(0);float a=1.-exp(-d*7.);
+   vec2 to=hot-p;float r=length(to),P=power(),near=exp(-r*r*.17);to/=max(r,.001);
+   float sky=exp(-(max(0.,den(q+vec2(-.05,.16),s,k)-d*.35)*1.1+max(0.,den(q+vec2(-.12,.42),s,k)-d*.35)*.9)),side=exp(-max(0.,den(q+to*.15,s,k)-d*.45)*1.5-max(0.,den(q+to*.36,s,k)-d*.45)*.9)*1.15;
+   vec3 c=mix(mix(vec3(.23,.25,.42),vec3(.045,.05,.11),uDark),mix(vec3(.60,.64,.82),vec3(.20,.24,.40),uDark),smoothstep(.12,.80,sky));
+   vec3 blaze=mix(vec3(.55,.42,1.),vec3(.95,.93,1.),near*side);float g=P*(near*(.22+1.05*side)+.10);c=mix(c,blaze,clamp(g,0.,.96));
+   return body(c,a*FRONT);}
+  vec4 fx(vec2 p){float v=pick();vec2 hot=v<.5?vec2(-1.2,-1.2):v<1.5?vec2(.2,-1.35):vec2(-2.4,-1.4);
+   vec4 c=vec4(0);BACKDROP
+   return over(c,storm(p,SCALE,SEED,hot));}`
+  .replace('FRONT',front?'.97':'mix(.90,.94,uDark)').replace('SCALE',front?'.85':'1.2').replace('SEED',front?'6.':'2.')
+  .replace('BACKDROP',front?'':/* glsl */`float P=power(),n=.5+gf(rot(.4)*vec2(p.x*.28-uTime*.02,p.y*.45))*1.3;float air=smoothstep(3.6,-1.6,p.y)*n;vec2 o=p-hot;float bloom=P*exp(-dot(o,o)*.12);
+   c=mix(body(mix(vec3(.42,.44,.72),vec3(.62,.50,1.),bloom),clamp(air*.42+bloom*.42,0.,.8)),vec4(vec3(.12,.13,.28)*air*.6+vec3(.44,.38,.95)*bloom*.34,air*.45),uDark);`)
+  fx.field(bank(false)).renderOrder=0
+  // Channels are mitred ribbons (no beading at joints); a second, wider ribbon carries the corona.
+  const pos:number[]=[],info:number[]=[],idx:number[]=[],routes:[P,P][]=[[[2.6,2.3],[-3.5,-1.9]],[[-2.6,1.7],[2.4,-2.1]],[[1.1,1.2],[-4.2,-1.3]]]
+  for(const pass of [0,1])routes.forEach(([a,b],v)=>{for(const {path,wide,start,span} of bolt(a,b,random(Math.floor(41+v*17))))path.forEach((p,i)=>{
+   const q=path[Math.max(0,i-1)]!,r=path[Math.min(path.length-1,i+1)]!,l=Math.hypot(r[0]-q[0],r[1]-q[1])||1,t=i/(path.length-1),w=((pass?.040:.30)*wide*(1-.72*t)+(pass?.013:.02))*(wide===1?Math.min(1,.12+t*7):1),nx=-(r[1]-q[1])/l*w,ny=(r[0]-q[0])/l*w,k=pos.length/3
+   const lim=(x:number,m:number)=>Math.max(-m,Math.min(m,x));pos.push(lim(p[0]+nx,4.9),lim(p[1]+ny,3),0,lim(p[0]-nx,4.9),lim(p[1]-ny,3),0);info.push(-1,start+t*span,v,pass,1,start+t*span,v,pass);if(i)idx.push(k-2,k-1,k,k-1,k+1,k)})})
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aInfo',new THREE.Float32BufferAttribute(info,4));g.setIndex(idx)
+  const m=new THREE.Mesh(g,fx.material(STROKE+/* glsl */`attribute vec4 aInfo;varying vec4 vI;varying float vP;void main(){vI=aInfo;float t=phase()-1.1,on=step(abs(aInfo.z-pick()),.5);vP=on*power()*smoothstep(aInfo.y-.25,aInfo.y,t*3.6);gl_Position=projectionMatrix*modelViewMatrix*vec4(position*max(.0001,on),1.);}`,
+  /* glsl */`varying vec4 vI;varying float vP;void main(){if(vP<.004)discard;float x=abs(vI.x);vec4 c;
+   if(vI.w<.5){float h=pow(1.-x,2.4)*vP;c=mix(body(vec3(.50,.34,1.),h*.42),vec4(vec3(.46,.36,1.)*h*.42,0.),uDark);}
+   else{float k=smoothstep(1.,.25,x)*smoothstep(0.,.35,vP);c=mix(over(body(vec3(.42,.26,.96),smoothstep(1.,.6,x)*min(1.,vP*2.)),body(vec3(1.,.99,1.),smoothstep(.75,.35,x)*k)),vec4(vec3(.93,.92,1.)*k,k*.8),uDark);}
+   gl_FragColor=c;}`));m.position.z=1.05;m.frustumCulled=false;m.renderOrder=1;fx.group.add(m)
+  fx.field(bank(true)).renderOrder=2
+ },1.55)
 } satisfies EffectAsset
-

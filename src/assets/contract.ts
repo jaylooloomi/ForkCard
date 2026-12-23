@@ -10,10 +10,12 @@ export type AssetContext = {
   height: number
   seed: number
   mobile: boolean
+  /** Representative card colour (#rrggbb) so effects can compose for pale or dark stock. */
+  backdrop?: string
 }
 export type Bounds = { minX:number; maxX:number; minY:number; maxY:number }
 export type ArtworkContext = AssetContext & { bounds: Bounds }
-export type AssetFrame = { time:number; delta:number; motion:boolean }
+export type AssetFrame = { time:number; delta:number; motion:boolean; /** Smoothed pointer parallax, −1..1 */ look?:{x:number;y:number} }
 export type SurfaceInstance = {
   surface: THREE.Material
   edge?: THREE.Material
@@ -27,6 +29,15 @@ export type SurfaceInstance = {
 export type ArtworkInstance = {
   group: THREE.Group
   update(frame:AssetFrame):void
+  /** Start compiling off-screen programs without waiting for them. */
+  compile?(renderer:THREE.WebGLRenderer):void
+  /** The GPU context came back empty: rebuild whatever is rendered only once. */
+  restore?():void
+  /** Optional off-screen pass (portal worlds) before the card itself is drawn. */
+  prerender?(renderer:THREE.WebGLRenderer,pixelsPerUnit:number):void
+  /** Off-screen scene and buffers, exposed for budget and lifecycle checks. */
+  inner?:THREE.Scene
+  buffers?:THREE.WebGLRenderTarget[]
   /** Dispose only resources not reachable through your group. */
   dispose?():void
 }

@@ -24,31 +24,3 @@ const strings:Record<Locale,readonly [string,...string[]]>={
  pt:['Acabamento do texto','Tinta','Folha dourada','Folha prateada','Folha de cobre','Ouro rosé','Alto-relevo','Baixo-relevo','Verniz UV localizado']
 }
 export function finishLabels(locale:Locale){const [title,...options]=strings[locale];return {title,options}}
-/** Finish is independent of the async 3D asset transaction. No scene reload
- * or stale-transaction rollback on font finish changes. */
-export function installFinishPicker(panel:HTMLElement,initial:TextFinish,onChoose:(finish:TextFinish)=>void){
- const section=document.createElement('section');section.className='appearance-field text-finish-field'
- const title=document.createElement('h3');title.id='text-finish-label'
- const rail=document.createElement('div');rail.className='finish-swatches';rail.setAttribute('role','radiogroup');rail.setAttribute('aria-labelledby',title.id)
- section.append(title,rail);panel.append(section)
- let value=initial
- const buttons=TEXT_FINISHES.map(finish=>{
-  const button=document.createElement('button');button.type='button';button.className='finish-swatch';button.dataset.finish=finish;button.setAttribute('role','radio')
-  const sample=document.createElement('span');sample.className='finish-example';sample.textContent='Aa';sample.setAttribute('aria-hidden','true')
-  const caption=document.createElement('span');caption.className='finish-caption'
-  button.append(sample,caption);rail.append(button)
-  button.addEventListener('click',()=>{value=finish;sync();onChoose(finish)})
-  return {button,caption}
- })
- function sync(){buttons.forEach(({button},i)=>{const active=TEXT_FINISHES[i]===value;button.setAttribute('aria-checked',String(active));button.tabIndex=active?0:-1})}
- rail.addEventListener('keydown',e=>{const index=buttons.findIndex(({button})=>button===e.target);if(index<0)return;let next=index
-  if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(index+1)%buttons.length
-  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(index+buttons.length-1)%buttons.length
-  else if(e.key==='Home')next=0
-  else if(e.key==='End')next=buttons.length-1
-  else return
-  e.preventDefault();buttons[next].button.focus();buttons[next].button.click()
- })
- sync()
- return {setFinish(finish:TextFinish){value=finish;sync()},setLocale(locale:Locale){const labels=finishLabels(locale);title.textContent=labels.title;buttons.forEach(({button,caption},i)=>{caption.textContent=labels.options[i];button.setAttribute('aria-label',labels.options[i])})}}
-}

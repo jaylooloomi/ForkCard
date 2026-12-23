@@ -94,16 +94,6 @@
 .fallback-art,.real-scene{height:100%;top:0;bottom:0;mask-image:none;-webkit-mask-image:none}
 :root[data-custom-material=true] :is(.front-copy,.back-copy){color:var(--asset-ink,#fff);text-shadow:none}
 :root[data-custom-material=true] .foil-divider{background:var(--asset-accent,#cda766)}
-/* Remove ornamental chrome from the surrounding viewer, not the material.
-   Small functional labels can be tracked: personal names and CJK body copy
-   remain natural. */
-.brand,.edition{color:#4f463b;font-family:var(--card-sans);font-weight:500;letter-spacing:.13em}
-#locale-toggle,.appearance-toggle,#motion{
- font-family:var(--card-sans);color:#4f463b;
- border:1px solid #40382b22;box-shadow:none;background:#fff8ef70;
-}
-#locale-toggle{font-weight:500}
-.face{border-color:#f6efe4;border-radius:2.15cqw}
 @media(max-height:400px) and (orientation:landscape){
  .front-copy{top:10%}
  #name,#name[data-long=true]{font-size:6cqw}
@@ -123,25 +113,6 @@
 @keyframes robot-courier{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
 :root[data-motion="off"] :is(.robot-glow,.robot-scan,.robot-courier){animation:none}
 @media (prefers-reduced-motion:reduce){.robot-glow,.robot-scan,.robot-courier{animation:none!important}}
-
-/* An actual visible stock edge, not a border pasted on the illustration:
-   offset ply highlights and contact shadow stay behind the physical card and
-   scale with its width. The face remains perfectly flat and tappable. */
-:root:not([data-custom-material=true]) .card-shell::before{
- bottom:-1.1%;left:4%;right:4%;height:3.7%;opacity:.18;
- background:radial-gradient(ellipse at center,#65472c77,transparent 72%);filter:blur(4px)
-}
-:root:not([data-custom-material=true]) .card-shell::after{
- content:"";position:absolute;z-index:-1;inset:.12cqw -.18cqw -.34cqw .12cqw;
- border-radius:2.15cqw;
- background:linear-gradient(180deg,#ece0cb 0%,#dfcdb4 86%,#c8b093 96%,#d5bea3 100%);
- box-shadow:0 .08cqw 0 #baa487,0 .14cqw .25cqw #52392124,0 .7cqw 1.5cqw #674c331e;
- pointer-events:none
-}
-:root:not([data-custom-material=true]) .face{
- border:1px solid #fff5e8;
- box-shadow:inset 0 1px 0 #fff9f0,0 .08cqw .16cqw #654a321c;
-}
 
 /* Physical print finishes only on the large identity/title and accent line;
    body/name alternatives, QR and specialty details keep contrast ink. */

@@ -1,5 +1,7 @@
-# Linen (#30)
+# Linen · 亞麻
 
-Procedural fine natural flax linen: 32×32 alternating interlacing yarns, subtly irregular slubs and long flax fibres, softly lustrous warm cream, a compressed narrow selvage, and a distinct fibre cut edge. Correlated PBR colour, normal and roughness maps; physical dielectric with dry sheen. Mobile 128² face and 64² edge maps, desktop 256²/128². Seeded, no external images or dependencies beyond Three.js. High contrast ink/fallback. Textures and both materials are reachable by core resource disposal.
-
-Validation: TypeScript against the actual asset contract and real Three.js node tests (fine 1024 alternating crossings, seeded pattern, correlated relief, contrast, mobile map dimensions, disposal). GPU shader appearance, physical handset performance and camera QR scanning remain unverified.
+- **Concept:** Washed natural flax with one drawn-thread hemstitch.
+- **Technique:** Fine plain weave where every yarn has its own weight, colour and long slubs; the hemstitch removes weft and gathers warp into bundles.
+- **Motion:** Sheen follows the light tent.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 1.7 s desktop / 0.7 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

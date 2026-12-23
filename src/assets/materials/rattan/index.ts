@@ -1,133 +1,73 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface, type Texel } from '../../kit/surface.ts'
+import { clamp, hash, mix, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
 
-const clamp=(a:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,a))
-const mix=(a:number,b:number,f:number)=>a+(b-a)*f
-const ease=(a:number)=>{a=clamp(a);return a*a*(3-2*a)}
-function hash(x:number,y:number,s:number){
-  let n=Math.imul(x+731,0x9e3779b1)^Math.imul(y+197,0x85ebca77)^s
-  n=Math.imul(n^(n>>>16),0x21f0aaad);n=Math.imul(n^(n>>>15),0x735a2d97)
-  return ((n^(n>>>15))>>>0)/4294967296
+const tones=['#ab8350','#c49e6b','#d6b585','#e6cca1'].map(rgb),cloth=rgb('#e9d9b9')
+const P=.96,G=.088,WV=.062,WD=.062,Q=Math.SQRT1_2
+const near=(v:number,p:number)=>v-Math.round(v/p)*p
+// Diagonals run half a pitch off the crossings: that is what cuts every square hole into an octagon.
+const diag=(v:number)=>{const p=P*Q;return v-(Math.floor(v/p)+.5)*p}
+/** Signed clearance to the nearest strand: negative inside cane. Used for the cast shadow. */
+function gap(x:number,y:number){
+ const a=near(x,P),b=near(y,P),d=diag((x+y)*Q),e=diag((x-y)*Q)
+ return Math.min(Math.abs(Math.abs(a)-G)-WV,Math.abs(Math.abs(b)-G)-WV,Math.abs(d)-WD,Math.abs(e)-WD)
 }
-function noise(x:number,y:number,s:number){
-  const i=Math.floor(x),j=Math.floor(y),a=ease(x-i),b=ease(y-j)
-  return mix(mix(hash(i,j,s),hash(i+1,j,s),a),mix(hash(i,j+1,s),hash(i+1,j+1,s),a),b)
+// One bentwood binder: down the left side, round the corner, along the bottom. Above and right of it the
+// seat is close-woven, so every line of type and the QR caption lie on flat splints.
+const BX=.65,BY=1.58,BR=.50,BW=.066
+function binder(x:number,y:number){
+ const u=BX+BR-x,v=BY+BR-y
+ if(u>0&&v>0)return{d:Math.hypot(u,v)-BR,l:-Math.atan2(v,u)*BR}
+ return v>u?{d:v-BR,l:-Math.PI/2*BR+u}:{d:u-BR,l:-v}
 }
-function rgba(a:Uint8Array,p:number,r:number,g=r,b=r){
-  a[p]=Math.round(clamp(r,0,255));a[p+1]=Math.round(clamp(g,0,255));a[p+2]=Math.round(clamp(b,0,255));a[p+3]=255
+/** Round reed: q across −1..1, l along. */
+function reed(q:number,l:number,pitch:number,o:Texel){
+ const z=Math.sqrt(Math.max(0,1-q*q)),f=noise(l*1.3,q*5.5,5),t=Math.abs(near(l+.05*q,pitch)),tie=smooth(.040,.032,t),lip=smooth(.062,.040,t)*(1-tie)
+ const c=ramp(tones,.52+.12*f+.2*tie),k=(.62+.38*z)*(1-.22*lip);o.r=c[0]*k;o.g=c[1]*k;o.b=c[2]*k;o.h=.055*z+.018*tie*z+.0012*f;o.rough=.38;o.ao=.7+.3*z
 }
-
-type Strip={mask:number;relief:number;tone:number;rough:number;fray:number}
-function strand(trans:number,long:number,i:number,seed:number,vertical:boolean,over:boolean,cross:number):Strip{
-  const s=seed^Math.imul(i+31,0x63d1)^(vertical?0x7c105:0x543d)
-  // Cane is split into long, broad, flattened individual ribbons. The
-  // strip's asymmetrical edge is irregular from split fibers, not a fabric grid.
-  const jag=.012*Math.sin(long*58+4*hash(i,7,s))+.011*(noise(long*61,8,s)-.5)
-  const center=.021*Math.sin(long*(11+3*hash(i,3,s))+hash(i,5,s)*6.28)
-  const half=.397+(hash(i,4,s)-.5)*.065+jag
-  const d=Math.abs(trans-center)/half
-  const mask=ease((1.045-d)/.087)
-  const edge=ease((d-.75)/.31)
-  const grain=noise((trans+.51)*39,long*4.7,s^0x93)
-  const broad=noise((trans+.51)*14,long*3.5,s^0x54)
-  const splinter=noise((trans+.51)*91,long*6,s^0x473)
-  const fray=edge*clamp((splinter-.46)*2.4)
-  const pore=clamp((noise((trans+.51)*65,long*57,s^0xe1)-.76)*3.8)
-  const stem=1-Math.pow(clamp(d),1.85)
-  // Strands are alternately lifted and depressed at intersections. They
-  // bend gradually until the next crossing; their soft crown remains rounded.
-  const lift=over?.094*cross:-.077*cross
-  const relief=.112+.105*stem+lift+.012*(grain-.5)+.008*(broad-.5)-.016*fray-.012*pore
-  const tone=(hash(i,6,s)-.5)*27+(grain-.5)*26+(broad-.5)*18+(splinter-.5)*8
-    -edge*14-fray*19-pore*11+(vertical?6:-3)
-  return {mask,relief,tone,rough:174+(broad-.5)*25+edge*25+pore*16+fray*20,fray}
-}
-
-type RattanField={size:number;color:Uint8Array;normal:Uint8Array;roughness:Uint8Array;height:Float32Array;layer:Int8Array;crossing:Uint8Array}
-/** Procedural plain-woven natural rattan. Layer IDs 1=warp, 2=weft,
- * 0=recessed cane backing. A checkerboard controls the actual over/under
- * occlusion, not alternating printed color. Relief and maps remain correlated. */
-export function rattanMaps(seed:number,mobile:boolean):RattanField{
-  const size=mobile?128:256,n=size*size,cells=8
-  const color=new Uint8Array(n*4),normal=new Uint8Array(n*4),roughness=new Uint8Array(n*4)
-  const height=new Float32Array(n),layer=new Int8Array(n),crossing=new Uint8Array(n)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size,gx=u*cells,gy=v*cells
-    const ix=Math.floor(gx),iy=Math.floor(gy),dx=gx-ix-.5,dy=gy-iy-.5
-    const verticalOver=((ix+iy)&1)===0
-    // A soft periodic hump keeps the cane curving even before it touches another strip.
-    const cx=Math.cos(dx*Math.PI),cy=Math.cos(dy*Math.PI)
-    const vert=strand(dx,v,ix,seed,true,verticalOver,cy*cy)
-    const horiz=strand(dy,u,iy,seed,false,!verticalOver,cx*cx)
-    const top=verticalOver?vert:horiz,bot=verticalOver?horiz:vert
-    const topID=verticalOver?1:2,botID=verticalOver?2:1
-    const shade=noise(u*60,v*60,seed^0x4a)-.5
-    // Solid backing is recessed through open holes, preserving a physical card
-    // rather than punching transparent holes through its lettering.
-    let r=170+shade*8,g=129+shade*7,b=80+shade*4,z=-.038,rough=231
-    const litBottom=1-(.14*crossShadow(top.mask,bot.mask))
-    const B=bot.tone
-    r=mix(r,(214+B)*litBottom,bot.mask);g=mix(g,(171+B*.91)*litBottom,bot.mask);b=mix(b,(105+B*.73)*litBottom,bot.mask)
-    z=mix(z,bot.relief,bot.mask);rough=mix(rough,bot.rough,bot.mask)
-    const T=top.tone
-    r=mix(r,222+T,top.mask);g=mix(g,179+T*.91,top.mask);b=mix(b,112+T*.73,top.mask)
-    z=mix(z,top.relief,top.mask);rough=mix(rough,top.rough,top.mask)
-    const k=y*size+x,p=k*4
-    rgba(color,p,Math.max(r,163),Math.max(g,123),Math.max(b,76));rgba(roughness,p,rough);height[k]=z
-    layer[k]=top.mask>=.5?topID:bot.mask>=.5?botID:0
-    crossing[k]=top.mask>.9&&bot.mask>.9?1:0
+const S=.112
+/** Herringbone 2/2: does the upright splint lie on top at this crossing? */
+const upright=(i:number,j:number)=>{const c=(i%28+28)%28;return((c<14?c:27-c)+j&3)<2}
+/** Six-way hand caning over natural cloth, bound by a lashed reed to a close-woven herringbone panel of the same cane. */
+export default {
+ kind:'material',id:'rattan',title:'Rattan',
+ create:ctx=>surface(ctx,{
+  id:'rattan',ink:'#2a1606',accent:'#7a4615',background:'#e3bb87',relief:.62,
+  material:{clearcoat:.4,clearcoatRoughness:.28},
+  edge:{color:0xb98645,roughness:.5},
+  paint(x0,y0,o){
+   const rim=Math.min(x0,10-x0,y0,6.25-y0)
+   if(rim<.17){reed((rim-.075)/.095,Math.min(y0,6.25-y0)<Math.min(x0,10-x0)?x0-.40:y0-.40,P,o);return}
+   const wob=.012*noise(x0*1.1,y0*1.1,1),wob2=.012*noise(x0*1.1,y0*1.1,2),{d:out,l}=binder(x0,y0)
+   if(Math.abs(out)<BW){reed(out/BW,l,.24,o);return}
+   const under=1-.26*smooth(.075,0,Math.abs(out)-BW)-.16*smooth(.05,0,rim-.17)
+   if(out<0){
+    // Close weave: the same cane shaved into flat splints, packed edge to edge.
+    const X=(x0+wob)/S,Y=(y0+wob2)/S,i=Math.floor(X),j=Math.floor(Y),u=X-i-.5,v=Y-j-.5,up=upright(i,j)
+    const q=(up?u:v)*2,e=up?v:u,a=(up?Y:X)*S,id=up?i+400:j+700,s=e<0?-1:1,dives=(up?upright(i,j+s):!upright(i+s,j))?0:1
+    const dive=dives*smooth(.20,.5,Math.abs(e)),seam=smooth(.80,1,Math.abs(q)),f=noise(a*1.1+id*5,q*2.4+id*3,11),fine=noise(a*2.6+id*3,q*8,12)
+    const c=ramp(tones,clamp(.665+(hash(id,1,1)-.5)*.13+.05*f+.045*fine-(up?.045:0))),k=(1-.075*seam-.085*dive)*under
+    o.r=c[0]*k;o.g=c[1]*k;o.b=c[2]*k;o.h=.0055*(1-Math.pow(Math.abs(q),4))-.0045*dive+.0006*fine;o.rough=mix(.44,.54,.5+.5*fine);o.ao=1-.1*Math.max(seam,dive);return
+   }
+   // Phase the open pattern so a full column of octagons fits the side strip and two full rows the lower band.
+   const x=x0-.395-P/2+wob,y=y0-.405-P/2+wob2
+   const a=near(x,P),b=near(y,P),ix=Math.round(x/P),iy=Math.round(y/P)
+   const d=diag((x+y)*Q),e=diag((x-y)*Q)
+   let h=-.05,best=0,along=0,id=0,w=0
+   const lay=(off:number,half:number,z:number,l:number,n:number)=>{const q=off/half;if(q<=-1||q>=1)return;const v=z+.024*Math.pow(1-q*q,.55);if(v>h){h=v;best=q;along=l;id=n;w=half}}
+   const sx=a<0?-1:1,sy=b<0?-1:1,over=((ix+iy&1)?1:-1)*sx*sy
+   // Pairs weave over and under each other; diagonals then lock the crossing.
+   const near1=smooth(.17,.05,Math.abs(Math.abs(b)-G)),near2=smooth(.17,.05,Math.abs(Math.abs(a)-G))
+   lay(Math.abs(a)-G,WV,.011*over*near1,y,ix*2+(sx>0?1:0));lay(Math.abs(b)-G,WV,-.011*over*near2,x,iy*2+(sy>0?1:0)+90)
+   const side=smooth(-.08,.08,Math.abs(a)-Math.abs(b))*2-1
+   lay(d,WD,.020+.012*side,(x-y)*Q,Math.floor((x+y)/P)+200);lay(e,WD,.020-.012*side,(x+y)*Q,Math.floor((x-y)/P)+300)
+   if(!w){
+    const g=gap(x,y),sh=smooth(.10,-.02,gap(x-.055,y+.07)),t=.5*Math.sin(x*62)*Math.sin(y*62)+.35*noise(x*6,y*60,40)+.35*noise(x*60,y*6,41)
+    const k=(1-.24*sh-.12*smooth(.05,0,g)+.035*t)*under;o.r=cloth[0]*k;o.g=cloth[1]*k*(1-.02*sh);o.b=cloth[2]*k*(1-.06*sh);o.h=-.05+.0016*t;o.rough=.92;o.ao=1-.2*smooth(.07,0,g);return
+   }
+   const f=noise(along*1.1+id*5,best*5+id*3,11),fine=noise(along*2.4+id*3,best*14,12),node=Math.exp(-(((near(along+hash(id,3,2)*4,4))/.02)**2))
+   const c=ramp(tones,clamp(.60+(hash(id,1,1)-.5)*.34+.13*f+.08*fine-.35*node)),k=(1-.30*Math.pow(Math.abs(best),6))*under
+   o.r=c[0]*k;o.g=c[1]*k;o.b=c[2]*k;o.h=h+.0007*fine+.004*node;o.rough=mix(.36,.5,.5+.5*fine);o.ao=1-.25*Math.pow(Math.abs(best),4)
   }
-  const h=(x:number,y:number)=>height[Math.max(0,Math.min(size-1,y))*size+Math.max(0,Math.min(size-1,x))]
-  // Finite differences retain the true relief of the ribbon crests, descending
-  // edges and the holes; reduce intensity on large resolution textures.
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const slope=2.6*size/128
-    const dx=slope*(h(x-1,y)-h(x+1,y)),dy=slope*(h(x,y-1)-h(x,y+1)),l=Math.hypot(dx,dy,1)
-    rgba(normal,(y*size+x)*4,127.5*(1+dx/l),127.5*(1+dy/l),127.5*(1+1/l))
-  }
-  return {size,color,normal,roughness,height,layer,crossing}
-}
-function crossShadow(top:number,bottom:number){return Math.sin(Math.PI*clamp(top))*bottom}
-
-/** Compressed cane cross section: rounded structural strands over a darker
- * backing, fine fibrous cross sections and intermittent thin gaps. */
-function cutEdge(seed:number,mobile:boolean){
-  const size=mobile?64:128,color=new Uint8Array(size*size*4),bump=new Uint8Array(color.length)
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size,px=u*12,strip=Math.floor(px),local=px-strip-.5
-    const s=seed^Math.imul(strip+11,0x53)
-    const seam=ease((Math.abs(local)-.36)/.11)
-    const pulse=(hash(strip,9,s)-.5)*22,fiber=noise(u*95,v*10,s^0x129)-.5
-    const pore=clamp((noise(u*94,v*46,s^0xf8)-.72)*3.5)
-    const thinBacking=ease((.24-v)/.16)
-    const center=1-Math.pow(clamp(Math.abs(local)/.45),1.9)
-    const tone=206+pulse+fiber*23-pore*24-seam*63-thinBacking*51
-    rgba(color,(y*size+x)*4,tone,tone*.79+6,tone*.48+11)
-    rgba(bump,(y*size+x)*4,126+center*58+fiber*25-pore*20-seam*45-thinBacking*30)
-  }
-  return {size,color,bump}
-}
-function texture(bytes:Uint8Array,size:number,srgb=false){
-  const t=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter
-  t.generateMipmaps=true;t.needsUpdate=true
-  return t
-}
-const rattan={
-  kind:'material',id:'rattan',title:'Rattan',
-  create(ctx){
-    const p=rattanMaps(ctx.seed,ctx.mobile),e=cutEdge(ctx.seed^0x1303,ctx.mobile)
-    const surface=new THREE.MeshPhysicalMaterial({
-      map:texture(p.color,p.size,true),normalMap:texture(p.normal,p.size),roughnessMap:texture(p.roughness,p.size),
-      normalScale:new THREE.Vector2(.73,.73),roughness:1,metalness:0,ior:1.45,
-      clearcoat:.06,clearcoatRoughness:.72,specularIntensity:.47,envMapIntensity:.45
-    })
-    const edge=new THREE.MeshPhysicalMaterial({
-      map:texture(e.color,e.size,true),bumpMap:texture(e.bump,e.size),bumpScale:.028,
-      roughness:.79,metalness:0,ior:1.45,clearcoat:.04,specularIntensity:.36
-    })
-    return {surface,edge,ink:'#160e06',accent:'#4b2b12',background:'#d7b47f'}
-  }
+ })
 } satisfies MaterialAsset
-export default rattan

@@ -1,6 +1,7 @@
-# Soft-touch black (#35)
+# Soft-touch black · 柔觸黑
 
-Original luxurious black laminated card stock. The cured soft-touch film has an isotropic, finely pebbled microstructure rather than textile weave. A periodic nearest-feature / second-nearest-feature field makes rounded microscopic beads with restrained tangent-space normals; pigment and high roughness vary together. The coating is an opaque, nonmetal dielectric with low specular response and faint diffuse sheen, no transmission or clearcoat. Independent dark compressed layered paper core appears at the edge. Pale ink and muted gold accent are checked against the fallback; pale ink is checked against every generated color-map pixel.
-
-Three face maps (128² mobile, 256² desktop) and three edge maps (64² mobile, 128² desktop), native RGBA DataTextures. No extra geometry, image download, shader or draw calls. Seeded, deterministic. All textures/materials are reachable by shared core disposal. Strict TypeScript and actual Three.js Node tests check texture determinism, isotropy, contrast, microrelief and roughness correlation, map size and exactly-once disposal. Real GPU visual quality, mobile frame rate and physical QR scan are not verified by these tests.
-
+- Concept: Matte black suede laminate with a raised spot-gloss guilloche rosette that radiates from the window and dies out before the copy.
+- Technique: Two counter-phased polar line families are baked as varnish (roughness, relief, mask); the shader rolls a strip-light reflection over the gloss only. On the front that light lies low, under the copy, and runs up behind the window.
+- Motion: The strip slides with pointer tilt and the slow light-tent drift.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 843 ms CPU on a heavily loaded machine (0.48x the walnut exemplar in the same run).
+- Provenance: original procedural work.

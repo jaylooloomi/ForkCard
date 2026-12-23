@@ -5,6 +5,8 @@ import {projectQuad,layouts,showcasePresets,renderPhotoPixels,SHOWCASE_WIDTH,SHO
 import {homography,invert,transform,insidePolygon,compositePlacement,type Quad,type Pixels} from '../src/showcase-photo.ts'
 import {PHOTO_WIDTH,PHOTO_HEIGHT} from '../src/showcase-layouts.ts'
 import {showcaseCopy} from '../src/showcase-copy.ts'
+import {siteCopy} from '../src/site-copy.ts'
+import {locales} from '../src/config.ts'
 const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b)
 const make=(width:number,height:number,color:readonly number[]):Pixels=>{
  const data=new Uint8ClampedArray(width*height*4)
@@ -65,7 +67,12 @@ test('browser wrapper retains final format 1800x1200 and uses same native compos
  assert.match(src,/final\.drawImage\(native,0,0,SHOWCASE_WIDTH,SHOWCASE_HEIGHT\)/)
  assert.equal(SHOWCASE_WIDTH,1800);assert.equal(SHOWCASE_HEIGHT,1200)
  const ui=readFileSync(new URL('../src/showcase.ts',import.meta.url),'utf8')
- assert.match(ui,/photo.src=photoUrl\[preset\];await photo.decode\(\)/)
+ assert.match(ui,/photo\.src=photoUrl\[preset\];await photo\.decode\(\)/)
+ // Every scene is photographed once and shown in its own frame; the file you save is that picture.
+ assert.match(ui,/const before=prints\.get\(preset\);if\(before\)return before/)
+ assert.match(ui,/download\.href=url;download\.download='forkcard-showcase-'\+preset\+'\.png'/)
+ assert.match(ui,/if\(token!==version\)return/)
+ assert.match(ui,/URL\.revokeObjectURL/)
  for(const name of showcasePresets){
   const webp=readFileSync(new URL('../src/assets/showcase/'+name+'.webp',import.meta.url))
   assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP')
@@ -73,10 +80,11 @@ test('browser wrapper retains final format 1800x1200 and uses same native compos
  }
 })
 test('eight localized controls and one shared plain PNG face renderer preserve explicit finish',()=>{
- assert.equal(Object.keys(showcaseCopy).length,8);for(const words of Object.values(showcaseCopy)){assert.equal(Object.keys(words.presets).length,4);assert.ok(words.title&&words.download&&words.fallback)}
+ assert.equal(Object.keys(showcaseCopy).length,8);for(const words of Object.values(showcaseCopy)){assert.equal(Object.keys(words.presets).length,4);assert.ok(words.fallback)}
+ for(const locale of locales){const words=siteCopy[locale];assert.ok(words.showTitle&&words.showText&&words.download&&words.shooting&&words.failed)}
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),download=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
  assert.match(main,/cardDownloadUrl\(location.href,applied,p,locale,textFinish\)/)
  assert.match(main,/query.get\('view'\)==='showcase'/)
- assert.match(download,/renderCardFaces\(profile,href\)/);assert.match(download,/stackCardFaces\(front,rear\)/)
- assert.match(download,/mountShowcase\(mount,locale,u.href,\(\)=>renderCardFaces\(profile,href\)\)/)
+ assert.match(download,/renderCardFaces\(profile,href,page\.progress\)/);assert.match(download,/stackCardFaces\(front,rear\)/)
+ assert.match(download,/mountShowcase\(mount,\{locale,selection,back:u\.href,save:other\.href\},step=>renderCardFaces\(profile,href,step\)\)/)
 })

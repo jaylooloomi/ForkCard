@@ -11,15 +11,16 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--latin-font-root',type=Path,default=Path('/usr/share/fonts/truetype/artifacts'))
 parser.add_argument('--cjk-font-root',type=Path,default=Path('/usr/share/fonts/opentype/noto'))
 parser.add_argument('--noto-copyright',type=Path,default=Path('/usr/share/doc/fonts-noto-cjk/copyright'))
+parser.add_argument('--cjk-only',action='store_true',help='refresh only the CJK subsets after the sample text changed; keep the Latin files and licences')
 args=parser.parse_args()
 out=root/'src/assets/fonts';out.mkdir(parents=True,exist_ok=True)
 latin=set(range(0x20,0x250))|set(range(0x300,0x370))|set(range(0x2000,0x2070))|set(range(0x20a0,0x20d0))|{0x2190,0x2192,0x2713}
 # Include only the public demo/localization CJK glyphs, Japanese kana and common
 # CJK punctuation. Forks with arbitrary names use locale-aware system fallbacks.
-profile=json.loads((root/'profile.json').read_text())
+profile=json.loads((root/'profile.json').read_text(encoding='utf-8'))
 localized=profile.get('localized',{})
-ui_sources=[(root/'src/locales/strings.ts').read_text(),(root/'src/settings.ts').read_text()]
-if (root/'src/contact-card.ts').exists():ui_sources.append((root/'src/contact-card.ts').read_text())
+ui_sources=[(root/'src/locales/strings.ts').read_text(encoding='utf-8'),(root/'src/settings.ts').read_text(encoding='utf-8')]
+if (root/'src/contact-card.ts').exists():ui_sources.append((root/'src/contact-card.ts').read_text(encoding='utf-8'))
 punct={0x3000,0x3001,0x3002,0x30fb,0xff08,0xff09,0xff01,0xff1a,0xff1f}
 # Names/heads and body have independent subsets; custom names use the OS's
 # appropriate localized full font. This avoids shipping unused thousands of glyphs.
@@ -39,6 +40,8 @@ def regional(locale):
 
 records=[]
 rules=[]
+def face(family,filename,weight,points):
+    return "@font-face{font-family:'%s';src:url('./assets/fonts/%s') format('woff2');font-style:normal;font-weight:%d;font-display:swap;unicode-range:%s}"%(family,filename,weight,compress_ranges(points))
 def rename(font,family,weight):
     style='Bold' if weight==700 else 'Regular'
     post=family.replace(' ','')+'-'+style
@@ -76,9 +79,14 @@ def make(source,index,family,weight,filename,points):
     assert actual['name'].getDebugName(1)==family and set(actual.getBestCmap())==supported
     record={'file':filename,'family':family,'weight':weight,'original':original,'copyright':copyright,'bytes':(out/filename).stat().st_size,'glyphs':len(supported),'codepoints':[hex(q) for q in sorted(supported)],'sha256':hashlib.sha256((out/filename).read_bytes()).hexdigest()}
     records.append(record)
-    rules.append("@font-face{font-family:'%s';src:url('./assets/fonts/%s') format('woff2');font-style:normal;font-weight:%d;font-display:swap;unicode-range:%s}"%(family,filename,weight,compress_ranges(supported)))
+    rules.append(face(family,filename,weight,supported))
     print(filename,record['bytes'],record['glyphs'])
-for source_dir,basename,family,stem in [('fraunces','Fraunces','ForkCard Letter','letter'),('dm-sans','DMSans','ForkCard Grotesk','grotesk')]:
+if args.cjk_only:
+    for r in json.loads((out/'coverage.json').read_text(encoding='utf-8')):
+        if r['file'].startswith(('letter','grotesk')):
+            records.append(r);rules.append(face(r['family'],r['file'],r['weight'],{int(q,16) for q in r['codepoints']}))
+else:
+  for source_dir,basename,family,stem in [('fraunces','Fraunces','ForkCard Letter','letter'),('dm-sans','DMSans','ForkCard Grotesk','grotesk')]:
     for weight,style in [(400,'Regular'),(700,'Bold')]:
         make(args.latin_font_root/source_dir/f'{basename}_{weight}{style}.ttf',None,family,weight,f'{stem}-{weight}.woff2',latin)
 for locale,index,key in [('TC',3,'zh-TW'),('JP',0,'ja'),('KR',1,'ko')]:
@@ -87,15 +95,16 @@ for locale,index,key in [('TC',3,'zh-TW'),('JP',0,'ja'),('KR',1,'ko')]:
     for weight,style in [(400,'Regular'),(700,'Bold')]:
         make(args.cjk_font_root/f'NotoSansCJK-{style}.ttc',index,f'ForkCard Sans {locale}',weight,f'sans-{locale.lower()}-{weight}.woff2',body)
 # Exact original license documents are bundled alongside derivatives.
-shutil.copyfile(args.latin_font_root/'fraunces'/'OFL.txt',out/'OFL-Fraunces.txt')
-shutil.copyfile(args.latin_font_root/'dm-sans'/'OFL.txt',out/'OFL-DMSans.txt')
-source=args.noto_copyright.read_text()
-start=source.index('License: SIL-1.1\n -----------------------------------------------------------')
-end=source.index('\nLicense:',start+1) if '\nLicense:' in source[start+1:] else len(source)
-body=source[start:end].splitlines()[1:]
-lic='\n'.join('' if t.strip()=='.' else t[1:] if t.startswith(' ') else t for t in body)
-copyrights=sorted({r['copyright'] for r in records if r['file'].startswith(('ming','sans'))})
-(out/'OFL-NotoCJK.txt').write_text('\n'.join(copyrights)+'\nCopyright: 2010-2012 Google Corporation\n\n'+lic+'\n')
-(root/'src/card-fonts.css').write_text('/* Generated local, renamed OFL subsets; no external font service. */\n'+'\n'.join(rules)+'\n')
-(out/'coverage.json').write_text(json.dumps(records,ensure_ascii=False,separators=(',',':'))+'\n')
+if not args.cjk_only:
+    shutil.copyfile(args.latin_font_root/'fraunces'/'OFL.txt',out/'OFL-Fraunces.txt')
+    shutil.copyfile(args.latin_font_root/'dm-sans'/'OFL.txt',out/'OFL-DMSans.txt')
+    source=args.noto_copyright.read_text(encoding='utf-8')
+    start=source.index('License: SIL-1.1\n -----------------------------------------------------------')
+    end=source.index('\nLicense:',start+1) if '\nLicense:' in source[start+1:] else len(source)
+    body=source[start:end].splitlines()[1:]
+    lic='\n'.join('' if t.strip()=='.' else t[1:] if t.startswith(' ') else t for t in body)
+    copyrights=sorted({r['copyright'] for r in records if r['file'].startswith(('ming','sans'))})
+    (out/'OFL-NotoCJK.txt').write_text('\n'.join(copyrights)+'\nCopyright: 2010-2012 Google Corporation\n\n'+lic+'\n',encoding='utf-8',newline='\n')
+(root/'src/card-fonts.css').write_text('/* Generated local, renamed OFL subsets; no external font service. */\n'+'\n'.join(rules)+'\n',encoding='utf-8',newline='\n')
+(out/'coverage.json').write_text(json.dumps(records,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
 print('total WOFF2 bytes',sum(r['bytes'] for r in records))

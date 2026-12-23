@@ -1,89 +1,46 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { TAU, clamp, fbm, noise, random, smooth } from '../../kit/noise.ts'
 
-const clamp=(x:number)=>Math.max(0,Math.min(1,x))
-const mix=(a:number,b:number,t:number)=>a+(b-a)*t
-const hermite=(t:number)=>t*t*(3-2*t)
-function hash(x:number,y:number,s:number){
-  let n=Math.imul(x+171,0x9e3779b1)^Math.imul(y+79,0x85ebca77)^s
-  n=Math.imul(n^(n>>>16),0x21f0aaad);n=Math.imul(n^(n>>>15),0x735a2d97)
-  return ((n^(n>>>15))>>>0)/4294967296
+type Flower={x:number;y:number;r:number;n:number;a:number}
+const flowers:Flower[]=[{x:.75,y:.55,r:1.75,n:13,a:.2},{x:3.55,y:-.05,r:1.15,n:11,a:.6},{x:9.35,y:5.75,r:1.75,n:13,a:.5},{x:6.55,y:6.35,r:1.10,n:11,a:.1},{x:5.75,y:.05,r:.72,n:9,a:.3}]
+type Leaf={x:number;y:number;c:number;s:number;l:number;w:number;b:number}
+const leaves:Leaf[]=[]
+{const r=random(59);for(const f of flowers)for(let i=0;i<9;i++){const a=f.a+i/9*TAU+.25*(r()-.5),l=f.r*(.62+.42*r());leaves.push({x:f.x+Math.cos(a)*f.r*.72,y:f.y+Math.sin(a)*f.r*.72,c:Math.cos(a+.3*(r()-.5)),s:Math.sin(a+.3*(r()-.5)),l,w:l*(.19+.05*r()),b:(r()-.5)*.5})}}
+/** One dahlia as five overlapping rings of cupped petals; returns die depth 0..1 or 0 outside. */
+function dahlia(x:number,y:number,f:Flower){
+ const dx=x-f.x,dy=y-f.y,p=Math.hypot(dx,dy)/f.r;if(p>1)return 0
+ const th=Math.atan2(dy,dx)+f.a;let h=0
+ for(let k=0;k<5;k++){
+  const R=1-.185*k,q=p/R;if(q>=1)continue
+  const n=f.n-(k>2?3:0),s=th/TAU*n+k*.5,i=Math.round(s),e=(s-i)*2,wide=Math.pow(Math.max(0,1-Math.pow(q,3.2)),.42),t=e/Math.max(.001,wide)
+  if(Math.abs(t)>=1)continue
+  const cup=Math.pow(1-t*t,.55),rib=.055*Math.exp(-((t/.10)**2))+.035*Math.cos(t*15)
+  h=Math.max(h,.16+.145*k+.20*cup*(.45+.75*q)-rib*q)
+ }
+ const bud=p/.17;if(bud<1){const g=th*3+p*60;h=Math.max(h,.86+.16*Math.sqrt(1-bud*bud)+.03*Math.sin(g)*bud)}
+ return h
 }
-function noise(x:number,y:number,s:number){
-  const i=Math.floor(x),j=Math.floor(y),u=hermite(x-i),v=hermite(y-j)
-  return mix(mix(hash(i,j,s),hash(i+1,j,s),u),mix(hash(i,j+1,s),hash(i+1,j+1,s),u),v)
-}
-const ridge=(d:number,w:number)=>{ const q=clamp(1-Math.abs(d)/w);return hermite(q) }
-export type EmbossMaps={size:number;color:Uint8Array;normal:Uint8Array;roughness:Uint8Array;height:Float32Array;emboss:Float32Array}
-/** Original die-pressed stock. Each tile is a shallow, blind-embossed
- * engraved eight-petal rosette. The two interlocking guilloche curves
- * are pressed into the paper, not colored ink: broad crown and a narrow
- * surrounding deboss are derived from the same height field. */
-export function embossedPaperMaps(seed:number,mobile:boolean,cutEdge=false):EmbossMaps{
-  const size=cutEdge?(mobile?64:128):(mobile?256:512),n=size*size
-  const color=new Uint8Array(n*4),normal=new Uint8Array(n*4),roughness=new Uint8Array(n*4),height=new Float32Array(n),emboss=new Float32Array(n)
-  const byte=(v:number)=>Math.max(0,Math.min(255,Math.round(v)))
-  const put=(a:Uint8Array,p:number,r:number,g=r,b=r)=>{a[p]=byte(r);a[p+1]=byte(g);a[p+2]=byte(b);a[p+3]=255}
-  const anglePhase=(hash(7,5,seed)-.5)*.11
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)/size,v=(y+.5)/size,k=y*size+x,p=k*4
-    // Long underlying pulp strings in multiple orientations, at three scales.
-    const fibre=noise(u*150,v*116,seed^79)*.55+noise((u+v*.29)*35,(v-u*.31)*177,seed^91)*.30+noise(u*28,v*45,seed^28)*.15
-    const press=noise(u*12,v*10,seed^333),grain=noise(u*87,v*92,seed^51)
-    let h=0,pressed=0
-    if(cutEdge){
-      // Separate laminated edge texture: tightly packed cellulose plies.
-      h=.009*Math.sin(v*Math.PI*18+noise(u*16,v*3,seed^77)*.65)+.002*(grain-.5)
-    } else {
-      const cx=(u*5)%1-.5,cy=(v*5)%1-.5
-      const r=Math.hypot(cx,cy),a=Math.atan2(cy,cx)+anglePhase
-      const ring1=.28+.054*Math.cos(8*a),ring2=.28-.054*Math.cos(8*a)
-      const dl=Math.min(Math.abs(r-ring1),Math.abs(r-ring2))
-      const petal=Math.max(ridge(r-ring1,.011),ridge(r-ring2,.011))
-      const outer=ridge(r-.387,.010),inner=ridge(r-.115,.009)
-      const stem=Math.max(petal,outer*.64,inner*.56)
-      const bevel=petal>0?0:ridge(dl-.017,.007)*.43
-      const paperSpring=.93+.14*noise(u*5,v*5,seed^15)
-      h=(stem*.053-bevel*.020)*paperSpring
-      pressed=clamp(Math.max(stem,bevel))
-      emboss[k]=stem
-    }
-    height[k]=h+(fibre-.5)*.009+(press-.5)*.004
-    // Blind emboss does not paint a pattern; slight density change from
-    // compressed fibres, while real illumination reads from the normal map.
-    const tone=238+(press-.5)*5+(fibre-.5)*5+(grain-.5)*2-pressed*.9-(cutEdge?4.5+Math.abs(h)*42:0)
-    put(color,p,tone+3,tone+1,tone-6)
-    put(roughness,p,237-pressed*28+(fibre-.5)*11-(cutEdge?2:0))
+/** Heavy celadon cotton, blind-embossed with sculpted dahlias. The ornament is carried by relief alone. */
+export default {
+ kind:'material',id:'embossed-paper',title:'Embossed paper',
+ create:ctx=>surface(ctx,{
+  id:'embossed-paper',ink:'#1f2e2c',accent:'#5e5a2e',background:'#e0e4d8',relief:1,
+  material:{sheen:.25,sheenColor:0xffffff,sheenRoughness:.6,specularIntensity:.6},
+  edge:{color:0xbcc8c1,roughness:.95},
+  paint(x,y,o){
+   let d=0
+   for(const f of flowers)if(Math.abs(x-f.x)<f.r&&Math.abs(y-f.y)<f.r)d=Math.max(d,dahlia(x,y,f))
+   if(d===0)for(const f of leaves){
+    const dx=x-f.x,dy=y-f.y,u=(dx*f.c+dy*f.s)/f.l;if(u<=0||u>=1)continue
+    const v=(dy*f.c-dx*f.s-f.b*u*u*f.l*.5)/(f.w*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.9)+1e-4);if(Math.abs(v)>=1)continue
+    const rib=.10*Math.exp(-((v/.10)**2))+.045*Math.sin((u*13-Math.abs(v)*2.6)*TAU*.5);d=Math.max(d,.05+.26*Math.pow(1-v*v,.5)-rib*(1-Math.abs(v)*.6))
+   }
+   const felt=noise(x*13,y*13,4)+.7*noise(x*27,y*27,5),tooth=noise(x*55,y*55,6),cloud=noise(x*1.2,y*1.2,7),flat=clamp(d*3)
+   // Pressed fibres are smoother and a touch brighter; unpressed stock keeps its felt mark.
+   const k=.012*cloud+.008*tooth*(1-.6*flat)+.035*d-.025*smooth(0,.06,d)*smooth(.2,.06,d)
+   o.r=.808+k;o.g=.846+k;o.b=.822+k
+   o.h=.115*d+(.0030*felt+.0012*tooth)*(1-.7*flat);o.rough=.86-.24*flat;o.ao=clamp(.86+.3*d+.14*(1-flat))
   }
-  const get=(x:number,y:number)=>height[Math.max(0,Math.min(size-1,y))*size+Math.max(0,Math.min(size-1,x))]
-  // Resolution-normalized physical slope gives the same subtle relief in
-  // desktop and mobile samples; positive tangent-space Y points upward.
-  const factor=size/256*6.8
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const dx=(get(x-1,y)-get(x+1,y))*factor,dy=(get(x,y-1)-get(x,y+1))*factor,l=Math.hypot(dx,dy,1)
-    put(normal,(y*size+x)*4,127.5*(1+dx/l),127.5*(1+dy/l),127.5*(1+1/l))
-  }
-  return {size,color,normal,roughness,height,emboss}
-}
-function texture(data:Uint8Array,size:number,srgb:boolean){
-  const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping
-  t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true
-  return t
-}
-const asset={
-  kind:'material',id:'embossed-paper',title:'Embossed paper',
-  create(ctx){
-    const create=(m:EmbossMaps,edge:boolean)=>new THREE.MeshPhysicalMaterial({
-      map:texture(m.color,m.size,true),normalMap:texture(m.normal,m.size,false),roughnessMap:texture(m.roughness,m.size,false),
-      roughness:1,normalScale:new THREE.Vector2(edge?.47:.82,edge?.47:.82),metalness:0,ior:1.46,
-      clearcoat:0,transmission:0,specularIntensity:.23,envMapIntensity:.17,
-      sheen:.10,sheenColor:new THREE.Color('#f0ede2'),sheenRoughness:1
-    })
-    return {surface:create(embossedPaperMaps(ctx.seed,ctx.mobile),false),edge:create(embossedPaperMaps(ctx.seed,ctx.mobile,true),true),
-      ink:'#262620',accent:'#746341',background:'#f0eee5'}
-  }
+ })
 } satisfies MaterialAsset
-// Materials and reachable maps are disposed by the shared renderer.
-export default asset

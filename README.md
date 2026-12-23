@@ -6,21 +6,23 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 
 [Interactive demo](https://jaylooloomi.github.io/fork-card/) · [Save both sides](https://jaylooloomi.github.io/fork-card/?view=download) · [Showcase studio](https://jaylooloomi.github.io/fork-card/?view=showcase) · [Fork this project](https://github.com/jaylooloomi/fork-card/fork)
 
-![Paper Studio concept — Aster Forge / 顧行舟](docs/02-paper-studio.webp)
+![The card page in Traditional Chinese: a titled card standing in the blurred world of its theme](docs/site-card.webp)
 
-*Anonymous Paper Studio design concept, not a runtime Three.js screenshot.*
+*Screenshot of the running site: cotton paper × AI robots. The name, company and contact details are fictional.*
 
 ## Highlights
 
-- **A real card, not a portfolio:** landscape 90:54; rotates the complete card 90° to use a portrait phone display, while navigation remains upright and each exported card face stays landscape. Rigid, physical-style 3D card flip with touch gestures, centered chevrons and accessible fallback.
-- **Distinct front and back scenes:** each of the 50 themes has separately composed geometry and purposeful motion, with the identity-side hero protected from text and the reverse displaying a different scene. Cloud or device WebGL limits may show an explicitly identified 2D fallback instead. Individual scene structure/motion was tested in code; physical GPU visual fidelity remains a separate check.
-- **Make it yours:** 50 materials × 50 themes × 50 effects — 125,000 theoretical combinations. Browse actual design-board thumbnails in an overlapping, swipeable card fan; the center card rises as you scroll. Choose an option to preview it; the previous rendering stays visible while the newest selection loads, and the selection is saved only after a successful render. Reset or retain selections on your device.
+- **A real card, not a portfolio:** landscape 90:54; rotates the complete card 90° to use a portrait phone display, while navigation remains upright and each exported card face stays landscape. Rigid, physical-style 3D card flip by click, drag, swipe, arrow keys or button. The card leans a little toward your pointer.
+- **A miniature world behind every card:** each of the 50 themes is a lit, animated 3D set seen through a die-cut window, with its own depth, shadows, bloom and camera drift. The front stages one hero beside your details; the back is a different panorama. Devices without WebGL show an explicitly identified 2D fallback instead.
+- **A page that belongs to the card:** the room around it is the theme's own world, far out of focus, and lends the page its light and colours. The look carries a literary title, set vertically in Chinese and Japanese, and a red seal, 方寸 (“a square inch”), signs it.
+- **Make it yours:** 50 materials × 50 themes × 50 effects — 125,000 theoretical combinations. All fifty options of an axis lie on one filmstrip; run over it to open a frame, search it, or lay the whole film out. Resting on a theme already lights the room with it. Choosing shows it on the card; the previous rendering stays visible while the newest selection loads, and the selection is saved only after a successful render. Reset or retain selections on your device.
+- **150 titles in eight languages:** every material, theme and effect has a title and a plain name, for example 夜半手沖 / The Late Pour for Coffee. Both can be searched. Edit them in `src/locales/works/`.
 - **Share and keep:** scan the default QR to open a dedicated page showing one 1500 × 1800 PNG (front above back, each a full 1500 × 900 card). Download the combined image, long-press on iPhone, or use native sharing when supported. A confirmed HTTPS custom QR URL is optional.
 - **Showcase studio:** use the currently applied front and back in four original photographic mockup scenes (Floating studio, Stacked cards, Handheld detail, Marble plinth). Your exact current card artwork is perspective-projected onto generated blank-card photography, preserving scene lighting and foreground objects; no AI redraws your name or details. Download one 1800 × 1200 PNG; the unstyled two-face QR download remains separate.
 - **Eight languages:** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. Translated public profile details can be authored per locale.
 - **Simple hosting:** free static GitHub Pages deployment, no backend, no API key. Fits your own fork, not a central user database.
 
-**繁體中文：** ForkCard 是可直接 Fork 的創意數位名片。名片本身維持橫式 90:54，直式手機自動旋轉整張名片 90°，50 種材質、50 種主題、50 種動態元素獨立搭配；用扇形縮圖滑動挑選。掃描 QR 可開啟正反面上下拼合的一張 1500 × 1800 PNG，儲存到裝置。將下方提示詞交給你的 Agent，即可預填資料、預覽並確認後免費發布到自己的 GitHub Pages。
+**繁體中文：** ForkCard 是可直接 Fork 的創意數位名片。名片本身維持橫式 90:54，直式手機自動旋轉整張名片 90°，50 種材質、50 種主題、50 種動態元素獨立搭配，全部排在一條膠卷上挑選；每一件都有自己的標題，網頁的背景就是名片主題的世界。掃描 QR 可開啟正反面上下拼合的一張 1500 × 1800 PNG，儲存到裝置。將下方提示詞交給你的 Agent，即可預填資料、預覽並確認後免費發布到自己的 GitHub Pages。
 
 The 150 selectable catalog slots are individually implemented; not all 125,000 combinations have been tested on physical devices. See [catalog verification](docs/CATALOG-VERIFICATION.md) for the distinction between module verification and rendered acceptance.
 
@@ -39,7 +41,7 @@ Copy the following prompt into your coding agent (Codex, Claude Code, Gemini, et
 ## 2. Manual setup
 
 1. Fork this repo, then clone **your fork**.
-2. Edit [profile.json](profile.json) with your public details; remove all demo personal data, including every entry in the localized map. The bundled company **Voyager Studio / 行舟工作室** is a fictional identity. The printed phone `+1 415-555-0142` uses the reserved fictional number range, `hello@voyager-studio.example` uses the reserved example domain, and all localized Zhouguang Road addresses are invented; none represent functioning contact methods. The card art omits a visible sample label for a polished mockup; `demoContact: true` preserves this disclosure as accessibility metadata and in configuration. Remove all demo contact fields when forking. Optional `telephone`, `email`, `address` fields are plain printed text; `demoContact: true` marks a fictional sample. Supported fields: `name`, `alternateName`, `title`, `company`, `locale`, `headline`, `tagline`, `expertise` (optional list of up to three confirmed, public focus areas), `localized` (optional per-locale overrides of name, alternateName, title, company, headline, tagline, expertise and address), `links` (optional array of label + HTTPS URL), `material`, `theme`, `effect`, `githubOwner` (optional explicit profile username), `qrUrl` (optional HTTPS override). Blank qrUrl links to this fork’s own download page. The separate GitHub profile link derives its username from the verified owner, build context or host. Before local preview, set `VITE_GITHUB_OWNER` to your verified fork account handle (clear any stale `GITHUB_REPOSITORY_OWNER` override) or set `githubOwner` explicitly to that verified handle. Remove stale demo QR fields; a confirmed HTTPS `qrUrl` overrides the default. Locale IDs: zh-TW, en, ja, ko, de, fr, es, pt.
+2. Edit [profile.json](profile.json) with your public details; remove all demo personal data, including every entry in the localized map. The bundled company **Small Wonder Studio / 見微工作室** is a fictional identity. The printed phone `+1 415-555-0142` uses the reserved fictional number range, `hello@small-wonder.example` uses the reserved example domain, and all localized Weiguang Road addresses are invented; none represent functioning contact methods. The card art omits a visible sample label for a polished mockup; `demoContact: true` preserves this disclosure as accessibility metadata and in configuration. Remove all demo contact fields when forking. Optional `telephone`, `email`, `address` fields are plain printed text; `demoContact: true` marks a fictional sample. Supported fields: `name`, `alternateName`, `title`, `company`, `locale`, `headline`, `tagline`, `expertise` (optional list of up to three confirmed, public focus areas), `localized` (optional per-locale overrides of name, alternateName, title, company, headline, tagline, expertise and address), `links` (optional array of label + HTTPS URL), `material`, `theme`, `effect`, `githubOwner` (optional explicit profile username), `qrUrl` (optional HTTPS override). Blank qrUrl links to this fork’s own download page. The separate GitHub profile link derives its username from the verified owner, build context or host. Before local preview, set `VITE_GITHUB_OWNER` to your verified fork account handle (clear any stale `GITHUB_REPOSITORY_OWNER` override) or set `githubOwner` explicitly to that verified handle. Remove stale demo QR fields; a confirmed HTTPS `qrUrl` overrides the default. Locale IDs: zh-TW, en, ja, ko, de, fr, es, pt.
 3. Node.js 22+ required. In your own checkout:
 
 ```sh
@@ -55,19 +57,37 @@ npm run dev
 
 ## Design library
 
+These are the shipping scenes, rendered by the same code as the card. Read left to right, top to bottom, in catalog order.
+
+**50 materials** — each one is a physical stock with its own relief, reflections and edge.
+
+![50 materials](src/assets/swatches/materials.webp)
+
+**50 themes** — details from the front windows; every theme has a second scene on the back.
+
+![50 themes](src/assets/swatches/themes.webp)
+
+**50 effects** — animated over the whole card and held back behind text and the QR code.
+
+![50 effects](src/assets/swatches/effects.webp)
+
+The look, lighting and readability rules are in the [art direction](docs/ART-DIRECTION.md).
+
+### Original concepts
+
 The design studies are retained in [docs](docs/). The three card concepts have been reworked with the public Aster Forge / 顧行舟 sample identity; these are concept images, not runtime screenshots.
 
 | [Brushed titanium](docs/01-titanium.webp) | [Paper Studio](docs/02-paper-studio.webp) | [Crystal circuit](docs/03-crystal-circuit.webp) |
 | --- | --- | --- |
 | ![Titanium concept](docs/01-titanium.webp) | ![Paper concept](docs/02-paper-studio.webp) | ![Crystal concept](docs/03-crystal-circuit.webp) |
 
-The original numbered design boards remain unchanged:
+The original numbered design boards, which the scenes above were built from, remain unchanged:
 
 | Material concepts | Theme concepts | Motion concepts |
 | --- | --- | --- |
 | [50 materials](docs/50-materials.png) | [50 themes](docs/50-themes.png) | [50 dynamic elements](docs/50-animated-elements.png) |
 
-The visual selector crops all 150 original tiles into three compact WebP atlases; numbered labels and IDs match the supported catalog. [Source crop manifest](src/assets/swatches/manifest.json).
+The visual selector uses the three rendered atlases above; numbered labels and IDs match the supported catalog. Re-render them after changing a scene with `node scripts/qa/serve.mjs` in one terminal and `node --experimental-strip-types scripts/qa/swatches.mjs` in another. [Atlas manifest](src/assets/swatches/manifest.json).
 
 ## Development
 
@@ -80,6 +100,9 @@ npm run build
 ```
 
 - Runtime: TypeScript, Vite, Three.js, locally generated QR codes; relative asset paths work on forked GitHub Pages.
+- The page around the card is in `src/site/`, `src/site.css` (page) and `src/card-face.css` (card). Its words are in `src/site-copy.ts`.
+- `scripts/prepare-site-assets.py` builds the blurred rooms, the window pictures and the title fonts in `src/assets/site/`. The fonts are cut down to the characters in use: run its `fonts` step after changing a title, or that character falls back to a system font (a test reports it). `scripts/prepare-card-fonts.py --cjk-only` does the same for the printed name on the card.
+- Fonts are bundled and need no font service: Marcellus, Cactus Classical Serif, Shippori Mincho, Gowun Batang and WDXL Lubrifont (outlines of the seal), all under the SIL Open Font License; the licences are in `src/assets/site/fonts/`.
 - Add assets only in `src/assets/{materials,themes,effects}/<id>` using the shared [asset factory](docs/ASSET-FACTORY.md). The original aliases (`fire`, `particles`, `rain`, `sakura`, `none`) remain supported.
 - Preview a combination without editing the profile: `?preview=1&material=brushed-titanium&theme=pets&effect=underwater-bubbles`. Browser preferences remain local to that device; opening the QR download URL uses the encoded public selection and language, not the visitor's stored preferences.
 - Export route: `?view=download` uses the current fork path. It has only validated catalog-number and locale URL parameters, and renders original art and profile text into PNG; no toolbar/settings appear in the images.
@@ -87,11 +110,11 @@ npm run build
 
 ## Verification and limits
 
-The original default is Paper Studio × AI robots × none. Dynamic effects use a full-card overlay independent of theme artwork; a soft opacity mask keeps printed text and QR readable. Flame spreads across the lower edge, rain and snow across the face, and volcanic eruption retains a distinct emission shape with airborne effects. The independent 2D fallback does not render 3D effects. Three.js artwork and dynamic effects need WebGL2. If selected 3D art cannot render, the site explicitly labels an independent paper-and-robot SVG preview; the download page also labels fallback images rather than misrepresenting them as the chosen 3D design. Device-specific GPU performance, physical QR scans, and the iPhone Photos save workflow still require actual device testing. Native save/share availability depends on the browser.
+The original default is Paper Studio × AI robots × none. Dynamic effects use a full-card overlay independent of theme artwork; a soft opacity mask keeps printed text and QR readable. Flame spreads across the lower edge, rain and snow across the face, and volcanic eruption retains a distinct emission shape with airborne effects. If a graphics card cannot keep up, the site lowers the refresh rate of the miniature world first and the drawing resolution second; text and the QR code always stay sharp. The independent 2D fallback does not render 3D effects. Three.js artwork and dynamic effects need WebGL2. If selected 3D art cannot render, the site explicitly labels an independent paper-and-robot SVG preview; the download page also labels fallback images rather than misrepresenting them as the chosen 3D design. Device-specific GPU performance, physical QR scans, and the iPhone Photos save workflow still require actual device testing. Native save/share availability depends on the browser.
 
 Run the commands above after any changes. See the [specification](docs/SPEC.md), [catalog verification](docs/CATALOG-VERIFICATION.md) and [verification record](docs/VERIFICATION.md) for recorded evidence, component tests and limitations. A successful build is not evidence that every combination renders correctly on every device.
 
 Created by [Aster Forge](https://github.com/jaylooloomi). ForkCard is designed to be customized in your own repository, and contributions should preserve the isolated asset contracts.
 
 ### Text print finish
-Set optional `textFinish` in `profile.json` to `ink` (default), `gold-foil`, `silver-foil`, `copper-foil`, `rose-gold`, `emboss`, `deboss`, or `spot-uv`. The appearance panel previews these eight finishes independently of the 50 × 50 × 50 scene choices; changing the finish does not reload the 3D scene. Default download QR links include the chosen finish when it differs from the profile default. Local finish preferences reset with Appearance → Reset to original.
+Set optional `textFinish` in `profile.json` to `ink` (default), `gold-foil`, `silver-foil`, `copper-foil`, `rose-gold`, `emboss`, `deboss`, or `spot-uv`. The fourth slot under Customize previews these eight finishes independently of the 50 × 50 × 50 scene choices; changing the finish does not reload the 3D scene. Default download QR links include the chosen finish when it differs from the profile default. Local finish preferences reset with Customize → Reset.

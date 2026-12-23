@@ -1,138 +1,39 @@
-import * as THREE from 'three'
 import type { MaterialAsset } from '../../contract'
+import { surface } from '../../kit/surface.ts'
+import { fbm } from '../../kit/noise.ts'
 
-/** Vapor-deposited dichroic oxide film on clear borosilicate glass.
- * The film map is in optical nanometres, not painted RGB rainbow bands.
- * Three.js evaluates physical thin-film interference as the view turns.
- */
-const tau = Math.PI * 2
-const fract = (x: number) => x - Math.floor(x)
-const wrapped = (x: number) => x - Math.round(x)
-function hash(x: number, y: number, seed: number) {
-  let h = Math.imul(x + 11, 0x27d4eb2d) ^ Math.imul(y + 31, 0x9e3779b9) ^ (seed | 0)
-  h = Math.imul(h ^ h >>> 16, 0x21f0aaad)
-  return ((h ^ h >>> 15) >>> 0) / 4294967296
-}
-const smooth = (x: number) => x * x * (3 - 2 * x)
-function noise(u: number, v: number, f: number, seed: number) {
-  const x = u*f, y = v*f, ix = Math.floor(x), iy = Math.floor(y)
-  const w = (i: number) => ((i%f)+f)%f
-  const a = hash(w(ix),w(iy),seed), b = hash(w(ix+1),w(iy),seed)
-  const c = hash(w(ix),w(iy+1),seed), d = hash(w(ix+1),w(iy+1),seed)
-  const tx = smooth(fract(x)), ty = smooth(fract(y))
-  return (a+(b-a)*tx)*(1-ty)+(c+(d-c)*tx)*ty
-}
-function writeGray(data: Uint8Array, i: number, value: number) {
-  data[i]=data[i+1]=data[i+2]=Math.round(Math.max(0, Math.min(255, value)))
-  data[i+3]=255
-}
-
-export function dichroicFilm(seed: number, mobile: boolean) {
-  const size=mobile? 64:128
-  const thickness = new Uint8Array(size*size*4)
-  const rough = new Uint8Array(thickness.length)
-  const phase = hash(7,11,seed)*tau
-  const drift = hash(41,5,seed)*tau
-  for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
-    const u=(x+.5)/size, v=(y+.5)/size
-    // Slow gentle deposition contours with warped axes, rather than hard edges.
-    const deposition = Math.sin(tau*(u+v)+phase+.56*Math.sin(tau*v+drift))
-    const secondary = Math.sin(tau*(u-2*v)+drift)
-    const broad = noise(u,v,4,seed^0x7f79)
-    // Physical film is 110–435 nm; normalized values keep coverage smooth.
-    const film = .49 + .23*deposition + .075*secondary + .14*(broad-.5)
-    const n = noise(u,v,16,seed^0x475d)
-    const i=4*(y*size+x)
-    writeGray(thickness,i,film*255)
-    // Smooth glass: only slight polishing variation correlated with deposition.
-    writeGray(rough,i,185+35*n+10*(1-deposition)/2)
-  }
-  return {size,thickness,rough}
-}
-
-function map(data: Uint8Array, size: number) {
-  const t = new THREE.DataTexture(data,size,size,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.colorSpace=THREE.NoColorSpace
-  t.wrapS=t.wrapT=THREE.RepeatWrapping
-  t.minFilter=THREE.LinearMipmapLinearFilter
-  t.magFilter=THREE.LinearFilter
-  t.generateMipmaps=true
-  t.needsUpdate=true
-  return t
-}
-
-/** Neutral long stripboxes and broad diffuse bounce; no rainbow baked into
- * the environment. Reflective interference remains genuinely angle dependent.
- */
-function opticalStudio() {
-  const width=128, height=64
-  const data=new Uint8Array(width*height*4)
-  const panel=(u:number,v:number,x:number,y:number,w:number,h:number)=>
-    Math.exp(-((wrapped(u-x)/w)**4)-(((v-y)/h)**4))
-  for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
-    const u=(x+.5)/width,v=(y+.5)/height
-    const key=panel(u,v,.17,.37,.084,.24)
-    const rim=panel(u,v,.72,.41,.023,.22)
-    const fill=panel(u,v,.43,.38,.16,.15)
-    const bounce=Math.exp(-(((v-.79)/.17)**2))
-    const i=4*(y*width+x)
-    writeGray(data,i,27+208*key+174*rim+59*fill+52*bounce)
-  }
-  const t=new THREE.DataTexture(data,width,height,THREE.RGBAFormat,THREE.UnsignedByteType)
-  t.mapping=THREE.EquirectangularReflectionMapping
-  t.colorSpace=THREE.SRGBColorSpace
-  t.minFilter=t.magFilter=THREE.LinearFilter
-  t.needsUpdate=true
-  return t
-}
-
-// r188 has separate optical bounds; the project's older @types/three
-// still exposes only the deprecated tuple. Support both without warnings.
-function filmBounds(mat: THREE.MeshPhysicalMaterial, min: number, max: number) {
-  const physical = mat as THREE.MeshPhysicalMaterial & {
-    iridescenceThicknessMinimum?: number
-    iridescenceThicknessMaximum?: number
-  }
-  if ('iridescenceThicknessMinimum' in physical) {
-    physical.iridescenceThicknessMinimum=min
-    physical.iridescenceThicknessMaximum=max
-  } else {
-    mat.iridescenceThicknessRange=[min,max]
-  }
-}
-
-const iridescentGlass = {
-  kind:'material',
-  id:'iridescent-glass',
-  title:'Iridescent glass',
-  create(ctx) {
-    const film=dichroicFilm(ctx.seed,ctx.mobile)
-    const thicknessMap=map(film.thickness,film.size)
-    const roughnessMap=map(film.rough,film.size)
-    const env=opticalStudio()
-    const surface=new THREE.MeshPhysicalMaterial({
-      color:'#e0edf2', metalness:0, roughness:.17, roughnessMap,
-      transmission:ctx.mobile ? .22 : .43, thickness:.21, ior:1.47,
-      attenuationColor:'#d0ecee', attenuationDistance:2.8,
-      specularIntensity:1, clearcoat:.22, clearcoatRoughness:.045,
-      iridescence:1, iridescenceIOR:1.82,
-      iridescenceThicknessMap:thicknessMap,
-      envMap:env, envMapIntensity:1.13
-    })
-    const edge=new THREE.MeshPhysicalMaterial({
-      color:'#b0d4dd', metalness:0, roughness:.04,
-      transmission:ctx.mobile ? 0 : .54, thickness:.3, ior:1.47,
-      attenuationColor:'#bce6e1', attenuationDistance:1.7,
-      specularIntensity:1, iridescence:.68, iridescenceIOR:1.7,
-      envMap:env, envMapIntensity:1.22
-    })
-    filmBounds(surface,110,435)
-    filmBounds(edge,260,260)
-    // Scene owns materials and all attached textures (including shared env).
-    // The QR retains its own opaque quiet zone; the pale reading field and
-    // strong-contrast dark ink are independent of the chosen theme/effect.
-    return {surface,edge,ink:'#132b39',accent:'#285d70',background:'#e7f2f4'}
-  }
+/** Dichroic art glass: a metal-oxide film of varying thickness over black glass, coloured by real two-beam interference. */
+export default {
+ kind:'material',id:'iridescent-glass',title:'Iridescent glass',
+ create:ctx=>surface(ctx,{
+  id:'iridescent-glass',ink:'#fbf8ff',accent:'#ffc6ec',background:'#5e587f',relief:1,
+  material:{clearcoat:.45,clearcoatRoughness:.04,ior:1.55,specularIntensity:.4},
+  edge:{color:0x6d3f9a,metalness:.6,roughness:.12,clearcoat:1},
+  paint(x,y,o){const q=fbm(x*.5,y*.5,3,6);o.r=.08+.01*q;o.g=.06;o.b=.13+.015*q;o.rough=.12;o.metal=0;o.h=.030*fbm(x*.42+.4*q,y*.55,3,9)},
+  glsl:{head:`
+   float ih(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float in_(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}
+   float if_(vec2 p){float a=.5,v=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*in_(p);p=m*p+3.1;a*=.5;}return v;}
+   // Interference order colours of a thin oxide film, first to second order, as fired on to art glass.
+   vec3 film(float t){t=clamp(t,0.,1.)*6.;vec3 c0=vec3(.055,.035,.16),c1=vec3(.20,.06,.42),c2=vec3(.62,.12,.46),c3=vec3(.93,.45,.30),c4=vec3(.80,.72,.36),c5=vec3(.12,.56,.56),c6=vec3(.07,.20,.55);
+    vec3 c=mix(c0,c1,smoothstep(0.,1.,t));c=mix(c,c2,smoothstep(1.,2.,t));c=mix(c,c3,smoothstep(2.,3.,t));c=mix(c,c4,smoothstep(3.,3.8,t));c=mix(c,c5,smoothstep(3.8,5.,t));return mix(c,c6,smoothstep(5.,6.,t));}
+  `,body:`
+   vec2 p=vCard,L=uLook;vec2 e=vec2(4.98,3.105)-abs(p);float d=min(e.x,e.y);
+   // The gather is pulled while hot, so the film lies in long combed feathers, not blots.
+   vec2 q=mat2(.90,-.44,.44,.90)*p;float bend=if_(q*vec2(.22,.30)+2.);
+   float comb=q.y*.62+1.5*bend+.42*sin(q.x*.72+bend*5.)+uTime*.010;
+   float hair=if_(vec2(q.x*.7+bend*2.,comb*9.));
+   float t=.5+.5*sin(comb*2.6+.9*hair+dot(L,vec2(1.1,.8)));
+   t=t*.86+.20*(hair-.5)+.55*dot(normal.xy,vec2(.8,1.1));
+   vec3 f=film(t);
+   float calm=smoothstep(2.9,.9,p.x)*smoothstep(-2.6,-1.,p.y);
+   float gl=.55+.45*smoothstep(.3,.7,if_(q*vec2(.35,1.1)+7.-L*.15));
+   vec3 body=diffuseColor.rgb;
+   vec3 c=mix(f*gl,film(t*.26)*.38+f*.025,calm*.95)+body*.10;
+   c+=film(.45+.5*t)*exp(-d*4.5)*.45;
+   float s=p.x*.7+p.y*.6-L.x*1.4;float sweep=exp(-pow((s+3.2)/.55,2.))*.03+exp(-pow((s+2.2)/.14,2.))*.025;
+   float line=smoothstep(.05,.07,d)*(1.-smoothstep(.08,.115,d));
+   totalEmissiveRadiance+=c*.52+f*line*.6+vec3(.25)*line+vec3(.85,.80,1.)*sweep;
+   diffuseColor.rgb=c*.40;`}
+ })
 } satisfies MaterialAsset
-
-export default iridescentGlass

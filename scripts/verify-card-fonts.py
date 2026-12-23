@@ -6,8 +6,8 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 root=Path(__file__).resolve().parent.parent
 dir=root/'src/assets/fonts'
-records=json.loads((dir/'coverage.json').read_text())
-profile=json.loads((root/'profile.json').read_text())
+records=json.loads((dir/'coverage.json').read_text(encoding='utf-8'))
+profile=json.loads((root/'profile.json').read_text(encoding='utf-8'))
 fonts={}
 for r in records:
  p=dir/r['file'];f=TTFont(p)
@@ -78,10 +78,12 @@ for locale,local in profile['localized'].items():
     print(locale,'name advance',round(name_width,1),'headline advance',round(headline_width,1),'of 885px', 'all card glyphs decoded')
 print('Total verified WOFF2',sum(r['bytes'] for r in records),'bytes')
 
-proof={'profileSha256':hashlib.sha256((root/'profile.json').read_bytes()).hexdigest(),'fontCoverageSha256':hashlib.sha256((dir/'coverage.json').read_bytes()).hexdigest(),'bodySize':47.25,'backLimit':570,'locales':layout_rows}
+# Hash the text, not the checkout: Git may store CRLF on Windows.
+def digest(path):return hashlib.sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+proof={'profileSha256':digest(root/'profile.json'),'fontCoverageSha256':digest(dir/'coverage.json'),'bodySize':47.25,'backLimit':570,'locales':layout_rows}
 if args.write_layout_proof:
-    (root/'tests/profile-layout-proof.json').write_text(json.dumps(proof,indent=2,ensure_ascii=False)+'\n')
+    (root/'tests/profile-layout-proof.json').write_text(json.dumps(proof,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
 else:
     checked=root/'tests/profile-layout-proof.json'
-    if checked.exists() and json.loads(checked.read_text())['profileSha256']==proof['profileSha256']:
-        assert json.loads(checked.read_text())==proof
+    if checked.exists() and json.loads(checked.read_text(encoding='utf-8'))['profileSha256']==proof['profileSha256']:
+        assert json.loads(checked.read_text(encoding='utf-8'))==proof

@@ -48,7 +48,7 @@ test('only genuine WebGL unavailable errors qualify for fallback, and both actua
 })
 test('source gates initial artwork and QR only on viewer; removes gate after both real frames and localized font load',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
- const css=readFileSync(new URL('../src/preview.css',import.meta.url),'utf8')
+ const css=readFileSync(new URL('../src/card-face.css',import.meta.url),'utf8')
  assert.ok(main.indexOf("query.get('view')==='download'")<main.indexOf("root.dataset.boot='loading'"))
  assert.ok(main.indexOf("root.dataset.boot='loading'")<main.indexOf('mount.innerHTML='))
  assert.match(main,/initialSelection\(p,query,storage,preferenceKey\)/)
@@ -59,7 +59,9 @@ test('source gates initial artwork and QR only on viewer; removes gate after bot
  assert.match(main,/settings\.commit\(applied\)\s*bootUnrevealed=false;root\.dataset\.boot='ready'/)
  assert.match(main,/bootUnrevealed&&!isWebGLUnavailable\(error\)/)
  assert.match(main,/card\.inert=bootUnrevealed/)
- assert.match(css,/data-boot="loading".*card-shell\{visibility:hidden;pointer-events:none\}/)
- assert.doesNotMatch(css,/data-boot="loading".*card-shell\{[^}]*display:none/)
+ assert.match(css,/:root:is\(\[data-boot="loading"\],\[data-boot="failed"\]\) \.card-shell\{visibility:hidden;pointer-events:none\}/)
+ assert.match(css,/:root:is\(\[data-boot="loading"\],\[data-boot="failed"\]\) \.card-shell \*\{visibility:hidden!important\}/)
+ // It keeps its size while hidden: WebGL measures it.
+ assert.doesNotMatch(css,/data-boot[^{]*card-shell\{[^}]*display:none/)
  for(const l of locales){assert.ok(bootFailureMessage(l));assert.ok(bootRetryLabel(l))}
 })

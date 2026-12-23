@@ -1,2 +1,7 @@
-# Concrete (#48)
-Original honed architectural concrete with neutral gray/warm cement paste, broad curing mottling, subtle casting lines, scattered recessed entrained-air voids, and smaller angular mineral grains. Its dry matte face and rougher unfinished cut edge are generated deterministically via value and jittered-cell fields; pigment/roughness/normal are correlated. Uses Three.js MeshPhysicalMaterial (opaque dielectric), color-space correct textures, no external images. Mobile 128² face / 64² edge maps total 240 KiB RGBA before mipmaps; one material per face/edge. Core owns textures/material disposal. High-contrast ink and fallback preserve legibility. Independent tests cover deterministic seed, void/aggregrate shape count, correlated relief/roughness, color spaces, source-map contrast, mobile budgets and disposal. GPU/device appearance, real QR camera scan and phone frame time not yet verified.
+# Concrete · 清水模
+
+- Concept: Fair-faced architectural concrete: shutter joints, tie-rod cones, bugholes, laitance clouds, one hairline crack.
+- Technique: Baked height, albedo, roughness and occlusion with a power-law spread of air voids. The formwork is laid out around the copy: joints and tie holes sit below it, and voids open only there or in the outer margins.
+- Motion: Only the host light tent moves.
+- Cost: one 1152x720 (desktop) or 768x480 (mobile) bake, three textures, no extra draws; desktop bake 1407 ms CPU on a loaded machine (1.23x the walnut exemplar in the same run).
+- Provenance: original procedural work.

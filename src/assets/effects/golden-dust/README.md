@@ -1,7 +1,7 @@
-# Golden Dust (#21)
+# Golden dust
 
-Legacy alias particles remains supported. The original procedural suspended powder shader adds warm glints and independent drifting orbits in an instanced, stratified field.
-
-Native effect factory now preferred by the loader; no second selectable ID or imported photo/audio/video. The older built-in rendering remains in the direct legacy-host compatibility path; the normal loader now prefers this module. The host bounds its full-card overlay and softly protects text and QR.
-
-Verification: independently tested in `tests/effect-tech-coverage.test.mjs` and `tests/legacy/effects/golden-dust/asset.test.mjs`. Real Three.js object geometry and CPU animation are verified on front/back and desktop/mobile; actual GPU device rendering is not certified.
+**Concept.** A river of gold leaf dust poured across the card through a sunbeam.
+**Technique.** A haze field plus three GPU sprite layers (fine grain, crumpled flakes with fold shading and shadows, star glints) that share one meandering current with curl turbulence.
+**Motion.** Primary: the current; secondary: tumbling flakes; ambient: glints. Pure function of time.
+**Cost.** 4 draws, 1962 triangles on desktop; 4 / 1180 on mobile.
+**Provenance.** Original procedural work.

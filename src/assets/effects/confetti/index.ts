@@ -1,128 +1,55 @@
 import * as THREE from 'three'
-import type { AssetFrame, EffectAsset } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx, FX_BOX } from '../../kit/fx.ts'
+import { TAU, clamp, fract, smooth } from '../../kit/noise.ts'
 
-/** Matte paper celebration bits: two real curved silhouettes, not glitter
- * points, with slow deterministic tumbling and individually coloured paper. */
-const TAU=Math.PI*2
-const palette=['#c74c51','#d4913d','#387d92','#7e68b5','#3a947f','#dc8774','#d2bb54']
-const unit=(n:number)=>((n%1)+1)%1
-function rng(seed:number){
-  let s=(seed^0xe12b35a9)>>>0
-  return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
-}
-
-/** Continuous paper surfaces, with subtle vertex pigment variation on the
- * fold. Vertex normals provide physical highlights as the bits turn. */
-function paperGeometry(ribbon:boolean){
-  const along=ribbon?12:4,across=ribbon?2:4
-  const positions:number[]=[],colours:number[]=[],indices:number[]=[]
-  for(let ix=0;ix<=along;ix++){
-    const u=ix/along*2-1
-    for(let iy=0;iy<=across;iy++){
-      const v=iy/across*2-1
-      if(ribbon){
-        // A curled strip with a slightly twisted cross-section and a tuck at
-        // each end; enough depth and silhouette to read even edge-on.
-        const angle=.5*Math.PI*u
-        const x=.82*u
-        const centerY=.13*Math.sin(u*5.2)
-        const centerZ=.15*Math.cos(u*3.6)+.16*u*u
-        const width=.185*(.92+.08*Math.cos(u*Math.PI))
-        positions.push(x,centerY+width*v*Math.cos(angle),centerZ+width*v*Math.sin(angle))
-      }else{
-        // Small rectangle with a real diagonal crease dividing two planes,
-        // and lightly rounded ends from the rolling paper curl.
-        const x=.80*u+.035*v,y=.54*v
-        const crease=Math.abs(u-.36*v)
-        positions.push(x,y,.12*crease+.045*u*v+.035*v*v)
-      }
-      const pigment=.83+.13*Math.cos(v*1.08)+.035*Math.cos(u*4.4+v*.7)
-      colours.push(pigment,pigment*.99,pigment*.97)
-    }
-  }
-  const stride=across+1
-  for(let ix=0;ix<along;ix++)for(let iy=0;iy<across;iy++){
-    const a=ix*stride+iy,b=(ix+1)*stride+iy
-    indices.push(a,b,b+1,a,b+1,a+1)
-  }
-  const g=new THREE.BufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
-  g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3))
-  g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere()
-  return g
-}
-type Bit={
-  phase:number;speed:number;lane:number;size:number;depth:number;
-  drift:number;rz:number;rx:number;ry:number;roll:number;offset:number
-}
+/** Party cannon aftermath: real curled paper, foil and paper-spring streamers, lit by the card's own studio and casting shadows on it. */
 export default {
-  kind:'effect',id:'confetti',title:'Paper Confetti',
-  create(ctx){
-    const group=new THREE.Group();group.name='confetti'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-      w<.06||h<.06||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-
-    const random=rng(ctx.seed^(ctx.mode==='back'?0x918ac51b:0))
-    const material=new THREE.MeshStandardMaterial({
-      color:0xffffff,roughness:.92,metalness:0,vertexColors:true,
-      transparent:true,opacity:.89,depthWrite:false,depthTest:true,
-      side:THREE.DoubleSide,blending:THREE.NormalBlending
-    })
-    const broad=w>6,maxSize=Math.min(ctx.width*(broad?.034:.022),w*.115,h*.085)
-    const fields=[false,true].map((ribbon)=>{
-      const geometry=paperGeometry(ribbon)
-      const count=ribbon?(ctx.mobile?5:9):(ctx.mobile?14:22)
-      const mesh=new THREE.InstancedMesh(geometry,material,count)
-      mesh.name=ribbon?'curled-paper-ribbons':'folded-paper-bits'
-      mesh.renderOrder=7;mesh.frustumCulled=false
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(mesh)
-      const bits:Bit[]=[]
-      const shell=geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length()
-      for(let i=0;i<count;i++){
-        const depth=.25+.75*random()
-        bits.push({
-          phase:unit((i+.28*random()+(ribbon?.4:0))/count),
-          speed:(.072+.028*depth+.016*random())*(broad?1.45:1),
-          lane:broad?(i+.1+.8*random())/count:random(),size:maxSize*(.62+.38*depth)*(.82+.18*random()),
-          depth,drift:(.08+.09*random())*(broad?1.22:1),rz:random()*TAU,rx:random()*TAU,ry:random()*TAU,
-          roll:(random()>.5?1:-1)*(.42+.45*random()),offset:random()*TAU
-        })
-        mesh.setColorAt(i,new THREE.Color(palette[(i+(ribbon?3:0)+Math.floor(random()*palette.length))%palette.length]))
-      }
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
-      return {mesh,bits,shell}
-    })
-
-    const pose=new THREE.Object3D()
-    let lastTime=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time))lastTime=frame.time
-      const t=lastTime
-      for(const {mesh,bits,shell} of fields){
-        for(let i=0;i<bits.length;i++){
-          const b=bits[i],p=unit(b.phase+t*b.speed)
-          const margin=1.08*b.size*shell
-          const flutter=b.drift*(.77*Math.sin(.81*t+b.offset)+.23*Math.sin(1.63*t+b.rx))
-          const nx=THREE.MathUtils.clamp(b.lane+flutter,0,1)
-          // The vanish/re-enter takes place at zero scale, rather than a
-          // sudden jump or blink across the protected artwork rectangle.
-          const enter=THREE.MathUtils.smoothstep(p,0,.12)
-          const exit=1-THREE.MathUtils.smoothstep(p,.86,1)
-          const scale=b.size*Math.max(.0001,enter*exit)
-          pose.position.set(minX+margin+(w-2*margin)*nx,
-            maxY-margin-(h-2*margin)*p,.73+.17*b.depth)
-          pose.rotation.set(.92*Math.sin(b.rx+t*b.roll*.84),
-            1.03*Math.sin(b.ry+t*b.roll*.62),b.rz+t*b.roll+.28*Math.sin(.7*t+b.offset))
-          pose.scale.setScalar(scale)
-          pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix)
-        }
-        mesh.instanceMatrix.needsUpdate=true
-      }
-    }
-    update({time:0,delta:0,motion:true})
-    // The host traverses and disposes geometry, mat, and instancing resources.
-    return {group,update}
+ kind:'effect',id:'confetti',title:'Confetti',
+ create:ctx=>createFx(ctx,'confetti',fx=>{
+  const seeds=(n:number,k:number)=>Array.from({length:n},()=>Array.from({length:k},()=>fx.rand()))
+  /** Strip curled around its short axis, like cut tissue that has been in a pocket. */
+  const strip=(w:number,h:number,curl:number,round=false)=>{
+   const g=round?new THREE.CircleGeometry(w,18):new THREE.PlaneGeometry(w,h,2,8),p=g.getAttribute('position')
+   for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),a=y*curl;p.setXYZ(i,x+y*y*.12,Math.abs(curl)>.01?Math.sin(a)/curl:y,(1-Math.cos(a))/curl+x*y*.35)}
+   g.computeVertexNormals();return g
   }
+  /** Paper spring: the coil loosens towards its tail. */
+  const spring=()=>{
+   const n=fx.mobile?44:72,p:number[]=[],ix:number[]=[]
+   for(let i=0;i<=n;i++){const u=i/n,a=u*TAU*4.4,r=.075+.085*u,y=(u-.5)*1.05,s=.042*(1-.35*u);for(const e of [-1,1])p.push(Math.cos(a)*r,y+e*s,Math.sin(a)*r);if(i<n){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g
+  }
+  const paper=(o:THREE.MeshPhysicalMaterialParameters={})=>new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.62,side:THREE.DoubleSide,transparent:true,depthWrite:false,depthTest:false,...o})
+  const shade=new THREE.MeshBasicMaterial({color:0x2b1830,side:THREE.DoubleSide,transparent:true,depthWrite:false,depthTest:false,opacity:fx.dark>.5?.42:.20})
+  const palette=['#f2453d','#ffab1f','#0f9d94','#f2453d','#ff8fa3','#ffab1f','#6a2c91','#0f9d94']
+  type Pose=(o:THREE.Object3D,i:number,t:number)=>void
+  /** Terminal-velocity fall with a flutter that slides the sheet sideways as it tilts. */
+  const fall=(n:number,near:(k:number)=>number,speed:number,spin:number):Pose=>{
+   const s=seeds(n,7),kept=fx.mobile?Math.ceil(n*.65):n // near pieces survive the phone budget
+   return(o,i,t)=>{
+    const [a,b,c,d,e,f,g]=s[i] as [number,number,number,number,number,number,number],k=i/kept,size=near(k),v=speed*(.55+.45*size)*(.8+.4*a),u=fract(b+t*v/6.6),w=.9+c*1.3,ph=d*TAU
+    // Loose drifts rather than an even curtain: columns bunch together and part again.
+    const lane=fract(i*.61803+e*.12),x=(lane-.5)*9.6+.55*Math.sin(lane*TAU*2+t*.13)
+    const tilt=Math.sin(t*w+ph)
+    o.position.set(x+tilt*.30*size,3.35-u*6.7+.10*Math.cos(t*w*2+ph*2)*size,0)
+    o.rotation.set(t*spin*(.6+f)+ph,tilt*1.1,g*TAU+t*(f-.5)*1.4+tilt*.5)
+    o.scale.setScalar(size*smooth(0,.05,u)*smooth(1,.95,u))
+   }
+  }
+  const layer=(count:number,geo:THREE.BufferGeometry,mat:THREE.Material,pose:Pose,lift:number,z:number,tint?:(i:number)=>string)=>{
+   geo.computeBoundingBox();const reach=geo.boundingBox!.getSize(new THREE.Vector3()).length()*.5+geo.boundingBox!.getCenter(new THREE.Vector3()).length()
+   const hold=(o:THREE.Object3D)=>{const e=reach*o.scale.x,x=FX_BOX.x-e,y=FX_BOX.y-e;o.position.x=clamp(o.position.x,-x,x);o.position.y=clamp(o.position.y,-y,y)}
+   const m=fx.pieces(count,geo.clone(),shade,(o,i,t)=>{pose(o,i,t);const h=lift*o.scale.x;o.position.x+=h;o.position.y-=h*1.5;hold(o)});m.position.z=1.12
+   const top=fx.pieces(count,geo,mat,(o,i,t)=>{pose(o,i,t);hold(o)},tint);top.position.z=z
+  }
+  layer(104,strip(.18,.28,4.6),paper(),fall(104,k=>.62+1.05*k*k,.62,1.7),.10,1.22,i=>palette[i%palette.length]!)
+  layer(34,strip(.12,.12,2.4,true),paper({metalness:1,roughness:.24,color:0xffffff,envMapIntensity:1.7}),fall(34,k=>.6+.75*k,.52,2.3),.09,1.24,i=>i%3?'#f2b63c':'#f3f0ee')
+  layer(9,spring(),paper({roughness:.48}),fall(9,k=>.85+.85*k,.40,.35),.14,1.26,i=>['#0f9d94','#f2453d','#ffab1f','#ff8fa3'][i%4]!)
+  /* one breath of tissue specks far behind, and soft out-of-focus pieces brushing the lens */
+  fx.sprites(60,/* glsl */`varying float vB;void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){
+   float t=fract(s.x+uTime*mix(.05,.085,s.y)),b=step(.94,i);vB=b;
+   pos=vec3(mix(-4.7,4.7,s.z)+.2*sin(uTime*(.6+s.w)+s.x*30.),mix(3.,-3.,t),0.);float c=cos(uTime*(1.5+2.*s.w)+s.y*40.);size=mix(vec2(.035,.035*(.25+.75*abs(c))),vec2(.24,.16*(.35+.65*abs(c))),b);angle=s.w*6.28+uTime*(s.z-.5);fade=smoothstep(0.,.06,t)*smoothstep(1.,.94,t);}`,
+  /* glsl */`varying float vB;vec4 fx(vec2 q,vec4 s,float fade){vec3 c=s.z<.34?vec3(.95,.27,.24):s.z<.67?vec3(1.,.67,.12):vec3(.06,.62,.58);vec2 a=abs(q);float e=mix(.12,.85,vB),m=smoothstep(1.,1.-e,a.x)*smoothstep(1.,1.-e,a.y);return body(c*(.8+.2*q.y),m*fade*mix(.75,.34,vB));}`).position.z=1.3
+ },3)
 } satisfies EffectAsset

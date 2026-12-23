@@ -1,2 +1,9 @@
-# Floating Lanterns (38)
-Warm translucent illuminated lantern-paper loft, built from original lathed curved envelopes, slender longitudinal wicker ribs, end rings and seeded paper grain. Four mobile / seven desktop lanterns ascend slowly, rotate, sway and ease into/out of view. Constant diffuse emissive tint only: no simulated flame, rapid brightness modulation, or additive strobe. Two instanced meshes share identical transforms; actual geometry is clipped conservatively by a bounding-sphere margin within the host's reserved region. The material and emissive map are shared within the shell. The host owns disposal of all reachable resources. Reduced-motion frames freeze the last stable pose. Browser GPU, visual acceptance, device frame time and physical QR scan require a real device and were not verified.
+# Floating lanterns (#38)
+
+Paper sky lanterns lift off in perspective through a violet dusk.
+
+Each lantern is a turned solid shaded on one quad: ribs, creased tissue, open hoop and flame. Pale stock gets a local dusk tint so the glow still reads.
+
+Slow rise with sway (primary), flame flicker (secondary), sparks and haze (ambient). Near lanterns fade before they reach the copy.
+
+Cost: 4 draws, 214 triangles. Measured on the review rig (CPU rasteriser), not on phone hardware. Original procedural work.

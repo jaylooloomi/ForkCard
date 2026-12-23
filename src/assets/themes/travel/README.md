@@ -1,7 +1,7 @@
-# Travel (#36)
+# Travel
 
-Original miniature travel-planning scene built from Three.js geometry: rounded ribbed luggage with wheels and genuinely extending paired handle rails, schematic spherical atlas with triangulated curved continent relief and latitude lines, a gold destination arc and a moving marker, a miniature covered folio with generic gilt globe emblem and blank stylised ticket sheets. All routes and maps are illustrative, not real reservations, addresses, itineraries or passport data. No external art, personal data, official passport marks or brand names.
-
-The asset fits the host's reserved artwork rectangle, leaving the profile typography and QR code untouched. It uses deterministic seeded animation independent of frame delta; reduced motion and non-finite time produce the same static pose. No external texture/network resources. All geometry and materials are reachable through the returned group for host-owned disposal.
-
-Validation: strict TypeScript against actual `contract.ts` plus Node native type stripping and actual Three.js tests. Five layout cases × 240 sampled frames fit the supplied safe rectangle; verified motion, seed determinism, reduced-motion/nonfinite handling and resource disposal. Geometry count: 46 draws / 6,718 mobile triangles (17,854 desktop); the host renderer/shadows may add draw passes. Real GPU render, handset performance and camera QR scanning remain unverified in this environment.
+- Concept: Front: stacked suitcases, sun hat, map and camera with hot-air balloons over sandstone spires at dawn. Back: a steam train crossing a viaduct below the same balloons.
+- Technique: Portal world; fluted spire terrain, twenty-four-gore balloons, painted leather labels without readable words, instanced smoke.
+- Motion: Burners fire and light the envelopes, balloons drift at different depths, wheels and rods turn and smoke trails the train. Every frame is a pure function of time.
+- Measured cost (scene objects before shadows, desktop / mobile): front 99 draws, 224k / 89k triangles; back 107 draws, 249k / 100k.
+- Provenance: original procedural work.

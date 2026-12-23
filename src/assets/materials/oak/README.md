@@ -1,6 +1,7 @@
-# Oak (#23)
+# Oak · 橡木
 
-Original procedure-generated quarter-sawn white oak: pale warm boards, longitudinal growth ring variation, recessed earlywood vessels, and distinct brighter cross-grain medullary ray flecks with variable length and taper. The cut edge exposes rounded vessel openings and gently curved annual rings instead of simply copying the face. Waxed matte opaque dielectric with low clearcoat; diffuse color, roughness and relief share the physical pore/ray/ring masks.
-
-Face 128² (mobile) or 256² (desktop), edge 64² or 128²: three RGBA maps per surface, shared small generated studio light map, no transmission or external imagery. Accessible dark ink on honey fallback (target >7:1), accent >4.5:1. Deterministic seed; standard Three.js textures/materials reachable by shared disposal. Tests validate texture fields, correlation, anisotropic ring orientation, actual Three.js resources and palette, not a GPU render or real-phone QR scan.
-
+- **Concept:** Quarter-sawn white oak, identified by silvery medullary ray fleck.
+- **Technique:** Straight ring-porous grain with crowded early-wood vessels; tapered ray ribbons lean across it in drifting patches, lighter and smoother than the wood.
+- **Motion:** Studio reflections only; flecks catch light through lower roughness.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 1.9 s desktop / 1.0 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.

@@ -1,173 +1,149 @@
-import {createFront} from './front.ts'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { ThemeAsset, AssetFrame } from '../../contract'
+import type { ThemeAsset } from '../../contract'
+import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
+import { clamp, fbm, mix, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
-type Point = [number, number]
-/** Intentionally stylized classroom atlas silhouettes, drawn from scratch. */
-const continents:Point[][]=[
-  [[-164,62],[-139,70],[-118,72],[-92,74],[-72,60],[-55,50],[-68,40],[-89,20],[-106,23],[-117,33],[-129,47],[-151,55]],
-  [[-82,12],[-70,13],[-48,3],[-35,-10],[-43,-24],[-60,-40],[-69,-55],[-76,-37],[-78,-16]],
-  [[-18,34],[0,38],[22,35],[38,29],[50,11],[39,-15],[21,-35],[5,-34],[-9,-16],[-16,7]],
-  [[-10,36],[-10,58],[22,72],[45,68],[52,56],[78,63],[104,70],[143,68],[172,58],[143,42],[125,24],[114,12],[101,4],[86,14],[77,8],[63,32],[49,38],[31,42],[15,37]],
-  [[111,-12],[126,-11],[146,-18],[153,-34],[138,-43],[118,-34]],
-  [[-71,60],[-49,81],[-20,75],[-37,60]],
-  [[129,31],[145,45],[144,32],[134,33]]
-]
-function inPoly(x:number,y:number,poly:Point[]){
-  let inside=false
-  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-    const [xi,yi]=poly[i], [xj,yj]=poly[j]
-    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside
-  }
-  return inside
+const study:Look={
+ shape:'round',frame:{color:0xd8a24a,rough:.3},
+ sky:{top:0xcfe6ff,horizon:0xffeccb,ground:0x9a7350,power:.95},fog:{color:0x9fb8a0,near:12,far:30},
+ sun:{dir:[-1.45,1.2,1.3],color:0xffe0a8,power:4.6,area:4.4},ambient:.62,
+ camera:{pos:[.2,2.55,9.7],target:[0,2.04,0],fov:33,drift:.36},
+ exposure:1.0,bloom:.4,tilt:.24,focusY:.62,shadowTint:0x708088,lightTint:0x8e8872,saturation:1.1,vignette:.24
 }
-function globeMap(mobile:boolean,seed:number){
-  const w=mobile?256:512,h=w/2, data=new Uint8Array(w*h*4)
-  const phase=(seed>>>0)%4093/4093*6.283
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const lon=360*(x+.5)/w-180,lat=180*(y+.5)/h-90
-    const wav=Math.sin(lon*.31+Math.sin(lat*.43)*1.3+phase)+.5*Math.cos(lat*.71-lon*.57)
-    const land=continents.some(p=>inPoly(lon+.75*wav,lat+.48*wav,p))||lat<-72+2*Math.sin(lon*.08)
-    const ice=Math.abs(lat)>67&&land,grid=Math.min(Math.abs((lon+195)%30-15),Math.abs((lat+105)%30-15))<.56
-    const grain=Math.sin(x*19.19+y*47.31+phase)*2+wav*1.7
-    const equator=1-Math.abs(lat)/90
-    const color=ice?[234,232,199]:land?[153+grain*2,174+equator*17+grain,118+grain]:[72+equator*12+grain,139+equator*13+grain,151+equator*9+grain]
-    const i=(y*w+x)*4
-    for(let c=0;c<3;c++)data[i+c]=Math.round(THREE.MathUtils.clamp(color[c]+(grid?9:0),0,255))
-    data[i+3]=255
-  }
-  const tex=new THREE.DataTexture(data,w,h,THREE.RGBAFormat)
-  tex.colorSpace=THREE.SRGBColorSpace;tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.LinearFilter;tex.wrapS=THREE.RepeatWrapping;tex.needsUpdate=true;tex.name='education:atlas-pigment'
-  return tex
+const classroom:Look={...study,camera:{pos:[.5,1.75,12.6],target:[0,1.08,0],fov:11.9,drift:.42},sun:{dir:[-1.6,1.15,1.05],color:0xffdc9c,power:4.8,area:7},tilt:.16,focusY:.45}
+/** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
+function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
+ root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
+ const walk=(o:THREE.Object3D)=>{if(live.includes(o))return;for(const c of o.children)walk(c);if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.children.length&&o.material instanceof THREE.MeshPhysicalMaterial){const k=o.material.uuid+o.castShadow+o.renderOrder;sets.set(k,[...(sets.get(k)??[]),o])}}
+ walk(root)
+ for(const list of sets.values()){if(list.length<2)continue
+  const first=list[0]!,parts=list.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));m.removeFromParent();m.geometry.dispose();return g})
+  const m=new THREE.Mesh(mergeGeometries(parts),first.material);m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.renderOrder=first.renderOrder;root.add(m)}
 }
-const education={
-  kind:'theme',id:'education',title:'Education',
-  create(ctx){
-    if(ctx.mode==='front')return createFront(ctx)
-    const group=new THREE.Group();group.name='theme:education'
-    const w=ctx.bounds.maxX-ctx.bounds.minX,h=ctx.bounds.maxY-ctx.bounds.minY
-    if(!(w>0&&h>0&&Number.isFinite(w+h)))return {group,update(){}}
-    const rig=new THREE.Group();group.add(rig)
-    const seg=ctx.mobile?16:32,bevel=ctx.mobile?1:2
-    const mat=(c:number,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color:c,roughness,metalness})
-    const maple=mat(0xd2ac78,.79),darkwood=mat(0x96754d,.82),sage=mat(0x5d796d,.83),navy=mat(0x334d66,.79)
-    const terracotta=mat(0xb96445,.79),cream=mat(0xf1e7cc,.92),pages=mat(0xd0bf9f,.9),graphite=mat(0x45484d,.79)
-    const chalkboard=mat(0x324e46,.94),chalk=mat(0xf4e5c9,.88),brass=mat(0xc0a16b,.40,.76),steel=mat(0x8eaaab,.47,.56)
-    const mesh=(p:THREE.Group,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0)=>{
-      const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o
-    }
-    const box=(p:THREE.Group,x:number,y:number,z:number,a:number,b:number,c:number,r:number,m:THREE.Material)=>mesh(p,new RoundedBoxGeometry(a,b,c,bevel,r),m,x,y,z)
-    const cyl=(p:THREE.Group,x:number,y:number,z:number,r:number,len:number,m:THREE.Material,r2=r)=>mesh(p,new THREE.CylinderGeometry(r,r2,len,seg),m,x,y,z)
-    const line=(p:THREE.Group,points:number[],color:number)=>{
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));const o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color}));p.add(o);return o
-    }
-    const inst=(p:THREE.Group,g:THREE.BufferGeometry,m:THREE.Material,coords:number[][])=>{
-      const o=new THREE.InstancedMesh(g,m,coords.length),dummy=new THREE.Object3D()
-      coords.forEach(([x,y,z,sx,sy,sz],i)=>{dummy.position.set(x,y,z);dummy.scale.set(sx??1,sy??1,sz??1);dummy.updateMatrix();o.setMatrixAt(i,dummy.matrix)})
-      o.instanceMatrix.needsUpdate=true;o.computeBoundingBox();o.receiveShadow=true;p.add(o);return o
-    }
-    // School-model tabletop with maple edge and inset end-grain marks.
-    box(rig,0,.085,0,5.20,.17,1.64,.048,darkwood)
-    box(rig,0,.215,0,5.24,.13,1.68,.047,maple)
-    const woodlines:number[][]=[]
-    for(let i=0;i<12;i++)woodlines.push([-2.36+.43*i,.115+(i%3)*.019,.823,.24+.12*(i%2),.009,.01])
-    inst(rig,new THREE.BoxGeometry(1,1,1),maple,woodlines)
-    // Deep green classroom slate, in a pale timber frame, with chalk tray.
-    const board=new THREE.Group();board.position.set(-.88,.28,-.43);rig.add(board)
-    box(board,0,.90,0,2.72,1.64,.17,.055,darkwood)
-    box(board,0,.90,.094,2.53,1.44,.055,.027,maple)
-    box(board,0,.90,.13,2.38,1.30,.045,.017,chalkboard)
-    box(board,0,.135,.16,2.69,.105,.24,.023,maple)
-    box(board,-.87,.20,.20,.20,.09,.10,.020,cream)
-    box(board,.92,.20,.20,.21,.09,.10,.020,terracotta)
-    // Original geometry lesson: a chalk construction of a right triangle, its
-    // right-angle square, dotted altitude, then a small circular arc and dots.
-    const z=.157
-    const strokes:number[]=[]
-    const segment=(a:Point,b:Point)=>strokes.push(a[0],a[1],z,b[0],b[1],z)
-    const A:Point=[-.93,.48],B:Point=[.72,.48],C:Point=[-.93,1.42]
-    segment(A,B);segment(B,C);segment(C,A)
-    segment([-.76,.48],[-.76,.65]);segment([-.76,.65],[-.93,.65])
-    for(let i=0;i<5;i++)segment([-.75+.11*i,.59+.059*i],[-.69+.11*i,.622+.059*i])
-    for(let i=0;i<12;i++){const a=i*Math.PI/2/12,b=(i+1)*Math.PI/2/12;segment([-.93+.29*Math.cos(a),.48+.29*Math.sin(a)],[-.93+.29*Math.cos(b),.48+.29*Math.sin(b)])}
-    const diagram=line(board,strokes,0xf1e2bc);diagram.name='education:chalk-diagram'
-    const accents=line(board,[.73,1.25,z,1.02,1.25,z,.73,1.10,z,.93,1.10,z,.73,.95,z,1.07,.95,z],0xa0c5a7)
-    const chalkPointer=box(board,0,0,.205,.045,.16,.045,.009,chalk);chalkPointer.name='education:chalk-pointer';chalkPointer.rotation.z=.9
-    // Globe with tilt, antique meridian, actual painted sphere and ivory axis.
-    const actualGlobe=new THREE.Group();actualGlobe.position.set(1.65,.28,.04);rig.add(actualGlobe)
-    cyl(actualGlobe,0,.035,0,.53,.07,darkwood)
-    cyl(actualGlobe,0,.09,0,.46,.055,brass)
-    cyl(actualGlobe,0,.26,0,.077,.31,brass,.14)
-    const stem=cyl(actualGlobe,0,.40,0,.138,.09,brass);stem.rotation.z=-.03
-    const tilt=new THREE.Group();tilt.position.set(0,1.18,0);tilt.rotation.z=-.39;actualGlobe.add(tilt)
-    const meridian=mesh(tilt,new THREE.TorusGeometry(.80,.026,8,ctx.mobile?32:56),brass)
-    const baseMeridian=mesh(tilt,new THREE.TorusGeometry(.775,.012,6,ctx.mobile?32:56),darkwood);baseMeridian.position.z=.023
-    for(const s of [-1,1])cyl(tilt,0,s*.758,0,.055,.11,brass)
-    const pivot=new THREE.Group();pivot.name='education:atlas';tilt.add(pivot)
-    const atlasMat=new THREE.MeshStandardMaterial({map:globeMap(ctx.mobile,ctx.seed),roughness:.63,metalness:0})
-    mesh(pivot,new THREE.SphereGeometry(.72,ctx.mobile?24:48,ctx.mobile?16:32),atlasMat)
-    // Foreground workbook, gently bowed paper leaves and original practice lines.
-    const book=new THREE.Group();book.position.set(-1.42,.28,.64);book.rotation.z=-.075;rig.add(book)
-    box(book,0,.415,-.115,1.79,.88,.12,.034,navy)
-    box(book,0,.415,-.04,1.68,.78,.08,.023,pages)
-    const curve=(x:number)=>.026+.088*Math.pow(Math.abs(x)/.82,2)+.043*Math.exp(-Math.abs(x)*18)
-    for(const side of [-1,1]){
-      const cols=ctx.mobile?8:14,rows=4,pos:number[]=[],inds:number[]=[]
-      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-        const x=side*(.009+.801*i/cols),y=.071+j*.66/rows;pos.push(x,y,curve(x))
-      }
-      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1;side===1?inds.push(a,b,d,a,d,c):inds.push(a,d,b,a,c,d)}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(inds);g.computeVertexNormals();mesh(book,g,cream)
-      const rules:number[]=[],heading:number[]=[]
-      function rule(out:number[],s:number,e:number,y:number){for(let i=0;i<5;i++){const a=s+(e-s)*i/5,b=s+(e-s)*(i+1)/5;out.push(a,y,curve(a)+.013,b,y,curve(b)+.013)}}
-      rule(heading,side*.13,side*.52,.644)
-      for(let j=0;j<5;j++)rule(rules,side*.12,side*(.73-.065*((j+side+4)%3)),.527-j*.083)
-      line(book,rules,0x8f9181);line(book,heading,0xb06c4d)
-    }
-    box(book,0,.404,.099,.035,.69,.025,.009,pages)
-    // Two closed exercise books with neatly striped page edges and elastic strap.
-    const stack=new THREE.Group();stack.position.set(.25,.29,.64);rig.add(stack)
-    function closed(y:number,width:number,material:THREE.Material,tilt=0){
-      const b=new THREE.Group();b.position.y=y;b.rotation.z=tilt;stack.add(b)
-      box(b,0,.11,0,width,.23,.62,.026,material)
-      box(b,.025,.10,.045,width-.09,.15,.54,.012,pages)
-      box(b,0,.214,0,width+.025,.045,.65,.012,material)
-      box(b,0,-.005,0,width+.025,.045,.65,.012,material)
-      box(b,-width/2+.026,.105,0,.093,.245,.66,.023,material)
-      inst(b,new THREE.BoxGeometry(1,.006,.009),cream,[.04,.09,.14].map((_,i)=>[.05,.047+i*.051,.318,width-.20,1,1]))
-      return b
-    }
-    closed(0,1.03,sage,.035);const upper=closed(.248,.94,terracotta,-.041)
-    box(upper,.22,.22,0,.052,.018,.63,.006,navy)
-    // Hexagonal yellow pencil, silver ferrule, graphite point and pink eraser.
-    const pencil=new THREE.Group();pencil.position.set(-.42,.34,.765);pencil.rotation.z=-Math.PI/2+.035;rig.add(pencil)
-    const ochre=mat(0xdca74f,.72),pink=mat(0xd89286,.85)
-    mesh(pencil,new THREE.CylinderGeometry(.036,.036,.88,6),ochre)
-    mesh(pencil,new THREE.ConeGeometry(.036,.16,6),maple,0,.52,0)
-    mesh(pencil,new THREE.ConeGeometry(.012,.065,6),graphite,0,.624,0)
-    mesh(pencil,new THREE.CylinderGeometry(.042,.042,.10,10),steel,0,-.47,0)
-    mesh(pencil,new THREE.CylinderGeometry(.039,.039,.092,10),pink,0,-.565,0)
-    // Safe margin includes all lesson poses; group depth is deliberately shallow
-    // so contact shadows remain compact on the printed card surface.
-    const scale=Math.min(w/5.62,h/2.70)
-    group.scale.set(scale,scale,Math.min(scale,.58))
-    group.position.set((ctx.bounds.minX+ctx.bounds.maxX)/2,(ctx.bounds.minY+ctx.bounds.maxY)/2-1.28*scale,.54)
-    const phase=(ctx.seed>>>0)%4093/4093*Math.PI*2
-    const update=({time,motion}:AssetFrame)=>{
-      const active=motion&&Number.isFinite(time)
-      pivot.rotation.y=active?phase+time*.35:phase
-      const cycle=active?((time*.24+phase/6.283)%1+1)%1:1
-      const n=strokes.length/6
-      const shown=active?Math.max(3,Math.min(n,Math.floor(cycle*1.36*n))):n
-      diagram.geometry.setDrawRange(0,shown*2)
-      const k=(shown-1)*6
-      chalkPointer.position.x=strokes[k+3]+.058;chalkPointer.position.y=strokes[k+4]+.055
-      chalkPointer.visible=active&&shown<n
-      accents.visible=true
-    }
-    update({time:0,delta:0,motion:false})
-    return {group,update}
-  }
+type Field=(x:number,y:number,z:number)=>number
+/** Surface nets: turns a signed distance field into a smooth organic mesh. */
+function sculpt(f:Field,lo:V3,hi:V3,n:number,tint?:(x:number,y:number,z:number)=>RGB){
+ const s=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/n,nx=Math.ceil((hi[0]-lo[0])/s)+1,ny=Math.ceil((hi[1]-lo[1])/s)+1,nz=Math.ceil((hi[2]-lo[2])/s)+1,v=new Float32Array(nx*ny*nz),at=(i:number,j:number,k:number)=>(k*ny+j)*nx+i
+ // Probe 4³ blocks first: only those the surface may cross are sampled in full.
+ for(let K=0;K<nz;K+=4)for(let J=0;J<ny;J+=4)for(let I=0;I<nx;I+=4){const c=f(lo[0]+(I+1.5)*s,lo[1]+(J+1.5)*s,lo[2]+(K+1.5)*s),far=Math.abs(c)>s*5.2;for(let k=K;k<Math.min(nz,K+4);k++)for(let j=J;j<Math.min(ny,J+4);j++)for(let i=I;i<Math.min(nx,I+4);i++)v[at(i,j,k)]=far?c:f(lo[0]+i*s,lo[1]+j*s,lo[2]+k*s)}
+ const id=new Int32Array(v.length).fill(-1),pos:number[]=[],nor:number[]=[],uv:number[]=[],col:number[]=[],ix:number[]=[]
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){let c=0,x=0,y=0,z=0
+  for(let a=0;a<8;a++)for(const b of [1,2,4]){if(a&b)continue;const q=a|b,A=v[at(i+(a&1),j+(a>>1&1),k+(a>>2))]!,B=v[at(i+(q&1),j+(q>>1&1),k+(q>>2))]!;if(A<0===B<0)continue;const t=A/(A-B);c++;x+=(a&1)+(b===1?t:0);y+=(a>>1&1)+(b===2?t:0);z+=(a>>2)+(b===4?t:0)}
+  if(!c)continue;const px=lo[0]+(i+x/c)*s,py=lo[1]+(j+y/c)*s,pz=lo[2]+(k+z/c)*s,e=s*.5,A=f(px+e,py-e,pz-e),B=f(px-e,py-e,pz+e),C=f(px-e,py+e,pz-e),D=f(px+e,py+e,pz+e),gx=A-B-C+D,gy=C+D-A-B,gz=B+D-A-C,l=Math.hypot(gx,gy,gz)||1
+  id[at(i,j,k)]=pos.length/3;pos.push(px,py,pz);nor.push(gx/l,gy/l,gz/l);uv.push(px*.5+pz*.3,py*.5);if(tint){const q=new THREE.Color().setRGB(...tint(px,py,pz),THREE.SRGBColorSpace);col.push(q.r,q.g,q.b)}}
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const A=v[at(i,j,k)]!<0;const face=(B:boolean,a:number,b:number,c:number,d:number)=>{if(A===B)return;const q=[id[a]!,id[b]!,id[c]!,id[d]!];if(A)ix.push(q[0]!,q[1]!,q[2]!,q[0]!,q[2]!,q[3]!);else ix.push(q[0]!,q[2]!,q[1]!,q[0]!,q[3]!,q[2]!)}
+  face(v[at(i+1,j,k)]!<0,at(i,j-1,k-1),at(i,j,k-1),at(i,j,k),at(i,j-1,k));face(v[at(i,j+1,k)]!<0,at(i-1,j,k-1),at(i-1,j,k),at(i,j,k),at(i,j,k-1));face(v[at(i,j,k+1)]!<0,at(i-1,j-1,k),at(i,j-1,k),at(i,j,k),at(i-1,j,k))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(tint)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);return g
+}
+const smin=(a:number,b:number,k:number)=>{const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h)}
+/** Tapered capsule. */
+const limb=(x:number,y:number,z:number,a:V3,b:V3,r:number,q:number)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],h=clamp((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz));return Math.hypot(px-bx*h,py-by*h,pz-bz*h)-mix(r,q,h)}
+type P=ReturnType<typeof palette>
+const palette=(w:World)=>({
+ oak:w.mat(0xc98d52,{roughness:.45,grain:'wood',grainScale:1,grainDepth:.6,clearcoat:.4,clearcoatRoughness:.3}),pine:w.mat(0xe0b27a,{roughness:.55,grain:'wood',grainScale:1,grainDepth:.5}),paper:w.mat(0xfbf1dc,{roughness:.9}),gold:w.mat(0xe9b64c,{metalness:1,roughness:.26}),
+ ink:w.mat(0x232a3c,{roughness:.62,grain:'fabric',grainScale:5,grainDepth:.4}),black:w.mat(0x15171c,{roughness:.25,clearcoat:.8}),steel:w.mat(0xcdd6dc,{metalness:1,roughness:.3}),white:w.mat(0xfdfaf2,{roughness:.45,clearcoat:.3}),wall:w.mat(0xf7e3b8,{roughness:.95,grain:'plaster',grainScale:4,grainDepth:.35})})
+const covers=[0xc8452f,0x1f5b78,0xe9a827,0x2f7f66,0x7a3a5a,0xe8dcc0,0x2f4a8a]
+/** Hardback lying flat; rounded spine to the viewer, gilt bands and an emblem. */
+function volume(w:World,p:P,par:THREE.Object3D,b:number,h:number,d:number,color:number,pos:V3,turn:number){
+ const g=w.group(par,...pos),c=w.mat(color,{roughness:.55,grain:'fabric',grainScale:4,grainDepth:.45});g.rotation.y=turn
+ w.box(b*.955,h-.05,d*.95,p.paper,[.005,h/2,-.03],g,.012);w.box(b,.036,d,c,[0,.018,0],g,.014);w.box(b,.036,d,c,[0,h-.018,0],g,.014);const s=w.add(new THREE.CylinderGeometry(h/2,h/2,b,w.seg(20),1,false,-Math.PI/2,Math.PI),c,[0,h/2,d/2-.012],g,[0,0,Math.PI/2]);s.scale.x=1;s.scale.z=.40
+ for(const x of [-.42,-.34,.34,.42])w.add(new THREE.CylinderGeometry(h/2+.004,h/2+.004,.018,w.seg(18),1,false,-Math.PI/2,Math.PI),p.gold,[x*b,h/2,d/2-.012],g,[0,0,Math.PI/2]).scale.z=.42
+ const m=w.add(new THREE.CylinderGeometry(h*.24,h*.24,.012,w.seg(20)),p.gold,[0,h/2,d/2+h*.195],g,[Math.PI/2,0,0]);m.castShadow=false;return g}
+/** Chalk drawing: geometry, an orbit, a parabola, a leaf and tidy sums. */
+const chalk=(w:World,W:number,H:number,asp:number,wide:boolean)=>w.paint(W,H,(u,v)=>{
+ const x=u*asp,y=v;let k=0;const px=1.7/H,line=(d:number,q=1)=>{k=Math.max(k,smooth(px*1.6*q,px*.4*q,Math.abs(d)))},seg=(ax:number,ay:number,bx:number,by:number,q=1)=>{if(x<Math.min(ax,bx)-.03||x>Math.max(ax,bx)+.03||y<Math.min(ay,by)-.03||y>Math.max(ay,by)+.03)return;const dx=bx-ax,dy=by-ay,h=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));line(Math.hypot(x-ax-dx*h,y-ay-dy*h),q)},ring=(cx:number,cy:number,r:number,sx=1,rot=0)=>{if(Math.hypot(x-cx,y-cy)>r*Math.max(1,sx)+.03)return;const c=Math.cos(rot),s=Math.sin(rot),X=(x-cx)*c+(y-cy)*s,Y=-(x-cx)*s+(y-cy)*c;line((Math.hypot(X/sx,Y)-r)*Math.min(1,sx))}
+ const tri=(cx:number,cy:number,s:number)=>{seg(cx-s,cy-s*.6,cx+s,cy-s*.6);seg(cx-s,cy-s*.6,cx-s,cy+s*.7);seg(cx-s,cy+s*.7,cx+s,cy-s*.6);seg(cx-s,cy-s*.45,cx-s*.85,cy-s*.45);seg(cx-s*.85,cy-s*.45,cx-s*.85,cy-s*.6);if(Math.abs(x-cx+s*.35)<s*.62&&y>cy-s*.6&&y<cy+s*.7-(x-cx+s)*.65)k=Math.max(k,.22*smooth(.35,.6,Math.abs(((x+y)*30%1+1)%1-.5)*2))}
+ const atom=(cx:number,cy:number,r:number)=>{for(let i=0;i<3;i++)ring(cx,cy,r*.38,2.6,i*Math.PI/3);if(Math.hypot(x-cx,y-cy)<r*.13)k=1};const graph=(cx:number,cy:number,s:number)=>{seg(cx-s,cy-s*.7,cx+s,cy-s*.7);seg(cx-s*.8,cy-s*.9,cx-s*.8,cy+s);if(Math.abs(x-cx)<s*.9){const X=(x-cx)/s;line((y-(cy-s*.45+s*1.25*(X-.05)**2*1.2))*.5)}}
+ const planet=(cx:number,cy:number,r:number)=>{ring(cx,cy,r);const X=x-cx,Y=y-cy;if(Math.hypot(X,Y)>r||Y<X*.28)ring(cx,cy,r*.52,3.3,.27);for(const q of [-.3,.25])if(Math.hypot(X,Y)<r)line((Y-q*r-.12*X*X/r)*1.5)}
+ const sums=(cx:number,cy:number,s:number)=>{seg(cx-s,cy,cx-s*.4,cy);seg(cx-s*.7,cy-s*.3,cx-s*.7,cy+s*.3);ring(cx,cy,s*.24);seg(cx+s*.45,cy+s*.10,cx+s*.95,cy+s*.10);seg(cx+s*.45,cy-s*.10,cx+s*.95,cy-s*.10);seg(cx+s*1.2,cy-s*.3,cx+s*1.8,cy+s*.3);seg(cx+s*1.2,cy+s*.3,cx+s*1.8,cy-s*.3)}
+ if(wide){tri(.62,.62,.20);sums(.55,.22,.10);atom(1.52,.55,.34);planet(2.62,.60,.19);graph(3.62,.52,.27);sums(2.45,.20,.09);ring(4.45,.62,.17);seg(4.45,.45,4.45,.79);seg(4.28,.62,4.62,.62);seg(4.45,.62,4.57,.74);seg(4.2,.2,4.7,.2);seg(4.2,.2,4.45,.36);seg(4.45,.36,4.7,.2)}else{tri(.20,.80,.115);planet(.66,.83,.085);atom(.22,.50,.17);graph(.68,.52,.14);sums(.16,.24,.055);sums(.58,.22,.055)}
+ const dust=.5+.5*fbm(u*7*asp,v*7,4,5),wipe=.5+.5*fbm(u*3*asp+v*2,v*14,3,9),grit=.72+.5*noise(x*160,y*160,3);return mixRGB(mixRGB(rgb(0x1f4a40),rgb(0x386a5c),dust*.7+wipe*.3),rgb(0xfbf8ea),clamp(k*grit)*.92)})
+/** Terrestrial globe on a brass meridian. */
+function globe(w:World,p:P,par:THREE.Object3D,r:number){
+ const map=w.paint(256,128,(u,v)=>{const lat=Math.abs(v-.5)*2,a=u*TAU,h=fbm(Math.cos(a)*1.5+4,Math.sin(a)*1.5+v*3.2,5,6)+.10*Math.sin(a*2+v*5)-.12*smooth(.6,1,lat),land=smooth(.02,.05,h),c=mixRGB(mixRGB(rgb(0x2b86b8),rgb(0x7cc6d8),smooth(-.25,.04,h)),mixRGB(rgb(0x8fb35a),rgb(0xe0bd70),smooth(.05,.35,h+.2*fbm(u*9,v*9,3,2))),land);return mixRGB(c,rgb(0xfbfaf4),smooth(.84,.93,lat+.05*fbm(u*12,v*4,2,3)))})
+ const tilt=w.group(par,0,r*1.72,0);tilt.rotation.z=-.41;const ball=w.ball(r,w.mat(0xffffff,{map,roughness:.28,clearcoat:.8,clearcoatRoughness:.12}),[0,0,0],tilt,40);w.torus(r*1.10,r*.040,p.gold,[0,0,0],tilt,Math.PI*1.0).rotation.z=-Math.PI/2;for(const s of [-1,1])w.ball(r*.07,p.gold,[0,s*r*1.10,0],tilt,12);w.lathe([[.001,0],[r*.62,0],[r*.66,r*.05],[r*.50,r*.13],[r*.15,r*.22],[r*.09,r*.42],[r*.13,r*.58],[.001,r*.62]],p.oak,[0,0,0],par);return ball}
+/** Tawny owl, feathered in overlapping rows, in glasses and a mortarboard. Feet at the origin, ~1.75 tall with cap. */
+function owl(w:World,p:P,par:THREE.Object3D,fine:boolean){
+ const g=w.group(par),cream=rgb(0xf6e4c2),tawny=rgb(0xa9693a),brown=rgb(0x6b3d22),egg=(y:number)=>{const t=clamp((y-.06)/1.02);return .40*Math.pow(Math.sin(Math.PI*Math.pow(t,.78)*.93+.10),.62)}
+ const body:[number,number][]=[];for(let i=0;i<=14;i++){const y=.06+i/14*1.02;body.push([i===0?.001:egg(y)*.94,y])}w.lathe(body,w.mat(0xe7cda0,{roughness:.9}),[0,0,0],g).scale.z=.90
+ const feather=new THREE.SphereGeometry(1,w.seg(fine?8:6),w.seg(fine?6:5));feather.scale(.062,.105,.014);feather.translate(0,-.05,.012);const rows=fine?14:9,list:{a:number;y:number}[]=[];for(let j=0;j<rows;j++){const y=.16+j/(rows-1)*.88,n=Math.max(7,Math.round(egg(y)*TAU/.092*(fine?1:.7)));for(let i=0;i<n;i++)list.push({a:(i+(j%2)*.5)/n*TAU,y})}
+ const tone=(a:number,y:number,k:number):RGB=>{const front=smooth(.95,.55,Math.abs(a)),speck=.5+.5*Math.sin(y*46+Math.cos(a*9)*2);return mixRGB(mixRGB(brown,tawny,.35+.6*k),mixRGB(cream,rgb(0xc98f55),speck*.45*smooth(.98,.35,y)),front)}
+ w.scatter(list.length,feather,w.mat(0xffffff,{roughness:.8}),(o,i)=>{const q=list[i]!,r=egg(q.y),a=q.a>Math.PI?q.a-TAU:q.a;o.position.set(Math.sin(a)*r*.965,q.y+.05,Math.cos(a)*r*.965*.90);o.rotation.set(-.10,a,0,'YXZ');const s=(fine?1:1.5)*(.92+.16*w.rand());o.scale.set(s,s,1);const c=tone(a,q.y,w.rand());return new THREE.Color().setRGB(...c,THREE.SRGBColorSpace)},g)
+ // Folded wings with three feather tiers
+ const wings=[-1,1].map(s=>{const q=w.group(g,s*.375,.90,.02);q.rotation.set(.06,s*.25,s*.10);const pad=w.ball(.24,w.mat(0x7a4728,{roughness:.85}),[0,-.26,0],q,24);pad.scale.set(.42,1.45,1.02);const quill=new THREE.SphereGeometry(1,w.seg(8),w.seg(6));quill.scale(.012,.15,.052);quill.translate(0,-.10,0);const tiers=fine?26:14;w.scatter(tiers,quill,w.mat(0xffffff,{roughness:.75}),(o,i)=>{const t=i/(tiers-1),tier=i%3,z=(t-.5)*.40;o.position.set(s*(.095-.03*tier-.12*z*z*4*.5),-.10-tier*.155-.10*Math.abs(z),z);o.rotation.x=-z*.9;o.scale.set(1,1+.14*tier,1);const c=mixRGB(brown,tier===1?cream:tawny,.30+.4*w.rand()*(tier===1?.8:1));return new THREE.Color().setRGB(...c,THREE.SRGBColorSpace)},q);return q})
+ // Tail and feet
+ w.scatter(5,feather,w.mat(0x6b3d22,{roughness:.8}),(o,i)=>{o.position.set((i-2)*.075,.10,-.36);o.rotation.set(.5,0,(i-2)*-.08);o.scale.set(1.3,2.4,1.5)},g);const claw=w.mat(0xe7a63c,{roughness:.45,clearcoat:.4});for(const s of [-1,1])for(let i=0;i<3;i++){const a=(i-1)*.42+s*.10,x=s*.155;w.tube([[x,.07,.20],[x+Math.sin(a)*.09,.065,.31],[x+Math.sin(a)*.14,.022,.385]],.032,claw,g);const n=w.add(new THREE.ConeGeometry(.018,.055,w.seg(8)),p.black,[x+Math.sin(a)*.152,.018,.405],g,[1.9,0,0]);n.castShadow=false}
+ // Head
+ const head=w.group(g,0,1.16,.02),skull=w.ball(.36,w.mat(0x9a5f35,{roughness:.9}),[0,.06,-.02],head,30);skull.scale.set(1.08,.86,.90);const hf:{a:number;b:number}[]=[];for(let j=0;j<(fine?9:6);j++){const b=-.55+j/(fine?8:5)*1.85,n=Math.max(4,Math.round(Math.cos(b)*(fine?22:13)));for(let i=0;i<n;i++)hf.push({a:(i+(j%2)*.5)/n*TAU,b})}
+ w.scatter(hf.length,feather,w.mat(0xffffff,{roughness:.8}),(o,i)=>{const q=hf[i]!,c=Math.cos(q.b);o.position.set(Math.sin(q.a)*c*.385,.06+Math.sin(q.b)*.305,-.02+Math.cos(q.a)*c*.322);o.rotation.set(-q.b*.9,q.a,0,'YXZ');const s=fine?.88:1.35;o.scale.set(s,s*.85,1);const k=mixRGB(brown,tawny,.3+.6*w.rand());return new THREE.Color().setRGB(...k,THREE.SRGBColorSpace)},head)
+ const discMap=w.paint(96,96,(u,v)=>{const x=u-.5,y=v-.5,r=Math.hypot(x,y)*2,a=Math.atan2(y,x),k=.5+.5*Math.sin(a*34+3*noise(a*3,r*3));return mixRGB(mixRGB(rgb(0xfdf2da),rgb(0xdcae74),k*.55*smooth(.25,.8,r)+.25*smooth(.5,1,r)),rgb(0x4a2816),smooth(.86,.97,r))}),lids:THREE.Object3D[]=[]
+ for(const s of [-1,1]){const e=w.group(head,s*.170,.075,.285);e.rotation.y=s*.30;const d=w.lathe([[.001,-.02],[.12,.0],[.205,.045],[.215,.035]],w.mat(0xffffff,{map:discMap,roughness:.9,side:THREE.DoubleSide}),[0,0,0],e);d.rotation.x=Math.PI/2;const face=w.add(new THREE.CircleGeometry(.205,w.seg(36)),w.mat(0xffffff,{map:discMap,roughness:.9}),[0,0,.045],e);face.castShadow=false
+  const ball=w.ball(.105,w.mat(0xf5a81c,{roughness:.06,clearcoat:1,emissive:0xf5a81c,glow:.10}),[0,0,.045],e,28);ball.scale.z=.72;const pupil=w.ball(.064,p.black,[0,0,.094],e,22);pupil.scale.z=.62;w.ball(.017,w.mat(0xffffff,{glow:2.2}),[-.026,.030,.131],e,10).castShadow=false;w.ball(.008,w.mat(0xffffff,{glow:1.6}),[.022,-.022,.131],e,8).castShadow=false
+  const lid=w.add(new THREE.SphereGeometry(.112,w.seg(24),w.seg(12),0,TAU,0,Math.PI/2),w.mat(0xc08a55,{roughness:.8,side:THREE.DoubleSide}),[0,0,.045],e);lid.scale.z=.80;lids.push(lid)
+  if(fine){w.torus(.205,.014,p.gold,[0,0,.125],e);w.tube([[s*.20,.02,.12],[s*.30,.04,-.02],[s*.30,.03,-.22]],.010,p.gold,e);const l=w.add(new THREE.CircleGeometry(.20,w.seg(32)),w.glass(0xffffff,.05),[0,0,.140],e);l.castShadow=false;l.renderOrder=4}
+  const tuft=w.add(new THREE.ConeGeometry(.055,.20,w.seg(10)),w.mat(0x6b3d22,{roughness:.85}),[s*.27,.30,.02],head,[0,0,-s*.55]);tuft.scale.z=.5}
+ if(fine)w.tube([[-.035,.10,.435],[0,.125,.455],[.035,.10,.435]],.010,p.gold,head);const beak=w.add(sculpt((x,y,z)=>smin(limb(x,y,z,[0,.05,0],[0,-.04,.055],.045,.034),limb(x,y,z,[0,-.04,.055],[0,-.125,.035],.034,.008),.02),[-.07,-.15,-.06],[.07,.11,.11],fine?20:12),w.mat(0xe9a23a,{roughness:.3,clearcoat:.6}),[0,-.02,.325],head);beak.scale.x=.9
+ // Mortarboard
+ const cap=w.group(head,0,.29,-.03);cap.rotation.set(-.06,0,-.07);w.lathe([[.30,-.03],[.305,.05],[.29,.12],[.001,.13]],p.ink,[0,0,0],cap,false).scale.z=.9;w.box(.92,.036,.92,p.ink,[0,.145,0],cap,.014).rotation.y=Math.PI/4;w.ball(.03,p.gold,[0,.172,0],cap,14).scale.y=.6;const tassel=w.group(cap,.50,.165,.20);w.tube([[-.50,.012,-.20],[-.25,.014,-.10],[0,.0,0]],.010,p.gold,cap).position.set(.50,.165,.20);w.tube([[0,0,0],[.012,-.10,.006],[.010,-.20,.0]],.009,p.gold,tassel);w.lathe([[.036,-.40],[.030,-.27],[.012,-.23],[.026,-.21],[.001,-.185]],p.gold,[.010,0,0],tassel);return{g,head,wings,lids,tassel}
+}
+/** Folded dart. */
+const dart=(w:World,par:THREE.Object3D,color:number,s:number)=>{const g=w.group(par),q=new THREE.BufferGeometry(),V=[[0,0,.5],[-.30,.05,-.42],[-.03,0,-.42],[0,0,.5],[.03,0,-.42],[.30,.05,-.42],[0,0,.5],[-.03,0,-.42],[0,-.13,-.42],[0,0,.5],[0,-.13,-.42],[.03,0,-.42]];q.setAttribute('position',new THREE.Float32BufferAttribute(V.flat(),3));q.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(24).fill(0),2));q.computeVertexNormals();w.add(q,w.mat(color,{roughness:.7,side:THREE.DoubleSide}),[0,0,0],g);g.scale.setScalar(s);return g}
+const apple=(w:World,p:P,x:number,y:number,z:number,s:number)=>{const g=w.group(w.scene,x,y,z);g.scale.setScalar(s);w.lathe([[.001,.045],[.07,.01],[.15,.03],[.225,.14],[.245,.27],[.20,.385],[.11,.415],[.04,.375],[.001,.35]],w.mat(0xd8322a,{roughness:.16,clearcoat:1,clearcoatRoughness:.08}),[0,0,0],g);w.tube([[0,.35,0],[.012,.43,0],[.045,.50,.0]],.013,p.oak,g);const l=w.ball(.10,w.mat(0x67a83f,{roughness:.4}),[.115,.465,0],g,14);l.scale.set(1,.13,.48);l.rotation.z=.35;return g}
+/** Hero: the wisest pupil in the school, on top of the reading list. */
+function hero(w:World){
+ const p=palette(w);w.box(9,.34,4.6,p.oak,[0,-.17,.5],undefined,.05);w.box(14,10,.3,p.wall,[0,3,-3.5])
+ // Blackboard
+ const board=w.group(w.scene,.05,3.15,-3.2),bm=chalk(w,300,340,.882,false);w.add(new THREE.PlaneGeometry(3.35,3.8),w.mat(0xffffff,{map:bm,roughness:.95}),[0,0,.02],board);for(const s of [-1,1]){w.box(.14,4.05,.14,p.oak,[s*1.74,0,.02],board,.03);w.box(3.6,.14,.14,p.oak,[0,s*1.97,.02],board,.03)}w.box(3.4,.05,.24,p.oak,[0,-1.90,.14],board,.02);w.scatter(4,new THREE.CylinderGeometry(.026,.026,.20,w.seg(12)),p.white,(o,i)=>{o.position.set(-.9+i*.30,-1.85,.18);o.rotation.z=Math.PI/2;return[0xffffff,0xffd86a,0xff9f8a,0xffffff][i]},board);w.box(.42,.10,.14,p.ink,[1.05,-1.82,.16],board,.03)
+ // Window light bars fall across the wall from the left
+ w.beam(0xffe2a0,.30,.6,1.6,6.6,[-1.0,3.3,-1.6],[.1,0,-.62]).renderOrder=4
+ // Tower of books
+ const tower=w.group(w.scene,.02,0,.45),spec=[[2.05,.36,1.42,0,.05],[1.86,.30,1.34,1,-.09],[1.94,.27,1.30,2,.06],[1.62,.33,1.22,3,-.05],[1.72,.24,1.16,5,.10],[1.46,.26,1.10,4,-.04]] as const;let y=0;for(const [b,h,d,c,r] of spec){volume(w,p,tower,b,h,d,covers[c]!,[.05*Math.sin(y*9),y,0],r);y+=h}
+ const o=owl(w,p,w.scene,true);o.g.position.set(.02,y-.005,.46);o.g.scale.setScalar(1.10);w.contact(.02,.50,.42,.34,.55,y+.006)
+ // Globe behind, apple, pencils and an open notebook
+ const gg=w.group(w.scene,1.12,0,-1.0);gg.scale.setScalar(1.05);const ball=globe(w,p,gg,.54);w.contact(1.12,-1.0,.6,.5,.5);apple(w,p,-1.02,0,1.72,1.0);w.contact(-1.02,1.72,.34,.27,.6)
+ const cup=w.group(w.scene,-1.12,0,-.05);w.lathe([[.001,.02],[.21,0],[.225,.03],[.225,.52],[.21,.53],[.205,.05],[.001,.045]],w.mat(0x2f7f8a,{roughness:.2,clearcoat:.9}),[0,0,0],cup,false);w.scatter(7,new THREE.CylinderGeometry(.026,.026,.78,6),w.mat(0xffffff,{roughness:.4,clearcoat:.4}),(q,i)=>{const a=i*2.4;q.position.set(Math.cos(a)*.10,.55,Math.sin(a)*.10);q.rotation.set(Math.sin(a)*.20,0,-Math.cos(a)*.20);return[0xf2b632,0xd8452f,0x2f6fae,0xf2b632,0x3c9a6a,0xf2b632,0x8a4f9a][i]},cup);w.scatter(7,new THREE.ConeGeometry(.026,.085,6),p.pine,(q,i)=>{const a=i*2.4;q.position.set(Math.cos(a)*(.10+.083),.975,Math.sin(a)*(.10+.083));q.rotation.set(Math.sin(a)*.20,0,-Math.cos(a)*.20)},cup);w.scatter(7,new THREE.ConeGeometry(.009,.03,6),p.black,(q,i)=>{const a=i*2.4;q.position.set(Math.cos(a)*(.10+.092),1.012,Math.sin(a)*(.10+.092))},cup);w.contact(-1.12,-.05,.32,.26,.5)
+ const page=w.paint(160,96,(u,v)=>{const l=Math.abs((v*11%1)-.5)>.45&&v>.10&&v<.92,half=u<.5?u*2:u*2-1,ink=half>.12&&half<.12+.74*(.6+.4*noise(Math.floor(v*11)*3,u<.5?1:4,2));return mixRGB(rgb(0xfffaf0),rgb(0x6d88a8),l?(ink?.75:.22):smooth(.03,0,Math.abs(u-.5))*.4)});const book=w.group(w.scene,.62,.03,2.02);book.rotation.y=-.22;const sheet=new THREE.PlaneGeometry(1.25,.78,w.seg(26),1);sheet.rotateX(-Math.PI/2);{const q=sheet.getAttribute('position');for(let i=0;i<q.count;i++){const a=Math.abs(q.getX(i))/.625;q.setY(i,.075*Math.sin(Math.PI*Math.min(1,a*1.02))**.8*(1-a*.3)+.01)}sheet.computeVertexNormals()}w.add(sheet,w.mat(0xffffff,{map:page,roughness:.9,side:THREE.DoubleSide}),[0,0,0],book);w.box(1.30,.022,.83,w.mat(0x1f5b78,{roughness:.6}),[0,-.012,0],book,.01);const pencil=w.group(w.scene,.98,.12,2.05);pencil.rotation.set(0,.62,.03);w.add(new THREE.CylinderGeometry(.026,.026,.62,6),w.mat(0xf2b632,{roughness:.35,clearcoat:.5}),[0,0,0],pencil,[0,0,Math.PI/2]);w.add(new THREE.ConeGeometry(.026,.09,6),p.pine,[-.355,0,0],pencil,[0,0,Math.PI/2]);w.add(new THREE.CylinderGeometry(.027,.027,.07,12),w.mat(0xf08a8a,{roughness:.8}),[.345,0,0],pencil,[0,0,Math.PI/2]);w.contact(.62,2.02,.85,.5,.4)
+ const planes=[dart(w,w.scene,0xffffff,.42),dart(w,w.scene,0xffd65c,.30)]
+ w.lamp(0xffdf9e,9,[-1.9,3.6,2.4],7);w.lamp(0xa8dcff,4,[1.9,2.0,2.0],5);w.motes(70,{box:[4,4.6,3],center:[-.2,2.6,.3],size:.024,color:0xffe8b0,power:1.4,flow:[.02,.03,0]})
+ fuse(w.scene,[o.g,gg,...planes]);fuse(gg,[ball.parent!]);fuse(o.head,[o.tassel,...o.lids]);fuse(o.g,[o.head,...o.wings])
+ return(t:number)=>{
+  const turn=(s:number)=>smooth(0,.7,s)*(1-smooth(2.6,3.4,s)),c=t%11;o.head.rotation.y=.55*turn(c-1.6)-.45*turn(c-6.4)+.03*Math.sin(t*.7);o.head.rotation.z=.16*turn(c-6.6);o.head.position.y=1.16+.008*Math.sin(t*1.9);const s=1+.010*Math.sin(t*1.9);o.g.scale.set(1.10*s,1.10,1.10*s)
+  const b=t%4.3,blink=smooth(.0,.09,b)*(1-smooth(.13,.26,b)),wink=smooth(2.2,2.32,b)*(1-smooth(2.42,2.58,b));o.lids.forEach((l,i)=>{l.rotation.x=mix(-.82,1.45,Math.max(blink,i?0:wink))});o.wings.forEach((q,i)=>{const l=i?1:-1;q.rotation.z=l*(.10+.16*turn(c-6.2)*(i?1:.4)+.012*Math.sin(t*1.9))});o.tassel.rotation.z=.10*Math.sin(t*1.7)+.22*Math.sin(o.head.rotation.y*2);o.tassel.rotation.x=.08*Math.sin(t*1.3)
+  ball.rotation.y=t*.28;planes.forEach((q,i)=>{const a=(i?-1:1)*(t*(.42-.06*i))+i*2.4,r=i?1.0:1.12,x=Math.cos(a)*r,z=-1.15+Math.sin(a)*.95,yy=(i?4.30:3.72)+.26*Math.sin(a*2+i);q.position.set(x,yy,z);const e=.02*(i?-1:1),a2=a+e;q.lookAt(Math.cos(a2)*r,(i?4.30:3.72)+.26*Math.sin(a2*2+i),-1.15+Math.sin(a2)*.95);q.rotateZ((i?-1:1)*.45)})
+ }
+}
+/** Wide: first lesson of the morning. */
+function lesson(w:World){
+ const p=palette(w),floor=w.mat(0xffffff,{roughness:.32,grain:'wood',grainScale:1,grainDepth:.4,clearcoat:.5});w.box(26,.2,8,p.oak,[0,-.14,0]);w.scatter(10*13,new RoundedBoxGeometry(2.38,.05,.44,1,.008),floor,(o,i)=>{const r=i%13,c=Math.floor(i/13);o.position.set((c-5)*2.4+(r%3)*.8,-.025,2.6-r*.45);return new THREE.Color(0xd9a468).multiplyScalar(.86+.24*w.rand())})
+ const wz=-2.4;w.box(26,6,.2,p.wall,[0,2.6,wz]);w.box(26,.78,.08,w.mat(0x7fb09a,{roughness:.55,clearcoat:.3}),[0,.40,wz+.12],undefined,.02);w.box(26,.06,.13,p.white,[0,.80,wz+.14],undefined,.02);w.scatter(40,new THREE.BoxGeometry(.012,.74,.02),w.mat(0x5f917c,{roughness:.6}),(o,i)=>{o.position.set((i-20)*.32,.40,wz+.165)})
+ // Long board
+ const bm=chalk(w,768,160,4.8,true);w.add(new THREE.PlaneGeometry(4.7,.98),w.mat(0xffffff,{map:bm,roughness:.95}),[.25,1.55,wz+.16]);for(const s of [-1,1]){w.box(4.86,.07,.08,p.oak,[.25,1.55+s*.52,wz+.16],undefined,.02);w.box(.07,1.1,.08,p.oak,[.25+s*2.39,1.55,wz+.16],undefined,.02)}w.box(4.7,.03,.14,p.oak,[.25,1.00,wz+.24],undefined,.01)
+ // Windows on the left with a bright yard
+ const yard=w.paint(192,128,(u,v)=>{const c=mixRGB(rgb(0xfff2d2),rgb(0x8ecdf4),smooth(.25,1,v)),t=.42+.20*fbm(u*7,2,4,3);return v<t?mixRGB(rgb(0x5da36a),rgb(0xb9dc8c),clamp(v/t*.7+.5*fbm(u*26,v*26,3,4))):mixRGB(c,[1,1,1],smooth(.1,.4,fbm(u*6,v*7,3,8)))});for(const x of [-4.75,-3.25]){w.add(new THREE.PlaneGeometry(1.24,1.42),new THREE.MeshBasicMaterial({map:yard,color:new THREE.Color(1.75,1.7,1.55)}),[x,1.62,wz+.115]).castShadow=false;for(const s of [-1,0,1])w.box(.06,1.5,.10,p.white,[x+s*.64,1.62,wz+.15],undefined,.014);for(const y of [.88,1.62,2.36])w.box(1.34,.06,.10,p.white,[x,y,wz+.15],undefined,.014);w.box(1.5,.05,.24,p.white,[x,.85,wz+.22],undefined,.015)}
+ w.beam(0xffe6a8,.34,.45,1.1,4.4,[-2.55,1.15,-.6],[.5,0,.95]).renderOrder=4
+ // Shelves of picture books at the right
+ const sh=w.group(w.scene,4.55,0,wz+.42);w.box(2.2,2.2,.06,p.pine,[0,1.1,-.24],sh);for(const x of [-1.1,1.1])w.box(.06,2.24,.52,p.pine,[x,1.12,0],sh,.015);for(let i=0;i<5;i++)w.box(2.2,.05,.50,p.pine,[0,.05+i*.54,0],sh,.012);w.scatter(4*19,new RoundedBoxGeometry(1,1,1,1,.06),w.mat(0xffffff,{roughness:.55}),(o,i)=>{const r=Math.floor(i/19),c=i%19,h=.32+.13*w.rand();o.position.set(-1.0+c*.105,.08+r*.54+h/2,.02+.03*w.rand());o.scale.set(.075+.022*w.rand(),h,.32);if(w.rand()<.12)o.rotation.z=.16;return c===9||c===(r*5+3)%19?0xfdf3dc:covers[Math.floor(w.rand()*covers.length)]!},sh)
+ // Teacher's desk with globe, apple and owl on duty
+ const dx=1.55,dz=-.85;w.box(2.1,.07,.86,p.oak,[dx,.80,dz],undefined,.02);w.box(1.95,.62,.06,p.oak,[dx,.46,dz+.32],undefined,.015);for(const s of [-1,1])w.box(.07,.78,.76,p.oak,[dx+s*.95,.39,dz],undefined,.015);w.scatter(3,new RoundedBoxGeometry(.56,.44,.03,1,.012),p.pine,(o,i)=>{o.position.set(dx+(i-1)*.62,.47,dz+.36)});volume(w,p,w.scene,.62,.11,.44,covers[1]!,[dx+.62,.835,dz],.12);volume(w,p,w.scene,.56,.10,.42,covers[0]!,[dx+.62,.945,dz],-.08);volume(w,p,w.scene,.50,.09,.40,covers[2]!,[dx+.62,1.045,dz],.05);const o=owl(w,p,w.scene,false);o.g.position.set(dx+.62,1.135,dz);o.g.scale.setScalar(.36);o.g.rotation.y=-.25
+ const gg=w.group(w.scene,dx-.62,.835,dz);const ball=globe(w,p,gg,.235);apple(w,p,dx-.10,.835,dz+.18,.42)
+ // Pupils' desks in the foreground
+ const desks=[-4.0,-2.35,-.70,3.55] as const;for(const x of desks){const z=.85;w.box(1.12,.055,.62,p.pine,[x,.585,z],undefined,.02);w.box(1.04,.10,.52,p.pine,[x,.51,z],undefined,.02);for(const a of [-1,1])for(const b of [-1,1])w.tube([[x+a*.44,.50,z+b*.20],[x+a*.50,.0,z+b*.25]],.020,p.steel);w.box(.50,.04,.42,w.mat(0x2f7f8a,{roughness:.4,clearcoat:.4}),[x,.36,z+.62],undefined,.018);w.box(.50,.26,.035,w.mat(0x2f7f8a,{roughness:.4,clearcoat:.4}),[x,.70,z+.86],undefined,.016);for(const a of [-1,1]){w.tube([[x+a*.20,.82,z+.86],[x+a*.20,.36,z+.82],[x+a*.23,.0,z+.88]],.014,p.steel);w.tube([[x+a*.20,.35,z+.44],[x+a*.23,.0,z+.38]],.014,p.steel)}w.contact(x,z+.2,.75,.62,.42)}
+ const pg=w.mat(0xfffaf0,{roughness:.9,side:THREE.DoubleSide});for(const [x,z,r] of [[-4.0,.84,.05],[-.72,.82,-.08],[3.5,.86,.1]] as const){for(const s of [-1,1]){const q=w.box(.27,.02,.36,pg,[x+s*.135,.632,z],undefined,.006);q.rotation.set(0,r,s*.10)}w.box(.57,.012,.38,w.mat(covers[Math.round(Math.abs(x))%7]!,{roughness:.6}),[x,.618,z],undefined,.004)}volume(w,p,w.scene,.46,.08,.34,covers[3]!,[-2.5,.612,.86],.15);volume(w,p,w.scene,.42,.07,.32,covers[2]!,[-2.5,.692,.86],-.1);apple(w,p,-2.02,.612,.92,.36);w.scatter(4,new THREE.CylinderGeometry(.011,.011,.26,6),w.mat(0xffffff,{roughness:.4}),(q,i)=>{q.position.set([-3.62,-.36,3.88,-2.1][i]!,.625,.78);q.rotation.set(Math.PI/2,0,.4+i);return[0xf2b632,0xd8452f,0x3c9a6a,0xf2b632][i]})
+ const bag=w.group(w.scene,-1.60,.0,1.0);w.box(.36,.44,.22,w.mat(0xe0763a,{roughness:.8,grain:'fabric',grainScale:3}),[0,.24,0],bag,.09);w.box(.26,.20,.08,w.mat(0xf2b632,{roughness:.8,grain:'fabric',grainScale:3}),[0,.17,.12],bag,.03);w.tube([[-.05,.45,0],[0,.53,0],[.05,.45,0]],.012,p.ink,bag);w.contact(-1.6,1.0,.3,.22,.5)
+ // Clock, bunting and a paper solar system
+ const ck=w.group(w.scene,3.05,2.02,wz+.16);w.add(new THREE.CylinderGeometry(.22,.22,.06,w.seg(40)),p.oak,[0,0,0],ck,[Math.PI/2,0,0]);w.add(new THREE.CircleGeometry(.19,w.seg(40)),p.white,[0,0,.034],ck);w.scatter(12,new THREE.BoxGeometry(.012,.032,.004),p.black,(q,i)=>{const a=i/12*TAU;q.position.set(Math.sin(a)*.158,Math.cos(a)*.158,.038);q.rotation.z=-a},ck);const hands=[[.10,.018],[.145,.012]].map(([l,b])=>{const h=w.group(ck,0,0,.044);w.box(b!,l!,.006,p.black,[0,l!/2-.015,0],h,.002);return h}),sec=w.group(ck,0,0,.05);w.box(.006,.17,.004,w.mat(0xd8452f,{roughness:.4}),[0,.06,0],sec,.001)
+ const sys=w.group(w.scene,-.7,2.30,.15),orbs=[[0,.17,0xffc83a],[.42,.055,0xc98a5a],[.70,.075,0xf0b27a],[1.02,.085,0x4f9ad0],[1.36,.070,0xd8553a],[1.80,.125,0xe0b080],[2.30,.105,0xe8cf8a]].map(([r,s,c],i)=>{const a=w.group(sys);w.cyl(.003,.003,.8,p.ink,[r!,.42,0],a,4);w.ball(s!,w.mat(c!,{roughness:.6,...(i?{}:{emissive:0xffb020,glow:.5})}),[r!,-.10-.03*(i%3),0],a,22);if(i===6){const q=w.torus(.165,.022,w.mat(0xc9a05a,{roughness:.6}),[r!,-.10,0],a);q.rotation.x=1.25;q.scale.z=.3}return a})
+ const plane=dart(w,w.scene,0xffffff,.26);w.lathe([[.001,0],[.15,0],[.20,.30],[.19,.33],[.001,.31]],w.mat(0xe0763a,{roughness:.7}),[-5.45,0,-1.4]);const leaf=new THREE.SphereGeometry(.15,10,6);leaf.scale(.45,.06,1.6);leaf.translate(0,0,.23);const plant=w.scatter(30,leaf,w.mat(0xffffff,{roughness:.5,side:THREE.DoubleSide}),(q,i)=>{q.position.set(0,i*.014,0);q.rotation.set(-.4-w.rand()*.9,i*2.4,0,'YXZ');return[0x4f9a5a,0x6fb56a,0x3b8250][i%3]});plant.position.set(-5.45,.32,-1.4)
+ w.contact(dx,dz,1.3,.6,.45);w.contact(4.55,-1.7,1.3,.45,.45);w.lamp(0xffe0a0,8,[-3.4,2.1,.2],5);w.lamp(0xbfe2ff,5,[4.6,2.0,1.6],5);w.motes(80,{box:[7,2.2,2],center:[-2.2,1.3,.2],size:.018,color:0xffe9b4,power:1.4,flow:[.03,.02,0]})
+ fuse(w.scene,[o.g,gg,ck,sys,plane]);fuse(gg,[ball.parent!]);fuse(ck,[...hands,sec]);fuse(o.head,[o.tassel,...o.lids]);fuse(o.g,[o.head]);for(const a of orbs)fuse(a)
+ return(t:number)=>{
+  orbs.forEach((a,i)=>{a.rotation.y=i?t*(.55/Math.sqrt(i))+i*1.9:t*.2});sys.rotation.z=.012*Math.sin(t*.6);ball.rotation.y=t*.35;hands[0]!.rotation.z=-1.1-t/3600;hands[1]!.rotation.z=-.4-t/60*.6;sec.rotation.z=-(Math.floor(t)+smooth(.0,.16,t%1))*TAU/60;const c=t%9;o.head.rotation.y=.5*smooth(1,1.7,c)*(1-smooth(4,4.8,c))-.3*smooth(5.4,6,c)*(1-smooth(8,8.7,c));const b=t%4.1,k=smooth(0,.09,b)*(1-smooth(.13,.26,b));o.lids.forEach(l=>{l.rotation.x=mix(-.82,1.45,k)});o.tassel.rotation.z=.12*Math.sin(t*1.7);plant.rotation.y=.05*Math.sin(t*.7)
+  const f=(t*.075+.12)%1,at=(q:number):V3=>[mix(-6.2,6.2,q),1.55+.42*Math.sin(q*5.2+.4)-.25*q,.55-.9*q];plane.position.set(...at(f));plane.lookAt(...at(f+.01));plane.rotateZ(.25*Math.sin(t*1.4))
+ }
+}
+export default {
+ kind:'theme',id:'education',title:'Education',
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,study,hero):createWorld(ctx,classroom,lesson)
 } satisfies ThemeAsset
-export default education

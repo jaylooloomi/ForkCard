@@ -59,7 +59,7 @@ test('eight locale messages distinguish loading previous, fallback, failure and 
 })
 test('viewer prepares fresh hidden canvases, validates IDs, keeps old renderer until commit and exposes real loading state',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
- const css=readFileSync(new URL('../src/preview.css',import.meta.url),'utf8')
+ const css=readFileSync(new URL('../src/card-face.css',import.meta.url),'utf8')
  const prepare=main.slice(main.indexOf('async function preparePreview'),main.indexOf('function boot3d'))
  assert.match(prepare,/loadAssets\(requested\)/)
  assert.match(prepare,/assets\.materialId!==requested\.material\|\|assets\.themeId!==requested\.theme\|\|assets\.effectId!==requested\.effect/)
@@ -102,7 +102,7 @@ test('UI changes requested state without writing storage or changing QR until su
  assert.match(main,/cardQrTarget\(location.href,applied,p,locale,textFinish\)/)
  assert.match(main,/s=>\{selected=s;requestPreview\(\)\}/)
  assert.match(main,/applied=\{\.\.\.job.selection\};settings.commit\(applied\)/)
- const choose=settings.slice(settings.indexOf('function choose'),settings.indexOf('function filter'))
+ const choose=settings.slice(settings.indexOf('function choose'),settings.indexOf('function fly'))
  assert.doesNotMatch(choose,/localStorage|cleanPreviewUrl|\.commit\(/)
  const commit=settings.slice(settings.indexOf('function commit'),settings.indexOf('function close'))
  assert.match(commit,/draft.commit\(applied\)/)

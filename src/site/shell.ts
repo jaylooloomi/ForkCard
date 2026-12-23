@@ -1,0 +1,22 @@
+import type { Locale } from '../config.ts'
+import { seal } from './seal.ts'
+/** Every language is written in its own name; no flags, a language is not a country. */
+export const languageNames:Record<Locale,string>={'zh-TW':'繁體中文',en:'English',ja:'日本語',ko:'한국어',de:'Deutsch',fr:'Français',es:'Español',pt:'Português'}
+const icon=(name:string,path:string)=>`<svg class="icon icon-${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`
+export const icons={
+ turn:icon('turn','M4 12a8 8 0 0 1 13.7-5.6L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.7 5.6L4 15.4M4 20v-4.6h4.6'),
+ pause:icon('pause','M8.5 5v14M15.5 5v14'),
+ play:icon('play','M8 5l11 7-11 7z'),
+ save:icon('save','M12 4v11M7.5 10.8L12 15.3l4.5-4.5M5 19.5h14'),
+ photo:icon('photo','M3.5 5.5h17v13h-17zM3.5 15.5l5-4.6 4 3.6 3-2.6 5 4.4'),
+ share:icon('share','M12 15V4M7.8 8L12 3.8 16.2 8M6 12v8h12v-8'),
+ back:icon('back','M19 12H5.5M11 6l-6 6 6 6'),
+ reset:icon('reset','M5 5v5h5M5.4 10A7.5 7.5 0 1 1 4.6 14'),
+ find:icon('find','M10.5 17a6.5 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.3 15.3L20.500 20.500'),
+ language:icon('language','M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM3.500 12h17M12 3.500c-5 5.200-5 11.800 0 17M12 3.500c5 5.200 5 11.800 0 17')
+}
+/** The wordmark is signed the way a drawing is: the seal comes after the name. */
+export function barBrand(href?:string){
+ const mark=`<span class="wordmark">ForkCard</span>${seal('seal brand-seal')}`
+ return href?`<a class="brand" href="${href.replaceAll('&','&amp;').replaceAll('"','&quot;')}" aria-label="ForkCard 方寸">${mark}</a>`:`<div class="brand" role="img" aria-label="ForkCard 方寸">${mark}</div>`
+}

@@ -1,8 +1,9 @@
-# 39 — Tiny snow crystals
+# Tiny snow crystals (#39)
 
-Sixfold dendritic, volumetric ice crystals with paired branches, a raised core and closed faceted hexagonal ice rods, tinted cold blue/white translucent physical surfaces. Distinct from the soft falling snow effect: fewer individual crystalline specimens catch the lighting as they slowly tilt and descend. No rapid flashes or timed brightness changes. Original procedural geometry; no external assets.
+A macro view of falling snow: every flake is its own six-fold crystal, plate, sector or fern.
 
-Mobile: 6 crystals, desktop 10, one instanced mesh. Each instance fits reserved safe bounds even while tilting; deterministic seeds and face-specific positions, low-motion freeze, host-owned buffers/material cleanup.
+Distance-field growth from a per-flake seed, with etched relief lit as ice. Pale stock uses deeper blue edges and cast shadows; dark stock uses bright ice.
 
-Verification: strict TypeScript against actual asset contract and real Three.js Node tests (sixfold tips/paired branchlets, vertex bounds, deterministic motion, freeze and cleanup). GPU shader/render appearance, physical phone FPS and camera QR readability remain unverified.
+Slow fall, 3D tilt, and a glint when a facet meets the light.
 
+Cost: 4 draws, 486 triangles. Its fragment shader is the heaviest of the sprite effects. Measured on the review rig (CPU rasteriser), not on phone hardware. Original procedural work.

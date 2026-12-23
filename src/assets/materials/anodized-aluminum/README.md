@@ -1,6 +1,8 @@
-# #05 Anodized aluminum
-Original code-generated graphite blue/gray aluminium, following the board's satin swatch. Sealed dielectric oxide represented via MeshPhysicalMaterial clearcoat over tinted conducting substrate; fine periodic bead-blast pits and subtle directional machining create microtexture. A clean bright-metal edge contrasts the dyed face. Procedural studio reflection; no external assets or network dependency.
+# Anodized aluminum
 
-Mobile 128² color/normal/roughness textures + 128×64 equirectangular environment, desktop 256² maps. Deterministic seeded textures; no runtime drawing or animation. All textures attached to materials and disposed once by the host, with a shared environment per card instance. HTML ink/background are high contrast.
+Bead-blasted 6061 dyed cobalt with a diamond-cut chamfer exposing raw metal.
 
-Tests cover seed variation and bounds, physical properties, colors, texture budget and resource lifecycle. GPU render / visual fidelity not confirmed in this environment.
+- Technique: Per-texel blast sparkle and pits, cobalt to violet dye drift, mirror chamfer lit per side in GLSL.
+- Motion: satin sweeps and chamfer glints travel with the light.
+- Cost: desktop bake about 0.73 s CPU on a fully loaded review machine (walnut exemplar 1.8 s there); one draw, no transmission pass.
+- Provenance: original procedural work.

@@ -1,117 +1,40 @@
-import * as THREE from 'three'
-import type { EffectAsset, AssetFrame } from '../../contract'
+import type { EffectAsset } from '../../contract'
+import { createFx } from '../../kit/fx.ts'
 
-// A narrow, translucent layer of ground-hugging fog, separate from billowing
-// clouds or smoke. The silhouette and interior density are derived entirely
-// from low-frequency advected procedural noise; no sprites or external images.
-const vertexShader = /* glsl */ `
-varying vec2 vUv;
-void main(){
-  vUv=uv;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
-}`
-const fragmentShader = /* glsl */ `
-uniform float uPhase;
-uniform float uSeed;
-uniform vec3 uShade;
-uniform vec3 uLight;
-varying vec2 vUv;
+const NOISE=/* glsl */`
+float gn(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+ float a=dot(h22(i)*2.-1.,f),b=dot(h22(i+vec2(1,0))*2.-1.,f-vec2(1,0)),c=dot(h22(i+vec2(0,1))*2.-1.,f-vec2(0,1)),d=dot(h22(i+vec2(1,1))*2.-1.,f-vec2(1,1));
+ return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);}
+float gf(vec2 p){float a=.6,v=0.;for(int i=0;i<FX_OCTAVES-1;i++){v+=a*gn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`
 
-float hash(vec2 p){
-  p=fract(p*vec2(.1031,.11369)+uSeed*.019);
-  p+=dot(p,p.yx+19.19);
-  return fract(p.x*p.y);
-}
-float noise(vec2 p){
-  vec2 i=floor(p);
-  vec2 t=fract(p);
-  t=t*t*(3.0-2.0*t);
-  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),t.x),
-             mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),t.x),t.y);
-}
-float fogNoise(vec2 p){
-  float v=.64*noise(p)+.27*noise(p*2.09+vec2(7.4,12.1));
-#ifndef LIGHT_MIST
-  v+=.09*noise(p*4.13+vec2(11.9,3.1));
-#else
-  v+=.045;
-#endif
-  return v;
-}
-float wisp(vec2 uv,float height,float spread,float offset,float speed,float phaseShift){
-  float phi=uPhase*speed+phaseShift;
-  // Periodic two-dimensional domain displacement creates coherent flow
-  // without a hard wrap. Broad horizontal variation leaves fine wisps soft.
-  vec2 flow=vec2(sin(phi)*.91+sin(2.0*phi)*.18,cos(phi)*.49);
-  float curve=(noise(vec2(uv.x*2.6+offset,flow.x+flow.y*.23))-.5)*spread*.68;
-  float center=height+curve+.020*sin(uv.x*6.0+phi);
-  float across=(uv.y-center)/spread;
-  float envelope=exp(-across*across*2.3);
-  float density=fogNoise(vec2(uv.x*3.7,uv.y*27.0)+vec2(offset+flow.x,flow.y));
-  // Avoid a homogeneous flat gray ribbon: its edges fragment and fade.
-  return envelope*smoothstep(.23,.78,density);
-}
-void main(){
-  vec2 uv=vUv;
-  float edge=smoothstep(.035,.17,uv.x)*(1.0-smoothstep(.83,.965,uv.x))
-            *smoothstep(.025,.12,uv.y)*(1.0-smoothstep(.80,.97,uv.y));
-  float low=wisp(uv,.17,.16,2.7,1.0,.7);
-  float mid=wisp(uv,.39,.13,18.4,2.0,2.3);
-  float far=wisp(uv,.66,.10,38.1,1.0,4.9);
-  float alpha=edge*(1.0-(1.0-.47*low)*(1.0-.33*mid)*(1.0-.22*far));
-  alpha=min(alpha,.49);
-  if(alpha<.003) discard;
-  // Desaturated blue-gray density, soft silver-lit edges. Normal alpha
-  // blending reads as pale atmosphere instead of a glowing additive effect.
-  float tint=smoothstep(.04,.55,low+.6*mid+.3*far);
-  vec3 mist=mix(uLight,uShade,tint);
-  gl_FragColor=vec4(mist,alpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`
-
-const tau = 2 * Math.PI
-const period = 148
-function variation(seed:number, back:boolean) {
-  let n=((seed>>>0)^(back?0x29476fed:0x41ed3a29))>>>0
-  n=Math.imul(n^(n>>>16),0x7feb352d)>>>0
-  return (n/4294967296)*113+.17
-}
-
+/** Dawn in a cedar valley: three ridgelines dissolve into fog that slides between them at different speeds. */
 export default {
-  kind:'effect',id:'mist',title:'Mist',
-  create(ctx){
-    const group=new THREE.Group()
-    group.name='mist'
-    const {minX,maxX,minY,maxY}=ctx.bounds
-    const w=maxX-minX,h=maxY-minY
-    if(![minX,maxX,minY,maxY,ctx.width,ctx.height].every(Number.isFinite)||
-      w<.05||h<.05||ctx.width<=0||ctx.height<=0)return {group,update(){}}
-    const pad=Math.min(w,h)*.012
-    const geo=new THREE.PlaneGeometry(w-2*pad,h-2*pad)
-    const mat=new THREE.ShaderMaterial({
-      uniforms:{
-        uPhase:{value:0},uSeed:{value:variation(ctx.seed,ctx.mode==='back')},
-        uShade:{value:new THREE.Color('#879fae')},
-        uLight:{value:new THREE.Color('#dae5e7')}
-      },
-      defines:ctx.mobile?{LIGHT_MIST:1}:{},
-      vertexShader,fragmentShader,transparent:true,depthWrite:false,depthTest:true,
-      blending:THREE.NormalBlending,side:THREE.FrontSide
-    })
-    const plane=new THREE.Mesh(geo,mat)
-    plane.name='layered-ground-mist';plane.renderOrder=5
-    plane.position.set((minX+maxX)/2,(minY+maxY)/2,.78)
-    group.add(plane)
-    let phase=0
-    function update(frame:AssetFrame){
-      if(frame.motion&&Number.isFinite(frame.time)){
-        phase=(((frame.time%period)+period)%period)/period*tau
-      }
-      mat.uniforms.uPhase.value=phase
-    }
-    // Entire shader, geometry and uniforms are reachable by host disposal;
-    // no separate callback or unmanaged resources.
-    return {group,update}
-  }
+ kind:'effect',id:'mist',title:'Mist',
+ create:ctx=>createFx(ctx,'mist',fx=>{
+  fx.field(NOISE+/* glsl */`
+  /* Coverage of a stand of conifers on a rolling ridge. */
+  float pines(vec2 p,float cell,float tall,float base,float seed,float px){
+   float g=p.x/cell+seed,c0=floor(g),cover=0.;float ridge=base+.26*sin(p.x*.55+seed)+.10*sin(p.x*1.7+seed*3.);cover=smoothstep(-px,px,ridge-p.y);
+   for(int k=-2;k<3;k++){float id=c0+float(k),h=h11(id*1.7+seed*9.),h2=h11(id*3.1+seed*5.);if(h2<.16)continue;
+    float cx=(id+.5+(h-.5)*.7-seed)*cell,gy=base+.26*sin(cx*.55+seed)+.10*sin(cx*1.7+seed*3.)-.04,H=tall*mix(.55,1.15,h2),v=(p.y-gy)/H,dx=abs(p.x-cx-.02*sin(uTime*.6+id)*v*v);
+    if(v<0.||v>1.)continue;float tier=fract(v*(6.+4.*h)+.12*sin(dx*30.+id)),w=H*(.23*pow(1.-v,1.15)*(.50+.62*(1.-tier))+.010);w*=1.+.35*gn(vec2(dx*26.,v*30.)+id);
+    cover=max(cover,smoothstep(-px,px,w-dx));}
+   return cover;}
+  float fog(vec2 p,float s,float v){vec2 q=vec2(p.x*.36-uTime*v,p.y*1.05)+s;q+=.55*vec2(gn(q*1.1+uTime*.05),gn(q*1.1+7.-uTime*.04));return .5+gf(q*1.35)*1.35;}
+  vec4 fx(vec2 p){
+   ${fx.face==='back'?'p.y+=.42;':''}float px=fwidth(p.x)*1.1+.004;vec2 l=uLook*.05;
+   vec3 air=mix(vec3(.72,.79,.84),vec3(.40,.50,.60),uDark),lit=mix(vec3(.97,.98,.98),vec3(.70,.79,.86),uDark),far=mix(vec3(.60,.70,.74),vec3(.20,.29,.36),uDark),near=mix(vec3(.17,.30,.33),vec3(.03,.06,.08),uDark);
+   float f0=fog(p,2.,.035),f1=fog(p,11.,.055),f2=fog(p,23.,.085);
+   vec4 c=body(air,smoothstep(2.6,-1.4,p.y+(f0-.5)*2.4)*smoothstep(.15,.9,f0)*mix(.62,.46,uDark));
+   c=over(c,body(far,pines(p+l,.30,.62,-1.05,3.,px)*mix(.62,.72,uDark)*smoothstep(-2.6,-.7,p.y+(f1-.5)*1.5)));
+   float m1=smoothstep(-.35,-1.55,p.y+(f1-.5)*1.7);c=over(c,body(mix(air,lit,smoothstep(.35,.85,f1)),m1*smoothstep(.12,.72,f1)*mix(.80,.60,uDark)));
+   c=over(c,body(mix(far,near,.55),pines(p+l*2.,.46,1.05,-1.75,7.,px)*.88*smoothstep(-2.9,-1.35,p.y+(f2-.5)*1.4)));
+   float m2=smoothstep(-1.05,-2.2,p.y+(f2-.5)*1.6);c=over(c,body(mix(air,lit,smoothstep(.3,.85,f2)),m2*smoothstep(.10,.70,f2)*mix(.90,.66,uDark)));
+   c=over(c,body(near,pines(p+l*3.5,.80,1.45,-2.72,5.,px)*.94*smoothstep(-3.2,-2.0,p.y+(f1-.5)*1.1)));
+   float m3=smoothstep(-1.9,-2.9,p.y+(f1-.5)*1.3);c=over(c,body(lit,m3*smoothstep(.2,.8,f0*.5+f2*.5)*mix(.88,.58,uDark)));
+   return c*${fx.face==='back'?'.74':'1.'};}`)
+  // Low veils pass in front of everything, slow and very soft.
+  fx.sprites(7,/* glsl */`void place(vec4 s,float i,out vec3 pos,out vec2 size,out float angle,out float fade){float t=fract(uTime*mix(.018,.030,s.x)+i+s.y*.1);size=vec2(mix(1.5,2.1,s.z),mix(.28,.46,s.w));pos=vec3(mix(-3.2,3.2,t),mix(-2.4,-.4,fract(i*2.6+s.y*.3)),0.);angle=.04*sin(s.x*20.);fade=sin(t*3.1416);}`,
+  NOISE+/* glsl */`vec4 fx(vec2 q,vec4 s,float fade){float n=.5+gf(vec2(q.x*1.5-uTime*.05,q.y*.8)+s.xy*40.)*1.2,d=length(q),a=pow(max(0.,1.-d*d),1.6)*smoothstep(.2,.8,n);return body(mix(vec3(.93,.96,.97),vec3(.62,.72,.80),uDark),a*fade*mix(.55,.30,uDark));}`)
+ },4)
 } satisfies EffectAsset

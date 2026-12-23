@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import {catalog} from '../src/assets/catalog.ts'
 import {initialSelection,normalizeSelection} from '../src/settings-state.ts'
 import {locales,profileForLocale,type Profile} from '../src/config.ts'
+import {fitCard} from '../src/site/camera.ts'
 const base={material:'paper-studio',theme:'ai-robots',effect:'none'}
 const qs=(str='')=>new URLSearchParams(str)
 test('settings use all 50 choices independently for 125,000 combinations',()=>{
@@ -31,9 +32,9 @@ test('invalid, malformed or blocked preference storage leaves verified profile d
  assert.deepEqual(initialSelection(base,qs(),{...get(''),getItem(){throw Error('blocked')}}),base)
 })
 test('landscape business-card layout explicitly disables flex shrinking and preserves the 90:54 physical ratio',()=>{
- const css=readFileSync(new URL('../src/portrait.css',import.meta.url),'utf8')
- assert.match(css,/\.card-shell\s*\{[^}]*flex:\s*0 0 auto;[^}]*aspect-ratio:\s*5\s*\/\s*3;/s)
- assert.match(css,/safe-area-inset-top/);assert.match(css,/safe-area-inset-bottom/)
+ const face=readFileSync(new URL('../src/card-face.css',import.meta.url),'utf8')
+ assert.match(face,/\.card-shell\{[^}]*width:100%;aspect-ratio:5 \/ 3;container-type:inline-size\}/)
+ assert.match(readFileSync(new URL('../src/site.css',import.meta.url),'utf8'),/\.card-viewport\{position:absolute;[^}]*aspect-ratio:5 \/ 3/)
  const scene=readFileSync(new URL('../src/scene.ts',import.meta.url),'utf8')
  assert.match(scene,/height=Math\.max\(ART_HEIGHT,ART_WIDTH\*h\/w\),width=height\*w\/h/)
  assert.match(scene,/camera\.left=-width\/2;camera\.right=width\/2/)
@@ -51,11 +52,9 @@ test('landscape business-card layout explicitly disables flex shrinking and pres
  assert.match(copy,/grid-template-columns:minmax\(0,1fr\)/)
  assert.match(copy,/\.expertise\{[^}]*width:100%/)
  assert.match(qr,/max-width:232px/)
- for(const [w,h] of [[390,844],[360,780],[844,390],[1440,900]]) {
-   const reserve=h<=550&&w>h?118:w>600?220:185
-   const width=Math.min(w*.94,860,(h-reserve)*5/3),height=width*3/5
-   assert.ok(Math.abs(width/height-5/3)<1e-10)
-   assert.ok(width<=w&&height+reserve<=h+1e-6)
+ // The places site.css keeps for the card on these screens.
+ for(const [box,upright] of [[{left:14,top:62,width:362,height:610},true],[{left:14,top:62,width:332,height:546},true],[{left:310,top:54,width:506,height:272},false],[{left:483,top:103,width:909,height:666},false]] as const) {
+   const {width}=fitCard(box,upright)
    // With the quiet-zone preserved by drawCardQr, the minimum displayed
    // bitmap is at least the 64px tested by the QR decoder.
    assert.ok(Math.min(width*qrPercent/100,232)>=64)
@@ -65,25 +64,27 @@ test('landscape business-card layout explicitly disables flex shrinking and pres
 })
 
 test('all eight demo profile translations fit reserved horizontal print columns under a conservative source-level text estimate',t=>{
- const raw=readFileSync(new URL('../profile.json',import.meta.url),'utf8')
+ // Git may check text out with CRLF on Windows; the proof covers the text.
+ const text=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\n/g,'\n')
+ const raw=text('../profile.json')
  // Demo-specific metrics are not a mandatory length limit for somebody else's
  // intentionally customized fork. Generic column/QR geometry is always tested.
- if(createHash('sha256').update(raw).digest('hex')!=='00286066d87d268bcf75db7381f69ae7ca2477df8c981bb0e3d2b3c5b8ad1d30'){
+ if(createHash('sha256').update(raw).digest('hex')!=='8a6fed2dce97bb16a4ed4dc69a1fd8f52b4fea0fd6574e7e4ece5c47f6f281aa'){
    t.skip('personalized profile; manually verify its localized text fit')
    return
  }
  const profile=JSON.parse(raw) as Profile
- assert.equal(profile.name,'Aster Forge')
- assert.equal(profile.alternateName,'顧行舟')
+ assert.equal(profile.name,'Linden Wren')
+ assert.equal(profile.alternateName,'葉知微')
  for(const locale of locales){
    const value=profileForLocale(profile,locale)
-   assert.ok(['Aster Forge','顧行舟','アスター・フォージ','애스터 포지'].includes(value.name))
-   assert.ok(['Aster Forge','顧行舟','Aster Forge · 顧行舟'].includes(value.alternateName))
+   assert.ok(['Linden Wren','葉知微','リンデン・レン','린든 렌'].includes(value.name))
+   assert.ok(['Linden Wren','葉知微','Linden Wren · 葉知微'].includes(value.alternateName))
  }
  const copy=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8')
  const proof=JSON.parse(readFileSync(new URL('./profile-layout-proof.json',import.meta.url),'utf8'))
  assert.equal(proof.profileSha256,createHash('sha256').update(raw).digest('hex'))
- assert.equal(proof.fontCoverageSha256,createHash('sha256').update(readFileSync(new URL('../src/assets/fonts/coverage.json',import.meta.url))).digest('hex'))
+ assert.equal(proof.fontCoverageSha256,createHash('sha256').update(text('../src/assets/fonts/coverage.json')).digest('hex'))
  assert.equal(proof.bodySize,47.25);assert.equal(proof.backLimit,570)
  // Assert the actual typography tokens used by this estimate, including long-field overrides.
  for(const [selector,size] of [['name','5.4'],['alternate','2.6'],['title','2.65'],['company','2.3'],['agents','3.9'],['tagline','3.15']]){

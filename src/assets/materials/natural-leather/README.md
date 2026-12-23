@@ -1,9 +1,7 @@
-# Natural Leather / 天然全粒面皮革（Material #26）
+# Natural Leather · 天然皮革
 
-Original procedural full-grain, cognac-brown aniline leather: shallow irregular dermal pebbles with fine creases, dispersed individual hair follicles, rare curving compression wrinkles and subtle dye variation. Creases and pores drive correlated physical relief, roughness and color; the cut edge exposes compressed matte fiber strands. The opaque leather dielectric uses restrained sheen and a small satin protective clearcoat, not metallic foil, woven cloth, or cork-bark fissures.
-
-- No external textures, assets, logos, or personal data.
-- Mobile face 128² + cut edge 64², desktop 256² + 128². Three RGBA maps per surface, mipmapped; no transmission or additional scene pass.
-- Seed deterministic. Materials and every texture are reachable by surface/edge and are core-owned for disposal.
-- Warm ivory ink on dark cognac fallback, tested for WCAG contrast. Actual scene readability, phone performance, QR scan and GPU visual fidelity remain unverified.
-- Tests: strict TypeScript against the actual shared contract, Node's native TypeScript stripping with actual Three.js (`node --experimental-strip-types --test asset.test.mjs`).
+- **Concept:** Bridle-grade vegetable-tanned hide with waxed saddle stitch.
+- **Technique:** Two scales of pebble with varying crease depth, follicles, pull-up tone, burnished rim, crease line, and slanted twisted thread in a groove clear of both windows.
+- **Motion:** Studio reflections only.
+- **Cost:** one cached 1152×720 bake (768×480 mobile), three textures, no extra draws; 2.2 s desktop / 1.0 s mobile CPU on a fully loaded 2.4 GHz Xeon (noise ≈ 84 ns per call); quiet-core time not measured.
+- **Provenance:** original procedural work.
