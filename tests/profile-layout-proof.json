@@ -1,0 +1,173 @@
+{
+  "profileSha256": "00286066d87d268bcf75db7381f69ae7ca2477df8c981bb0e3d2b3c5b8ad1d30",
+  "fontCoverageSha256": "f24be1443663b83a8eb1c09226c94e2d6998341c53ec6d1763eee2028b7d6006",
+  "bodySize": 47.25,
+  "backLimit": 570,
+  "locales": {
+    "zh-TW": {
+      "headlineWidths": [
+        364.84
+      ],
+      "taglineWidths": [
+        472.5
+      ],
+      "expertiseWidths": [
+        [
+          330.75
+        ],
+        [
+          330.75
+        ],
+        [
+          330.75
+        ]
+      ],
+      "backBottom": 450.12
+    },
+    "en": {
+      "headlineWidths": [
+        722.79
+      ],
+      "taglineWidths": [
+        851.07,
+        252.13
+      ],
+      "expertiseWidths": [
+        [
+          489.65
+        ],
+        [
+          770.36
+        ],
+        [
+          470.42
+        ]
+      ],
+      "backBottom": 508.24
+    },
+    "ja": {
+      "headlineWidths": [
+        620.63
+      ],
+      "taglineWidths": [
+        562.18
+      ],
+      "expertiseWidths": [
+        [
+          519.75
+        ],
+        [
+          425.25
+        ],
+        [
+          425.25
+        ]
+      ],
+      "backBottom": 450.12
+    },
+    "ko": {
+      "headlineWidths": [
+        695.89
+      ],
+      "taglineWidths": [
+        670.38
+      ],
+      "expertiseWidths": [
+        [
+          459.84
+        ],
+        [
+          385.47
+        ],
+        [
+          416.37
+        ]
+      ],
+      "backBottom": 450.12
+    },
+    "de": {
+      "headlineWidths": [
+        723.59
+      ],
+      "taglineWidths": [
+        727.46,
+        617.08
+      ],
+      "expertiseWidths": [
+        [
+          571.96
+        ],
+        [
+          752.88
+        ],
+        [
+          525.75
+        ]
+      ],
+      "backBottom": 497.62
+    },
+    "fr": {
+      "headlineWidths": [
+        701.39
+      ],
+      "taglineWidths": [
+        599.51,
+        585.9
+      ],
+      "expertiseWidths": [
+        [
+          382.3
+        ],
+        [
+          786.15
+        ],
+        [
+          669.58
+        ]
+      ],
+      "backBottom": 497.62
+    },
+    "es": {
+      "headlineWidths": [
+        786.85
+      ],
+      "taglineWidths": [
+        769.8,
+        581.79
+      ],
+      "expertiseWidths": [
+        [
+          399.64
+        ],
+        [
+          854.19
+        ],
+        [
+          629.51
+        ]
+      ],
+      "backBottom": 497.62
+    },
+    "pt": {
+      "headlineWidths": [
+        822.42
+      ],
+      "taglineWidths": [
+        843.32,
+        231.38
+      ],
+      "expertiseWidths": [
+        [
+          411.59
+        ],
+        [
+          814.4
+        ],
+        [
+          563.27
+        ]
+      ],
+      "backBottom": 497.62
+    }
+  }
+}

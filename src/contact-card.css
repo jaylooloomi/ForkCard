@@ -2,15 +2,11 @@
    (3.15% of 90mm), all rows sharing a baseline and a single visual gutter.
    Keep the card's right hero area clear in both desktop and rotated mobile. */
 .contact-card{
- display:grid;gap:.54cqw;margin-top:2.05cqw;width:100%;max-width:88%;min-width:0;
+ display:grid;gap:.54cqw;margin-top:1.65cqw;width:100%;max-width:88%;min-width:0;
  font:400 3.15cqw/1.23 var(--card-sans);color:inherit;
  letter-spacing:.004em;font-variant-numeric:tabular-nums;
 }
-.contact-card[hidden],.contact-demo[hidden]{display:none}
-.contact-demo{
- font:600 1.8cqw/1.2 var(--card-sans);letter-spacing:.07em;color:inherit;
- opacity:.82;margin-bottom:.26cqw;
-}
+.contact-card[hidden]{display:none}
 .contact-row{display:grid;grid-template-columns:2.5cqw minmax(0,1fr);align-items:start;gap:1.13cqw;min-width:0}
 .contact-row svg{display:block;width:2.4cqw;height:2.4cqw;margin-top:.47cqw;color:inherit;opacity:.82}
 .contact-value{overflow-wrap:anywhere;word-break:normal;min-width:0}

@@ -17,7 +17,7 @@ import './text-finish.css'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { showcaseCopy } from './showcase-copy'
 import './showcase-link.css'
-import { drawCardQr } from './card-qr'
+import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
 import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
@@ -78,14 +78,15 @@ mount.innerHTML=`
           <div id="profile-links"></div>
         </section>
       </div></div>
-    </div></div>
+    </div>
+      <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span class="preview-spinner" aria-hidden="true"></span><span id="preview-stage-message"></span></p>
+    </div>
     <nav class="flip-controls" aria-label="Flip card">
       <button class="arrow" id="prev" type="button" aria-label="Show front"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="dot selected" id="front-dot" type="button" aria-label="Front" aria-pressed="true"></button>
       <button class="dot" id="back-dot" type="button" aria-label="Back" aria-pressed="false"></button>
       <button class="arrow" id="next" type="button" aria-label="Show back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </nav>
-    <p id="fallback-label" class="fallback-label preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span class="preview-spinner" aria-hidden="true"></span><span id="preview-stage-message"></span></p>
   </section>
   <footer><span class="edition" id="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><div class="footer-actions"><a id="showcase-link" hidden></a><button id="motion" type="button"></button></div></footer>
 `
@@ -136,7 +137,7 @@ const syncText=()=>{
   const contact=id('contact-card'),rows=contactRows(info,locale)
   contact.replaceChildren()
   contact.hidden=rows.length===0
-  if(rows.length&&info.demoContact){const label=document.createElement('span');label.className='contact-demo';label.textContent=contactDemoLabel(locale);contact.append(label)}
+  if(rows.length&&info.demoContact)contact.setAttribute('aria-description',contactDemoLabel(locale));else contact.removeAttribute('aria-description')
   for(const row of rows){
     const item=document.createElement('div');item.className='contact-row';item.setAttribute('aria-label',row.label+': '+row.value)
     const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
@@ -218,6 +219,7 @@ menu.addEventListener('keydown',event=>{
 document.addEventListener('click',e=>{if(!(e.target as Element).closest('.locale-picker'))closeMenu()})
 const anchor=id<HTMLAnchorElement>('qr-link')
 let previousQr:string|null|undefined
+let previousQrPigments=''
 function syncQr(){
  const showcase=id<HTMLAnchorElement>('showcase-link')
  showcase.textContent=showcaseCopy[locale].title
@@ -225,11 +227,13 @@ function syncQr(){
  if(exportHref){const target=new URL(exportHref);target.searchParams.set('view','showcase');showcase.href=target.href;showcase.hidden=false}
  else showcase.hidden=true
  const qr=cardQrTarget(location.href,applied,p,locale,textFinish)
- if(qr===previousQr)return
- previousQr=qr
+ const palette=root.dataset.renderer==='three'?(scenes[0]?.palette||PAPER_QR_PALETTE):PAPER_QR_PALETTE
+ const pigments=palette.ink+palette.background
+ if(qr===previousQr&&pigments===previousQrPigments)return
+ previousQr=qr;previousQrPigments=pigments
  if(qr){
   try{
-   drawCardQr(id<HTMLCanvasElement>('qr-code'),qr,320)
+   drawCardQr(id<HTMLCanvasElement>('qr-code'),qr,480,palette)
    anchor.href=qr;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.hidden=false;id('qr-missing').hidden=true
   }catch{anchor.hidden=true;id('qr-missing').hidden=false}
  }else{anchor.hidden=true;id('qr-missing').hidden=false}

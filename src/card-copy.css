@@ -5,8 +5,8 @@
 :root{
  --card-display:'ForkCard Letter','ForkCard Ming TC',Georgia,'Songti TC','PMingLiU','Noto Serif CJK TC',serif;
  --card-sans:'ForkCard Grotesk','ForkCard Sans TC','PingFang TC','Microsoft JhengHei','Noto Sans CJK TC',system-ui,sans-serif;
- --card-ink:#372d26;
- --card-rule:#97774e;
+ --card-ink:#322c25;
+ --card-rule:#a68c65;
 }
 :root[lang="zh-TW"]{--card-display:'ForkCard Letter','ForkCard Ming TC',Georgia,'Songti TC','PMingLiU','Noto Serif CJK TC',serif;--card-sans:'ForkCard Grotesk','ForkCard Sans TC','PingFang TC','Microsoft JhengHei','Noto Sans CJK TC',system-ui,sans-serif}
 :root[lang="ja"]{--card-display:'ForkCard Letter','ForkCard Ming JP',Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif;--card-sans:'ForkCard Grotesk','ForkCard Sans JP','Hiragino Sans','Yu Gothic','Noto Sans CJK JP',system-ui,sans-serif}
@@ -15,20 +15,28 @@
  position:absolute;left:8.5%;right:auto;width:59%;max-width:59%;
  color:var(--card-ink);text-shadow:none;pointer-events:none;
 }
-.front-copy{top:12%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.front-copy{top:10.4%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+/* Name, role and contact are separate editorial groups, not a row of
+   equally spaced labels. The hairline separates credentials from contacts. */
+.front-copy #name{order:1}
+.front-copy #alternate{order:2}
+.front-copy #title{order:3;margin-top:1.65cqw}
+.front-copy #company{order:4}
+.front-copy .foil-divider{order:5}
+.front-copy .contact-card{order:6}
 .back-copy{top:8.5%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 #name,#alternate,#title,#company,#agents,#tagline,.expertise p{
  margin:0;min-width:0;max-width:100%;overflow-wrap:break-word;
  word-break:normal;hyphens:auto;text-wrap:wrap;letter-spacing:normal;
 }
 #name,#name[data-long=true]{
- font-family:var(--card-display);font-size:clamp(13px,6.55cqw,57px);
+ font-family:var(--card-display);font-size:clamp(13px,6.2cqw,57px);
  font-weight:400;line-height:1.10;letter-spacing:-.020em;
 }
-#name[data-long=true]{font-size:5.6cqw}
+#name[data-long=true]{font-size:5.4cqw}
 #alternate,#alternate[data-long=true]{
- font-family:var(--card-sans);font-size:3.05cqw;font-weight:400;
- line-height:1.2;padding:0;margin-top:.82cqw;
+ font-family:var(--card-sans);font-size:2.8cqw;font-weight:400;
+ line-height:1.2;padding:0;margin-top:.45cqw;
 }
 #alternate[data-long=true]{font-size:2.6cqw}
 #alternate[hidden]{display:none}
@@ -36,7 +44,7 @@
  height:.24cqw;width:9.25cqw;background:var(--card-rule);
  border-radius:0;box-shadow:none;
 }
-.front-copy .foil-divider{margin:2.2cqw 0 1.65cqw}
+.front-copy .foil-divider{width:17cqw;height:.16cqw;margin:1.6cqw 0 .04cqw}
 #title,#title[data-long=true]{
  font-family:var(--card-sans);font-size:3.05cqw;font-weight:700;line-height:1.21;
 }
@@ -51,18 +59,18 @@
  line-height:1.14;letter-spacing:-.020em;
 }
 #agents[data-long=true]{font-size:3.9cqw}
-.back-copy .foil-divider{width:8.25cqw;margin:1.15cqw 0 .85cqw}
+.back-copy .foil-divider{width:12cqw;height:.16cqw;margin:1.05cqw 0 .82cqw}
 #tagline,#tagline[data-long=true]{
- font-family:var(--card-sans);font-size:2.45cqw;font-weight:400;
- line-height:1.29;margin-top:.1cqw;max-width:100%;
+ font-family:var(--card-sans);font-size:3.15cqw;font-weight:400;
+ line-height:1.23;margin-top:.1cqw;max-width:100%;
 }
-#tagline[data-long=true]{font-size:2.25cqw}
+#tagline[data-long=true]{font-size:3.15cqw}
 #tagline[hidden]{display:none}
-.expertise{display:grid;width:100%;gap:.62cqw;margin-top:1.30cqw}
+.expertise{display:grid;width:100%;gap:.46cqw;margin-top:1.05cqw}
 .expertise[hidden]{display:none}
 .expertise p{
- font-family:var(--card-sans);font-size:2.18cqw;font-weight:400;
- line-height:1.27;color:inherit;padding:0 0 0 1.8cqw;position:relative;
+ font-family:var(--card-sans);font-size:3.15cqw;font-weight:400;
+ line-height:1.23;color:inherit;padding:0 0 0 1.8cqw;position:relative;
 }
 .expertise p::before{content:"";position:absolute;left:0;top:.58em;width:1.05cqw;height:.13cqw;background:var(--asset-accent,var(--card-rule));opacity:.76}
 :root:is([lang="zh-TW"],[lang="ja"],[lang="ko"]) :is(#name,#agents){
@@ -103,8 +111,8 @@
  #title,#title[data-long=true]{font-size:2.7cqw}
  #company,#company[data-long=true]{font-size:2.35cqw}
  #agents,#agents[data-long=true]{font-size:3.9cqw}
- #tagline,#tagline[data-long=true]{font-size:2.2cqw}
- .expertise p{font-size:2.05cqw}
+ #tagline,#tagline[data-long=true]{font-size:3.15cqw}
+ .expertise p{font-size:3.15cqw}
 }
 /* Better character acting, still subordinate to the printed contact details. */
 .robot-glow{animation:robot-status 3s ease-in-out infinite;animation-delay:var(--phase,0s)}
@@ -120,19 +128,19 @@
    offset ply highlights and contact shadow stay behind the physical card and
    scale with its width. The face remains perfectly flat and tappable. */
 :root:not([data-custom-material=true]) .card-shell::before{
- bottom:-2%;left:2%;right:2%;height:4.7%;opacity:.38;
- background:radial-gradient(ellipse at center,#65472cbb,transparent 72%);filter:blur(5px)
+ bottom:-1.1%;left:4%;right:4%;height:3.7%;opacity:.18;
+ background:radial-gradient(ellipse at center,#65472c77,transparent 72%);filter:blur(4px)
 }
 :root:not([data-custom-material=true]) .card-shell::after{
- content:"";position:absolute;z-index:-1;inset:.2cqw -.40cqw -.9cqw .20cqw;
+ content:"";position:absolute;z-index:-1;inset:.12cqw -.18cqw -.34cqw .12cqw;
  border-radius:2.15cqw;
- background:linear-gradient(180deg,#e3cdb3 0%,#cdb092 86%,#a98769 96%,#bca083 100%);
- box-shadow:0 .15cqw 0 #967555,0 .32cqw .35cqw #52392160,0 1.25cqw 1.8cqw #674c3338;
+ background:linear-gradient(180deg,#ece0cb 0%,#dfcdb4 86%,#c8b093 96%,#d5bea3 100%);
+ box-shadow:0 .08cqw 0 #baa487,0 .14cqw .25cqw #52392124,0 .7cqw 1.5cqw #674c331e;
  pointer-events:none
 }
 :root:not([data-custom-material=true]) .face{
  border:1px solid #fff5e8;
- box-shadow:inset 0 1px 0 #fff9f0,0 .12cqw .20cqw #654a3240;
+ box-shadow:inset 0 1px 0 #fff9f0,0 .08cqw .16cqw #654a321c;
 }
 
 /* Physical print finishes only on the large identity/title and accent line;
@@ -182,4 +190,4 @@
 
 /* The shipped nine-glyph Japanese name fits one generous printed line. */
 :root[lang="ja"] #name{font-size:6cqw}
-:root[lang="ja"] #name[data-long=true]{font-size:5.6cqw}
+:root[lang="ja"] #name[data-long=true]{font-size:5.4cqw}

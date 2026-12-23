@@ -64,8 +64,8 @@ test('rotated portrait display captures a landscape curl texture with correct ar
   assert.deepEqual(result.calls.fill[0],[0,0,500,300])
   assert.deepEqual(result.calls.fill[1],[20,80,34,2])
   assert.deepEqual(result.calls.draw[0].slice(1),[0,0,500,300])
-  assert.deepEqual(result.calls.fill[2],[350,40,80,90])
-  assert.deepEqual(result.calls.stroke[0],[350.5,40.5,79,89])
+  assert.equal(result.calls.fill.length,2)
+  assert.equal(result.calls.stroke.length,0)
   assert.deepEqual(result.calls.draw[1].slice(1),[354,44,72,72])
  }finally{
   if(savedDocument===undefined)delete globalThis.document;else globalThis.document=savedDocument

@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import { paintFinishedText,paintFinishedRule } from './card-finish'
 import { curlPoint } from './curl-math'
 import { cardLocalRect } from './card-orientation'
-import { drawQrTileFrame } from './card-qr'
 import portraitFibresUrl from './assets/legacy/materials/paper-studio/portrait-fibres.png'
 const portraitFibresImage=typeof Image==='undefined'?null:new Image()
 if(portraitFibresImage)portraitFibresImage.src=portraitFibresUrl
@@ -68,7 +67,7 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
     paint(line,y)
   }
   const qr=face.querySelector<HTMLCanvasElement>('#qr-code'),tile=face.querySelector<HTMLElement>('#qr-link')
-  if(qr&&tile&&!tile.hidden){const r=localRect(tile),b=localRect(qr);drawQrTileFrame(ctx,r.left-box.left,r.top-box.top,r.width,r.height,parseFloat(getComputedStyle(tile).borderTopWidth)||1);ctx.drawImage(qr,b.left-box.left,b.top-box.top,b.width,b.height);const caption=tile.querySelector<HTMLElement>('#qr-caption')!;const c=localRect(caption),s=getComputedStyle(caption);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textAlign='center';ctx.fillText(caption.textContent||'',c.left+c.width/2-box.left,c.top-box.top)}
+  if(qr&&tile&&!tile.hidden){const b=localRect(qr);ctx.drawImage(qr,b.left-box.left,b.top-box.top,b.width,b.height);const caption=tile.querySelector<HTMLElement>('#qr-caption')!;const c=localRect(caption),s=getComputedStyle(caption);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textAlign='center';ctx.fillText(caption.textContent||'',c.left+c.width/2-box.left,c.top-box.top)}
   return canvas
 }
 

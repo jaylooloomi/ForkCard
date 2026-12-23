@@ -19,6 +19,7 @@ const ts=require('typescript')
 const THREE=await import(pathToFileURL(path.join(root,'node_modules/three/build/three.module.js')))
 const {RoundedBoxGeometry}=await import(pathToFileURL(path.join(root,'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js')))
 const runtime=await import(pathToFileURL(path.join(root,'src/assets/runtime.ts')))
+const {cottonStockField}=await import(pathToFileURL(path.join(root,'src/cotton-stock.ts')))
 const {RoomEnvironment}=await import(pathToFileURL(path.join(root,'node_modules/three/examples/jsm/environments/RoomEnvironment.js')))
 const {createServer}=await import(pathToFileURL(path.join(root,'node_modules/vite/dist/node/index.js')))
 const sceneSource=readFileSync(path.join(root,'src/scene.ts'),'utf8')
@@ -57,10 +58,10 @@ function fixture(mobile){
     const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},drawImage(){}}
     return {clientWidth:mobile?390:860,clientHeight:mobile?244:538,width:0,height:0,getContext:()=>ctx}
   }
-  const impl=new Function('THREE','RoundedBoxGeometry','RoomEnvironment','createSurface','createArt','disposeArt','maskEffectArt','ART_WIDTH','ART_HEIGHT','window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame',
+  const impl=new Function('THREE','RoundedBoxGeometry','RoomEnvironment','createSurface','createArt','disposeArt','maskEffectArt','ART_WIDTH','ART_HEIGHT','cottonStockField','window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame',
     transpile(script+'\nreturn {createPaperScene,buildEffect}'))(
     {...THREE,WebGLRenderer:SpyRenderer,Clock:ManualClock},RoundedBoxGeometry,RoomEnvironment,
-    runtime.createSurface,runtime.createArt,runtime.disposeArt,runtime.maskEffectArt,runtime.ART_WIDTH,runtime.ART_HEIGHT,
+    runtime.createSurface,runtime.createArt,runtime.disposeArt,runtime.maskEffectArt,runtime.ART_WIDTH,runtime.ART_HEIGHT,cottonStockField,
     {matchMedia:()=>({matches:mobile}),innerWidth:mobile?390:860,devicePixelRatio:1},
     {createElement:canvas},SpyObserver,callback=>{const id=++nextId;frames.set(id,callback);return id},id=>frames.delete(id))
   const tick=t=>{time=t;const scheduled=[...frames.values()];frames.clear();for(const cb of scheduled)cb()}

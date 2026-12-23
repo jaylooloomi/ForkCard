@@ -45,12 +45,12 @@ test('landscape business-card layout explicitly disables flex shrinking and pres
  assert.ok(shared&&qrStyle&&qrWidth,'protected columns and explicit QR dimensions')
  const [left,width,maxWidth]=shared.slice(1).map(Number),[top,right,padding]=qrStyle.slice(1).map(Number),qrPercent=Number(qrWidth[1])
  assert.equal(left,8.5);assert.equal(width,59);assert.equal(maxWidth,59);assert.equal(top,8)
- assert.equal(qrPercent,22);assert.equal(right,7);assert.ok(100-right-qrPercent-left-width>=3)
+ assert.equal(qrPercent,27);assert.match(qr,/right:4\.5%;top:6\.5%;padding:0/);assert.ok(100-4.5-qrPercent-left-width>=1)
  assert.match(copy,/\.back-copy\{top:8\.5%/)
  assert.match(copy,/overflow-wrap:break-word/)
  assert.match(copy,/grid-template-columns:minmax\(0,1fr\)/)
  assert.match(copy,/\.expertise\{[^}]*width:100%/)
- assert.match(qr,/max-width:164px/)
+ assert.match(qr,/max-width:232px/)
  for(const [w,h] of [[390,844],[360,780],[844,390],[1440,900]]) {
    const reserve=h<=550&&w>h?118:w>600?220:185
    const width=Math.min(w*.94,860,(h-reserve)*5/3),height=width*3/5
@@ -58,7 +58,7 @@ test('landscape business-card layout explicitly disables flex shrinking and pres
    assert.ok(width<=w&&height+reserve<=h+1e-6)
    // With the quiet-zone preserved by drawCardQr, the minimum displayed
    // bitmap is at least the 64px tested by the QR decoder.
-   assert.ok(Math.min(width*qrPercent/100,164)-2*width*padding/100>=64)
+   assert.ok(Math.min(width*qrPercent/100,232)>=64)
  }
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
  assert.match(main,/installSettings\(/);assert.match(main,/forkcard:preferences:v1:/);assert.match(main,/showPreviewPhase\('fallback'\)/);assert.match(main,/settings\.setRenderer\(phase,scenes\.length===2\)/)
@@ -68,7 +68,7 @@ test('all eight demo profile translations fit reserved horizontal print columns 
  const raw=readFileSync(new URL('../profile.json',import.meta.url),'utf8')
  // Demo-specific metrics are not a mandatory length limit for somebody else's
  // intentionally customized fork. Generic column/QR geometry is always tested.
- if(createHash('sha256').update(raw).digest('hex')!=='ed170384d230bc9a32b0a16fa43e2e73fe767b0e2fd3711caadf5984f4342c4f'){
+ if(createHash('sha256').update(raw).digest('hex')!=='00286066d87d268bcf75db7381f69ae7ca2477df8c981bb0e3d2b3c5b8ad1d30'){
    t.skip('personalized profile; manually verify its localized text fit')
    return
  }
@@ -81,8 +81,12 @@ test('all eight demo profile translations fit reserved horizontal print columns 
    assert.ok(['Aster Forge','顧行舟','Aster Forge · 顧行舟'].includes(value.alternateName))
  }
  const copy=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8')
+ const proof=JSON.parse(readFileSync(new URL('./profile-layout-proof.json',import.meta.url),'utf8'))
+ assert.equal(proof.profileSha256,createHash('sha256').update(raw).digest('hex'))
+ assert.equal(proof.fontCoverageSha256,createHash('sha256').update(readFileSync(new URL('../src/assets/fonts/coverage.json',import.meta.url))).digest('hex'))
+ assert.equal(proof.bodySize,47.25);assert.equal(proof.backLimit,570)
  // Assert the actual typography tokens used by this estimate, including long-field overrides.
- for(const [selector,size] of [['name','5.6'],['alternate','2.6'],['title','2.65'],['company','2.3'],['agents','3.9'],['tagline','2.25']]){
+ for(const [selector,size] of [['name','5.4'],['alternate','2.6'],['title','2.65'],['company','2.3'],['agents','3.9'],['tagline','3.15']]){
    assert.match(copy,new RegExp('#'+selector+'\\[data-long=true\\]\\{font-size:'+size.replace('.','\\.')+'cqw\\}'))
  }
  // Source-level sanity check, not a browser/font measurement. CJK glyphs
@@ -91,14 +95,16 @@ test('all eight demo profile translations fit reserved horizontal print columns 
  const lines=(s:string|undefined,limit:number,normal:number,long:number)=>{const text=s||'';const size=text.length>limit?long:normal;return [Math.max(1,Math.ceil(em(text)*size/59)),size] as const}
  for(const locale of locales){
    const p=profileForLocale(profile,locale)
-   const name=lines(p.name,16,6.55,5.6),alt=lines(p.alternateName,12,3.05,2.6),title=lines(p.title,12,3.05,2.65),company=lines(p.company,16,2.55,2.3)
-   const headline=lines(p.headline,20,4.35,3.9),tagline=lines(p.tagline,45,2.4,2.25)
-   const areas=(p.expertise||[]).map(value=>lines(value,1000,2.12,2.12))
+   const name=lines(p.name,16,6.2,5.4),alt=lines(p.alternateName,12,2.8,2.6),title=lines(p.title,12,3.05,2.65),company=lines(p.company,16,2.55,2.3)
+   const headline=lines(p.headline,20,4.50,3.9),tagline=lines(p.tagline,45,3.15,3.15)
+   const areas=(p.expertise||[]).map(value=>lines(value,1000,3.15,3.15))
    for(const [count] of [name,alt,title,company,headline,tagline,...areas])assert.ok(count<=2,locale+' source copy exceeds two lines')
    assert.equal(areas.length,3)
-   const frontBottom=7.2+name[0]*name[1]*1.08+.82+alt[0]*alt[1]*1.2+4.09+title[0]*title[1]*1.21+.7+company[0]*company[1]*1.27
-   const backBottom=5.1+headline[0]*headline[1]*1.12+2.24+.1+tagline[0]*tagline[1]*1.25+1.25+areas.reduce((sum,[n,size])=>sum+n*size*1.2,0)+.9
+   const frontBottom=6.24+name[0]*name[1]*1.18+.45+alt[0]*alt[1]*1.2+1.65+title[0]*title[1]*1.21+.7+company[0]*company[1]*1.27+1.76
+   const actual=proof.locales[locale]
+   assert.ok(actual.headlineWidths.every((n:number)=>n<=885)&&actual.taglineWidths.every((n:number)=>n<=885)&&actual.expertiseWidths.every((row:number[])=>row.every(n=>n<=858)),locale+' actual print text width')
+   assert.ok(actual.backBottom<proof.backLimit,locale+' actual measured layout reaches lower scene')
    assert.ok(frontBottom<36,locale+' front inferred height reaches lower scene')
-   assert.ok(backBottom<35,locale+' back inferred height reaches lower scene')
+
  }
 })

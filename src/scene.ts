@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { EffectId } from './config'
 import type { AssetSelection } from './assets/contract'
 import { createSurface, createArt, disposeArt, maskEffectArt, ART_WIDTH, ART_HEIGHT } from './assets/runtime'
+import { cottonStockField } from './cotton-stock'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 type Robot = { group: THREE.Group; legs: THREE.Group[]; arms: THREE.Group[]; head:THREE.Group; work: boolean; baseX:number; baseY:number; phase:number; travel: number; floorSlope:number; reliefZ:number}
@@ -11,33 +12,15 @@ const color = { ivory: 0xf4e8d6, clay:0xb76d48, copper:0xa55832, ink:0x28211a, g
 const clamp = (v:number,a:number,b:number) => Math.min(b,Math.max(a,v))
 
 function paperTexture() {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 512
-  const ctx=canvas.getContext('2d')!
-  let seed=813
-  function rand() { seed=(seed*1664525+1013904223)>>>0; return seed/4294967296 }
-  const im=ctx.createImageData(512,512)
-  for(let i=0;i<im.data.length;i+=4){
-    const x=(i/4)%512,y=Math.floor(i/2048)
-    // Correlated pulp density across several scales creates soft, irregular clouds;
-    // the smaller random component is not the sole source of the height field.
-    const mottle=8*Math.sin(x*.031+y*.018)*Math.cos(y*.037-x*.021)
-      +5*Math.sin(x*.097-y*.074)+3*Math.cos(y*.24+x*.13)
-    const v=Math.max(0,Math.min(255,Math.floor(226+mottle+rand()*30)))
-    im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255
+  const {size,diffuse,height}=cottonStockField()
+  const make=(bytes:Uint8Array,space:THREE.ColorSpace)=>{
+    const tex=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat)
+    tex.colorSpace=space;tex.wrapS=tex.wrapT=THREE.RepeatWrapping
+    tex.repeat.set(1,1);tex.anisotropy=4;tex.generateMipmaps=true
+    tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true
+    return tex
   }
-  ctx.putImageData(im,0,0)
-  for(let i=0;i<14500;i++){
-    const x=rand()*512,y=rand()*512,l=1.4+Math.pow(rand(),2)*9
-    const angle=rand()*Math.PI*2
-    ctx.strokeStyle=rand()>.52?'rgba(255,255,255,.39)':'rgba(113,84,54,.29)'
-    ctx.lineWidth=.45+rand()*.65
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l*Math.cos(angle),y+l*Math.sin(angle));ctx.stroke()
-  }
-  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace
-  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1.5,1.5);tex.anisotropy=4
-  const bump=tex.clone();bump.colorSpace=THREE.NoColorSpace;bump.needsUpdate=true
-  return {tex,bump}
+  return {tex:make(diffuse,THREE.SRGBColorSpace),bump:make(height,THREE.NoColorSpace)}
 }
 function rounded(w:number,h:number,d:number,r:number,mat:THREE.Material,detail=4){
   const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,detail,r),mat);m.castShadow=true;m.receiveShadow=true;return m
@@ -330,23 +313,23 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     environmentTarget=generator.fromScene(room,.04);scene.environment=environmentTarget.texture
     room.dispose();generator.dispose()
   }
-  // The cotton studio uses a broad oblique single key, deliberately subdued
-  // ambient and fill. This reveals low relief rather than flooding it flat.
+  // Restrained studio exposure: raised white paper should have soft shallow relief,
+  // not a harsh black shadow or strongly embossed surface grain.
   // Custom materials retain their original studio lighting/palette.
   if(surface)renderer.toneMappingExposure=1.23
-  const light=new THREE.DirectionalLight(0xffebd0,surface?3.05:2.65)
-  if(surface)light.position.set(-5,7,9);else light.position.set(-5.6,7.8,5.1)
+  const light=new THREE.DirectionalLight(0xfff2e6,surface?3.05:1.88)
+  if(surface)light.position.set(-5,7,9);else light.position.set(-3.8,5.2,9.6)
   light.castShadow=true
   light.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);light.shadow.camera.left=-8;light.shadow.camera.right=8;light.shadow.camera.top=7;light.shadow.camera.bottom=-7
-  light.shadow.camera.near=.5;light.shadow.camera.far=25;light.shadow.normalBias=surface?.025:.008;light.shadow.bias=-.00015;light.shadow.radius=mobile?2:3
-  scene.add(light,new THREE.HemisphereLight(0xfff5e4,0x8d735b,surface?2.0:.72))
-  const fill=new THREE.DirectionalLight(0xffe1c2,surface?1.1:.48);fill.position.set(7,-3,5);scene.add(fill)
+  light.shadow.camera.near=.5;light.shadow.camera.far=25;light.shadow.normalBias=surface?.025:.018;light.shadow.bias=-.0001;light.shadow.radius=mobile?3:4
+  scene.add(light,new THREE.HemisphereLight(0xfff8ee,surface?0x8d735b:0xb9ae9c,surface?2.0:1.35))
+  const fill=new THREE.DirectionalLight(0xfff5e7,surface?1.1:.82);fill.position.set(7,-3,5);scene.add(fill)
   const {tex,bump}=paperTexture()
-  const paper=(hex:number)=>new THREE.MeshStandardMaterial({color:hex,map:tex,bumpMap:bump,bumpScale:.076,roughness:.99,metalness:0})
+  const paper=(hex:number)=>new THREE.MeshStandardMaterial({color:hex,map:tex,bumpMap:bump,bumpScale:.009,roughness:.95,metalness:0})
   const mats={
-    base:paper(0xf9eddd), layer:paper(0xfff2e3), dune:paper(0xe5cdb0), clay:paper(0xac6544),
-    stockEdge:paper(0xc2a284), cutEdge:paper(0xc6a785), darkCutEdge:paper(0x945138), foilCutEdge:paper(0xa97b43),
-    gold:new THREE.MeshStandardMaterial({color:0xd0a166,map:tex,bumpMap:bump,bumpScale:.037,roughness:.57,metalness:.40}),
+    base:paper(0xf7f1e7), layer:paper(0xfff9ef), dune:paper(0xe8d7bd), clay:paper(0xb98a66),
+    stockEdge:paper(0xd8c5aa), cutEdge:paper(0xdccbaf), darkCutEdge:paper(0xb18a66), foilCutEdge:paper(0xb89a68),
+    gold:new THREE.MeshStandardMaterial({color:0xd0a166,map:tex,bumpMap:bump,bumpScale:.006,roughness:.57,metalness:.40}),
     copper:new THREE.MeshStandardMaterial({color:color.copper,roughness:.65,metalness:.16}),
     robot:new THREE.MeshPhysicalMaterial({color:0xf8e7cf,roughness:.41,metalness:.12,clearcoat:.30,clearcoatRoughness:.32,bumpMap:bump,bumpScale:.008}),
     shell:new THREE.MeshStandardMaterial({color:0xe4cbb0,metalness:.29,roughness:.37}),

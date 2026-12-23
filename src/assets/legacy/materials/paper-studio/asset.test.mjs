@@ -36,55 +36,43 @@ function traverse(node){
 }
 traverse(parsed)
 assert.ok(paperFactory)
-function recorder(){
-  let image, start, end, strokes=[]
-  const ctx={
-    createImageData(w,h){return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)}},
-    putImageData(im,x,y){assert.equal(x,0);assert.equal(y,0);image=im},
-    beginPath(){start=end=undefined},
-    moveTo(x,y){start=[x,y]},lineTo(x,y){end=[x,y]},
-    stroke(){strokes.push({from:start,to:end,width:this.lineWidth,color:this.strokeStyle})}
-  }
-  const canvas={width:0,height:0,getContext(kind){assert.equal(kind,'2d');return ctx}}
-  return {canvas,ctx,get image(){return image},strokes}
-}
+const {cottonStockField}=await import(path.join(root,'src/cotton-stock.ts'))
 function actualTexture(){
- const rec=recorder()
- const run=new Function('THREE','document',transpile(functionSource('paperTexture')+'\nreturn paperTexture()'))
- const texture=run(THREE,{createElement(kind){assert.equal(kind,'canvas');return rec.canvas}})
- return {...texture,rec}
+ const run=new Function('THREE','cottonStockField',transpile(functionSource('paperTexture')+'\nreturn paperTexture()'))
+ return run(THREE,cottonStockField)
 }
 const hash=(bytes)=>createHash('sha256').update(bytes).digest('hex')
-test('legacy cotton paper source generates deterministic 512² grain and 14,500 real fibre stroke commands',()=>{
+test('actual legacy cotton paper produces deterministic quiet 768² optical grain and an independent height field',()=>{
  const a=actualTexture(),b=actualTexture()
  try{
-  const image=a.rec.image
-  assert.equal(image.width,512);assert.equal(image.height,512)
-  assert.equal(a.rec.strokes.length,14500)
-  assert.deepEqual(a.rec.strokes,b.rec.strokes)
-  assert.equal(hash(image.data),hash(b.rec.image.data))
-  const histogram=new Set()
-  for(let i=0;i<image.data.length;i+=4){
-   histogram.add(image.data[i])
-   assert.equal(image.data[i],image.data[i+1]);assert.equal(image.data[i],image.data[i+2]);assert.equal(image.data[i+3],255)
+  assert.equal(a.tex.image.width,768);assert.equal(a.tex.image.height,768)
+  assert.equal(a.bump.image.width,768);assert.equal(a.bump.image.height,768)
+  assert.equal(hash(a.tex.image.data),hash(b.tex.image.data));assert.equal(hash(a.bump.image.data),hash(b.bump.image.data))
+  assert.notEqual(hash(a.tex.image.data),hash(a.bump.image.data))
+  let sum=0,sum2=0,n=0
+  for(let i=0;i<a.tex.image.data.length;i+=4){
+   const v=a.tex.image.data[i],h=a.bump.image.data[i]
+   assert.equal(v,a.tex.image.data[i+1]);assert.equal(v,a.tex.image.data[i+2]);assert.equal(a.tex.image.data[i+3],255)
+   assert.equal(h,a.bump.image.data[i+1]);assert.equal(h,a.bump.image.data[i+2]);assert.equal(a.bump.image.data[i+3],255)
+   assert.ok(v>=240&&v<=254);sum+=v;sum2+=v*v;n++
   }
-  assert.ok(histogram.size>=26,'texture requires nonuniform greyscale mottling')
-  const colors=new Set(a.rec.strokes.map(x=>x.color));assert.equal(colors.size,2)
-  assert.ok(a.rec.strokes.every(({from,to,width})=>from&&to&&Number.isFinite(to[0])&&Number.isFinite(to[1])&&width>=.45&&width<=1.1),'invalid fibre strokes')
+  const mean=sum/n,sd=Math.sqrt(sum2/n-mean*mean)
+  assert.ok(mean>245&&mean<249&&sd>.5&&sd<2,'quiet micrograin, not dark scratches')
  }finally{a.tex.dispose();a.bump.dispose();b.tex.dispose();b.bump.dispose()}
 })
-test('real Three.js legacy paper uses distinct color/bump textures and matte dielectric material',()=>{
- const {tex,bump,rec}=actualTexture()
+test('real Three.js legacy paper uses distinct DataTexture color/bump fields and matte dielectric material',()=>{
+ const {tex,bump}=actualTexture()
  const fn=new Function('THREE','tex','bump',transpile('const factory = '+paperFactory+';\nreturn factory'))
  const material=fn(THREE,tex,bump)(0xf4e8d6)
  try{
-  assert.ok(tex instanceof THREE.CanvasTexture);assert.ok(bump instanceof THREE.Texture)
-  assert.notEqual(tex,bump);assert.equal(tex.image,rec.canvas);assert.equal(bump.image,tex.image)
+  assert.ok(tex instanceof THREE.DataTexture);assert.ok(bump instanceof THREE.DataTexture)
+  assert.notEqual(tex,bump);assert.notEqual(tex.image.data,bump.image.data)
   assert.equal(tex.colorSpace,THREE.SRGBColorSpace);assert.equal(bump.colorSpace,THREE.NoColorSpace)
   assert.equal(tex.wrapS,THREE.RepeatWrapping);assert.equal(tex.wrapT,THREE.RepeatWrapping)
-  assert.deepEqual(tex.repeat.toArray(),[1.5,1.5]);assert.equal(tex.anisotropy,4)
+  assert.deepEqual(tex.repeat.toArray(),[1,1]);assert.equal(tex.anisotropy,4)
+  assert.ok(tex.generateMipmaps&&bump.generateMipmaps)
   assert.ok(material instanceof THREE.MeshStandardMaterial);assert.equal(material.map,tex);assert.equal(material.bumpMap,bump)
-  assert.equal(material.metalness,0);assert.ok(material.roughness>=0.9);assert.ok(material.bumpScale>0&&material.bumpScale<0.1)
+  assert.equal(material.metalness,0);assert.ok(material.roughness>=0.9);assert.equal(material.bumpScale,.009)
  }finally{material.dispose();tex.dispose();bump.dispose()}
 })
 test('legacy default selection, cardstock layers, bevel and shadow paths remain intact',()=>{
@@ -104,8 +92,8 @@ test('actual SVG fallback preserves warm layered paper, scoped grain/shadow, and
  const front=exports.fallbackArt('front'),back=exports.fallbackArt('back')
  for(const [side,art] of [['front',front],['back',back]]){
   assert.match(art,new RegExp('id="'+side+'-grain"'));assert.match(art,new RegExp('url\\(#'+side+'-grain\\)'))
-  assert.match(art,new RegExp('id="'+side+'-lift"'));assert.match(art,/feTurbulence type="fractalNoise"/);assert.match(art,/feDropShadow/)
-  assert.match(art,/viewBox="0 0 1000 625"/);assert.match(art,/stop-color="#fff4e4"/)
+  assert.match(art,new RegExp('id="'+side+'-lift"'));assert.match(art,/feTurbulence type="fractalNoise"/);assert.match(art,/feDropShadow/);assert.match(art,/flood-opacity="\.23"/)
+  assert.match(art,/viewBox="0 0 1000 625"/);assert.match(art,/stop-color="#fffaf0"/)
  }
  assert.doesNotMatch(front,/id="back-/);assert.doesNotMatch(back,/id="front-/)
  assert.match(css,/@media\(max-width:600px\) and \(orientation:portrait\)/)

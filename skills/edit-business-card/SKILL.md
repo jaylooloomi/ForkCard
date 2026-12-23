@@ -19,3 +19,5 @@ For independent assets, run `npm run assets:list` to see actually installed modu
 The public Appearance panel previews assets locally. To publish a permanent selection, update profile.json after confirmation; local appearance preferences are not deployment configuration.
 
 For a print-finish edit, set optional profile.json `textFinish` to one of: ink (default), gold-foil, silver-foil, copper-foil, rose-gold, emboss, deboss, spot-uv. Confirm legibility on the chosen material and preview both the live card and its downloaded images before publishing.
+
+The bundled Voyager Studio / 行舟工作室 profile and all associated contact information are fictional; the phone uses a reserved 555-01xx number and the email uses the reserved .example domain. The print design intentionally omits a demo badge. Never publish those values for a real user; clear demoContact and replace or remove every sample contact after the user verifies it.

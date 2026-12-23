@@ -4,13 +4,15 @@ import {readFileSync} from 'node:fs'
 import {contactRows,contactDemoLabel,contactIcons,CONTACT_LAYOUT,wrapContactText,drawContactBlock} from '../src/contact-card.ts'
 import {profileForLocale,locales,type Profile} from '../src/config.ts'
 const profile=JSON.parse(readFileSync(new URL('../profile.json',import.meta.url),'utf8')) as Profile
-test('all eight locales have visible labeled fictional contact rows and localized address',()=>{
+test('all eight locales have intentionally fictional inert contact rows and localized brand/address',()=>{
  for(const locale of locales){
   const info=profileForLocale(profile,locale), rows=contactRows(info,locale)
   assert.deepEqual(rows.map(row=>row.id),['telephone','email','address'])
-  assert.equal(rows[0].value,'+1 202-555-0142')
-  assert.equal(rows[1].value,'aster@example.com')
+  assert.equal(rows[0].value,'+1 415-555-0142')
+  assert.equal(rows[1].value,'hello@voyager-studio.example')
   assert.equal(info.demoContact,true);assert.ok(contactDemoLabel(locale))
+  assert.equal(info.company,profile.localized?.[locale]?.company)
+  assert.ok(['行舟工作室','Voyager Studio','ボイジャー・スタジオ','보이저 스튜디오'].includes(info.company))
   assert.ok(rows.every(r=>r.label&&r.value&&contactIcons[r.id]))
   assert.equal(rows[2].value,profile.localized?.[locale]?.address)
  }
@@ -25,7 +27,7 @@ test('optional missing contacts are absent, locale overrides and explicit blank 
 test('actual card renders safe text only and README and skill require replacing sample fields',()=>{
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
  assert.match(main,/value\.textContent=row\.value/);assert.match(main,/contact\.hidden=rows\.length===0/)
- assert.doesNotMatch(main,/tel:|mailto:/)
+ assert.doesNotMatch(main,/tel:|mailto:/);assert.doesNotMatch(main,/className='contact-demo'/);assert.match(main,/aria-description',contactDemoLabel/)
  for(const path of ['../README.md','../skills/edit-business-card/SKILL.md']){
   const text=readFileSync(new URL(path,import.meta.url),'utf8')
   assert.match(text,/demoContact/);assert.match(text,/localized addresses/)
@@ -44,7 +46,7 @@ test('contact sizing gives a minimum 8pt print-equivalent and safe horizontal ex
 })
 test('long mixed-script contact wraps without dropping letters or changing font size',()=>{
  const measure=(s:string)=>Array.from(s).length*26
- for(const text of ['a.very-long-unbroken-address@example.com','台北市範例大道88號','東京都新宿区サンプル通り88番地','Av. Ejemplo 88, Taipéi']){
+ for(const text of ['a.very-long-unbroken-address@example.com','台北市信用區舟光路88號','台北市信義区舟光路88番地','C/ Zhouguang 88, Xinyi, Taipéi']){
   const lines=wrapContactText(text,185,measure)
   assert.equal(lines.join('').replace(/\s/g,''),text.replace(/\s/g,''))
   assert.ok(lines.every(s=>measure(s)<=185))
@@ -61,10 +63,10 @@ test('actual Canvas compositor retains every row at 47.25px with uniform icon gu
   for(const locale of locales){
    paints.length=0;const info=profileForLocale(profile,locale)
    drawContactBlock(ctx,info,locale,128,455,CONTACT_LAYOUT.maxWidth,'#33291d','#a77a49','sans-serif')
-   assert.equal(paints[0].text,contactDemoLabel(locale))
-   assert.ok(paints.slice(1).every(p=>p.x===128+CONTACT_LAYOUT.gutter&&p.font.includes('47.25px')))
+   assert.ok(!paints.some(p=>p.text===contactDemoLabel(locale)))
+   assert.ok(paints.every(p=>p.x===128+CONTACT_LAYOUT.gutter&&p.font.includes('47.25px')))
    assert.ok(paints.at(-1)!.y+CONTACT_LAYOUT.fontSize*CONTACT_LAYOUT.lineHeight<900*.92)
-   assert.equal(paints.slice(1).map(p=>p.text).join('').replace(/\s/g,''),contactRows(info,locale).map(r=>r.value).join('').replace(/\s/g,''))
+   assert.equal(paints.map(p=>p.text).join('').replace(/\s/g,''),contactRows(info,locale).map(r=>r.value).join('').replace(/\s/g,''))
   }
  }finally{global.Path2D=old}
 })

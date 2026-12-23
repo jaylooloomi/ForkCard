@@ -3,7 +3,7 @@ import type { Locale, Profile, OwnerContext } from './config'
 import { profileForLocale, githubProfileDestination, safeHttpsUrl } from './config'
 import { copy } from './locales/strings'
 import { cardQrTarget, readExportOptions, readExportFinish } from './export-route'
-import { drawCardQr, drawQrTileFrame } from './card-qr'
+import { drawCardQr, qrPigments, PAPER_QR_PALETTE } from './card-qr'
 import { stackCardFaces } from './card-export'
 import { fallbackArt } from './fallback'
 import type { Selections } from './settings-state'
@@ -15,7 +15,7 @@ type Side='front'|'back'
 type Palette={ink:string;accent:string;background:string}
 const W=1500,H=900
 const serif=cardTypography('en').serif
-const paperPalette={ink:'#392b1f',accent:'#a77a49',background:'#f4e5d0'}
+const paperPalette={...PAPER_QR_PALETTE,accent:'#a77a49'}
 const labels:Record<Locale,[string,string,string,string,string,string,string,string]>={
  'zh-TW':['儲存名片','正面','背面','下載 PNG','上方正面、下方背面；長按這一張圖片即可儲存到相簿。','此裝置無法呈現選定的 3D 材質；以下為紙雕預覽。','返回互動名片','分享 / 儲存'],
  en:['Save business card','Front','Back','Download PNG','Front above, back below. Touch and hold this single image to save it to Photos.','The selected 3D artwork could not render on this device; showing the paper preview.','Open interactive card','Share / save'],
@@ -64,6 +64,14 @@ function fitParagraph(ctx:CanvasRenderingContext2D,value:string,x:number,y:numbe
  for(const [i,line] of lines.entries())ctx.fillText(line,x,y+i*step,width)
  return lines.length*step
 }
+// Preserve the same 8pt-equivalent body size as the contact block.
+function printBody(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,sans:string){
+ if(!value)return 0
+ ctx.save();ctx.font='400 '+CONTACT_LAYOUT.fontSize+'px '+sans
+ const lines=wrap(ctx,value,width),step=CONTACT_LAYOUT.fontSize*CONTACT_LAYOUT.lineHeight
+ lines.forEach((line,i)=>ctx.fillText(line,x,y+i*step))
+ ctx.restore();return lines.length*step
+}
 async function svgArtwork(side:Side){
  const svg=fallbackArt(side)
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
@@ -108,32 +116,32 @@ function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile
  const hero=(value:string,px:number,py:number,w:number,sz:number)=>paintFinishedText(ctx,value,px,py,w,sz,finish,palette)
  const divider=(y:number)=>{paintFinishedRule(ctx,x,y,139,4,finish,palette);ctx.fillStyle=palette.ink}
  if(side==='front'){
-  let y=108
-  y+=fitLine(ctx,info.name,x,y,max,info.name.length>16?84:locale==='ja'?90:98,font.headingWeight,serif,cjk?1.18:1.10,font.headingTracking,hero)
-  if(info.alternateName)y+=fitLine(ctx,info.alternateName,x,y,max,info.alternateName.length>12?39:46,400,sans)
-  y+=33;divider(y);y+=25
-  y+=fitLine(ctx,info.title,x,y,max,info.title.length>12?40:46,700,sans)
-  y+=8+fitLine(ctx,info.company,x,y+8,max,info.company.length>16?35:38,400,sans)
+  let y=93.6
+  y+=fitLine(ctx,info.name,x,y,max,info.name.length>16?81:locale==='ja'?88:93,font.headingWeight,serif,cjk?1.18:1.10,font.headingTracking,hero)
+  if(info.alternateName)y+=10.5+fitLine(ctx,info.alternateName,x,y+10.5,max,info.alternateName.length>12?39:42,400,sans)
+  y+=24.75
+  y+=fitLine(ctx,info.title,x,y,max,info.title.length>12?40:46,700,sans,1.21)
+  y+=6.75+fitLine(ctx,info.company,x,y+6.75,max,info.company.length>16?35:38,400,sans,1.27)
+  y+=24;paintFinishedRule(ctx,x,y,255,2.4,finish,palette);ctx.fillStyle=palette.ink;y+=3
   drawContactBlock(ctx,info,locale,x,y+CONTACT_LAYOUT.margin,CONTACT_LAYOUT.maxWidth,palette.ink,palette.accent,sans)
  }else{
   let y=77
   const headline=info.headline||copy[locale].profile
   y+=fitLine(ctx,headline,x,y,max,headline.length>20?58:68,font.headlineWeight,serif,cjk?1.18:1.14,font.headingTracking,hero)
-  y+=15;divider(y);y+=19
-  y+=fitParagraph(ctx,info.tagline||'',x,y,max,(info.tagline||'').length>45?34:37,2,400,sans)
-  y+=16
+  y+=15.75;paintFinishedRule(ctx,x,y,180,2.4,finish,palette);ctx.fillStyle=palette.ink;y+=14.7
+  y+=printBody(ctx,info.tagline||'',x,y,max,sans)
+  y+=15.75
   for(const area of (info.expertise||[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,3)){
-   ctx.fillStyle=palette.accent;ctx.fillRect(x,y+17,15.75,2);ctx.fillStyle=palette.ink
-   y+=fitLine(ctx,area,x+27,y,max-27,33,400,sans,1.27,cjk?.015:0)+9
+   ctx.fillStyle=palette.accent;ctx.fillRect(x,y+25.5,15.75,2);ctx.fillStyle=palette.ink
+   y+=printBody(ctx,area,x+27,y,max-27,sans)+6.9
   }
   const links=(profile.links||[]).filter(link=>safeHttpsUrl(link.url)&&link.label).slice(0,3)
   if(links.length)fitLine(ctx,links.map(link=>link.label).join(' · '),x,y+12,max,25,600,sans)
   if(qr){
-   const bitmap=document.createElement('canvas');drawCardQr(bitmap,qr,300)
-   const q=bitmap.width,qrX=W-105-q,qrY=70
-   drawQrTileFrame(ctx,qrX-11,qrY-11,q+22,q+43,1.7)
+   const bitmap=document.createElement('canvas');drawCardQr(bitmap,qr,405,palette)
+   const q=bitmap.width,qrX=W-67.5-q,qrY=58.5
    ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,qrX,qrY,q,q);ctx.imageSmoothingEnabled=true
-   ctx.fillStyle='#392b1f';ctx.font='600 19px '+sans;ctx.textAlign='center'
+   ctx.fillStyle=qrPigments(palette).ink;ctx.font='500 19px '+sans;ctx.textAlign='center'
    ctx.fillText(copy[locale].qr,qrX+q/2,qrY+q+5,q);ctx.textAlign='left'
   }
  }

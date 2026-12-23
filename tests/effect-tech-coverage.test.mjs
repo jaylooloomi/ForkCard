@@ -71,8 +71,8 @@ test('new migrated particle assets retain their three different identities and o
   const a=createArt(asset,context('front',true),'effect'),mesh=a.group.children[0]
   try{
    assert.ok(mesh.isInstancedMesh)
-   assert.ok(mesh.count>=24)
-   if(id==='sakura'){assert.equal(mesh.geometry.type,'ShapeGeometry');assert.ok(mesh.geometry.attributes.color);const p=mesh.geometry.attributes.position;assert.ok(Array.from({length:p.count},(_,i)=>p.getZ(i)).some(z=>Math.abs(z)>.05))}
+   assert.ok(mesh.count>=(id==='sakura'?10:24))
+   if(id==='sakura'){assert.equal(mesh.count,10);assert.equal(mesh.material.opacity,.68);assert.equal(mesh.material.type,'MeshBasicMaterial');assert.equal(mesh.geometry.type,'ShapeGeometry');assert.ok(mesh.geometry.attributes.color);const p=mesh.geometry.attributes.position;assert.ok(Array.from({length:p.count},(_,i)=>p.getZ(i)).some(z=>Math.abs(z)>.05))}
    else assert.ok(mesh.material.isShaderMaterial)
    got.push(mesh.material.isShaderMaterial?mesh.material.fragmentShader:mesh.geometry.type)
   }finally{disposeArt(a.group)}

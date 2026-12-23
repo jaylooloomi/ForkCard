@@ -29,8 +29,8 @@ export function contactDemoLabel(locale:Locale){return labels[locale][3]}
  * the new 47.25px text is 8.04pt. */
 export const CONTACT_LAYOUT={
  fontSize:47.25,lineHeight:1.23,gap:8.1,iconSize:36,iconTop:7.05,
- gutter:54.45,demoSize:27,demoHeight:32.4,demoGap:3.9,
- margin:30.75,maxWidth:778.8
+ gutter:54.45,
+ margin:24.75,maxWidth:778.8
 } as const
 
 /** Use full-size lettering; wrap at whitespace or Unicode codepoint
@@ -57,12 +57,6 @@ export function drawContactBlock(ctx:CanvasRenderingContext2D,info:LocalizedFiel
  const l=CONTACT_LAYOUT,width=Math.min(max,l.maxWidth),lineHeight=l.fontSize*l.lineHeight
  ctx.save();ctx.textBaseline='top';ctx.textAlign='left'
  if('letterSpacing' in ctx)ctx.letterSpacing='.108px'
- if(info.demoContact){
-  ctx.fillStyle=ink;ctx.globalAlpha=.82;ctx.font='600 '+l.demoSize+'px '+sans
-  if('letterSpacing' in ctx)ctx.letterSpacing='1.89px'
-  ctx.fillText(contactDemoLabel(locale),x,y)
-  y+=l.demoHeight+l.demoGap+l.gap
- }
  if('letterSpacing' in ctx)ctx.letterSpacing='.189px'
  for(const row of rows){
   ctx.save();ctx.globalAlpha=.82;ctx.translate(x,y+l.iconTop);ctx.scale(l.iconSize/24,l.iconSize/24)

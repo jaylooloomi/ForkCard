@@ -1,16 +1,33 @@
 /* Candidate WebGL canvases occupy identical layout bounds but are not
    revealed until both front and back are complete and validated. */
 .real-scene.preview-candidate{opacity:0!important;visibility:hidden!important;pointer-events:none}
-.preview-stage-status {
-  display:flex;align-items:center;justify-content:center;gap:7px;
-  max-width:min(90vw,560px);min-height:25px;flex-shrink:0;
-  padding:5px 10px;border-radius:8px;
-  color:#684423;background:#f7ead7e8;font:500 11px/1.35 system-ui,sans-serif;
+/* On desktop the card viewport was display:contents; it now wraps the exact
+   shell's physical box. Portrait maintains its explicit rotated dimensions.
+   The status is a sibling of the rotating shell/body, so it stays upright. */
+.card-viewport{display:block;position:relative;flex:0 0 auto}
+.preview-stage-status{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:6;display:flex;align-items:center;justify-content:center;gap:8px;
+  max-width:min(84%,360px);width:max-content;min-height:34px;margin:0;
+  padding:9px 15px;border:1px solid #fffdf1b3;border-radius:100px;
+  color:#493520;background:#fff9eedc;box-shadow:0 4px 16px #4f392326;
+  backdrop-filter:blur(12px);text-align:center;overflow-wrap:anywhere;
+  font:600 12px/1.35 system-ui,sans-serif;pointer-events:none;
 }
 .preview-stage-status[hidden]{display:none}
 .preview-spinner{display:none;flex:0 0 14px;height:14px;border:2px solid #af8e6755;border-top-color:#98652e;border-radius:50%}
 .preview-stage-status[data-state="loading"] .preview-spinner{display:block;animation:preview-spin .75s linear infinite}
-.preview-stage-status[data-state="failed"]{color:#85492b;background:#fae5d5}
+/* Terminal fallback/error remains accessible but no longer covers the identity
+   while the card is usable. The central loading indicator is cleared. */
+.preview-stage-status:is([data-state="fallback"],[data-state="failed"]){
+  top:auto;bottom:10px;transform:translateX(-50%);border-radius:9px;
+  font-size:10px;min-height:0;padding:5px 10px;background:#fff9ede8
+}
+.preview-stage-status[data-state="failed"]{color:#85492b;background:#fae5d5ed}
 @keyframes preview-spin{to{transform:rotate(360deg)}}
+@media(max-width:600px) and (orientation:portrait){
+ .preview-stage-status{max-width:90%;font-size:11px;padding:8px 12px}
+ .preview-stage-status:is([data-state="fallback"],[data-state="failed"]){font-size:9px;padding:4px 8px}
+}
 @media(prefers-reduced-motion:reduce){.preview-stage-status[data-state="loading"] .preview-spinner{animation:none}}
 :root[data-motion="off"] .preview-spinner{animation:none!important}

@@ -2,7 +2,7 @@
   "name": "Aster Forge",
   "alternateName": "顧行舟",
   "title": "CTO",
-  "company": "宏思科技",
+  "company": "行舟工作室",
   "githubOwner": "",
   "qrUrl": "",
   "links": [],
@@ -17,7 +17,7 @@
       "name": "顧行舟",
       "alternateName": "Aster Forge",
       "title": "技術長（CTO）",
-      "company": "宏思科技",
+      "company": "行舟工作室",
       "headline": "AI 代理工程",
       "tagline": "人機協作與智慧自動化",
       "expertise": [
@@ -25,13 +25,13 @@
         "系統架構與整合",
         "工作流程自動化"
       ],
-      "address": "台北市範例大道 88 號"
+      "address": "台北市信義區 舟光路 88 號"
     },
     "en": {
       "name": "Aster Forge",
       "alternateName": "顧行舟",
       "title": "Chief Technology Officer",
-      "company": "Think4U Tech · 宏思科技",
+      "company": "Voyager Studio",
       "headline": "AI Agent Engineering",
       "tagline": "Human–AI collaboration and intelligent automation",
       "expertise": [
@@ -39,13 +39,13 @@
         "Systems architecture & integration",
         "Workflow automation"
       ],
-      "address": "88 Example Avenue, Taipei"
+      "address": "88 Zhouguang Rd., Xinyi, Taipei"
     },
     "ja": {
       "name": "アスター・フォージ",
       "alternateName": "Aster Forge · 顧行舟",
       "title": "最高技術責任者（CTO）",
-      "company": "宏思科技",
+      "company": "ボイジャー・スタジオ",
       "headline": "AIエージェント設計",
       "tagline": "人とAIの協働・知的自動化",
       "expertise": [
@@ -53,13 +53,13 @@
         "システム設計・統合",
         "業務プロセス自動化"
       ],
-      "address": "台北市 サンプル通り88番地"
+      "address": "台北市信義区 舟光路 88番地"
     },
     "ko": {
       "name": "애스터 포지",
       "alternateName": "Aster Forge · 顧行舟",
       "title": "최고기술책임자 (CTO)",
-      "company": "宏思科技",
+      "company": "보이저 스튜디오",
       "headline": "AI 에이전트 엔지니어링",
       "tagline": "인간과 AI의 협업 및 지능형 자동화",
       "expertise": [
@@ -67,13 +67,13 @@
         "시스템 설계 및 통합",
         "업무 프로세스 자동화"
       ],
-      "address": "타이베이 예시대로 88"
+      "address": "타이베이 신이구 저우광로 88"
     },
     "de": {
       "name": "Aster Forge",
       "alternateName": "顧行舟",
       "title": "Technischer Geschäftsführer (CTO)",
-      "company": "Think4U Tech · 宏思科技",
+      "company": "Voyager Studio",
       "headline": "KI-Agenten-Engineering",
       "tagline": "Mensch-KI-Zusammenarbeit und intelligente Automatisierung",
       "expertise": [
@@ -81,13 +81,13 @@
         "Systemarchitektur und Integration",
         "Prozessautomatisierung"
       ],
-      "address": "Beispielallee 88, Taipeh"
+      "address": "Zhouguang-Str. 88, Xinyi, Taipeh"
     },
     "fr": {
       "name": "Aster Forge",
       "alternateName": "顧行舟",
       "title": "Directeur technique (CTO)",
-      "company": "Think4U Tech · 宏思科技",
+      "company": "Voyager Studio",
       "headline": "Ingénierie des agents IA",
       "tagline": "Collaboration humain–IA et automatisation intelligente",
       "expertise": [
@@ -95,13 +95,13 @@
         "Architecture et intégration système",
         "Automatisation des processus"
       ],
-      "address": "88, avenue Exemple, Taipei"
+      "address": "88, rue Zhouguang, Xinyi, Taipei"
     },
     "es": {
       "name": "Aster Forge",
       "alternateName": "顧行舟",
       "title": "Director de tecnología (CTO)",
-      "company": "Think4U Tech · 宏思科技",
+      "company": "Voyager Studio",
       "headline": "Ingeniería de agentes de IA",
       "tagline": "Colaboración entre personas e IA y automatización inteligente",
       "expertise": [
@@ -109,13 +109,13 @@
         "Arquitectura e integración de sistemas",
         "Automatización de procesos"
       ],
-      "address": "Av. Ejemplo 88, Taipéi"
+      "address": "C/ Zhouguang 88, Xinyi, Taipéi"
     },
     "pt": {
       "name": "Aster Forge",
       "alternateName": "顧行舟",
       "title": "Diretor de tecnologia (CTO)",
-      "company": "Think4U Tech · 宏思科技",
+      "company": "Voyager Studio",
       "headline": "Engenharia de agentes de IA",
       "tagline": "Colaboração humano–IA e automação inteligente",
       "expertise": [
@@ -123,7 +123,7 @@
         "Arquitetura e integração de sistemas",
         "Automação de processos"
       ],
-      "address": "Av. Exemplo 88, Taipé"
+      "address": "Rua Zhouguang 88, Xinyi, Taipé"
     }
   },
   "expertise": [
@@ -131,8 +131,8 @@
     "Systems architecture & integration",
     "Workflow automation"
   ],
-  "telephone": "+1 202-555-0142",
-  "email": "aster@example.com",
-  "address": "88 Example Avenue, Taipei",
+  "telephone": "+1 415-555-0142",
+  "email": "hello@voyager-studio.example",
+  "address": "88 Zhouguang Rd., Xinyi, Taipei",
   "demoContact": true
 }

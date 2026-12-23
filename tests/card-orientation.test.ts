@@ -57,7 +57,8 @@ test('rotated screen rectangles invert to physical landscape capture coordinates
  const curl=readFileSync(new URL('../src/page-curl.ts',import.meta.url),'utf8')
  assert.match(curl,/const box=localRect\(face\)/)
  assert.match(curl,/const rect=localRect\(scene\)/)
- assert.match(curl,/const r=localRect\(tile\),b=localRect\(qr\)/)
+ assert.match(curl,/const b=localRect\(qr\)/)
+ assert.doesNotMatch(curl,/drawQrTileFrame/)
  assert.match(curl,/const c=localRect\(caption\)/)
 })
 test('the responsive wrapper includes the rigid card body only, controls and export stay outside',()=>{
