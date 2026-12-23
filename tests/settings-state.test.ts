@@ -68,11 +68,18 @@ test('all eight demo profile translations fit reserved horizontal print columns 
  const raw=readFileSync(new URL('../profile.json',import.meta.url),'utf8')
  // Demo-specific metrics are not a mandatory length limit for somebody else's
  // intentionally customized fork. Generic column/QR geometry is always tested.
- if(createHash('sha256').update(raw).digest('hex')!=='7080892f3507ad4e1a0d8ad0526c619226bc366d98fe02fd3ff153e277f5fadb'){
+ if(createHash('sha256').update(raw).digest('hex')!=='eb36bf9fe07d35fa9117bcdec6527814eda65d89b372c81e9acfe03a5f1feec6'){
    t.skip('personalized profile; manually verify its localized text fit')
    return
  }
  const profile=JSON.parse(raw) as Profile
+ assert.equal(profile.name,'Aster Forge')
+ assert.equal(profile.alternateName,'星鑄')
+ for(const locale of locales){
+   const value=profileForLocale(profile,locale)
+   assert.ok(['Aster Forge','星鑄','アスター・フォージ','애스터 포지'].includes(value.name))
+   assert.ok(['Aster Forge','星鑄','Aster Forge · 星鑄'].includes(value.alternateName))
+ }
  const copy=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8')
  // Assert the actual typography tokens used by this estimate, including long-field overrides.
  for(const [selector,size] of [['name','5.6'],['alternate','2.6'],['title','2.65'],['company','2.3'],['agents','3.9'],['tagline','2.25']]){

@@ -1,6 +1,6 @@
 {
-  "name": "Arthur Wang",
-  "alternateName": "王鼎傑",
+  "name": "Aster Forge",
+  "alternateName": "星鑄",
   "title": "CTO",
   "company": "宏思科技",
   "githubOwner": "",
@@ -14,8 +14,8 @@
   "tagline": "Human–AI collaboration and intelligent automation",
   "localized": {
     "zh-TW": {
-      "name": "王鼎傑",
-      "alternateName": "Arthur Wang",
+      "name": "星鑄",
+      "alternateName": "Aster Forge",
       "title": "技術長（CTO）",
       "company": "宏思科技",
       "headline": "AI 代理工程",
@@ -27,8 +27,8 @@
       ]
     },
     "en": {
-      "name": "Arthur Wang",
-      "alternateName": "王鼎傑",
+      "name": "Aster Forge",
+      "alternateName": "星鑄",
       "title": "Chief Technology Officer",
       "company": "Think4U Tech · 宏思科技",
       "headline": "AI Agent Engineering",
@@ -40,8 +40,8 @@
       ]
     },
     "ja": {
-      "name": "アーサー・ワン",
-      "alternateName": "王鼎傑 · ワン・ディンジエ",
+      "name": "アスター・フォージ",
+      "alternateName": "Aster Forge · 星鑄",
       "title": "最高技術責任者（CTO）",
       "company": "宏思科技",
       "headline": "AIエージェント設計",
@@ -53,8 +53,8 @@
       ]
     },
     "ko": {
-      "name": "아서 왕",
-      "alternateName": "王鼎傑 · 왕딩제",
+      "name": "애스터 포지",
+      "alternateName": "Aster Forge · 星鑄",
       "title": "최고기술책임자 (CTO)",
       "company": "宏思科技",
       "headline": "AI 에이전트 엔지니어링",
@@ -66,8 +66,8 @@
       ]
     },
     "de": {
-      "name": "Arthur Wang",
-      "alternateName": "王鼎傑",
+      "name": "Aster Forge",
+      "alternateName": "星鑄",
       "title": "Technischer Geschäftsführer (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "KI-Agenten-Engineering",
@@ -79,8 +79,8 @@
       ]
     },
     "fr": {
-      "name": "Arthur Wang",
-      "alternateName": "王鼎傑",
+      "name": "Aster Forge",
+      "alternateName": "星鑄",
       "title": "Directeur technique (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Ingénierie des agents IA",
@@ -92,8 +92,8 @@
       ]
     },
     "es": {
-      "name": "Arthur Wang",
-      "alternateName": "王鼎傑",
+      "name": "Aster Forge",
+      "alternateName": "星鑄",
       "title": "Director de tecnología (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Ingeniería de agentes de IA",
@@ -105,8 +105,8 @@
       ]
     },
     "pt": {
-      "name": "Arthur Wang",
-      "alternateName": "王鼎傑",
+      "name": "Aster Forge",
+      "alternateName": "星鑄",
       "title": "Diretor de tecnologia (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Engenharia de agentes de IA",
