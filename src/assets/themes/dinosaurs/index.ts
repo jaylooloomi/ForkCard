@@ -4,12 +4,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { cells, clamp, fbm, hash, noise, ridge, smooth, TAU } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'round',frame:{color:0x8a5a3a,metal:.85,rough:.42},
  sky:{top:0x54506e,horizon:0xffa255,ground:0x4a2c20,power:1.0},fog:{color:0xd98a52,near:9,far:44},
  sun:{dir:[1.25,.72,.42],color:0xffb066,power:6.2,area:5.4},ambient:.8,
- camera:{pos:[0,1.15,10],target:[0,2.72,0],fov:34,drift:.32},
- exposure:.98,bloom:.6,tilt:.2,focusY:.5,saturation:1.05,shadowTint:0x5f7288,lightTint:0x9c8660
+ camera:{pos:[0,1.15,10],target:[0,2.6,0],fov:34,drift:.32},
+ exposure:.98,bloom:.6,tilt:.2,focusY:.5,saturation:1.05,shadowTint:0x5f7288,lightTint:0x9c8660,
+ print:{air:.5,keep:[1.3,1.9],patch:[.60,.50,.47,.64]}
 }
+/** Ink coverage 0..1 of everything under `root` from its world position W: ground thins to bare stock around what stands on it, instead of ending at the mask. */
+function ink<T extends THREE.Object3D>(root:T,cover:string):T{root.traverse(m=>{if(!(m instanceof THREE.Mesh)||m.material instanceof THREE.ShaderMaterial)return
+ const from=m.material as THREE.Material,to=from.clone(),before=from.onBeforeCompile,key=from.customProgramCacheKey();to.customProgramCacheKey=()=>'ink:'+cover+key
+ to.onBeforeCompile=(s,r)=>{before.call(from,s,r);s.vertexShader='varying vec3 vInk;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 a=vec4(transformed,1.);\n#ifdef USE_INSTANCING\na=instanceMatrix*a;\n#endif\nvInk=(modelMatrix*a).xyz;}')
+  s.fragmentShader='varying vec3 vInk;float inkN(vec2 p){return sin(p.x*1.9+1.6*sin(p.y*2.3))*sin(p.y*1.7+1.4*sin(p.x*2.9+1.));}\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 W=vInk;gl_FragColor.a*=clamp(${cover},0.,1.);}`)}
+ m.material=to});return root
+}
+/** Elliptical pool of ground around [x,z]; full ink inside `soft` of its radii. */
+const pool=(x:number,z:number,rx:number,rz:number,soft=.45)=>`1.-smoothstep(${soft.toFixed(3)},1.,length((W.xz-vec2(${x.toFixed(3)},${z.toFixed(3)}))/vec2(${rx.toFixed(3)},${rz.toFixed(3)}))+.09*inkN(W.xz*.9)+.04*inkN(W.zx*3.1))`
 type S5=readonly [number,number,number,number,number]
 type Tint=(u:number,v:number,p:THREE.Vector3)=>THREE.ColorRepresentation
 /** Organic form: elliptical rings swept along a spline. Points are [x,y,z, radius in the spine plane, radius across it]. */
@@ -46,8 +55,8 @@ const gl=(hex:number,k=1)=>{const c=new THREE.Color(hex).multiplyScalar(k);retur
 const NOISE='float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,v=0.;for(int i=0;i<5;i++){v+=a*n1(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}'
 /** Painted-light surface (skies, shafts, water, screens). `body` sets vec4 o from uv q, world position W and time t; linear HDR. */
 function shade(w:World,geo:THREE.BufferGeometry,body:string,pos:V3,o:{parent?:THREE.Object3D;rot?:V3;add?:boolean;opaque?:boolean;order?:number;lib?:string;uniforms?:Record<string,{value:unknown}>}={}){
- const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;}`})
+ const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,/* light and far backdrops add no ink of their own */...(o.add||!o.opaque&&(o.order??0)<0?{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:o.add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}:{}),uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;${o.opaque&&(o.order??0)<-7?'gl_FragColor.a=0.;':''}}`})
  const mesh=w.add(geo,m,pos,o.parent,o.rot);mesh.castShadow=mesh.receiveShadow=false;mesh.renderOrder=o.order??0;return mesh
 }
 /** Extend a stock physical material: `vert` may bend `transformed` (world scale W0 at hand), `frag` may tint `outgoingLight`/`diffuseColor`. */
@@ -119,10 +128,10 @@ function roar(w:World){
  const h=(x:number,z:number)=>-.06+.09*noise(x*.8,z*.8,3)+.03*noise(x*4,z*4,5)-.6*smooth(-3,-9,z)+.32*smooth(1.3,2.6,Math.abs(x))
  shade(w,new THREE.PlaneGeometry(150,110),`vec2 p=vec2(q.x*7.,q.y*13.);float n=fb(p*vec2(.55,1.)+vec2(t*.012,0.)),m=fb(p*vec2(1.1,2.3)+4.+vec2(t*.02,0.));float y=q.y;vec3 c=mix(${gl(0xffc27a,1.35)},${gl(0xf0805a,.95)},smoothstep(.42,.58,y));c=mix(c,${gl(0x6b5a78,.8)},smoothstep(.56,.86,y));float cl=smoothstep(.46,.72,n*.65+m*.45);c=mix(c,mix(${gl(0xff9468,1.15)},${gl(0x584860,.9)},smoothstep(.5,.8,y)),cl*.75);c+=${gl(0xffd08a,1.5)}*exp(-distance(vec2(q.x*1.36,y),vec2(.93,.475))*9.);o=vec4(c,1.);`,[0,14,-70],{opaque:true,order:-9})
  volcano(w,[-4.2,-1.2,-52],18,15.6,23);ridgeCard(w,{z:-33,y:-1.4,w:60,h:9,top:0x9a5f58,foot:0xf0a06a,base:.18,amp:.42,freq:7,seed:3});ridgeCard(w,{z:-24,y:-1.4,w:44,h:7,top:0x6e4a48,foot:0xe08e5c,base:.10,amp:.36,freq:9,seed:8,order:-4})
- const ground=w.terrain(26,26,120,(x,z)=>h(x,z-6),w.mat(0xffffff,{vertexColors:true,roughness:.96,grain:'soil',grainScale:9,grainDepth:1.2}),[0,0,-6]);{const p=ground.geometry.getAttribute('position'),c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)hue(0x5a3b26,0xa87448,.5+.8*fbm(p.getX(i),p.getZ(i),4,4)).lerp(new THREE.Color(0x5c6230),smooth(.1,.5,noise(p.getX(i)*.7,p.getZ(i)*.7+9))*.8).toArray(c,i*3);ground.geometry.setAttribute('color',new THREE.BufferAttribute(c,3))}
- const S=rex(w);S.root.scale.setScalar(1.06);S.root.rotation.y=-1.02;S.root.position.set(-.55,-.05,-.55);w.contact(-.45,-.2,1.5,1.2,.6,.02)
- const crowns=treeFerns(w,[[-2.15,.2,-3.0,3.9,1.0],[2.6,.2,-4.2,3.1,.95],[-3.4,-.1,-6.5,4.4,1.1],[3.6,-.2,-8,4.2,1.2],[1.5,-.3,-9.5,3.0,1.0]]);fronds(w,[...crowns,[-1.55,.18,1.9,1.05,.8],[1.62,.2,1.6,1.15,.8],[1.15,.05,2.9,.72,.85],[-1.0,.02,3.1,.66,.85],[-2.0,.2,-.8,1.1,.7],[2.1,.2,-1.2,1.1,.7]],0x4a5a26,0xc9c062)
- const g=rockGeometry(w,3,.06);w.scatter(9,g,w.mat(0x7a5a44,{roughness:.9,grain:'stone',grainScale:2}),(o,i)=>{const r=[[-.2,.02,2.7,.34],[.45,.0,2.35,.18],[1.75,.2,.5,.42],[-1.75,.2,.7,.5],[.1,-.02,3.2,.13],[.75,0,3.3,.22],[-.6,0,2.2,.12],[1.2,.1,-2,.5],[-1.4,.1,-2.2,.4]][i]!;o.position.set(r[0]!,r[1]!,r[2]!);o.scale.set(r[3]!,r[3]!*.7,r[3]!);o.rotation.y=i*2})
+ const ground=ink(w.terrain(26,26,120,(x,z)=>h(x,z-6),w.mat(0xffffff,{vertexColors:true,roughness:.96,grain:'soil',grainScale:9,grainDepth:1.2}),[0,0,-6]),pool(0,-.4,2.7,4.4,.5));{const p=ground.geometry.getAttribute('position'),c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)hue(0x5a3b26,0xa87448,.5+.8*fbm(p.getX(i),p.getZ(i),4,4)).lerp(new THREE.Color(0x5c6230),smooth(.1,.5,noise(p.getX(i)*.7,p.getZ(i)*.7+9))*.8).toArray(c,i*3);ground.geometry.setAttribute('color',new THREE.BufferAttribute(c,3))}
+ const S=rex(w);S.root.scale.setScalar(1.0);S.root.rotation.y=-1.02;S.root.position.set(-.26,-.05,-.55);w.contact(-.16,-.2,1.5,1.2,.6,.02)
+ const crowns=treeFerns(w,[[-1.85,.1,-3.0,3.7,.9],[1.75,.1,-4.2,3.0,.85],[-2.6,-.1,-6.5,4.4,1.0],[2.4,-.2,-8,4.0,1.0],[.9,-.3,-9.5,3.0,1.0]]);fronds(w,[...crowns,[-1.12,.05,1.6,.85,.8],[1.18,.05,1.3,.92,.8],[.95,.02,2.5,.60,.85],[-.85,.0,2.7,.55,.85],[-1.55,.1,-.8,.95,.7],[1.5,.1,-1.2,1.0,.7]],0x4a5a26,0xc9c062)
+ const g=rockGeometry(w,3,.06);w.scatter(9,g,w.mat(0x7a5a44,{roughness:.9,grain:'stone',grainScale:2}),(o,i)=>{const r=[[-.3,.0,2.3,.30],[.45,.0,2.15,.18],[1.4,.05,.4,.40],[-1.35,.05,.5,.44],[.1,-.02,2.6,.12],[.72,0,2.6,.18],[-.6,0,2.2,.12],[1.2,.1,-2,.5],[-1.4,.1,-2.2,.4]][i]!;o.position.set(r[0]!,r[1]!,r[2]!);o.scale.set(r[3]!,r[3]!*.7,r[3]!);o.rotation.y=i*2})
  const fly=pterosaurs(w,[{c:[1.1,6.0,-6],r:2.0,s:.72,v:.24,p:.6},{c:[.2,6.6,-13],r:3.4,s:.75,v:.18,p:3.1},{c:[2.6,5.6,-15],r:2.4,s:.65,v:-.2,p:1.8}])
  w.lamp(0xff9a4a,26,[2.2,3.2,-2.4],8);w.lamp(0xffd2a0,24,[-.6,3.4,5.0],8)
  const breath=w.steam([.62,3.55,1.5],1.1,1.0,0xffd9b0,.3,.8);w.motes(70,{box:[5,6,5],center:[0,2.8,.5],size:.05,color:0xffa050,power:2.2,flow:[-.12,-.10,.02],opacity:.8});w.steam([-1.2,-.1,-1.6],5,1.5,0xffb98a,.35,.1)
@@ -151,13 +160,13 @@ function herd(w:World){
  const h=(x:number,z:number)=>-.55+.75*smooth(1.2,2.7,z+.35*Math.sin(x*.7))+.05*noise(x*2,z*2,3)+.8*smooth(-9,-14,z)*(.6+.4*noise(x*.2,1))+.30*smooth(6.2,8.4,Math.abs(x))
  shade(w,new THREE.PlaneGeometry(190,80),`vec2 p=vec2(q.x*15.,q.y*13.);float n=fb(p*vec2(.5,1.)+vec2(t*.014,0.)),m=fb(p*vec2(1.1,2.4)+4.+vec2(t*.02,0.));float y=q.y;vec3 c=mix(${gl(0xffd9a6,1.25)},${gl(0xf3a58c,1.0)},smoothstep(.44,.56,y));c=mix(c,${gl(0x7fa3b4,.95)},smoothstep(.54,.72,y));float cl=smoothstep(.45,.70,n*.65+m*.45);c=mix(c,mix(${gl(0xffb490,1.2)},${gl(0x8c8aa0,1.0)},smoothstep(.55,.8,y)),cl*.7);c+=${gl(0xffe0a8,1.6)}*exp(-distance(vec2(q.x*2.4,y),vec2(1.66,.49))*10.);o=vec4(c,1.);`,[0,5,-80],{opaque:true,order:-9})
  volcano(w,[-17,-1,-62],13,9.6,13);ridgeCard(w,{z:-44,y:-1,w:95,h:9,top:0x7f7f8c,foot:0xf3b894,base:.14,amp:.40,freq:14,seed:5});ridgeCard(w,{z:-30,y:-.8,w:70,h:6,top:0x5b6a68,foot:0xe0a888,base:.10,amp:.34,freq:16,seed:11,order:-4})
- const ground=w.terrain(44,34,150,(x,z)=>h(x,z-7),w.mat(0xffffff,{vertexColors:true,roughness:.96,grain:'soil',grainScale:12}),[0,0,-7]);{const p=ground.geometry.getAttribute('position'),c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)hue(0x6a5338,0xa08a55,.5+.8*fbm(p.getX(i),p.getZ(i),4,4)).lerp(new THREE.Color(0x66782f),smooth(-.1,.4,noise(p.getX(i)*.7,p.getZ(i)*.7+9))*.85).toArray(c,i*3);ground.geometry.setAttribute('color',new THREE.BufferAttribute(c,3))}
+ const ground=ink(w.terrain(44,34,150,(x,z)=>h(x,z-7),w.mat(0xffffff,{vertexColors:true,roughness:.96,grain:'soil',grainScale:12}),[0,0,-7]),pool(0,-.6,9.4,8,.55));{const p=ground.geometry.getAttribute('position'),c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)hue(0x6a5338,0xa08a55,.5+.8*fbm(p.getX(i),p.getZ(i),4,4)).lerp(new THREE.Color(0x66782f),smooth(-.1,.4,noise(p.getX(i)*.7,p.getZ(i)*.7+9))*.85).toArray(c,i*3);ground.geometry.setAttribute('color',new THREE.BufferAttribute(c,3))}
  const shared=sauropod(w),beasts:{g:THREE.Object3D;body:THREE.Mesh;p:number;y:number;mirror:boolean}[]=[]
  const spots:[number,number,number,number,number][]=[[-4.5,-1.9,.86,.12,0],[.1,-4.4,.80,-.06,1.9],[3.6,-5.6,.74,.05,3.4],[-1.55,-1.3,.36,.16,5.0]]
  spots.forEach(([x,z,s,yaw,p],i)=>{for(const mirror of [false,true]){const g=i===0&&!mirror?shared.root:shared.root.clone(true);if(g.parent===null)w.scene.add(g);g.position.set(x,mirror?-.36:-.36,z);g.scale.set(s,mirror?-s:s,s);g.rotation.y=yaw;const body=g.children[0] as THREE.Mesh;if(mirror)g.traverse(o=>{o.castShadow=false});beasts.push({g,body,p,y:-.36,mirror})}})
  shade(w,new THREE.PlaneGeometry(60,24),`vec2 p=vec2(W.x*.8,W.z*2.6);float a=fb(p+vec2(t*.10,-t*.16)),b=fb(p*vec2(1.9,2.6)-vec2(t*.22,0.)+3.);float d=smoothstep(2.,-13.,W.z);vec3 c=mix(${gl(0x35525a)},${gl(0xf6b796,1.0)},clamp(d*.95+(a-.5)*.55,0.,1.));c+=${gl(0xffe2b0,1.8)}*smoothstep(.60,.82,b)*(.25+.75*exp(-pow((W.x-7.5)*.16,2.)));o=vec4(c,mix(.86,.62,smoothstep(1.5,-4.,W.z))+.16*a);`,[0,-.33,-9],{rot:[-Math.PI/2,0,0],order:1})
  const tri=triceratops(w);tri.root.position.set(5.2,.06,1.75);tri.root.rotation.y=Math.PI+.42;tri.root.scale.setScalar(.92);w.contact(5.2,1.75,1.3,.6,.5,.16)
- const crowns=treeFerns(w,[[-7.6,.0,.4,1.9,.95],[7.7,.1,-1.6,2.1,1.0],[-9.0,.1,-1.8,2.5,1],[8.7,.0,.3,1.4,.8]]);fronds(w,[...crowns,[-6.6,.12,1.9,.9,.85],[-5.2,.05,2.2,.66,.85],[7.4,.15,1.9,1.0,.85],[2.2,.02,2.5,.6,.85],[-1.6,.0,2.6,.55,.85],[3.1,.05,2.3,.6,.85],[-8.2,.2,1.6,1.1,.8]],0x3f5a2c,0xb9c46a)
+ const crowns=treeFerns(w,[[-6.9,.0,.4,1.8,.95],[7.3,.1,-1.6,2.0,.95],[-7.9,.1,-1.8,2.3,.95],[8.0,.0,-.6,1.3,.75]]);fronds(w,[...crowns,[-6.1,.12,1.9,.85,.85],[-5.2,.05,2.2,.66,.85],[6.9,.15,1.8,.9,.85],[2.2,.02,2.5,.6,.85],[-1.6,.0,2.6,.55,.85],[3.1,.05,2.3,.6,.85],[-7.3,.2,1.5,.9,.8]],0x3f5a2c,0xb9c46a)
  const g=rockGeometry(w,3,.06);w.scatter(8,g,w.mat(0x7d6a55,{roughness:.85,grain:'stone',grainScale:2}),(o,i)=>{const r=[[-3.4,-.12,1.7,.36],[-2.9,-.2,1.35,.2],[1.1,-.18,1.5,.30],[.6,-.16,1.9,.16],[4.0,.1,2.9,.16],[-6.0,-.12,.9,.5],[6.9,.1,.8,.4],[2.9,-.25,.6,.26]][i]!;o.position.set(r[0]!,r[1]!,r[2]!);o.scale.set(r[3]!,r[3]!*.6,r[3]!);o.rotation.y=i*2})
  const fly=pterosaurs(w,[{c:[2.2,3.15,-3.5],r:2.3,s:.62,v:.22,p:2.2},{c:[-2.2,3.1,-9],r:3,s:.6,v:-.17,p:.4},{c:[6,3.4,-14],r:3.4,s:.75,v:.15,p:4}])
  w.lamp(0xffd2a0,14,[4.4,2.6,3.6],8);w.steam([0,-.4,-7],30,1.6,0xffe0c6,.30,.06);w.motes(110,{box:[17,3.4,3],center:[0,1.5,.8],size:.03,color:0xffdca0,power:1.5,flow:[.06,.03,.02],opacity:.7})
@@ -165,5 +174,5 @@ function herd(w:World){
 }
 export default {
  kind:'theme',id:'dinosaurs',title:'Dinosaurs',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,roar):createWorld(ctx,{...look,sky:{top:0x86a6b4,horizon:0xffcda0,ground:0x4a4a40,power:1.0},fog:{color:0xe8b797,near:14,far:62},sun:{dir:[1.1,.85,.75],color:0xffc68c,power:5,area:9.5},camera:{pos:[0,1.75,14],target:[0,1.32,0],fov:16.6,drift:.34}},herd)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,roar):createWorld(ctx,{...look,sky:{top:0x86a6b4,horizon:0xffcda0,ground:0x4a4a40,power:1.0},fog:{color:0xe8b797,near:14,far:62},sun:{dir:[1.1,.85,.75],color:0xffc68c,power:5,area:9.5},camera:{pos:[0,1.75,14],target:[0,1.32,0],fov:16.6,drift:.34},print:{air:.5,keep:[1.3,1.9],patch:[.5,.42,.60,.66]}},herd)
 } satisfies ThemeAsset

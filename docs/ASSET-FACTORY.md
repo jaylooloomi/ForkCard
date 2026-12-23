@@ -14,7 +14,7 @@ src/assets/
   kit/noise.ts               deterministic noise, fbm, cells, colour ramps
   kit/surface.ts             bakes a material's colour, relief and roughness maps
   kit/studio.ts              the light-tent reflection every material shares
-  kit/world.ts               miniature worlds behind the card's die-cut window
+  kit/world.ts               miniature worlds and the way they are printed on the stock
   kit/fx.ts                  whole-card effects that adapt to pale and dark stock
   materials/<slug>/index.ts  MaterialAsset
   themes/<slug>/index.ts     ThemeAsset
@@ -30,7 +30,7 @@ Old selectors still work: `fire` → `embers`, `particles` → `golden-dust`.
 - Everything is original procedural work and a pure function of time and seed. No image files, network, timers, DOM input or `Math.random`.
 - Front and back are created separately and own their objects. The host disposes geometry, materials and textures once.
 - A material supplies the surface, edge, `ink`, `accent` and `background`. `background` is the average colour really rendered, because it also fills the QR quiet area.
-- A theme draws only inside its window: a tall portrait on the front, a panorama on the back, each with its own staging.
+- A theme is printed on the bare stock, right of the text on the front and below it on the back, each with its own staging. It has no frame, and its ink ends before the text begins.
 - An effect spans the whole card. The host dims it behind the printed text and removes it behind the QR code.
 
 ## Checks

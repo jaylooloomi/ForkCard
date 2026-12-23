@@ -6,13 +6,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, mix, mixRGB, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const bath:Look={
- shape:'arch',frame:{color:0xe8b9a2,rough:.24},
  sky:{top:0xeaf7ff,horizon:0xffe9df,ground:0xf2cfc6,power:1.0},fog:{color:0xcdeee2,near:11,far:30},
  sun:{dir:[1.35,1.5,1.5],color:0xfff0dc,power:3.3,area:4.4},ambient:.72,
  camera:{pos:[-.15,2.5,9.6],target:[0,2.02,0],fov:33,drift:.34},
- exposure:1.0,bloom:.35,tilt:.2,focusY:.5,shadowTint:0x7a8c92,lightTint:0x8a8380,saturation:1.2,vignette:.18
+ exposure:.86,bloom:.35,tilt:.2,focusY:.5,shadowTint:0x7a8c92,lightTint:0x8a8380,saturation:1.25,contrast:1.16,print:{keep:[9,11],air:.5,patch:[.66,.5,.56,.68]}
 }
-const surgery:Look={...bath,shape:'round',camera:{pos:[.5,1.62,12.4],target:[.1,1.02,0],fov:11.2,drift:.42},sun:{dir:[-1.3,1.25,1.5],color:0xffe9cc,power:4.4,area:7},ambient:.62,exposure:1.08,tilt:.16,focusY:.45}
+const surgery:Look={...bath,camera:{pos:[.5,1.62,12.4],target:[.1,1.02,0],fov:11.2,drift:.42},sun:{dir:[-1.3,1.25,1.5],color:0xffe9cc,power:4.4,area:7},ambient:.62,exposure:.84,tilt:.16,focusY:.45,print:{keep:[9,11],air:.6,patch:[.5,.4,.58,.64]}}
+/** Ink that soaks away round `at`: full up to `core`, gone at one radius `r`. Floors, counters and backdrops end in the bare stock, never at an edge. */
+function soak<M extends THREE.Material>(from:M,at:V3,r:V3,core=.35,ink=1):M{
+ const m=from.clone() as M,v=(a:V3)=>`vec3(${a.map(n=>n.toFixed(3)).join()})`
+ m.onBeforeCompile=x=>{x.vertexShader='varying vec3 vSoak;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 soakAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsoakAt=instanceMatrix*soakAt;\n#endif\nvSoak=(modelMatrix*soakAt).xyz;')
+  x.fragmentShader='varying vec3 vSoak;\n'+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\nvec3 soakQ=vSoak*2.6;gl_FragColor.a=${ink.toFixed(3)}*(1.-smoothstep(${core.toFixed(3)},1.,length((vSoak-${v(at)})/${v(r)})+.07*sin(soakQ.x+1.8*sin(soakQ.z*.8+soakQ.y))+.05*sin(soakQ.z*2.1+soakQ.x*1.7-soakQ.y)));`)}
+ m.customProgramCacheKey=()=>`soak ${v(at)}${v(r)}${core} ${ink}`;return m
+}
+/** Light without ink: beams, halos and dust brighten what is printed but never print a shape of their own on bare stock. */
+const hush=<T extends THREE.Object3D>(o:T):T=>{const k=(o as unknown as THREE.Mesh).material as THREE.Material,add=k.blending===THREE.AdditiveBlending;k.blending=THREE.CustomBlending;k.blendDst=add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return o}
 /** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
 function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
@@ -65,9 +73,9 @@ function cleaner(w:World,p:P,parent:THREE.Object3D,suit:THREE.Material,reach:rea
 const tiles=(w:World,m:THREE.Material,cols:number,rows:number,size:number,pos:V3,tint:readonly number[],hole?:(x:number,y:number)=>boolean)=>w.scatter(cols*rows,new RoundedBoxGeometry(size*.955,size*.955,.06,1,.018),m,(o,i)=>{const x=(i%cols-(cols-1)/2)*size,y=Math.floor(i/cols)*size;o.position.set(pos[0]+x,pos[1]+y,pos[2]);if(hole?.(pos[0]+x,pos[1]+y))o.scale.setScalar(.0001);o.rotation.set((w.rand()-.5)*.014,(w.rand()-.5)*.014,0);return tint[Math.floor(w.rand()*tint.length)]!})
 /** Hero: a molar the size of a monument gets its morning polish. */
 function hero(w:World){
- const p=palette(w);w.box(12,.4,8,p.mint,[0,-.22,0],undefined,.05)
- w.scatter(13*8,new RoundedBoxGeometry(.60,.05,.60,1,.016),w.mat(0xffffff,{roughness:.2,clearcoat:.8}),(o,i)=>{const a=i%13,b=Math.floor(i/13);o.position.set((a-6)*.62,-.012,2.9-b*.62);return(a+b)%2?0xf7fbf7:0x74cbb8})
- const wx=.52,wy=3.62;w.box(14,12,.2,w.mat(0xdff3ea,{roughness:.8}),[0,4,-2.88]);tiles(w,w.mat(0xffffff,{roughness:.16,clearcoat:1,clearcoatRoughness:.06}),13,14,.52,[0,.26,-2.74],[0x62c4b0,0x56bba8,0x74cebb,0x4eb2a0],(x,y)=>Math.hypot(x-wx,y-wy)<.98)
+ const p=palette(w),at:V3=[0,0,.75],r:V3=[2.35,9,2.6];w.box(12,.4,8,soak(p.mint,at,r,.3),[0,-.22,0],undefined,.05)
+ w.scatter(13*8,new RoundedBoxGeometry(.60,.05,.60,1,.016),soak(w.mat(0xffffff,{roughness:.2,clearcoat:.8}),at,r,.3),(o,i)=>{const a=i%13,b=Math.floor(i/13);o.position.set((a-6)*.62,-.012,2.9-b*.62);return(a+b)%2?0xf7fbf7:0x74cbb8})
+ const wx=.52,wy=3.62;w.air(w.box(14,12,.2,w.mat(0xdff3ea,{roughness:.8}),[0,4,-2.88]));w.air(tiles(w,w.mat(0xffffff,{roughness:.16,clearcoat:1,clearcoatRoughness:.06}),13,14,.52,[0,.26,-2.74],[0x62c4b0,0x56bba8,0x74cebb,0x4eb2a0],(x,y)=>Math.hypot(x-wx,y-wy)<.70))
  // Porthole onto a clear morning
  const day=w.add(new THREE.CircleGeometry(1.0,w.seg(56)),new THREE.MeshBasicMaterial({map:w.paint(160,160,(u,v)=>{const c=smooth(.02,.34,fbm(u*4.2,v*7,4,3)+.12-Math.abs(v-.42)*.9);return mixRGB(mixRGB(rgb(0xffe7cf),rgb(0x86c9ee),smooth(.05,.85,v)),rgb(0xffffff),c)}),color:new THREE.Color(1.25,1.25,1.25)}),[wx,wy,-2.70]);day.castShadow=false
  w.torus(1.0,.085,p.white,[wx,wy,-2.62]);w.box(.05,1.95,.06,p.white,[wx,wy,-2.64]);w.box(1.95,.05,.06,p.white,[wx,wy,-2.64])
@@ -75,7 +83,7 @@ function hero(w:World){
  w.lathe([[.001,0],[1.34,0],[1.36,.03],[1.36,.17],[1.33,.20],[1.12,.21],[1.11,.24],[1.11,.38],[1.08,.41],[.001,.41]],p.blush,[-.06,0,0],undefined,false);w.torus(1.115,.018,p.coral,[-.06,.30,0]).rotation.x=Math.PI/2
  const tooth=w.group(w.scene,-.08,1.49,0);tooth.rotation.y=-.38;w.add(sculpt(molar,[-1.1,-1.35,-.95],[1.1,1.45,.95],w.mobile?42:66,enamel),w.mat(0xffffff,{vertexColors:true,roughness:.13,clearcoat:1,clearcoatRoughness:.05,sheen:.4,sheenColor:0xffe9dd}),[0,0,0],tooth);w.contact(-.66,-.22,.34,.26,.75,.418);w.contact(.44,.22,.34,.26,.75,.418);w.contact(-.06,0,1.75,1.4,.35,.02)
  // Toothbrush sweeping in from the upper right
- const brush=w.group(w.scene,-.12,2.74,.10),tilt=w.group(brush);tilt.rotation.set(.10,.16,.27);w.box(1.12,.16,.40,p.white,[.02,.46,0],tilt,.075);w.tube([[.50,.46,0],[.92,.44,0],[1.35,.56,0],[2.0,.86,0],[2.9,1.30,0]],.092,p.coral,tilt);w.torus(.096,.02,p.white,[.84,.445,0],tilt).rotation.y=Math.PI/2
+ const brush=w.group(w.scene,-.12,2.74,.10),tilt=w.group(brush);tilt.rotation.set(.10,.16,.27);w.box(1.12,.16,.40,p.white,[.02,.46,0],tilt,.075);w.tube([[.50,.46,0],[.92,.44,0],[1.35,.56,0],[2.0,.86,0],[2.9,1.30,0]],.092,soak(p.coral,[.3,3.2,.1],[1.55,9,9],.55),tilt);w.torus(.096,.02,p.white,[.84,.445,0],tilt).rotation.y=Math.PI/2
  w.scatter(7*4*(w.mobile?7:14),new THREE.CylinderGeometry(.010,.013,.36,5),w.mat(0xffffff,{roughness:.35}),(o,i)=>{const t=i%28,k=Math.floor(i/28),a=k*2.4,r=.046*Math.sqrt(k/14),cx=(t%7-3)*.148,cz=(Math.floor(t/7)-1.5)*.092;o.position.set(cx+Math.cos(a)*r,.21,cz+Math.sin(a)*r);o.rotation.set((w.rand()-.5)*.16,0,(w.rand()-.5)*.16);o.scale.y=.92+.16*w.rand();return Math.floor(t/7)%3?0xffffff:0x7fdccb},tilt)
  // Lather
  const suds=w.mat(0xffffff,{roughness:.08,clearcoat:1,transparent:true,opacity:.86}),lather=w.scatter(w.mobile?110:210,new THREE.SphereGeometry(1,w.seg(14),w.seg(9)),suds,(o,i)=>{const a=w.rand()*TAU,r=Math.sqrt(w.rand())*.74,drip=i%9===0;const x=-.12+Math.cos(a)*r,z=Math.sin(a)*r*.75;o.position.set(x,(drip?2.55-.3*w.rand():2.66+.16*(1-r))+.02*w.rand(),drip?.66+.03*w.rand():z);o.scale.setScalar(.035+.075*w.rand()**2.2);return i%5?0xffffff:0xc9f5ea})
@@ -93,7 +101,7 @@ function hero(w:World){
  const sheet=w.paint(128,96,(u,v)=>{const s=Math.sin((v*3.2+Math.sin(u*TAU*2)*.10)*Math.PI);return v>.34&&v<.66?mixRGB(rgb(0xff7a66),rgb(0xffffff),smooth(-.1,.1,s)):rgb(0xfdfaf5)});w.add(body,w.mat(0xffffff,{map:sheet,roughness:.2,clearcoat:1}),[0,0,0],tube,[Math.PI/2,0,-Math.PI/2]);w.cyl(.085,.10,.14,p.teal,[.50,0,0],tube,20).rotation.z=-Math.PI/2;w.contact(-.72,1.95,.72,.34,.5,.024)
  w.lamp(0xfff2e6,9,[-1.7,3.1,2.6],7);w.lamp(0xbdf5e6,3,[1.6,.9,1.6],4)
  // Free bubbles
- const bubble=w.scatter(w.mobile?12:20,new THREE.SphereGeometry(1,w.seg(22),w.seg(14)),w.mat(0xe9fbff,{transparent:true,opacity:.26,roughness:.03,clearcoat:1,iridescence:1,iridescenceIOR:1.5,depthWrite:false,envMapIntensity:2}),()=>{});bubble.castShadow=false;bubble.renderOrder=4;const seeds=Array.from({length:bubble.count},()=>[w.rand(),w.rand(),w.rand(),w.rand()] as const),o=new THREE.Object3D()
+ const bubble=w.scatter(w.mobile?12:20,new THREE.SphereGeometry(1,w.seg(22),w.seg(14)),w.mat(0xe9fbff,{transparent:true,opacity:.17,roughness:.03,clearcoat:1,iridescence:1,iridescenceIOR:1.5,depthWrite:false,envMapIntensity:2}),()=>{});bubble.castShadow=false;bubble.renderOrder=4;const seeds=Array.from({length:bubble.count},()=>[w.rand(),w.rand(),w.rand(),w.rand()] as const),o=new THREE.Object3D()
  const star=new THREE.Shape();for(let i=0;i<8;i++){const q=i/8*TAU,r=i%2?.055:.30;star[i?'lineTo':'moveTo'](Math.cos(q)*r,Math.sin(q)*r)}const glints=[[.52,2.36,.78],[-.55,2.16,.86]].map(q=>{const m=w.add(new THREE.ShapeGeometry(star),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.2,2.1),transparent:true,depthWrite:false}),q as unknown as V3);m.castShadow=false;return m})
  fuse(w.scene,[tooth,brush,lather,a.g,c.g,d.g,b.g,rope]);for(const q of [a,b,c,d])fuse(q.g,q.arms.concat(mop))
  return(t:number)=>{
@@ -108,8 +116,8 @@ const panorama=(w:World)=>w.paint(256,128,(u,v)=>{const x=(u-.5)*2,c=v-.50-.16*x
 /** Wide: sunny surgery with the chair at centre stage. */
 function room(w:World){
  const p=palette(w),wall=w.mat(0xffd9cc,{roughness:.95,grain:'plaster',grainScale:5,grainDepth:.35}),cushion=w.mat(0x3fb5a4,{roughness:.42,clearcoat:.35,clearcoatRoughness:.4,grain:'leather',grainScale:5,grainDepth:.08}),leafy=w.mat(0x5aa26c,{roughness:.55,side:THREE.DoubleSide})
- w.box(26,.3,8,p.white,[0,-.17,0]);w.scatter(26*7,new RoundedBoxGeometry(.60,.05,.60,1,.012),w.mat(0xffffff,{roughness:.16,clearcoat:.8}),(o,i)=>{const a=i%26,b=Math.floor(i/26);o.position.set((a-12.5)*.62,-.025,1.7-b*.62);return(a+b)%2?0xfbf6f0:0xf6cfc2});w.box(26,6,.2,wall,[0,2.6,-2.3]);w.box(26,.12,.06,p.white,[0,.06,-2.18],undefined,.02)
- tiles(w,w.mat(0xffffff,{roughness:.15,clearcoat:1}),22,3,.27,[-4.35,.93,-2.18],[0x62c4b0,0x56bba8,0x7dd2c0])
+ const at:V3=[0,0,-.1],r:V3=[6.4,9,2.3];w.box(26,.3,8,soak(p.white,at,r),[0,-.17,0]);w.scatter(26*7,new RoundedBoxGeometry(.60,.05,.60,1,.012),soak(w.mat(0xffffff,{roughness:.16,clearcoat:.8}),at,r),(o,i)=>{const a=i%26,b=Math.floor(i/26);o.position.set((a-12.5)*.62,-.025,1.7-b*.62);return(a+b)%2?0xfbf6f0:0xf6cfc2});w.air(w.box(26,6,.2,wall,[0,2.6,-2.3]));w.air(w.box(26,.12,.06,p.white,[0,.06,-2.18],undefined,.02))
+ tiles(w,soak(w.mat(0xffffff,{roughness:.15,clearcoat:1}),[-3.7,1.1,-2.2],[2.6,.75,9],.45),22,3,.27,[-4.35,.93,-2.18],[0x62c4b0,0x56bba8,0x7dd2c0])
  // Window wall
  const view=w.paint(320,128,(u,v)=>{const sky=mixRGB(rgb(0xfff0dc),rgb(0x8fd0f0),smooth(.2,1,v)),cloud=smooth(.05,.35,fbm(u*9,v*6,4,3)),h=.30+.10*fbm(u*5,1,3,7),t=.22+.12*fbm(u*14,2,4,9);return v<t?mixRGB(rgb(0x5fae7c),rgb(0x9fd59b),clamp(v/t*.8+.3*fbm(u*40,v*40,2,1))):v<h?rgb(0xa9d9c3):mixRGB(sky,rgb(0xffffff),cloud)}),vista=w.add(new THREE.PlaneGeometry(3.7,1.7),new THREE.MeshBasicMaterial({map:view,color:new THREE.Color(1.5,1.5,1.45)}),[1.62,1.52,-2.17]);vista.castShadow=false
  for(let i=0;i<5;i++)w.box(.05,1.8,.09,p.white,[-.25+i*.935,1.52,-2.12],undefined,.012);for(const y of [.64,1.95,2.40])w.box(3.84,.06,.10,p.white,[1.62,y,-2.12],undefined,.012);w.box(4.0,.06,.24,p.white,[1.62,.62,-2.04],undefined,.02)
@@ -124,7 +132,7 @@ function room(w:World){
  w.scatter(6,new THREE.CylinderGeometry(.006,.006,.26,6),p.dark,(o,i)=>{o.position.set(-.38+i*.07,.032,-.06);o.rotation.x=Math.PI/2},tray)
  const scr=w.group(post,.02,1.66,.12);scr.rotation.y=.10;w.box(.98,.56,.05,p.white,[0,0,0],scr,.03);const film=panorama(w),sp=w.add(new THREE.PlaneGeometry(.90,.48),w.mat(0xffffff,{map:film,emissiveMap:film,glow:1.1}),[0,0,.028],scr);sp.castShadow=false
  const arm=w.group(w.scene,-1.05,2.22,-.75);w.tube([[0,0,0],[.75,.10,.2],[1.45,.02,.55]],.032,p.white,arm);w.ball(.055,p.steel,[1.45,.02,.55],arm,16);w.tube([[1.45,.02,.55],[1.62,-.05,.72],[1.66,-.22,.86]],.026,p.white,arm);const lampHead=w.group(arm,1.66,-.30,.92);lampHead.rotation.set(.5,0,.35);w.box(.60,.12,.26,p.white,[0,0,0],lampHead,.05);const strip=w.box(.46,.02,.16,w.mat(0xfff6e2,{glow:5}),[0,-.062,0],lampHead,.008);strip.castShadow=false;w.tube([[-.34,-.02,.05],[-.36,-.12,.16],[-.22,-.14,.2]],.014,p.steel,lampHead)
- w.beam(0xfff1d6,.35,.14,.52,1.0,[.78,1.40,.25],[0,0,.25]).renderOrder=4
+ hush(w.beam(0xfff1d6,.35,.14,.52,1.0,[.78,1.40,.25],[0,0,.25])).renderOrder=4
  // Stool
  const stool=w.group(w.scene,1.92,0,.78);w.lathe([[.001,0],[.23,0],[.25,.05],[.24,.10],[.001,.12]],cushion,[0,.50,0],stool);w.cyl(.028,.028,.42,p.steel,[0,.30,0],stool,14);w.scatter(5,new RoundedBoxGeometry(.28,.03,.05,2,.012),p.steel,(o,i)=>{const a=i/5*TAU;o.position.set(Math.cos(a)*.14,.075,Math.sin(a)*.14);o.rotation.y=-a},stool);w.scatter(5,new THREE.SphereGeometry(.032,12,8),p.dark,(o,i)=>{const a=i/5*TAU;o.position.set(Math.cos(a)*.27,.032,Math.sin(a)*.27)},stool);w.contact(1.92,.78,.34,.24,.45)
  // Cabinets, basin and specimens
@@ -141,7 +149,7 @@ function room(w:World){
  const fish=Array.from({length:4},(_,i)=>{const g=w.group(tank);w.add(fishShape,w.mat([0xff7a3c,0xffc93c,0xff7a3c,0xf4f6ff][i]!,{roughness:.25,clearcoat:.8}),[0,0,0],g);const f=new THREE.Shape();f.moveTo(0,0);f.lineTo(-.07,.055);f.lineTo(-.055,0);f.lineTo(-.07,-.055);const tail=w.add(new THREE.ShapeGeometry(f),w.mat(0xffb36a,{side:THREE.DoubleSide,roughness:.4}),[-.085,0,0],g);for(const s of [-1,1])w.ball(.010,p.dark,[.055,.015,s*.024],g,8);return{g,tail}})
  // Foreground foliage and framed poster
  w.lathe([[.001,0],[.20,0],[.27,.42],[.25,.46],[.22,.42],[.001,.40]],p.coral,[3.02,0,-1.35]);const leaf=new THREE.SphereGeometry(.17,10,6);leaf.scale(.45,.07,1.5);leaf.translate(0,0,.27);const plant=w.scatter(34,leaf,leafy,(o,i)=>{o.position.set(0,i*.014,0);o.rotation.set(-.45-w.rand()*.85,i*2.4,0,'YXZ');return new THREE.Color().setHSL(.38,.36,.42+.18*w.rand())});plant.position.set(3.02,.44,-1.35)
- w.contact(-3.65,-1.5,2.0,.4,.4);w.contact(4.55,-1.25,1.0,.35,.4);w.contact(-1.05,-.75,.4,.3,.4);w.motes(40,{box:[9,2,2],center:[0,1.3,0],size:.016,color:0xfff2da,power:.7,flow:[.02,.02,0]})
+ w.contact(-3.65,-1.5,2.0,.4,.4);w.contact(4.55,-1.25,1.0,.35,.4);w.contact(-1.05,-.75,.4,.3,.4);hush(w.motes(40,{box:[9,2,2],center:[0,1.3,0],size:.016,color:0xfff2da,power:.7,flow:[.02,.02,0]}))
  fuse(w.scene,[chair,arm,scr,...fish.map(f=>f.g),tray]);fuse(chair);fuse(arm);fuse(tray)
  return(t:number)=>{
   const l=.5-.5*Math.cos(t*TAU/18);chair.position.y=-.03+.10*l;chair.rotation.z=-.035*l;arm.rotation.y=.05*Math.sin(t*.4);arm.rotation.z=.012*Math.sin(t*.55+1);lampHead.rotation.x=.5+.05*Math.sin(t*.7);tray.rotation.y=.06*Math.sin(t*.33+2);plant.rotation.y=.05*Math.sin(t*.7);scr.rotation.y=.10+.03*Math.sin(t*.3)

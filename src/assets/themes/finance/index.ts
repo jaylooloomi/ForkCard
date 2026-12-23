@@ -6,13 +6,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { fbm, mix, mixRGB, rgb, smooth, TAU } from '../../kit/noise.ts'
 
 const strongroom:Look={
- shape:'round',frame:{color:0x6d7c90,rough:.26},
  sky:{top:0xc6d6ea,horizon:0x43597a,ground:0x121a28,power:.95},fog:{color:0x1c2a40,near:11,far:26},
  sun:{dir:[1.0,1.35,1.5],color:0xe8f0ff,power:3.0,area:4.6},ambient:.72,
  camera:{pos:[.25,2.35,9.7],target:[0,2.05,0],fov:33,drift:.42},
- exposure:1.05,bloom:.6,tilt:.22,focusY:.5,shadowTint:0x64779c,lightTint:0x8e8570
+ exposure:1.05,bloom:.6,tilt:.22,focusY:.5,shadowTint:0x64779c,lightTint:0x8e8570,print:{keep:[9,11],air:.25,patch:[.66,.5,.56,.68]}
 }
-const mint:Look={...strongroom,camera:{pos:[-.6,1.55,12.6],target:[0,1.05,0],fov:11.8,drift:.45},sun:{dir:[-.9,1.4,1.3],color:0xf2f5ff,power:2.6,area:7},tilt:.16,focusY:.42,exposure:1.36}
+const mint:Look={...strongroom,camera:{pos:[-.6,1.55,12.6],target:[0,1.05,0],fov:11.8,drift:.45},sun:{dir:[-.9,1.4,1.3],color:0xf2f5ff,power:2.6,area:7},tilt:.16,focusY:.42,exposure:1.36,print:{keep:[9,11],air:.35,patch:[.5,.4,.58,.64]}}
+/** Ink that soaks away round `at`: full up to `core`, gone at one radius `r`. Floors, counters and backdrops end in the bare stock, never at an edge. */
+function soak<M extends THREE.Material>(from:M,at:V3,r:V3,core=.35,ink=1):M{
+ const m=from.clone() as M,v=(a:V3)=>`vec3(${a.map(n=>n.toFixed(3)).join()})`
+ m.onBeforeCompile=x=>{x.vertexShader='varying vec3 vSoak;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 soakAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsoakAt=instanceMatrix*soakAt;\n#endif\nvSoak=(modelMatrix*soakAt).xyz;')
+  x.fragmentShader='varying vec3 vSoak;\n'+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\nvec3 soakQ=vSoak*2.6;gl_FragColor.a=${ink.toFixed(3)}*(1.-smoothstep(${core.toFixed(3)},1.,length((vSoak-${v(at)})/${v(r)})+.07*sin(soakQ.x+1.8*sin(soakQ.z*.8+soakQ.y))+.05*sin(soakQ.z*2.1+soakQ.x*1.7-soakQ.y)));`)}
+ m.customProgramCacheKey=()=>`soak ${v(at)}${v(r)}${core} ${ink}`;return m
+}
+/** Light without ink: beams, halos and dust brighten what is printed but never print a shape of their own on bare stock. */
+const hush=<T extends THREE.Object3D>(o:T):T=>{const k=(o as unknown as THREE.Mesh).material as THREE.Material,add=k.blending===THREE.AdditiveBlending;k.blending=THREE.CustomBlending;k.blendDst=add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return o}
 /** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
 function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
@@ -34,10 +42,10 @@ function bars(w:World,p:P,list:readonly (readonly [number,number,number,number])
 /** Hero: the great door swings on its hinge and the reserve lights up. */
 function hero(w:World){
  const p=palette(w),cy=2.55,R=1.16
- w.box(14,.3,12,p.floor,[0,-.15,1]);w.scatter(11,new THREE.BoxGeometry(.012,.004,7),p.black,(o,i)=>{o.position.set((i-5)*.9,.001,1.6)})
- // Wall plates around the circular portal
- const plate=new THREE.Shape();plate.moveTo(-4,-.02);plate.lineTo(4,-.02);plate.lineTo(4,7);plate.lineTo(-4,7);plate.closePath();const hole=new THREE.Path();hole.absarc(0,cy,R+.05,0,TAU,true);plate.holes.push(hole);w.extrude(plate,.5,p.navy,[0,0,-1.0],undefined,.02)
- for(const x of [-1.62,1.62])w.box(.06,7,.05,p.dark,[x,3,-.47],undefined,.01);for(const y of [.72,4.40])w.box(8,.06,.05,p.dark,[0,y,-.47],undefined,.01);const rv:V3[]=[];for(let i=0;i<9;i++)for(const y of [.62,.82,4.30,4.50])rv.push([-1.48+i*.37,y,-.46]);w.scatter(rv.length,new THREE.SphereGeometry(.030,w.seg(12),w.seg(7)),p.steel,(o,i)=>{o.position.set(...rv[i]!);o.scale.z=.55})
+ const at:V3=[.1,0,.8],r:V3=[2.4,9,2.9];w.box(14,.3,12,soak(p.floor,at,r),[0,-.15,1]);w.scatter(11,new THREE.BoxGeometry(.012,.004,7),soak(p.black,at,r),(o,i)=>{o.position.set((i-5)*.9,.001,1.6)})
+ // The strongroom front: one armoured slab round the portal, standing free on the stock
+ const plate=new THREE.Shape();plate.moveTo(-1.70,-.02);plate.lineTo(1.70,-.02);plate.lineTo(1.70,4.12);plate.quadraticCurveTo(1.70,4.62,1.20,4.62);plate.lineTo(-1.20,4.62);plate.quadraticCurveTo(-1.70,4.62,-1.70,4.12);plate.closePath();const hole=new THREE.Path();hole.absarc(0,cy,R+.05,0,TAU,true);plate.holes.push(hole);w.extrude(plate,.5,p.navy,[0,0,-1.0],undefined,.02)
+ for(const x of [-1.62,1.62])w.box(.06,4.1,.05,p.dark,[x,2.05,-.47],undefined,.01);for(const y of [.72,4.40])w.box(y<1?3.4:3.1,.06,.05,p.dark,[0,y,-.47],undefined,.01);const rv:V3[]=[];for(let i=0;i<9;i++)for(const y of [.62,.82,4.30,4.50])rv.push([-1.48+i*.37,y,-.46]);w.scatter(rv.length,new THREE.SphereGeometry(.030,w.seg(12),w.seg(6)),p.steel,(o,i)=>{o.position.set(...rv[i]!);o.scale.z=.55})
  const ring=(q:readonly (readonly [number,number])[],m:THREE.Material,par?:THREE.Object3D)=>{const o=w.lathe([...q].reverse(),m,[0,0,0],par,false);o.rotation.x=Math.PI/2;return o}
  const jamb=w.group(w.scene,0,cy,-.52);ring([[R-.02,-.55],[R-.02,.02],[R+.03,.10],[R+.08,.12],[R+.23,.12],[R+.27,.09],[R+.27,-.05]],p.steel,jamb);w.scatter(24,new THREE.CylinderGeometry(.038,.038,.05,6),p.polished,(o,i)=>{const a=(i+.5)/24*TAU;o.position.set(Math.cos(a)*(R+.155),Math.sin(a)*(R+.155),.135);o.rotation.set(Math.PI/2,0,0)},jamb)
  // Interior: shelves of bullion in warm light
@@ -58,10 +66,10 @@ function hero(w:World){
  const cg=coin(w,.17,.036),stack:V3[]=[];([[-1.08,1.25,17],[-.70,1.05,11],[-1.05,1.72,8],[-.62,1.52,5]] as const).forEach(([x,z,n])=>{for(let i=0;i<n;i++)stack.push([x+(w.rand()-.5)*.018,.018+i*.036,z+(w.rand()-.5)*.018])});for(const q of [[-.95,.018,2.35],[-.62,.018,2.18],[.25,.018,2.72],[.62,.018,2.62],[-1.18,.018,2.12],[.05,.018,2.18]] as V3[])stack.push(q);w.scatter(stack.length,cg,p.gold,(o,i)=>{o.position.set(...stack[i]!);o.rotation.y=w.rand()*TAU});const roll=w.add(cg.clone(),p.gold,[.98,.165,2.45]);roll.rotation.set(1.28,-.25,.5,'YXZ')
  for(const [x,z,r,s] of [[.72,1.65,.95,.6],[-.88,1.4,.55,.6],[-.3,2.55,.4,.5]] as const)w.contact(x,z,r,r*.8,s)
  // Ceiling light bars
- for(const x of [-.75,.75]){w.box(.92,.10,.24,p.dark,[x,4.66,.1],undefined,.03);w.box(.82,.02,.16,w.mat(0xe6f1ff,{glow:4}),[x,4.60,.1],undefined,.006).castShadow=false}
+ for(const x of [-.62,.62]){w.box(.92,.10,.24,p.dark,[x,4.66,-.36],undefined,.03);w.box(.82,.02,.16,w.mat(0xe6f1ff,{glow:4}),[x,4.60,-.36],undefined,.006).castShadow=false}
  const glow=w.lamp(0xffa93a,20,[.35,cy-.1,-1.35],7),spill=w.lamp(0xffb347,3,[1.25,1.9,1.5],4.5);w.lamp(0x9cc4ff,7,[-1.2,4.4,3.4],8);w.lamp(0xffc66a,3,[.2,.9,2.7],3.5)
- w.motes(50,{box:[3.4,4.2,2.4],center:[.2,2.3,.6],size:.022,color:0xffd48a,power:1.5,flow:[.03,.03,.02]})
- const shaft=w.beam(0xffb84a,.8,.18,.95,2.6,[1.45,2.25,.55],[1.15,0,-.55]);shaft.renderOrder=4
+ hush(w.motes(50,{box:[3.4,4.2,2.4],center:[.2,2.3,.6],size:.022,color:0xffd48a,power:1.5,flow:[.03,.03,.02]}))
+ const shaft=w.beam(0xffb84a,.8,.18,.95,2.6,[1.45,2.25,.55],[1.15,0,-.55]);hush(shaft).renderOrder=4
  fuse(w.scene,[door]);fuse(door,[d]);fuse(d,[wheel,...bolts]);fuse(wheel)
  return(t:number)=>{
   // 18 s cycle: spin, retract, swing open, hold, close, lock.
@@ -70,10 +78,10 @@ function hero(w:World){
 /** Wide: the mint floor. Blanks run under the press and leave as money. */
 function floor(w:World){
  const p=palette(w),red=w.mat(0xd2503c,{roughness:.35,clearcoat:.7}),belt=w.mat(0x1a202b,{roughness:.75,grain:'fabric',grainScale:8})
- w.box(30,.3,8,p.floor,[0,-.15,0]);w.scatter(22,new THREE.BoxGeometry(.012,.004,5),p.black,(o,i)=>{o.position.set((i-11)*.95,.001,1)});w.box(30,6,.2,p.navy,[0,2.5,-2.5])
+ const mid:V3=[0,0,0],r:V3=[6.3,9,2.3];w.box(30,.3,8,soak(p.floor,mid,r),[0,-.15,0]);w.scatter(22,new THREE.BoxGeometry(.012,.004,5),soak(p.black,mid,r),(o,i)=>{o.position.set((i-11)*.95,.001,1)});w.air(w.box(30,6,.2,p.navy,[0,2.5,-2.5]))
  // Safe-deposit wall
- const cols=36,rows=9,bw=.31,bh=.235,at=(i:number):V3=>[(i%cols-(cols-1)/2)*bw,.30+Math.floor(i/cols)*bh,-2.32];w.scatter(cols*rows,w.mobile?new THREE.BoxGeometry(bw*.94,bh*.92,.07):new RoundedBoxGeometry(bw*.94,bh*.92,.07,1,.012),w.mat(0xb9c8da,{metalness:1,roughness:.3}),(o,i)=>{o.position.set(...at(i));const k=.55+.45*w.rand();return new THREE.Color(k,k*1.02,k*1.06)});w.scatter(cols*rows,new THREE.BoxGeometry(.075,.040,.012),p.gold,(o,i)=>{const q=at(i);o.position.set(q[0],q[1]+.045,q[2]+.04)});w.scatter(cols*rows,new THREE.CylinderGeometry(.018,.018,.02,10),p.black,(o,i)=>{const q=at(i);o.position.set(q[0]+.07,q[1]-.04,q[2]+.036);o.rotation.x=Math.PI/2})
- for(const x of [-5.4,-2.25,2.25,5.4])w.box(.30,3,.34,p.dark,[x,1.4,-2.2],undefined,.03);w.box(30,.14,.4,p.dark,[0,2.45,-2.2],undefined,.03)
+ const cols=36,rows=9,bw=.31,bh=.235,at=(i:number):V3=>[(i%cols-(cols-1)/2)*bw,.30+Math.floor(i/cols)*bh,-2.32];w.air(w.scatter(cols*rows,w.mobile?new THREE.BoxGeometry(bw*.94,bh*.92,.07):new RoundedBoxGeometry(bw*.94,bh*.92,.07,1,.012),w.mat(0xb9c8da,{metalness:1,roughness:.3}),(o,i)=>{o.position.set(...at(i));const k=.55+.45*w.rand();return new THREE.Color(k,k*1.02,k*1.06)}));w.air(w.scatter(cols*rows,new THREE.BoxGeometry(.075,.040,.012),p.gold,(o,i)=>{const q=at(i);o.position.set(q[0],q[1]+.045,q[2]+.04)}));w.air(w.scatter(cols*rows,new THREE.CylinderGeometry(.018,.018,.02,10),p.black,(o,i)=>{const q=at(i);o.position.set(q[0]+.07,q[1]-.04,q[2]+.036);o.rotation.x=Math.PI/2}))
+ for(const x of [-5.4,-2.25,2.25,5.4])w.air(w.box(.30,3,.34,p.dark,[x,1.4,-2.2],undefined,.03));w.air(w.box(30,.14,.4,p.dark,[0,2.45,-2.2],undefined,.03))
  // Conveyor
  const y=.62,x0=-2.6,x1=4.0,z=.30;w.box(x1-x0,.05,.52,belt,[(x0+x1)/2,y-.03,z],undefined,.02);w.box(x1-x0,.12,.05,p.steel,[(x0+x1)/2,y-.05,z+.29],undefined,.02);w.box(x1-x0,.12,.05,p.steel,[(x0+x1)/2,y-.05,z-.29],undefined,.02);w.box(x1-x0,.018,.055,p.gold,[(x0+x1)/2,y+.012,z+.292],undefined,.006)
  w.scatter(23,new THREE.CylinderGeometry(.042,.042,.56,w.seg(14)),p.steel,(o,i)=>{o.position.set(x0+.15+i*(x1-x0-.3)/22,y-.14,z);o.rotation.x=Math.PI/2});for(const x of [-2.3,1.35,2.7,3.8])for(const s of [-1,1]){w.box(.055,.50,.055,p.dark,[x,.28,z+s*.24],undefined,.012);w.box(.14,.03,.14,p.dark,[x,.015,z+s*.24],undefined,.01)}
@@ -86,15 +94,15 @@ function floor(w:World){
  w.lathe([[.10,0],[.13,.12],[.34,.55],[.36,.62],[.33,.62],[.11,.14]],p.steel,[-2.15,1.02,z],undefined,false).material=w.mat(0xd4dde8,{roughness:.32,clearcoat:.8,side:THREE.DoubleSide});w.box(.10,.95,.10,p.dark,[-2.15,.75,z-.40],undefined,.02);w.box(.12,.10,.42,p.dark,[-2.15,1.12,z-.22],undefined,.02);w.cyl(.075,.075,.34,p.steel,[-2.15,.89,z],undefined,20);w.scatter(46,coin(w,.10,.028),w.mat(0xdfe6ee,{metalness:1,roughness:.3}),(o)=>{const a=w.rand()*TAU,r=Math.sqrt(w.rand())*.23;o.position.set(-2.15+Math.cos(a)*r,1.54+.12*w.rand(),z+Math.sin(a)*r);o.rotation.set((w.rand()-.5)*1.2,0,(w.rand()-.5)*1.2)})
  w.box(.82,.72,.92,p.navy,[4.02,y+.24,z],undefined,.08);w.box(.86,.05,.96,p.gold,[4.02,y+.62,z],undefined,.02);w.box(.05,.26,.52,p.black,[3.62,y+.12,z],undefined,.02);const seg=w.paint(96,40,(u,v)=>{const n=Math.floor(u*5),x=u*5-n,q=[0b1111110,0b0110000,0b1101101,0b1111001,0b0110011][n]!,on=(b:number)=>(q>>(6-b))&1,H=(yy:number)=>smooth(.09,.05,Math.abs(v-yy))*smooth(.34,.28,Math.abs(x-.5)),V=(xx:number,yy:number)=>smooth(.12,.07,Math.abs(x-xx))*smooth(.19,.15,Math.abs(v-yy));const k=Math.max(on(0)*H(.86),on(6)*H(.5),on(3)*H(.14),on(1)*V(.78,.68),on(2)*V(.78,.32),on(4)*V(.22,.32),on(5)*V(.22,.68));return mixRGB(rgb(0x1c1004),rgb(0xffb43a),k)});const rd=w.add(new THREE.PlaneGeometry(.52,.20),w.mat(0xffffff,{map:seg,emissiveMap:seg,glow:2}),[4.02,y+.36,z+.465]);rd.castShadow=false
  // Trolley of ingots, sacks and columns of coin
- const cart=w.group(w.scene,-4.05,0,.35);w.box(1.65,.07,.80,p.dark,[0,.24,0],cart,.02);w.tube([[-.80,.26,.34],[-.92,.75,.34],[-.95,1.0,.30],[-.95,1.0,-.30],[-.92,.75,-.34],[-.80,.26,-.34]],.026,p.gold,cart);w.scatter(4,new THREE.CylinderGeometry(.10,.10,.06,w.seg(24)),p.black,(o,i)=>{o.position.set(i%2?.62:-.62,.10,i<2?.32:-.32);o.rotation.x=Math.PI/2},cart);const load:[number,number,number,number][]=[];for(let l=0;l<4;l++)for(let i=0;i<5-l;i++)for(let k=0;k<2;k++)load.push([-.58+l*.145+i*.29,.275+l*.165,-.22+k*.50,Math.PI/2]);bars(w,p,load,.48,.165,.265,cart);fuse(cart)
+ const cart=w.group(w.scene,-3.92,0,.35);w.box(1.65,.07,.80,p.dark,[0,.24,0],cart,.02);w.tube([[-.80,.26,.34],[-.92,.75,.34],[-.95,1.0,.30],[-.95,1.0,-.30],[-.92,.75,-.34],[-.80,.26,-.34]],.026,p.gold,cart);w.scatter(4,new THREE.CylinderGeometry(.10,.10,.06,w.seg(24)),p.black,(o,i)=>{o.position.set(i%2?.62:-.62,.10,i<2?.32:-.32);o.rotation.x=Math.PI/2},cart);const load:[number,number,number,number][]=[];for(let l=0;l<4;l++)for(let i=0;i<5-l;i++)for(let k=0;k<2;k++)load.push([-.58+l*.145+i*.29,.275+l*.165,-.22+k*.50,Math.PI/2]);bars(w,p,load,.48,.165,.265,cart);fuse(cart)
  const stacks:V3[]=[];const cx=[[2.0,1.22,13],[2.36,1.32,18],[2.72,1.22,24],[3.08,1.32,30],[1.66,1.34,8]] as const;for(const [x,zz,n] of cx)for(let i=0;i<n;i++)stacks.push([x+(w.rand()-.5)*.014,.016+i*.032,zz+(w.rand()-.5)*.014]);w.scatter(stacks.length,coin(w,.145,.032),p.gold,(o,i)=>{o.position.set(...stacks[i]!);o.rotation.y=w.rand()*TAU});for(const [x,zz] of cx)w.contact(x,zz,.26,.2,.5)
- const canvas=w.mat(0xc9b48c,{roughness:.95,grain:'fabric',grainScale:4,grainDepth:.8});for(const [x,zz,s] of [[5.05,.25,1],[5.55,-.1,.85],[-5.45,.1,.95]] as const){w.lathe([[.001,0],[.26,.01],[.35,.12],[.34,.34],[.22,.54],[.10,.62],[.14,.70],[.17,.76],[.001,.70]].map(([r,h])=>[r!*s,h!*s] as [number,number]),canvas,[x,0,zz]);w.torus(.108*s,.018,red,[x,.625*s,zz]).rotation.x=Math.PI/2;w.contact(x,zz,.42*s,.32*s,.5);w.add(new THREE.CylinderGeometry(.095*s,.095*s,.012,w.seg(28)),p.gold,[x,.26*s,zz+.352*s],undefined,[Math.PI/2-.05,0,0])}
+ const canvas=w.mat(0xc9b48c,{roughness:.95,grain:'fabric',grainScale:4,grainDepth:.8});for(const [x,zz,s] of [[5.05,.25,1],[5.55,-.1,.85],[-5.16,-.45,.95]] as const){w.lathe([[.001,0],[.26,.01],[.35,.12],[.34,.34],[.22,.54],[.10,.62],[.14,.70],[.17,.76],[.001,.70]].map(([r,h])=>[r!*s,h!*s] as [number,number]),canvas,[x,0,zz]);w.torus(.108*s,.018,red,[x,.625*s,zz]).rotation.x=Math.PI/2;w.contact(x,zz,.42*s,.32*s,.5);w.add(new THREE.CylinderGeometry(.095*s,.095*s,.012,w.seg(28)),p.gold,[x,.26*s,zz+.352*s],undefined,[Math.PI/2-.05,0,0])}
  // Hanging lights
  for(const x of [-3.9,2.9]){w.lathe([[.34,0],[.33,.03],[.16,.16],[.05,.20],[.001,.21]],p.navy,[x,2.12,.55]);w.add(new THREE.CircleGeometry(.30,w.seg(32)),w.mat(0xfff2d8,{glow:3,side:THREE.DoubleSide}),[x,2.13,.55],undefined,[Math.PI/2,0,0]).castShadow=false;w.cyl(.01,.01,1,p.black,[x,2.8,.55],undefined,6)}
- for(const [x,c] of [[-3.9,0xffe0b0],[1.0,0xffe0b0],[4.2,0xffd9a0]] as const)w.lamp(c,8,[x,2.0,1.0],4.6);w.lamp(0x8fb8ff,8,[-1.9,2.3,.9],5);w.contact(-.55,.1,1.0,.75,.55);w.contact(-4.05,.35,1.05,.55,.55);w.contact(4.02,.3,.6,.5,.5)
+ for(const [x,c] of [[-3.9,0xffe0b0],[1.0,0xffe0b0],[4.2,0xffd9a0]] as const)w.lamp(c,8,[x,2.0,1.0],4.6);w.lamp(0x8fb8ff,8,[-1.9,2.3,.9],5);w.contact(-.55,.1,1.0,.75,.55);w.contact(-3.92,.35,1.05,.55,.55);w.contact(4.02,.3,.6,.5,.5)
  // Moving coins: silver blanks before the die, gold after it
  const pitch=.42,n=Math.floor((x1-x0-.5)/pitch),mk=(m:THREE.Material)=>w.scatter(n,coin(w,.145,.034),m,()=>{}),blanks=mk(w.mat(0xdfe6ee,{metalness:1,roughness:.22})),money=mk(p.gold),o=new THREE.Object3D(),px=-.55,T=1.5;w.motes(26,{box:[.7,.5,.5],center:[-.55,.85,.3],size:.035,color:0xffd070,power:3,flow:[0,.4,0],wobble:.05})
- w.motes(40,{box:[11,2.2,2],center:[0,1.2,.5],size:.016,color:0xffe0a8,power:.9,flow:[.02,.02,0]});w.steam([-.05,1.55,-.1],.5,.7,0xdfe8f5,.22,.5)
+ hush(w.motes(40,{box:[11,2.2,2],center:[0,1.2,.5],size:.016,color:0xffe0a8,power:.9,flow:[.02,.02,0]}));w.steam([-.05,1.55,-.1],.5,.7,0xdfe8f5,.22,.5)
  fuse(w.scene,[pr,cart]);fuse(pr,[ram,fly,gauge]);fuse(ram);fuse(fly);fuse(gauge,[needle])
  return(t:number)=>{
   const s=t/T,k=Math.floor(s),f=s-k,go=smooth(.42,.94,f),down=smooth(.02,.16,f)*(1-smooth(.22,.42,f));ram.position.y=1.40-.60*down;fly.rotation.z=-t*2.4;needle.rotation.z=1.1-2.0*down+.04*Math.sin(t*14);cart.rotation.z=.002*Math.sin(t*3)

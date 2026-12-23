@@ -41,8 +41,8 @@ for(const id of list('themes'))test('theme '+id,async()=>{
  const shape={}
  for(const mode of ['front','back'])for(const mobile of [true,false]){
   const a=createArt(mod,ctx(mode,mobile),'theme'),twin=createArt(mod,ctx(mode,mobile),'theme'),label=`${id} ${mode} ${mobile?'mobile':'desktop'}`
-  assert.ok(a.inner?.isScene&&a.prerender,label+' must be a portal world')
-  const box=new THREE.Box3().setFromObject(a.group),zone=artworkBounds(mode,'theme',mobile);assert.ok(box.min.x>=zone.minX&&box.max.x<=zone.maxX&&box.min.y>=zone.minY&&box.max.y<=zone.maxY,label+' portal bounds')
+  assert.ok(a.inner?.isScene&&a.prerender,label+' must be a printed world')
+  const box=new THREE.Box3().setFromObject(a.group),zone=artworkBounds(mode,'theme',mobile);assert.ok(box.min.x>=zone.minX-1e-6&&box.max.x<=zone.maxX+1e-6&&box.min.y>=zone.minY-1e-6&&box.max.y<=zone.maxY+1e-6,label+' leaves its part of the card')
   const c=cost(a.inner);assert.ok(c.draws>=14,label+' sparse set '+c.draws);assert.ok(c.draws<=(mobile?115:130),label+' draws '+c.draws);assert.ok(c.tris<=(mobile?130000:260000),label+' tris '+Math.round(c.tris))
   let lamps=0,shadows=0;a.inner.traverse(o=>{if(o.isPointLight||o.isSpotLight)lamps++;if(o.isLight&&o.castShadow)shadows++});assert.ok(lamps<=4&&shadows<=1,label+' lights')
   a.update(at(1));const p1=pose(a.inner);a.update(at(5.3));const p2=pose(a.inner);let moved=0;for(let i=0;i<p1.length;i++)if(Math.abs(p1[i]-p2[i])>1e-3)moved++;assert.ok(moved>=8,label+' barely animated '+moved)

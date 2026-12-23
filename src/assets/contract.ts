@@ -12,6 +12,8 @@ export type AssetContext = {
   mobile: boolean
   /** Representative card colour (#rrggbb) so effects can compose for pale or dark stock. */
   backdrop?: string
+  /** Relief of the bare card face, so ink can follow the grain it is printed on. */
+  stock?: THREE.Texture
 }
 export type Bounds = { minX:number; maxX:number; minY:number; maxY:number }
 export type ArtworkContext = AssetContext & { bounds: Bounds }

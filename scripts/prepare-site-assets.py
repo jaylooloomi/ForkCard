@@ -1,15 +1,16 @@
 """Builds what stands around the card on the website. Run it again only when a theme, a material or a title changes.
 
-  python scripts/prepare-site-assets.py rooms   <wide dir> <tall dir>
-      wide/<theme>.png  the panorama behind the back window, about 1434 x 332
-      tall/<theme>.png  the scene in the front window, 260 x 608
-      (both come from the shipping scenes: node scripts/qa/plates.mjs <out>)
+  python scripts/prepare-site-assets.py rooms   <wide dir>
+      wide/<theme>.png  the panorama on the back, about 1434 x 332
+  python scripts/prepare-site-assets.py prints  <tall dir>
+      tall/<theme>.png  the ink on the front, on a clear ground, 420 x 564
+      (both come from the shipping scenes: node scripts/qa/plates.mjs <out> [wide|tall])
   python scripts/prepare-site-assets.py fonts   <fontsource dir>
       the unpacked npm packages @fontsource/{marcellus,cactus-classical-serif,shippori-mincho,gowun-batang}
   python scripts/prepare-site-assets.py grain
       the film grain over the rooms, one small tile that repeats without a seam
 
-Needs numpy, opencv-python, fonttools and brotli. Output: src/assets/site/ and src/site-fonts.css"""
+Needs numpy, opencv-python, pillow, fonttools and brotli. Output: src/assets/site/ and src/site-fonts.css"""
 import glob, json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -28,14 +29,51 @@ def write(path, text):
         f.write(text)
 
 
-def rooms(wide, tall):
-    """Every theme lights the page with its own world, seen through a lens that is focused on the card."""
+def optics():
     import cv2
     import numpy as np
-    W, H = 960, 600
-    LUM = np.array([.2126, .7152, .0722])
     lin = lambda s: np.where(s <= .04045, s / 12.92, ((s + .055) / 1.055) ** 2.4)
     enc = lambda l: np.where(l <= .0031308, l * 12.92, 1.055 * np.clip(l, 0, None) ** (1 / 2.4) - .055)
+    def disc(r, rim=.35):  # an aperture: a disc with the slightly brighter rim that real lenses leave
+        n = int(r) + 2
+        y, x = np.mgrid[-n:n + 1, -n:n + 1]
+        d = np.hypot(x, y)
+        k = np.clip(r - d + .5, 0, 1) * (1 + rim * np.clip((d - r * .72) / (r * .28), 0, 1))
+        return (k / k.sum()).astype(np.float32)
+
+    lens = lambda im, r: np.dstack([cv2.filter2D(im[..., i], -1, disc(r), borderType=cv2.BORDER_REFLECT) for i in range(im.shape[2])])
+    return np, cv2, lin, enc, lens
+
+
+def report(folder):
+    sizes = [os.path.getsize(p) for p in glob.glob(f'{OUT}/{folder}/*.webp')]
+    print(folder, len(sizes), 'files', sum(sizes) // 1024, 'KB, largest', max(sizes) // 1024, 'KB')
+
+
+def prints(tall):
+    """The picture on the front, sharp and out of focus: it is there before the card under it is finished."""
+    from PIL import Image
+    np, cv2, lin, enc, lens = optics()
+    os.makedirs(os.path.join(OUT, 'prints'), exist_ok=True)
+    for i in ids('themes'):
+        f = cv2.imread(f'{tall}/{i}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+        a = f[..., 3:]
+        s = lin(f[..., :3]) * a
+        glow = s * (1 + 5 * np.clip((s.max(2, keepdims=True) - .5) / .5, 0, 1) ** 2)
+        soft = lens(np.dstack([glow, a]).astype(np.float32), 17)
+        soft[..., :3] /= np.maximum(1, soft[..., :3].max(2, keepdims=True) ** .6) * np.maximum(soft[..., 3:], 1e-3)
+        soft = np.dstack([enc(np.clip(soft[..., :3], 0, 1)), soft[..., 3:].clip(0, 1)])
+        for name, picture, quality in ((i, f, 60), (i + '-soft', cv2.resize(soft, (140, 188), interpolation=cv2.INTER_AREA), 55)):
+            rgba = (picture * 255).round().astype(np.uint8)[..., [2, 1, 0, 3]]
+            Image.fromarray(rgba, 'RGBA').save(f'{OUT}/prints/{name}.webp', quality=quality, alpha_quality=45, method=6)
+    report('prints')
+
+
+def rooms(wide):
+    """Every theme lights the page with its own world, seen through a lens that is focused on the card."""
+    np, cv2, lin, enc, lens = optics()
+    W, H = 960, 600
+    LUM = np.array([.2126, .7152, .0722])
     # Hand-picked: where to stand in the scene (0 left .. 1 right), exposure in stops, colour of the
     # light and of the cast in OKLCH degrees. Everything that is not listed is measured.
     HAND = {
@@ -64,21 +102,12 @@ def rooms(wide, tall):
             C -= .004
         return '#' + ''.join('%02x' % int(round(float(v) * 255)) for v in np.clip(enc(np.clip(c, 0, 1)), 0, 1))
 
-    def disc(r, rim=.35):  # an aperture: a disc with the slightly brighter rim that real lenses leave
-        n = int(r) + 2
-        y, x = np.mgrid[-n:n + 1, -n:n + 1]
-        d = np.hypot(x, y)
-        k = np.clip(r - d + .5, 0, 1) * (1 + rim * np.clip((d - r * .72) / (r * .28), 0, 1))
-        return (k / k.sum()).astype(np.float32)
-
-    lens = lambda im, r: np.dstack([cv2.filter2D(im[..., i], -1, disc(r), borderType=cv2.BORDER_REFLECT) for i in range(3)])
     # Text stands on the left, at the top and along the bottom. Light there never passes CAP: white on .155 is 5.1:1.
     yy, xx = np.mgrid[0:H, 0:W] / np.array([H, W]).reshape(2, 1, 1)
     smooth = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0, 1))
     free = smooth(.27, .46, xx) * smooth(.10, .24, yy) * (1 - smooth(.60, .76, yy))
     CAP = .155 + (.40 - .155) * free
     os.makedirs(os.path.join(OUT, 'rooms'), exist_ok=True)
-    os.makedirs(os.path.join(OUT, 'windows'), exist_ok=True)
     colours, worst = {}, []
     for i in ids('themes'):
         h = HAND.get(i, {})
@@ -116,14 +145,6 @@ def rooms(wide, tall):
         back = lin(cv2.imread(path)[..., ::-1] / 255.) @ LUM
         t = lin(np.array([int(ink[k:k + 2], 16) for k in (1, 3, 5)]) / 255.) @ LUM + .05
         worst.append((round(float(t / (back[free < .02].max() + .05)), 2), i))
-        # The window itself, sharp and out of focus: it opens before the card around it is finished.
-        f = cv2.imread(f'{tall}/{i}.png')
-        s = lin(f.astype(np.float32) / 255)
-        glow = s * (1 + 5 * np.clip((s.max(2, keepdims=True) - .5) / .5, 0, 1) ** 2)
-        soft = lens(glow.astype(np.float32), 17)
-        soft = soft / np.maximum(1, soft.max(2, keepdims=True) ** .6)
-        cv2.imwrite(f'{OUT}/windows/{i}.webp', f, [cv2.IMWRITE_WEBP_QUALITY, 68])
-        cv2.imwrite(f'{OUT}/windows/{i}-soft.webp', cv2.resize((enc(np.clip(soft, 0, 1)) * 255).astype(np.uint8), (130, 304), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 60])
     write(f'{OUT}/rooms.json', '{\n' + ',\n'.join(f' {json.dumps(k)}:{json.dumps(v, separators=(",", ":"))}' for k, v in colours.items()) + '\n}\n')
     # The lightness of a stock decides how much lamp stands behind the card; its shade is the side of the slab.
     atlas = cv2.imread(f'{ROOT}/src/assets/swatches/materials.webp')[..., ::-1].astype(np.float32) / 255
@@ -136,9 +157,7 @@ def rooms(wide, tall):
     worst.sort()
     print('lowest contrast of page text on its backdrop:', worst[:4])
     assert worst[0][0] >= 4.5
-    for d in ('rooms', 'windows'):
-        sizes = [os.path.getsize(p) for p in glob.glob(f'{OUT}/{d}/*.webp')]
-        print(d, len(sizes), 'files', sum(sizes) // 1024, 'KB, largest', max(sizes) // 1024, 'KB')
+    report('rooms')
 
 
 def fonts(src):
@@ -236,4 +255,4 @@ def grain():
 
 
 if __name__ == '__main__':
-    {'rooms': rooms, 'fonts': fonts, 'grain': grain}[sys.argv[1]](*sys.argv[2:])
+    {'rooms': rooms, 'prints': prints, 'fonts': fonts, 'grain': grain}[sys.argv[1]](*sys.argv[2:])

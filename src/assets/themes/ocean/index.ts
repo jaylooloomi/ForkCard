@@ -5,12 +5,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { cells, clamp, fbm, hash, mixRGB, noise, rgb, ridge, smooth, TAU } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'round',frame:{color:0xb9d3cf,rough:.2},
  sky:{top:0x3aa9c4,horizon:0x0f5f86,ground:0x06283f,power:.95},fog:{color:0x11658a,near:7.5,far:27},
  sun:{dir:[-.55,1.7,.75],color:0xfff3d8,power:5.4,area:5.2},ambient:1.15,
- camera:{pos:[0,1.7,10],target:[0,2.95,0],fov:34,drift:.3},
- exposure:1.06,bloom:.55,tilt:.22,focusY:.55,saturation:1.1,shadowTint:0x5a7a9a,lightTint:0x94907a
+ camera:{pos:[0,1.7,10],target:[0,2.78,0],fov:34,drift:.3},
+ exposure:1.06,bloom:.55,tilt:.22,focusY:.55,saturation:1.1,shadowTint:0x5a7a9a,lightTint:0x94907a,
+ print:{air:.5,patch:[.60,.50,.47,.64]}
 }
+/** Ink coverage 0..1 of everything under `root` from its world position W: ground thins to bare stock around what stands on it, instead of ending at the mask. */
+function ink<T extends THREE.Object3D>(root:T,cover:string):T{root.traverse(m=>{if(!(m instanceof THREE.Mesh)||m.material instanceof THREE.ShaderMaterial)return
+ const from=m.material as THREE.Material,to=from.clone(),before=from.onBeforeCompile,key=from.customProgramCacheKey();to.customProgramCacheKey=()=>'ink:'+cover+key
+ to.onBeforeCompile=(s,r)=>{before.call(from,s,r);s.vertexShader='varying vec3 vInk;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 a=vec4(transformed,1.);\n#ifdef USE_INSTANCING\na=instanceMatrix*a;\n#endif\nvInk=(modelMatrix*a).xyz;}')
+  s.fragmentShader='varying vec3 vInk;float inkN(vec2 p){return sin(p.x*1.9+1.6*sin(p.y*2.3))*sin(p.y*1.7+1.4*sin(p.x*2.9+1.));}\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 W=vInk;gl_FragColor.a*=clamp(${cover},0.,1.);}`)}
+ m.material=to});return root
+}
+/** Elliptical pool of ground around [x,z]; full ink inside `soft` of its radii. */
+const pool=(x:number,z:number,rx:number,rz:number,soft=.45)=>`1.-smoothstep(${soft.toFixed(3)},1.,length((W.xz-vec2(${x.toFixed(3)},${z.toFixed(3)}))/vec2(${rx.toFixed(3)},${rz.toFixed(3)}))+.09*inkN(W.xz*.9)+.04*inkN(W.zx*3.1))`
 type S5=readonly [number,number,number,number,number]
 type Tint=(u:number,v:number,p:THREE.Vector3)=>THREE.ColorRepresentation
 /** Organic form: elliptical rings swept along a spline. Points are [x,y,z, radius in the spine plane, radius across it]. */
@@ -47,8 +56,8 @@ const gl=(hex:number,k=1)=>{const c=new THREE.Color(hex).multiplyScalar(k);retur
 const NOISE='float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,v=0.;for(int i=0;i<5;i++){v+=a*n1(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}'
 /** Painted-light surface (skies, shafts, water, screens). `body` sets vec4 o from uv q, world position W and time t; linear HDR. */
 function shade(w:World,geo:THREE.BufferGeometry,body:string,pos:V3,o:{parent?:THREE.Object3D;rot?:V3;add?:boolean;opaque?:boolean;order?:number;lib?:string;uniforms?:Record<string,{value:unknown}>}={}){
- const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;}`})
+ const clock={value:0};w.clocks.push(clock);const m=new THREE.ShaderMaterial({transparent:!o.opaque,depthWrite:!!o.opaque,side:THREE.DoubleSide,/* light and far backdrops add no ink of their own */...(o.add||!o.opaque&&(o.order??0)<0?{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:o.add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}:{}),uniforms:{t:clock,...o.uniforms},vertexShader:'varying vec2 q;varying vec3 W;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);W=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec2 q;varying vec3 W;uniform float t;${Object.entries(o.uniforms??{}).map(([k,v])=>`uniform ${typeof v.value==='number'?'float':v.value instanceof THREE.Texture?'sampler2D':v.value instanceof THREE.Vector2?'vec2':'vec3'} ${k};`).join('')}${NOISE}${o.lib??''}void main(){vec4 o=vec4(0.);${body}gl_FragColor=o;${o.opaque&&(o.order??0)<-7?'gl_FragColor.a=0.;':''}}`})
  const mesh=w.add(geo,m,pos,o.parent,o.rot);mesh.castShadow=mesh.receiveShadow=false;mesh.renderOrder=o.order??0;return mesh
 }
 /** Extend a stock physical material: `vert` may bend `transformed` (world scale W0 at hand), `frag` may tint `outgoingLight`/`diffuseColor`. */
@@ -123,7 +132,7 @@ function garden(w:World){
 }
 const floor=(x:number,z:number)=>.10*Math.sin(x*.7+z*.3)+.035*Math.sin(z*7+Math.sin(x*1.4)*1.6+x*.8)+.20*noise(x*.35,z*.35,8)-.05
 function water(w:World,wide:boolean){
- w.terrain(wide?44:18,26,120,(x,z)=>floor(x,z-7),patch(w,w.mat(0xd9c79c,{roughness:.95,grain:'soil',grainScale:12,grainDepth:.5}).clone(),'','',CAUSTIC),[0,0,-7])
+ ink(w.terrain(wide?44:18,26,120,(x,z)=>floor(x,z-7),patch(w,w.mat(0xd9c79c,{roughness:.95,grain:'soil',grainScale:12,grainDepth:.5}).clone(),'','',CAUSTIC),[0,0,-7]),wide?pool(-.1,-.5,10.2,5.5,.6):pool(0,.2,2.3,4))
  shade(w,new THREE.PlaneGeometry(90,60),`vec2 p=W.xz*vec2(.55,.8);float a=fb(p*.6+t*.12),b=fb(p*.65-t*.1+4.);float l=pow(clamp(1.-abs(a-b)*4.,0.,1.),4.);float d=length((W.xz-vec2(${wide?'5.':'-1.5'},-9.))*vec2(${wide?'.55':'1.'},.55));float sun=exp(-d*d*.030);o=vec4(mix(${gl(0x2a9fbd,.9)},${gl(0xcffff0,2.1)},sun*(.35+.9*l)),clamp(.10+sun*1.2+l*.30,0.,1.)*smoothstep(-34.,-8.,W.z));`,[0,8.3,-14],{rot:[Math.PI/2,0,0],order:-3})
  const rays=(z:number,width:number,height:number,k:number,order:number)=>shade(w,new THREE.PlaneGeometry(width,height),`vec2 d=(q-vec2(${wide?'.66':'.30'},1.35))*vec2(${(width/height).toFixed(2)},1.);float a=atan(d.x,-d.y);float r=smoothstep(.30,.85,n1(vec2(a*${wide?'9.':'11.'}+t*.05,t*.13)))*(.45+.55*n1(vec2(a*34.,t*.21)));o=vec4(${gl(0x9ff0e0,1)}*r*smoothstep(0.,.55,q.y)*smoothstep(1.,.80,q.y*.8)*smoothstep(0.,.12,q.x)*smoothstep(1.,.88,q.x)*${k.toFixed(2)},1.);`,[0,height/2-.4,z],{add:true,order})
  rays(-4,wide?30:12,wide?9:10,wide?.42:.62,2);rays(2.2,wide?22:7,wide?7:7.2,wide?.16:.22,7)
@@ -134,9 +143,9 @@ const fusilier=(w:World)=>fishGeometry(w,eyed((x,y)=>hue(0xd4e6ea,0x2f7fae,smoot
 /** Hero: a green turtle rises through sun shafts above a coral garden. */
 function rise(w:World){
  water(w,false);const c=garden(w)
- c.rocks([[-1.45,.12,.4,.95,.75,.8],[1.55,.25,-.5,1.05,1.15,.9],[-.35,.02,-2.4,1.5,.95,.8],[2.2,.2,-4,1.6,1.8,1.2],[-2.9,.3,-4.4,1.6,2.2,1.2],[.55,-.05,1.6,.62,.36,.5]])
- c.staghorn(-1.18,.72,.65,1.05,0xb2472d,0xffc79a,8);c.staghorn(1.05,.2,1.35,.62,0x7d4fa6,0xf0d4ff,7);c.staghorn(-.2,.85,-2.2,1.1,0x2d8f8a,0xc9ffe2,7);c.fan(1.5,1.05,-.45,1.25,0x8a1f4d,0xff6f86,.25);c.fan(-2.0,1.1,-2.9,1.6,0x6a2a7a,0xd583d8,-.3)
- c.brain(-.42,.12,1.75,.40,0x5d6b31,0xd7cf74);c.tubes(-1.02,.05,1.75,.62,0xe8a33a,5);c.anemone(.42,.26,1.95,1.05);c.plates(1.25,.75,.1,.75,0x9a6a3c,0xf0cf8f);c.grass(46,-2.2,-1.6,1.6,1.2,1.1);c.grass(30,2.1,-2,1.2,1,1.2);c.finish()
+ c.rocks([[-1.45,.12,.4,.95,.75,.8],[1.25,.2,-.5,.92,1.0,.85],[-.35,.02,-2.4,1.4,.95,.8],[1.75,.1,-4,1.2,1.4,1.1],[-1.9,.2,-4.4,1.2,1.7,1.1],[.55,-.05,1.6,.62,.36,.5]])
+ c.staghorn(-1.08,.72,.65,1.05,0xb2472d,0xffc79a,8);c.staghorn(1.05,.2,1.35,.62,0x7d4fa6,0xf0d4ff,7);c.staghorn(-.2,.85,-2.2,1.1,0x2d8f8a,0xc9ffe2,7);c.fan(1.22,.98,-.45,1.02,0x8a1f4d,0xff6f86,.25);c.fan(-1.5,1.0,-2.9,1.35,0x6a2a7a,0xd583d8,-.3)
+ c.brain(-.42,.12,1.75,.40,0x5d6b31,0xd7cf74);c.tubes(-.90,.05,1.75,.62,0xe8a33a,5);c.anemone(.42,.26,1.95,1.05);c.plates(1.25,.75,.1,.75,0x9a6a3c,0xf0cf8f);c.grass(46,-2.2,-1.6,1.6,1.2,1.1);c.grass(30,2.1,-2,1.2,1,1.2);c.finish()
  const hero=turtle(w);hero.root.scale.setScalar(.84);hero.root.rotation.order='YZX'
  const g1=anthias(w),swim=school(w,w.mobile?16:26,g1,(i,t,o)=>{const a=hash(i,1),b=hash(i,2),c2=hash(i,3);follow(s=>[.75+(a-.5)*1.7+.32*Math.sin(s*.5+a*9),1.62+b*1.05+.12*Math.sin(s*.8+b*20)-a*.3,-1.2+c2*1.6+.3*Math.cos(s*.45+a*9)],.17+.08*c2)(i,t,o)})
  const far=school(w,w.mobile?34:60,fusilier(w),(i,t,o)=>{const a=hash(i,5),b=hash(i,6),c2=hash(i,7);follow(s=>{const k=s*.16+a*1.15;return[Math.sin(k)*2.9+(b-.5)*.8,4.75+.55*Math.sin(k*2+.7)+(b-.5)*.75,-5.5+Math.cos(k)*1.7+(c2-.5)*.9]},.30)(i,t,o)})
@@ -160,9 +169,9 @@ function manta(w:World){
 /** Wide: a manta crosses the reef wall while a school wheels around the light. */
 function reef(w:World){
  water(w,true);const c=garden(w)
- c.rocks([[-7.6,.2,-.6,1.7,1.25,1.2],[-5.2,-.05,.6,1.1,.55,.8],[-2.6,.0,-2,1.8,.8,1.1],[.6,-.1,.3,1.2,.42,.8],[3.1,.05,-1.2,1.4,.72,1],[6.2,.2,.1,1.5,.95,1.1],[8.2,.3,-1.8,1.7,1.9,1.4],[-9,.6,-4,2.4,2.8,2],[4.5,.4,-6,3,2.1,2],[-4,.3,-7,3,1.8,2]])
- c.fan(-7.3,1.1,-.1,1.35,0x8a1f4d,0xff7a86,.15);c.staghorn(-5.35,.38,.8,.95,0xb2472d,0xffcfa0,9);c.staghorn(-2.9,.62,-1.6,1.15,0x6a47a0,0xecd2ff,8);c.brain(-4.0,.02,1.35,.42,0x5d6b31,0xd7cf74);c.anemone(.35,.24,.75,1.25);c.staghorn(1.35,.22,.4,.6,0x2d8f8a,0xc9ffe2,8);c.tubes(2.75,.55,-.7,.75,0xe8a33a,7);c.plates(3.7,.45,-.5,.9,0x9a6a3c,0xf0cf8f);c.fan(6.4,.9,.35,1.2,0x8f4a14,0xffc35a,-.2);c.staghorn(5.4,.75,.55,.75,0xa8345a,0xffb9c4,8);c.brain(7.3,.3,1.0,.5,0x7a4a2a,0xe0b070)
- for(let i=0;i<9;i++){const x=[-8.3,-6.4,-3.4,-1.9,3.5,5.0,5.9,7.9,8.7][i]!,z=[-1,.1,-1.5,-2.2,-5.3,-5.2,.2,-1.5,-1.2][i]!,y=[1.3,1.0,.68,.72,1.85,1.95,1.0,1.55,1.35][i]!;c.staghorn(x,y,z,.55+.35*hash(i,4),[0x8a3f2a,0x2d7f8a,0x7d4fa6][i%3]!,[0xffc79a,0xc9ffe2,0xf0d4ff][i%3]!,5)}
+ c.rocks([[-6.95,.2,-.6,1.4,1.2,1.2],[-5.2,-.05,.6,1.1,.55,.8],[-2.6,.0,-2,1.8,.8,1.1],[.6,-.1,.3,1.2,.42,.8],[3.1,.05,-1.2,1.4,.72,1],[6.2,.2,.1,1.5,.95,1.1],[7.4,.2,-1.8,1.4,1.5,1.2],[-7.9,.3,-4,1.8,1.9,1.6],[4.5,.4,-6,3,2.1,2],[-4,.3,-7,3,1.8,2]])
+ c.fan(-7.1,1.05,-.1,1.25,0x8a1f4d,0xff7a86,.15);c.staghorn(-5.35,.38,.8,.95,0xb2472d,0xffcfa0,9);c.staghorn(-2.9,.62,-1.6,1.15,0x6a47a0,0xecd2ff,8);c.brain(-4.0,.02,1.35,.42,0x5d6b31,0xd7cf74);c.anemone(.35,.24,.75,1.25);c.staghorn(1.35,.22,.4,.6,0x2d8f8a,0xc9ffe2,8);c.tubes(2.75,.55,-.7,.75,0xe8a33a,7);c.plates(3.7,.45,-.5,.9,0x9a6a3c,0xf0cf8f);c.fan(6.4,.9,.35,1.2,0x8f4a14,0xffc35a,-.2);c.staghorn(5.4,.75,.55,.75,0xa8345a,0xffb9c4,8);c.brain(7.3,.3,1.0,.5,0x7a4a2a,0xe0b070)
+ for(let i=0;i<9;i++){const x=[-7.9,-6.2,-3.4,-1.9,3.5,5.0,5.9,7.2,7.9][i]!,z=[-1,.1,-1.5,-2.2,-5.3,-5.2,.2,-1.5,-1.2][i]!,y=[1.1,.9,.68,.72,1.85,1.95,1.0,1.3,1.1][i]!;c.staghorn(x,y,z,.55+.35*hash(i,4),[0x8a3f2a,0x2d7f8a,0x7d4fa6][i%3]!,[0xffc79a,0xc9ffe2,0xf0d4ff][i%3]!,5)}
  c.grass(60,-1.0,-.6,2.6,1.4,.8);c.grass(46,4.7,-1.4,1.8,1.2,.9);c.grass(36,-6.4,-1.5,2,1,1);c.finish()
  const m=manta(w);m.g.scale.setScalar(.98);m.g.rotation.order='YZX';const hero=turtle(w);hero.root.scale.setScalar(.42);hero.root.rotation.order='YZX'
  const wheel=school(w,w.mobile?70:110,fusilier(w),(i,t,o)=>{const a=hash(i,5),b=hash(i,6),c2=hash(i,7);follow(s=>{const k=s*.24+a*TAU,r=1.75+.5*(b-.5);return[4.6+Math.sin(k)*r*1.25,2.55+Math.cos(k)*r*.55+(c2-.5)*.5,-2.6+Math.sin(k+.8)*1.1+(c2-.5)]},.27+.08*b)(i,t,o)})
@@ -171,5 +180,5 @@ function reef(w:World){
 }
 export default {
  kind:'theme',id:'ocean',title:'Ocean',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,rise):createWorld(ctx,{...look,sky:{top:0x2f8fc0,horizon:0x0d4f86,ground:0x051d38,power:.95},fog:{color:0x0f5286,near:12,far:36},sun:{dir:[.6,1.6,.9],color:0xfff3d8,power:5.2,area:9.5},camera:{pos:[0,1.7,14],target:[0,1.92,0],fov:16.8,drift:.35}},reef)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,rise):createWorld(ctx,{...look,sky:{top:0x2f8fc0,horizon:0x0d4f86,ground:0x051d38,power:.95},fog:{color:0x0f5286,near:12,far:36},sun:{dir:[.6,1.6,.9],color:0xfff3d8,power:5.2,area:9.5},camera:{pos:[0,1.7,14],target:[0,1.92,0],fov:16.8,drift:.35},print:{air:.5,patch:[.5,.42,.60,.66]}},reef)
 } satisfies ThemeAsset

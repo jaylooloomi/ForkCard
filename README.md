@@ -13,7 +13,7 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 ## Highlights
 
 - **A real card, not a portfolio:** landscape 90:54; rotates the complete card 90° to use a portrait phone display, while navigation remains upright and each exported card face stays landscape. Rigid, physical-style 3D card flip by click, drag, swipe, arrow keys or button. The card leans a little toward your pointer.
-- **A miniature world behind every card:** each of the 50 themes is a lit, animated 3D set seen through a die-cut window, with its own depth, shadows, bloom and camera drift. The front stages one hero beside your details; the back is a different panorama. Devices without WebGL show an explicitly identified 2D fallback instead.
+- **A miniature world printed on every card:** each of the 50 themes is a lit, animated 3D set with its own depth, shadows, bloom and camera drift. It is printed straight on the stock, without a frame: walls and sky dissolve into bare paper, wood or metal, and the grain shows through the ink. The front stages one hero beside your details; the back is a different panorama. Devices without WebGL show an explicitly identified 2D fallback instead.
 - **A page that belongs to the card:** the room around it is the theme's own world, far out of focus, and lends the page its light and colours. The look carries a literary title, set vertically in Chinese and Japanese, and a red seal, 方寸 (“a square inch”), signs it.
 - **Make it yours:** 50 materials × 50 themes × 50 effects — 125,000 theoretical combinations. All fifty options of an axis lie on one filmstrip; run over it to open a frame, search it, or lay the whole film out. Resting on a theme already lights the room with it. Choosing shows it on the card; the previous rendering stays visible while the newest selection loads, and the selection is saved only after a successful render. Reset or retain selections on your device.
 - **150 titles in eight languages:** every material, theme and effect has a title and a plain name, for example 夜半手沖 / The Late Pour for Coffee. Both can be searched. Edit them in `src/locales/works/`.
@@ -176,7 +176,7 @@ These are the shipping scenes, rendered by the same code as the card. Read left 
 
 ![50 materials](src/assets/swatches/materials.webp)
 
-**50 themes** — details from the front windows; every theme has a second scene on the back.
+**50 themes** — details from the front scenes, before they dissolve into the stock; every theme has a second scene on the back.
 
 ![50 themes](src/assets/swatches/themes.webp)
 
@@ -214,7 +214,7 @@ npm run build
 
 - Runtime: TypeScript, Vite, Three.js, locally generated QR codes; relative asset paths work on forked GitHub Pages.
 - The page around the card is in `src/site/`, `src/site.css` (page) and `src/card-face.css` (card). Its words are in `src/site-copy.ts`.
-- `scripts/prepare-site-assets.py` builds the blurred rooms, the window pictures and the title fonts in `src/assets/site/`. The fonts are cut down to the characters in use: run its `fonts` step after changing a title, or that character falls back to a system font (a test reports it). `scripts/prepare-card-fonts.py --cjk-only` does the same for the printed name on the card.
+- `scripts/prepare-site-assets.py` builds the blurred rooms, the pictures shown while a scene loads and the title fonts in `src/assets/site/`. The fonts are cut down to the characters in use: run its `fonts` step after changing a title, or that character falls back to a system font (a test reports it). `scripts/prepare-card-fonts.py --cjk-only` does the same for the printed name on the card.
 - Fonts are bundled and need no font service: Marcellus, Cactus Classical Serif, Shippori Mincho, Gowun Batang and WDXL Lubrifont (outlines of the seal), all under the SIL Open Font License; the licences are in `src/assets/site/fonts/`.
 - Add assets only in `src/assets/{materials,themes,effects}/<id>` using the shared [asset factory](docs/ASSET-FACTORY.md). The original aliases (`fire`, `particles`, `rain`, `sakura`, `none`) remain supported.
 - Preview a combination without editing the profile: `?preview=1&material=brushed-titanium&theme=pets&effect=underwater-bubbles`. Browser preferences remain local to that device; opening the QR download URL uses the encoded public selection and language, not the visitor's stored preferences.

@@ -6,13 +6,21 @@ import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, mix, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const study:Look={
- shape:'round',frame:{color:0xd8a24a,rough:.3},
  sky:{top:0xcfe6ff,horizon:0xffeccb,ground:0x9a7350,power:.95},fog:{color:0x9fb8a0,near:12,far:30},
  sun:{dir:[-1.45,1.2,1.3],color:0xffe0a8,power:4.6,area:4.4},ambient:.62,
  camera:{pos:[.2,2.55,9.7],target:[0,2.04,0],fov:33,drift:.36},
- exposure:1.0,bloom:.4,tilt:.24,focusY:.62,shadowTint:0x708088,lightTint:0x8e8872,saturation:1.1,vignette:.24
+ exposure:1.0,bloom:.4,tilt:.24,focusY:.62,shadowTint:0x708088,lightTint:0x8e8872,saturation:1.1,print:{keep:[9,11],air:.3,patch:[.66,.5,.56,.68]}
 }
-const classroom:Look={...study,camera:{pos:[.5,1.75,12.6],target:[0,1.08,0],fov:11.9,drift:.42},sun:{dir:[-1.6,1.15,1.05],color:0xffdc9c,power:4.8,area:7},tilt:.16,focusY:.45}
+const classroom:Look={...study,camera:{pos:[.5,1.75,12.6],target:[0,1.08,0],fov:11.9,drift:.42},sun:{dir:[-1.6,1.15,1.05],color:0xffdc9c,power:4.8,area:7},tilt:.16,focusY:.45,print:{keep:[9,11],air:.35,patch:[.5,.4,.58,.64]}}
+/** Ink that soaks away round `at`: full up to `core`, gone at one radius `r`. Floors, counters and backdrops end in the bare stock, never at an edge. */
+function soak<M extends THREE.Material>(from:M,at:V3,r:V3,core=.35,ink=1):M{
+ const m=from.clone() as M,v=(a:V3)=>`vec3(${a.map(n=>n.toFixed(3)).join()})`
+ m.onBeforeCompile=x=>{x.vertexShader='varying vec3 vSoak;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 soakAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsoakAt=instanceMatrix*soakAt;\n#endif\nvSoak=(modelMatrix*soakAt).xyz;')
+  x.fragmentShader='varying vec3 vSoak;\n'+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\nvec3 soakQ=vSoak*2.6;gl_FragColor.a=${ink.toFixed(3)}*(1.-smoothstep(${core.toFixed(3)},1.,length((vSoak-${v(at)})/${v(r)})+.07*sin(soakQ.x+1.8*sin(soakQ.z*.8+soakQ.y))+.05*sin(soakQ.z*2.1+soakQ.x*1.7-soakQ.y)));`)}
+ m.customProgramCacheKey=()=>`soak ${v(at)}${v(r)}${core} ${ink}`;return m
+}
+/** Light without ink: beams, halos and dust brighten what is printed but never print a shape of their own on bare stock. */
+const hush=<T extends THREE.Object3D>(o:T):T=>{const k=(o as unknown as THREE.Mesh).material as THREE.Material,add=k.blending===THREE.AdditiveBlending;k.blending=THREE.CustomBlending;k.blendDst=add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return o}
 /** Merge still meshes sharing a material into one draw each; `live` subtrees stay separate. */
 function fuse(root:THREE.Object3D,live:readonly THREE.Object3D[]=[]){
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets=new Map<string,THREE.Mesh[]>()
@@ -93,11 +101,11 @@ const dart=(w:World,par:THREE.Object3D,color:number,s:number)=>{const g=w.group(
 const apple=(w:World,p:P,x:number,y:number,z:number,s:number)=>{const g=w.group(w.scene,x,y,z);g.scale.setScalar(s);w.lathe([[.001,.045],[.07,.01],[.15,.03],[.225,.14],[.245,.27],[.20,.385],[.11,.415],[.04,.375],[.001,.35]],w.mat(0xd8322a,{roughness:.16,clearcoat:1,clearcoatRoughness:.08}),[0,0,0],g);w.tube([[0,.35,0],[.012,.43,0],[.045,.50,.0]],.013,p.oak,g);const l=w.ball(.10,w.mat(0x67a83f,{roughness:.4}),[.115,.465,0],g,14);l.scale.set(1,.13,.48);l.rotation.z=.35;return g}
 /** Hero: the wisest pupil in the school, on top of the reading list. */
 function hero(w:World){
- const p=palette(w);w.box(9,.34,4.6,p.oak,[0,-.17,.5],undefined,.05);w.box(14,10,.3,p.wall,[0,3,-3.5])
+ const p=palette(w);w.box(9,.34,4.6,soak(p.oak,[.1,0,.7],[2.4,9,2.3],.3),[0,-.17,.5],undefined,.05);w.air(w.box(14,10,.3,p.wall,[0,3,-3.5]))
  // Blackboard
  const board=w.group(w.scene,.05,3.15,-3.2),bm=chalk(w,300,340,.882,false);w.add(new THREE.PlaneGeometry(3.35,3.8),w.mat(0xffffff,{map:bm,roughness:.95}),[0,0,.02],board);for(const s of [-1,1]){w.box(.14,4.05,.14,p.oak,[s*1.74,0,.02],board,.03);w.box(3.6,.14,.14,p.oak,[0,s*1.97,.02],board,.03)}w.box(3.4,.05,.24,p.oak,[0,-1.90,.14],board,.02);w.scatter(4,new THREE.CylinderGeometry(.026,.026,.20,w.seg(12)),p.white,(o,i)=>{o.position.set(-.9+i*.30,-1.85,.18);o.rotation.z=Math.PI/2;return[0xffffff,0xffd86a,0xff9f8a,0xffffff][i]},board);w.box(.42,.10,.14,p.ink,[1.05,-1.82,.16],board,.03)
  // Window light bars fall across the wall from the left
- w.beam(0xffe2a0,.30,.6,1.6,6.6,[-1.0,3.3,-1.6],[.1,0,-.62]).renderOrder=4
+ hush(w.beam(0xffe2a0,.30,.6,1.6,6.6,[-1.0,3.3,-1.6],[.1,0,-.62])).renderOrder=4
  // Tower of books
  const tower=w.group(w.scene,.02,0,.45),spec=[[2.05,.36,1.42,0,.05],[1.86,.30,1.34,1,-.09],[1.94,.27,1.30,2,.06],[1.62,.33,1.22,3,-.05],[1.72,.24,1.16,5,.10],[1.46,.26,1.10,4,-.04]] as const;let y=0;for(const [b,h,d,c,r] of spec){volume(w,p,tower,b,h,d,covers[c]!,[.05*Math.sin(y*9),y,0],r);y+=h}
  const o=owl(w,p,w.scene,true);o.g.position.set(.02,y-.005,.46);o.g.scale.setScalar(1.10);w.contact(.02,.50,.42,.34,.55,y+.006)
@@ -106,7 +114,7 @@ function hero(w:World){
  const cup=w.group(w.scene,-1.12,0,-.05);w.lathe([[.001,.02],[.21,0],[.225,.03],[.225,.52],[.21,.53],[.205,.05],[.001,.045]],w.mat(0x2f7f8a,{roughness:.2,clearcoat:.9}),[0,0,0],cup,false);w.scatter(7,new THREE.CylinderGeometry(.026,.026,.78,6),w.mat(0xffffff,{roughness:.4,clearcoat:.4}),(q,i)=>{const a=i*2.4;q.position.set(Math.cos(a)*.10,.55,Math.sin(a)*.10);q.rotation.set(Math.sin(a)*.20,0,-Math.cos(a)*.20);return[0xf2b632,0xd8452f,0x2f6fae,0xf2b632,0x3c9a6a,0xf2b632,0x8a4f9a][i]},cup);w.scatter(7,new THREE.ConeGeometry(.026,.085,6),p.pine,(q,i)=>{const a=i*2.4;q.position.set(Math.cos(a)*(.10+.083),.975,Math.sin(a)*(.10+.083));q.rotation.set(Math.sin(a)*.20,0,-Math.cos(a)*.20)},cup);w.scatter(7,new THREE.ConeGeometry(.009,.03,6),p.black,(q,i)=>{const a=i*2.4;q.position.set(Math.cos(a)*(.10+.092),1.012,Math.sin(a)*(.10+.092))},cup);w.contact(-1.12,-.05,.32,.26,.5)
  const page=w.paint(160,96,(u,v)=>{const l=Math.abs((v*11%1)-.5)>.45&&v>.10&&v<.92,half=u<.5?u*2:u*2-1,ink=half>.12&&half<.12+.74*(.6+.4*noise(Math.floor(v*11)*3,u<.5?1:4,2));return mixRGB(rgb(0xfffaf0),rgb(0x6d88a8),l?(ink?.75:.22):smooth(.03,0,Math.abs(u-.5))*.4)});const book=w.group(w.scene,.62,.03,2.02);book.rotation.y=-.22;const sheet=new THREE.PlaneGeometry(1.25,.78,w.seg(26),1);sheet.rotateX(-Math.PI/2);{const q=sheet.getAttribute('position');for(let i=0;i<q.count;i++){const a=Math.abs(q.getX(i))/.625;q.setY(i,.075*Math.sin(Math.PI*Math.min(1,a*1.02))**.8*(1-a*.3)+.01)}sheet.computeVertexNormals()}w.add(sheet,w.mat(0xffffff,{map:page,roughness:.9,side:THREE.DoubleSide}),[0,0,0],book);w.box(1.30,.022,.83,w.mat(0x1f5b78,{roughness:.6}),[0,-.012,0],book,.01);const pencil=w.group(w.scene,.98,.12,2.05);pencil.rotation.set(0,.62,.03);w.add(new THREE.CylinderGeometry(.026,.026,.62,6),w.mat(0xf2b632,{roughness:.35,clearcoat:.5}),[0,0,0],pencil,[0,0,Math.PI/2]);w.add(new THREE.ConeGeometry(.026,.09,6),p.pine,[-.355,0,0],pencil,[0,0,Math.PI/2]);w.add(new THREE.CylinderGeometry(.027,.027,.07,12),w.mat(0xf08a8a,{roughness:.8}),[.345,0,0],pencil,[0,0,Math.PI/2]);w.contact(.62,2.02,.85,.5,.4)
  const planes=[dart(w,w.scene,0xffffff,.42),dart(w,w.scene,0xffd65c,.30)]
- w.lamp(0xffdf9e,9,[-1.9,3.6,2.4],7);w.lamp(0xa8dcff,4,[1.9,2.0,2.0],5);w.motes(70,{box:[4,4.6,3],center:[-.2,2.6,.3],size:.024,color:0xffe8b0,power:1.4,flow:[.02,.03,0]})
+ w.lamp(0xffdf9e,9,[-1.9,3.6,2.4],7);w.lamp(0xa8dcff,4,[1.9,2.0,2.0],5);hush(w.motes(70,{box:[4,4.6,3],center:[-.2,2.6,.3],size:.024,color:0xffe8b0,power:1.4,flow:[.02,.03,0]}))
  fuse(w.scene,[o.g,gg,...planes]);fuse(gg,[ball.parent!]);fuse(o.head,[o.tassel,...o.lids]);fuse(o.g,[o.head,...o.wings])
  return(t:number)=>{
   const turn=(s:number)=>smooth(0,.7,s)*(1-smooth(2.6,3.4,s)),c=t%11;o.head.rotation.y=.55*turn(c-1.6)-.45*turn(c-6.4)+.03*Math.sin(t*.7);o.head.rotation.z=.16*turn(c-6.6);o.head.position.y=1.16+.008*Math.sin(t*1.9);const s=1+.010*Math.sin(t*1.9);o.g.scale.set(1.10*s,1.10,1.10*s)
@@ -116,13 +124,13 @@ function hero(w:World){
 }
 /** Wide: first lesson of the morning. */
 function lesson(w:World){
- const p=palette(w),floor=w.mat(0xffffff,{roughness:.32,grain:'wood',grainScale:1,grainDepth:.4,clearcoat:.5});w.box(26,.2,8,p.oak,[0,-.14,0]);w.scatter(10*13,new RoundedBoxGeometry(2.38,.05,.44,1,.008),floor,(o,i)=>{const r=i%13,c=Math.floor(i/13);o.position.set((c-5)*2.4+(r%3)*.8,-.025,2.6-r*.45);return new THREE.Color(0xd9a468).multiplyScalar(.86+.24*w.rand())})
- const wz=-2.4;w.box(26,6,.2,p.wall,[0,2.6,wz]);w.box(26,.78,.08,w.mat(0x7fb09a,{roughness:.55,clearcoat:.3}),[0,.40,wz+.12],undefined,.02);w.box(26,.06,.13,p.white,[0,.80,wz+.14],undefined,.02);w.scatter(40,new THREE.BoxGeometry(.012,.74,.02),w.mat(0x5f917c,{roughness:.6}),(o,i)=>{o.position.set((i-20)*.32,.40,wz+.165)})
+ const p=palette(w),at:V3=[0,0,.1],r:V3=[6.4,9,2.4],floor=soak(w.mat(0xffffff,{roughness:.32,grain:'wood',grainScale:1,grainDepth:.4,clearcoat:.5}),at,r);w.box(26,.2,8,soak(p.oak,at,r),[0,-.14,0]);w.scatter(10*13,new RoundedBoxGeometry(2.38,.05,.44,1,.008),floor,(o,i)=>{const r=i%13,c=Math.floor(i/13);o.position.set((c-5)*2.4+(r%3)*.8,-.025,2.6-r*.45);return new THREE.Color(0xd9a468).multiplyScalar(.86+.24*w.rand())})
+ const wz=-2.4;w.air(w.box(26,6,.2,p.wall,[0,2.6,wz]));w.air(w.box(26,.78,.08,w.mat(0x7fb09a,{roughness:.55,clearcoat:.3}),[0,.40,wz+.12],undefined,.02));w.air(w.box(26,.06,.13,p.white,[0,.80,wz+.14],undefined,.02));w.air(w.scatter(40,new THREE.BoxGeometry(.012,.74,.02),w.mat(0x5f917c,{roughness:.6}),(o,i)=>{o.position.set((i-20)*.32,.40,wz+.165)}))
  // Long board
  const bm=chalk(w,768,160,4.8,true);w.add(new THREE.PlaneGeometry(4.7,.98),w.mat(0xffffff,{map:bm,roughness:.95}),[.25,1.55,wz+.16]);for(const s of [-1,1]){w.box(4.86,.07,.08,p.oak,[.25,1.55+s*.52,wz+.16],undefined,.02);w.box(.07,1.1,.08,p.oak,[.25+s*2.39,1.55,wz+.16],undefined,.02)}w.box(4.7,.03,.14,p.oak,[.25,1.00,wz+.24],undefined,.01)
  // Windows on the left with a bright yard
  const yard=w.paint(192,128,(u,v)=>{const c=mixRGB(rgb(0xfff2d2),rgb(0x8ecdf4),smooth(.25,1,v)),t=.42+.20*fbm(u*7,2,4,3);return v<t?mixRGB(rgb(0x5da36a),rgb(0xb9dc8c),clamp(v/t*.7+.5*fbm(u*26,v*26,3,4))):mixRGB(c,[1,1,1],smooth(.1,.4,fbm(u*6,v*7,3,8)))});for(const x of [-4.75,-3.25]){w.add(new THREE.PlaneGeometry(1.24,1.42),new THREE.MeshBasicMaterial({map:yard,color:new THREE.Color(1.75,1.7,1.55)}),[x,1.62,wz+.115]).castShadow=false;for(const s of [-1,0,1])w.box(.06,1.5,.10,p.white,[x+s*.64,1.62,wz+.15],undefined,.014);for(const y of [.88,1.62,2.36])w.box(1.34,.06,.10,p.white,[x,y,wz+.15],undefined,.014);w.box(1.5,.05,.24,p.white,[x,.85,wz+.22],undefined,.015)}
- w.beam(0xffe6a8,.34,.45,1.1,4.4,[-2.55,1.15,-.6],[.5,0,.95]).renderOrder=4
+ hush(w.beam(0xffe6a8,.34,.45,1.1,4.4,[-2.55,1.15,-.6],[.5,0,.95])).renderOrder=4
  // Shelves of picture books at the right
  const sh=w.group(w.scene,4.55,0,wz+.42);w.box(2.2,2.2,.06,p.pine,[0,1.1,-.24],sh);for(const x of [-1.1,1.1])w.box(.06,2.24,.52,p.pine,[x,1.12,0],sh,.015);for(let i=0;i<5;i++)w.box(2.2,.05,.50,p.pine,[0,.05+i*.54,0],sh,.012);w.scatter(4*19,new RoundedBoxGeometry(1,1,1,1,.06),w.mat(0xffffff,{roughness:.55}),(o,i)=>{const r=Math.floor(i/19),c=i%19,h=.32+.13*w.rand();o.position.set(-1.0+c*.105,.08+r*.54+h/2,.02+.03*w.rand());o.scale.set(.075+.022*w.rand(),h,.32);if(w.rand()<.12)o.rotation.z=.16;return c===9||c===(r*5+3)%19?0xfdf3dc:covers[Math.floor(w.rand()*covers.length)]!},sh)
  // Teacher's desk with globe, apple and owl on duty
@@ -136,7 +144,7 @@ function lesson(w:World){
  const ck=w.group(w.scene,3.05,2.02,wz+.16);w.add(new THREE.CylinderGeometry(.22,.22,.06,w.seg(40)),p.oak,[0,0,0],ck,[Math.PI/2,0,0]);w.add(new THREE.CircleGeometry(.19,w.seg(40)),p.white,[0,0,.034],ck);w.scatter(12,new THREE.BoxGeometry(.012,.032,.004),p.black,(q,i)=>{const a=i/12*TAU;q.position.set(Math.sin(a)*.158,Math.cos(a)*.158,.038);q.rotation.z=-a},ck);const hands=[[.10,.018],[.145,.012]].map(([l,b])=>{const h=w.group(ck,0,0,.044);w.box(b!,l!,.006,p.black,[0,l!/2-.015,0],h,.002);return h}),sec=w.group(ck,0,0,.05);w.box(.006,.17,.004,w.mat(0xd8452f,{roughness:.4}),[0,.06,0],sec,.001)
  const sys=w.group(w.scene,-.7,2.30,.15),orbs=[[0,.17,0xffc83a],[.42,.055,0xc98a5a],[.70,.075,0xf0b27a],[1.02,.085,0x4f9ad0],[1.36,.070,0xd8553a],[1.80,.125,0xe0b080],[2.30,.105,0xe8cf8a]].map(([r,s,c],i)=>{const a=w.group(sys);w.cyl(.003,.003,.8,p.ink,[r!,.42,0],a,4);w.ball(s!,w.mat(c!,{roughness:.6,...(i?{}:{emissive:0xffb020,glow:.5})}),[r!,-.10-.03*(i%3),0],a,22);if(i===6){const q=w.torus(.165,.022,w.mat(0xc9a05a,{roughness:.6}),[r!,-.10,0],a);q.rotation.x=1.25;q.scale.z=.3}return a})
  const plane=dart(w,w.scene,0xffffff,.26);w.lathe([[.001,0],[.15,0],[.20,.30],[.19,.33],[.001,.31]],w.mat(0xe0763a,{roughness:.7}),[-5.45,0,-1.4]);const leaf=new THREE.SphereGeometry(.15,10,6);leaf.scale(.45,.06,1.6);leaf.translate(0,0,.23);const plant=w.scatter(30,leaf,w.mat(0xffffff,{roughness:.5,side:THREE.DoubleSide}),(q,i)=>{q.position.set(0,i*.014,0);q.rotation.set(-.4-w.rand()*.9,i*2.4,0,'YXZ');return[0x4f9a5a,0x6fb56a,0x3b8250][i%3]});plant.position.set(-5.45,.32,-1.4)
- w.contact(dx,dz,1.3,.6,.45);w.contact(4.55,-1.7,1.3,.45,.45);w.lamp(0xffe0a0,8,[-3.4,2.1,.2],5);w.lamp(0xbfe2ff,5,[4.6,2.0,1.6],5);w.motes(80,{box:[7,2.2,2],center:[-2.2,1.3,.2],size:.018,color:0xffe9b4,power:1.4,flow:[.03,.02,0]})
+ w.contact(dx,dz,1.3,.6,.45);w.contact(4.55,-1.7,1.3,.45,.45);w.lamp(0xffe0a0,8,[-3.4,2.1,.2],5);w.lamp(0xbfe2ff,5,[4.6,2.0,1.6],5);hush(w.motes(80,{box:[7,2.2,2],center:[-2.2,1.3,.2],size:.018,color:0xffe9b4,power:1.4,flow:[.03,.02,0]}))
  fuse(w.scene,[o.g,gg,ck,sys,plane]);fuse(gg,[ball.parent!]);fuse(ck,[...hands,sec]);fuse(o.head,[o.tassel,...o.lids]);fuse(o.g,[o.head]);for(const a of orbs)fuse(a)
  return(t:number)=>{
   orbs.forEach((a,i)=>{a.rotation.y=i?t*(.55/Math.sqrt(i))+i*1.9:t*.2});sys.rotation.z=.012*Math.sin(t*.6);ball.rotation.y=t*.35;hands[0]!.rotation.z=-1.1-t/3600;hands[1]!.rotation.z=-.4-t/60*.6;sec.rotation.z=-(Math.floor(t)+smooth(.0,.16,t%1))*TAU/60;const c=t%9;o.head.rotation.y=.5*smooth(1,1.7,c)*(1-smooth(4,4.8,c))-.3*smooth(5.4,6,c)*(1-smooth(8,8.7,c));const b=t%4.1,k=smooth(0,.09,b)*(1-smooth(.13,.26,b));o.lids.forEach(l=>{l.rotation.x=mix(-.82,1.45,k)});o.tassel.rotation.z=.12*Math.sin(t*1.7);plant.rotation.y=.05*Math.sin(t*.7)

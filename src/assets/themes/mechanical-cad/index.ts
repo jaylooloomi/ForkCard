@@ -6,15 +6,25 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { clamp, hash, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'round',frame:{color:0xb6c3cf,rough:.2},
  sky:{top:0x3f6f96,horizon:0xd6e6ee,ground:0x7c9ab0,power:.82},fog:{color:0xb4ccda,near:14,far:34},
  sun:{dir:[-1.7,2.5,1.5],color:0xfff3e0,power:3.7,area:4.4},ambient:.72,
  camera:{pos:[3.1,5.7,10.8],target:[.02,2.14,0],fov:26.8,drift:.5},
- exposure:.92,bloom:.45,bloomThreshold:1.35,tilt:.16,focusY:.5,vignette:.26,shadowTint:0x687c92,lightTint:0x8b8880
+ exposure:.92,bloom:.45,bloomThreshold:1.35,tilt:.16,focusY:.5,shadowTint:0x687c92,lightTint:0x8b8880,
+ print:{keep:[9,11],air:0,patch:[.6,.5,.9,.9]}
 }
 /** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
 const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
 const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
+const inks=new WeakMap<THREE.Material,Map<string,THREE.Material>>()
+/** Ink that runs out: whole near `c`, bare stock beyond the radii `r`; `k` is its deepest tone, `soft` where the fade starts.
+ * Floors become pools, walls a breath of colour. `seen` measures in the plane z = c.z as the camera sees it, so far scenery stays inside an arch (4) or a square opening (12). */
+function fade<T extends THREE.Object3D>(root:T,c:V3,r:V3,k=1,soft=.3,seen=0):T{
+ const id=[...c,...r,k,soft,seen].join(),inkC={value:new THREE.Vector3(...c)},inkR={value:new THREE.Vector3(...r)},inkK={value:new THREE.Vector4(k,soft,.46*(1-soft),seen)}
+ root.traverse(o=>{if(!(o instanceof THREE.Mesh)||Array.isArray(o.material))return;const from=o.material as THREE.Material,made=inks.get(from)??new Map<string,THREE.Material>();let to=made.get(id)
+  if(!to){to=from.clone();to.customProgramCacheKey=()=>'fade';to.onBeforeCompile=x=>{Object.assign(x.uniforms,{inkC,inkR,inkK});x.vertexShader='varying vec3 vInk;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 inkAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ninkAt=instanceMatrix*inkAt;\n#endif\nvInk=(modelMatrix*inkAt).xyz;')
+    x.fragmentShader='varying vec3 vInk;uniform vec3 inkC,inkR;uniform vec4 inkK;\nfloat inkH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float inkN(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(inkH(i),inkH(i+vec2(1,0)),f.x),mix(inkH(i+vec2(0,1)),inkH(i+vec2(1,1)),f.x),f.y);}\n'+x.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nvec3 inkQ=vInk;if(inkK.w>0.)inkQ=cameraPosition+(vInk-cameraPosition)*((inkC.z-cameraPosition.z)/(vInk.z-cameraPosition.z));vec3 inkA=abs(inkQ-inkC)/inkR;vec2 inkP=vec2(inkQ.x+inkQ.z*.37,inkQ.y+inkQ.z);float inkD=inkK.w>0.?pow(dot(pow(inkA,vec3(inkK.w)),vec3(1.)),1./inkK.w):length(inkA);gl_FragColor.a*=inkK.x*(1.-smoothstep(inkK.y,1.,inkD+(.6*inkN(inkP*1.3)+.4*inkN(inkP*3.7)-.5)*inkK.z));')};made.set(id,to);inks.set(from,made)}
+  o.material=to});return root
+}
 function weld(root:THREE.Object3D){
  root.updateMatrixWorld(true);const sets=new Map<string,{home:THREE.Object3D;mat:THREE.Material;cast:boolean;list:THREE.Mesh[]}>()
  const walk=(o:THREE.Object3D,home:THREE.Object3D)=>{if(o.userData.joint)home=o;if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&!o.userData.live&&o.material instanceof THREE.MeshPhysicalMaterial&&!o.material.transparent){const k=home.uuid+o.material.uuid+o.castShadow,s=sets.get(k)??{home,mat:o.material,cast:o.castShadow,list:[]};s.list.push(o);sets.set(k,s)}for(const c of o.children)walk(c,home)}
@@ -39,7 +49,7 @@ const turned=(w:World,p:readonly (readonly [number,number])[],mat:THREE.Material
 function bolt(w:World,p:P,at:V3,s:number,parent?:THREE.Object3D){const g=w.group(parent??w.scene,...at);g.scale.setScalar(s);w.cyl(.09,.09,.08,p.dark,[0,.04,0],g,24);w.cyl(.05,.05,.02,p.steel,[0,.082,0],g,6);turned(w,Array.from({length:19},(_,i)=>[i===18?.001:.042+(i%2)*.012,-i*.022] as const),p.steel,[0,0,0],g);return g}
 function bearing(w:World,p:P,R:number,r:number,h:number,parent:THREE.Object3D){turned(w,[[R-.055,0],[R-.01,0],[R,.01],[R,h-.01],[R-.01,h],[R-.055,h],[R-.055,h*.8],[R-.075,h*.5],[R-.055,h*.2],[R-.055,0]],p.steel,[0,-h/2,0],parent);const inner=joint(w,parent);turned(w,[[r,0],[r+.045,0],[r+.045,h*.2],[r+.065,h*.5],[r+.045,h*.8],[r+.045,h],[r,h],[r,0]],p.steel,[0,-h/2,0],inner);const n=11,mid=(R+r)/2;w.scatter(n,new THREE.SphereGeometry((R-r)*.27,w.seg(18),w.seg(12)),p.brass,(o,i)=>{const a=i/n*TAU;o.position.set(Math.cos(a)*mid,0,Math.sin(a)*mid)},inner);w.torus(mid,.010,p.dark,[0,h*.36,0],inner).rotation.x=Math.PI/2;return inner}
 /** Model-space floor: fine and coarse grid fading outwards, red/green axes. */
-function grid(w:World,S:number,tone:[number,number]){const t=w.paint(768,768,(u,v)=>{const x=(u-.5)*S,z=(v-.5)*S,e=S/768,l=(p:number,t:number)=>Math.max(smooth(t+e,t,Math.abs(x/p-Math.round(x/p))*p),smooth(t+e,t,Math.abs(z/p-Math.round(z/p))*p)),r=Math.hypot(x,z)/(S/2),fade=1-smooth(.35,.95,r);let c=mixRGB(rgb(tone[0]),rgb(tone[1]),smooth(.1,1,r));c=mixRGB(c,rgb(0xf4fbff),(l(.2,.0015)*.28+l(1,.007)*.5)*fade);if(Math.abs(z)<.016&&x>0)c=rgb(0xff6a5c);if(Math.abs(x)<.016&&z<0)c=rgb(0x3fc27c);return c});w.add(new THREE.PlaneGeometry(S,S),w.mat(0xffffff,{map:t,roughness:.32,clearcoat:.5,clearcoatRoughness:.2}),[0,0,0],w.scene,[-Math.PI/2,0,0]);w.add(new THREE.PlaneGeometry(200,200),w.mat(tone[1],{roughness:.7}),[0,-.012,0],w.scene,[-Math.PI/2,0,0])}
+function grid(w:World,S:number,tone:[number,number],c:V3,r:V3){const t=w.paint(768,768,(u,v)=>{const x=(u-.5)*S,z=(v-.5)*S,e=S/768,l=(p:number,t:number)=>Math.max(smooth(t+e,t,Math.abs(x/p-Math.round(x/p))*p),smooth(t+e,t,Math.abs(z/p-Math.round(z/p))*p)),r=Math.hypot(x,z)/(S/2),fade=1-smooth(.35,.95,r);let c=mixRGB(rgb(tone[0]),rgb(tone[1]),smooth(.1,1,r));c=mixRGB(c,rgb(0xf4fbff),(l(.2,.0015)*.28+l(1,.007)*.5)*fade);if(Math.abs(z)<.016&&x>0)c=rgb(0xff6a5c);if(Math.abs(x)<.016&&z<0)c=rgb(0x3fc27c);return c});fade(w.add(new THREE.PlaneGeometry(S,S),w.mat(0xffffff,{map:t,roughness:.32,clearcoat:.5,clearcoatRoughness:.2}),[0,0,0],w.scene,[-Math.PI/2,0,0]),c,r,1,.4)}
 /** Dimension: extension ticks, arrows and a drawn value. Lies in the XY plane of its group. */
 function dimension(w:World,p:P,parent:THREE.Object3D,from:[number,number],to:[number,number],digits:number[],size=.2,mat:THREE.Material=p.cyan){const g=w.group(parent),dx=to[0]-from[0],dy=to[1]-from[1],L=Math.hypot(dx,dy);g.position.set((from[0]+to[0])/2,(from[1]+to[1])/2,0);g.rotation.z=Math.atan2(dy,dx);for(const s of [-1,1]){w.box(L/2-size*1.0,.009,.009,mat,[s*(L/4+size*.5),0,0],g,.003);w.add(new THREE.ConeGeometry(.026,.10,10),mat,[s*(L/2-.05),0,0],g,[0,0,-s*Math.PI/2]);w.box(.009,.22,.009,mat,[s*L/2,0,0],g,.003)}const n=digits.length,t=w.paint(48*n,72,(u,v)=>{const k=Math.floor(u*n);return new Array(3).fill(numeral(digits[k]!,(u*n-k-.18)/.64,(v-.14)/.72,.12)) as unknown as RGB}),q=w.add(new THREE.PlaneGeometry(size*.62*n,size*.93),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.7,2.1,2.3),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),[0,0,.004],g);q.castShadow=false;q.rotation.z=-g.rotation.z;for(const c of g.children)c.castShadow=false}
 /** Floating sheet with orthographic views. */
@@ -47,7 +57,7 @@ function drawing(w:World,W:number,H:number,at:V3,ry:number,kind:number,parent:TH
 function triad(w:World,at:V3,s:number,p:P){const g=w.group(w.scene,...at);g.scale.setScalar(s);w.ball(.07,p.white,[0,0,0],g,18);for(const [m,rot] of [[p.red,[0,0,-Math.PI/2]],[p.green,[0,0,0]],[p.blue,[Math.PI/2,0,0]]] as const){const a=w.group(g);a.rotation.set(rot[0],rot[1],rot[2]);w.cyl(.022,.022,.5,m,[0,.27,0],a,14);w.add(new THREE.ConeGeometry(.062,.17,w.seg(20)),m,[0,.58,0],a)}w.contact(at[0],at[2],.4*s,.4*s,.4)}
 /** Hero: a planetary gearbox taken apart along its own axis, still running. */
 function hero(w:World){
- const p=palette(w),M=.040*1.08;grid(w,16,[0x7fa5bd,0xb4ccda]);w.contact(0,0,1.7,1.7,.55)
+ const p=palette(w),M=.040*1.08;grid(w,16,[0x7fa5bd,0xb4ccda],[.0,0,.2],[2.0,99,2.3]);w.contact(0,0,1.7,1.7,.55)
  // Fixed base: motor can, flange, bolts
  const base=w.group(w.scene);turned(w,[[.001,0],[1.02,0],[1.06,.04],[1.06,.13],[1.02,.17],[.80,.17],[.78,.21],[.78,.34],[.001,.34]],p.dark,[0,0,0],base);w.torus(1.063,.012,p.orange,[0,.085,0],base).rotation.x=Math.PI/2;w.scatter(8,new THREE.CylinderGeometry(.075,.075,.06,6),p.steel,(o,i)=>{const a=(i+.5)/8*TAU;o.position.set(Math.cos(a)*.93,.20,Math.sin(a)*.93)},base);turned(w,[[.10,.34],[.10,1.05],[.085,1.07],[.001,1.07]],p.steel,[0,0,0],base)
  const parts=[0,1,2,3,4].map(()=>joint(w,w.scene));const [ring,train,carrier,brg,cover]=parts as [THREE.Group,THREE.Group,THREE.Group,THREE.Group,THREE.Group]
@@ -63,14 +73,14 @@ function hero(w:World){
  // Centre line, dimensions, views
  const axis=live(w.scatter(18,new THREE.CylinderGeometry(.007,.007,1,6),p.hot,(o,i)=>{o.position.set(0,1.1+i*.225,0);o.scale.y=i%2?.045:.13}));axis.castShadow=false
  const width=w.group(w.scene,0,.03,1.42);width.rotation.x=-Math.PI/2;dimension(w,p,width,[-1.06,0],[1.06,0],[9,6],.22)
- const sheets=[drawing(w,2.5,1.75,[-1.55,3.85,-3.2],.34,0),drawing(w,1.55,1.55,[1.62,1.75,-3.6],-.14,1)];triad(w,[-1.20,.08,.92],.58,p);bolt(w,p,[.70,.40,1.62],.95);w.contact(.70,1.62,.2,.2,.6)
+ const sheets=[drawing(w,2.1,1.47,[-1.62,3.45,-3.2],.34,0),drawing(w,1.3,1.3,[.40,1.65,-3.6],-.14,1)];triad(w,[-1.20,.08,.92],.58,p);bolt(w,p,[.70,.40,1.62],.95);w.contact(.70,1.62,.2,.2,.6)
  w.lamp(0xffb070,8,[2.4,2.2,1.8],5);w.lamp(0x9fdcff,9,[-2.4,3.6,1.2],6);w.motes(26,{box:[4,5,3],center:[0,2.4,.4],size:.028,color:0xdff6ff,power:1.1,flow:[.0,.05,0]});weld(w.scene)
  return(t:number)=>{const e=.80+.20*Math.cos(t*.34),lift=(a:number,b:number)=>a+(b-a)*e,s=t*1.5,c=s*12/54;ring.position.y=lift(.60,.86);ring.rotation.y=0;train.position.y=lift(.66,1.62);carrier.position.y=lift(.92,2.34);brg.position.y=lift(1.20,3.42);cover.position.y=lift(1.02,4.06)
-  sun.rotation.y=s;planets.forEach((g,i)=>{const f=c+i/3*TAU;g.position.set(Math.cos(f)*orbit,0,-Math.sin(f)*orbit);g.rotation.y=f+Math.PI-(Math.PI-12*(f-s))/15});carrier.rotation.y=c;race.rotation.y=c;sheets.forEach((g,i)=>{g.position.y=(i?1.75:3.85)+.06*Math.sin(t*.7+i*2);g.rotation.y=(i?-.14:.34)+.05*Math.sin(t*.4+i)})}
+  sun.rotation.y=s;planets.forEach((g,i)=>{const f=c+i/3*TAU;g.position.set(Math.cos(f)*orbit,0,-Math.sin(f)*orbit);g.rotation.y=f+Math.PI-(Math.PI-12*(f-s))/15});carrier.rotation.y=c;race.rotation.y=c;sheets.forEach((g,i)=>{g.position.y=(i?1.65:3.45)+.06*Math.sin(t*.7+i*2);g.rotation.y=(i?-.14:.34)+.05*Math.sin(t*.4+i)})}
 }
 /** Wide: a running engine study laid out across model space. */
 function bench(w:World){
- const p=palette(w);grid(w,26,[0x86abc2,0xb4ccda])
+ const p=palette(w);grid(w,26,[0x86abc2,0xb4ccda],[0,0,0],[6.1,99,2.5])
  // Inline four: crank, rods, pistons, clear sleeves, camshaft
  const cx=-.12,crankY=.62,throwR=.23,rod=.70,pitch=.62,phase=[0,Math.PI,Math.PI,0];const eng=w.group(w.scene,cx,0,-.10);w.box(3.0,.14,1.05,p.dark,[0,.07,0],eng,.04);for(let i=0;i<5;i++){const x=(i-2)*pitch;w.box(.12,.50,.42,p.satin,[x,.36,0],eng,.03);w.torus(.13,.035,p.orange,[x,crankY,0],eng).rotation.y=Math.PI/2}
  const crank=joint(w,eng,0,crankY,0);for(let i=0;i<5;i++)w.cyl(.085,.085,.20,p.steel,[(i-2)*pitch,0,0],crank,24).rotation.z=Math.PI/2;phase.forEach((a,i)=>{const x=(i-1.5)*pitch,y=Math.cos(a)*throwR;w.cyl(.075,.075,.26,p.steel,[x,y,0],crank,22).rotation.z=Math.PI/2;for(const d of [-1,1]){const web=new THREE.Shape();web.absarc(0,.23,.12,0,Math.PI,false);web.lineTo(-.24,-.10);web.absarc(0,-.10,.24,Math.PI,TAU,false);web.closePath();const m=w.extrude(web,.05,p.satin,[x+d*.16-.025,0,0],crank,.012);m.rotation.set(0,Math.PI/2,0);if(Math.cos(a)<0)m.rotation.set(Math.PI,Math.PI/2,0,'YXZ')}})
@@ -82,7 +92,7 @@ function bench(w:World){
  const wheels=specs.map(([n,,,m],i)=>{const g=joint(w,plate,pos[i]![0],pos[i]![1],.10);const h=gear(w,n,M,.14,m,g,{bore:.09,holes:n>16?6:0,holeR:n*M*.105,holeAt:n*M*.29});h.rotation.x=0;h.position.set(0,0,-.07);w.cyl(.11,.11,.26,p.brass,[0,0,0],g,28).rotation.x=Math.PI/2;w.cyl(.05,.05,.30,p.dark,[0,0,0],g,6).rotation.x=Math.PI/2;return g});for(const [x,y] of pos)w.box(.20,y,.10,p.satin,[x,y/2,-.12],plate,.03);w.contact(-3.86,-.2,1.8,.7,.5)
  // Machining centre: the bracket's pocket is cut along a visible toolpath
  const sheets=[drawing(w,1.30,.98,[1.84,1.86,-1.9],-.10,0),drawing(w,1.05,1.05,[-2.02,1.80,-1.9],.12,1)],MX=3.34,tipY=.672,hd=w.group(w.scene,3.34,.11,.05),m=w.group(w.scene,MX,0,.05)
- w.box(2.7,.20,1.35,p.dark,[0,.10,0],m,.05);w.box(2.72,.03,.02,p.orange,[0,.12,.68],m,.006);for(const z of [-.40,.40])w.box(2.45,.05,.09,p.steel,[0,.225,z],m,.012);w.box(1.5,2.9,.55,p.blue,[0,1.45,-1.02],m,.08);for(const x of [-.46,.46])w.box(.11,2.0,.07,p.steel,[x,1.75,-.72],m,.012);w.scatter(9,new THREE.BoxGeometry(.62,.05,.05),p.dark,(o,i)=>{o.position.set(0,.80+i*.105,-.735)},m)
+ w.box(2.7,.20,1.35,p.dark,[0,.10,0],m,.05);w.box(2.72,.03,.02,p.orange,[0,.12,.68],m,.006);for(const z of [-.40,.40])w.box(2.45,.05,.09,p.steel,[0,.225,z],m,.012);w.box(1.5,2.62,.55,p.blue,[0,1.31,-1.02],m,.08);for(const x of [-.46,.46])w.box(.11,1.8,.07,p.steel,[x,1.64,-.72],m,.012);w.scatter(9,new THREE.BoxGeometry(.62,.05,.05),p.dark,(o,i)=>{o.position.set(0,.80+i*.105,-.735)},m)
  // Head, spindle nose, coolant lines
  w.box(1.12,.62,.24,p.satin,[0,1.92,-.60],m,.04);w.box(.92,1.10,.86,p.white,[0,2.10,-.06],m,.10);w.box(.94,.10,.88,p.orange,[0,1.70,-.06],m,.03);turned(w,[[.001,-.17],[.20,-.17],[.235,-.14],[.25,-.02],[.30,.0],[.30,.12],[.001,.12]],p.satin,[0,1.52,0],hd)
  const hose=[-1,1].map(d=>new THREE.CatmullRomCurve3([[d*.33,1.56,.22],[d*.40,1.30,.30],[d*.32,1.06,.26],[d*.15,.90,.13]].map(v=>new THREE.Vector3(...v as [number,number,number]))));w.scatter(44,new THREE.SphereGeometry(.043,w.seg(14),w.seg(10)),p.blue,(o,i)=>{const h=hose[i%2]!,k=(i>>1)/21;o.position.copy(h.getPoint(k));o.scale.setScalar(1-.35*k)},hd);for(const d of [-1,1]){const g=w.add(new THREE.ConeGeometry(.026,.09,w.seg(14)),p.orange,[d*.115,.865,.10],hd);g.rotation.set(.45,0,-d*2.35)}
@@ -106,5 +116,5 @@ function bench(w:World){
 }
 export default {
  kind:'theme',id:'mechanical-cad',title:'Mechanical CAD',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[.3,3.05,10.3],target:[0,1.08,0],fov:15.2,drift:.5},sun:{...look.sun,area:7}},bench)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,print:{keep:[9,11],air:0,patch:[.5,.4,.66,.85]},camera:{pos:[.3,3.05,10.3],target:[0,1.08,0],fov:15.2,drift:.5},sun:{...look.sun,area:7}},bench)
 } satisfies ThemeAsset

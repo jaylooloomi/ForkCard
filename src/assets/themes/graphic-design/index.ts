@@ -5,13 +5,19 @@ import { clamp, hash, noise, smooth, mixRGB, rgb, TAU, type RGB } from '../../ki
 
 const RED=0xf23a22,BLUE=0x1f3fd0,YELLOW=0xffc21f,INK=0x14151c,CREAM=0xfaf2e2,PINK=0xff9cb4
 const cobalt:Look={
- shape:'round',frame:{color:0xf4efe6,metal:.05,rough:.3},
  sky:{top:0x6f8cff,horizon:0xc3d0ff,ground:0x2a48c8,power:.72},fog:{color:0x2446d6,near:14,far:44},
  sun:{dir:[1.35,1.5,1.35],color:0xfff0d6,power:4.3,area:4.8},ambient:.85,
  camera:{pos:[-.2,3.0,9.9],target:[0,2.42,0],fov:33.6,drift:.36},
- exposure:.98,bloom:.25,tilt:.08,focusY:.5,vignette:.2,saturation:1.12,contrast:1.06,shadowTint:0x7a80a0,lightTint:0x86827c
+ exposure:.98,bloom:.25,tilt:.08,focusY:.5,print:{keep:[7,9],air:.28,patch:[.61,.48,.50,.70]},saturation:1.12,contrast:1.06,shadowTint:0x7a80a0,lightTint:0x86827c
 }
-const studio:Look={...cobalt,sky:{top:0xfff2dc,horizon:0xffe2bd,ground:0xc98d6a,power:.72},fog:{color:0xffc64a,near:14,far:40},sun:{dir:[-1.2,1.5,1.3],color:0xfff0d8,power:3.7,area:7.5},camera:{pos:[0,2.9,8.4],target:[0,.98,0],fov:17,drift:.28}}
+const studio:Look={...cobalt,sky:{top:0xfff2dc,horizon:0xffe2bd,ground:0xc98d6a,power:.72},fog:{color:0xffc64a,near:14,far:40},sun:{dir:[-1.2,1.5,1.3],color:0xfff0d8,power:3.7,area:7.5},camera:{pos:[0,2.9,8.4],target:[0,.98,0],fov:17,drift:.28},print:{keep:[7,9],air:.1,patch:[.5,.30,.66,.82]}}
+/** Ink only a soft pool of a surface: full inside the ellipsoid at `c` with radii `r`, bare stock at its rim. */
+function pool<T extends THREE.Material>(from:T,c:V3,r:V3,k=1):T{
+ const m=from.clone() as T,u={uPoolC:{value:new THREE.Vector3(...c)},uPoolR:{value:new THREE.Vector3(...r)},uPoolK:{value:k}}
+ m.onBeforeCompile=x=>{Object.assign(x.uniforms,u);x.vertexShader=x.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPool;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 poolAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\npoolAt=instanceMatrix*poolAt;\n#endif\nvPool=(modelMatrix*poolAt).xyz;')
+  x.fragmentShader=x.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPool;uniform vec3 uPoolC,uPoolR;uniform float uPoolK;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 q=vPool*2.3;float n=sin(q.x+1.7*sin(q.z*.8+q.y))*sin(q.z*1.3+q.y*1.1+1.3*sin(q.x*.7)),e=length((vPool-uPoolC)/uPoolR)+.07*n;gl_FragColor.a=uPoolK*(1.-smoothstep(.25,1.,e));}')}
+ m.customProgramCacheKey=()=>'pool';return m
+}
 const box2=(x:number,y:number,cx:number,cy:number,a:number,b:number)=>Math.abs(x-cx)<a&&Math.abs(y-cy)<b
 /** Six modernist sheets: pure grid, shape and one loud colour. */
 const poster=(w:World,k:number)=>w.paint(w.mobile?120:168,w.mobile?168:236,(u,v)=>{
@@ -39,9 +45,9 @@ const arrow=()=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,-1);s.lineTo
 function letter(w:World){
  const p=palette(w)
  // Paper sweep
- const cove=new THREE.PlaneGeometry(18,20,1,w.seg(60)),a=cove.getAttribute('position');for(let i=0;i<a.count;i++){const s=(a.getY(i)+10)/20*20,flat=7.2,R=1.7;let y,z;if(s<flat){y=0;z=4.4-s}else if(s<flat+R*Math.PI/2){const q=(s-flat)/R;y=R*(1-Math.cos(q));z=4.4-flat-R*Math.sin(q)}else{y=R+s-flat-R*Math.PI/2;z=4.4-flat-R}a.setXYZ(i,a.getX(i),y,z)}cove.computeVertexNormals();w.add(cove,w.mat(0x2145d8,{roughness:.9}),[0,0,0]).castShadow=false
+ const cove=new THREE.PlaneGeometry(18,20,1,w.seg(60)),a=cove.getAttribute('position');for(let i=0;i<a.count;i++){const s=(a.getY(i)+10)/20*20,flat=7.2,R=1.7;let y,z;if(s<flat){y=0;z=4.4-s}else if(s<flat+R*Math.PI/2){const q=(s-flat)/R;y=R*(1-Math.cos(q));z=4.4-flat-R*Math.sin(q)}else{y=R+s-flat-R*Math.PI/2;z=4.4-flat-R}a.setXYZ(i,a.getX(i),y,z)}cove.computeVertexNormals();w.add(cove,pool(w.mat(0x2145d8,{roughness:.9}),[0,0,.3],[1.95,2,2.7]),[0,0,0]).castShadow=false
  // Construction grid screened onto the wall
- const grid=w.paint(192,320,(u,v)=>{const x=(u-.5)*6,y=v*10,l=(q:number,W:number)=>smooth(W,W*.4,Math.abs(((q+.5)%1+1)%1-.5)),d=Math.hypot(x,y-3.4);let k=Math.max(l(x*2,.018),l(y*2,.018))*.28;k=Math.max(k,smooth(.035,.015,Math.abs(d-1.85))*.8,smooth(.035,.015,Math.abs(d-1.15))*.45,smooth(.03,.012,Math.abs(x))*.5,smooth(.03,.012,Math.abs(y-3.4))*.5);return[k*.45,k*.6,k]});const gm=w.add(new THREE.PlaneGeometry(6,10),new THREE.MeshBasicMaterial({map:grid,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),[0,4.2,-4.44]);gm.castShadow=gm.receiveShadow=false
+ const grid=w.paint(192,320,(u,v)=>{const x=(u-.5)*6,y=v*10,l=(q:number,W:number)=>smooth(W,W*.4,Math.abs(((q+.5)%1+1)%1-.5)),d=Math.hypot(x,y-3.4);let k=Math.max(l(x*2,.018),l(y*2,.018))*.28;k=Math.max(k,smooth(.035,.015,Math.abs(d-1.85))*.8,smooth(.035,.015,Math.abs(d-1.15))*.45,smooth(.03,.012,Math.abs(x))*.5,smooth(.03,.012,Math.abs(y-3.4))*.5);k*=smooth(2.55,1.75,d);return[k,k,k]});const gm=w.add(new THREE.PlaneGeometry(6,10),new THREE.MeshBasicMaterial({alphaMap:grid,color:0x8fa6ff,transparent:true,depthWrite:false}),[0,4.2,-4.44]);gm.castShadow=gm.receiveShadow=false
  // Plinth of primary solids
  w.cyl(1.18,1.18,.22,p.cream,[0,.11,-.1],undefined,64);w.cyl(.94,.94,.26,p.yellow,[0,.35,-.1],undefined,64);w.contact(0,-.05,1.6,1.4,.45)
  const g=w.group(w.scene,-.04,2.32,-.05);g.scale.setScalar(1.03);const curve=ampersand(w,p,g)
@@ -67,9 +73,9 @@ function letter(w:World){
 class RoundCube extends THREE.BoxGeometry{constructor(s:number){super(s,s,s*.5)}}
 /** Wide: the print studio on deadline, a long poster rolling off the press. */
 function press(w:World){
- const p=palette(w),wall=w.add(new THREE.PlaneGeometry(26,9),w.mat(0xffbf2e,{roughness:.95,grain:'plaster',grainScale:7,grainDepth:.4}),[0,3,-2.5]);wall.castShadow=false;w.box(22,.3,4.6,w.mat(0xfbf1df,{roughness:.4,clearcoat:.4}),[0,-.15,.1],undefined,.05)
+ const p=palette(w),wall=w.add(new THREE.PlaneGeometry(26,9),pool(w.mat(0xffbf2e,{roughness:.95,grain:'plaster',grainScale:7,grainDepth:.4}),[0,1.2,-2.5],[5.6,1.5,9],.55),[0,3,-2.5]);wall.castShadow=false;w.box(22,.3,4.6,pool(w.mat(0xfbf1df,{roughness:.4,clearcoat:.4}),[0,0,0],[6.0,9,1.7]),[0,-.15,.1],undefined,.05)
  // Poster wall
- const sheets:THREE.Group[]=[];for(let i=0;i<6;i++){const x=[-4.55,-3.42,-.60,.42,1.44,4.62][i]!,g=w.group(w.scene,x,2.36,-2.42);w.add(new THREE.PlaneGeometry(.92,1.30),w.mat(0xffffff,{map:poster(w,[3,1,0,2,4,5][i]!),roughness:.8}),[0,-.66,.02],g);w.scatter(2,new THREE.BoxGeometry(.05,.11,.035),p.ink,(o,j)=>void o.position.set(j?.3:-.3,-.02,.035),g);sheets.push(g)}w.box(14,.025,.025,p.ink,[0,2.40,-2.40],undefined,.01)
+ const sheets:THREE.Group[]=[];for(let i=0;i<6;i++){const x=[-4.55,-3.42,-.60,.42,1.44,4.62][i]!,g=w.group(w.scene,x,2.36,-2.42);w.add(new THREE.PlaneGeometry(.92,1.30),w.mat(0xffffff,{map:poster(w,[3,1,0,2,4,5][i]!),roughness:.8}),[0,-.66,.02],g);w.scatter(2,new THREE.BoxGeometry(.05,.11,.035),p.ink,(o,j)=>void o.position.set(j?.3:-.3,-.02,.035),g);sheets.push(g)}w.box(10.4,.025,.025,p.ink,[0,2.40,-2.40],undefined,.01)
  // Display with a layout in progress
  const ui=w.paint(w.mobile?288:432,w.mobile?176:264,(u,v)=>{const x=u,y=v;let c=rgb(0x2a2c38);if(y>.95){c=rgb(0x1c1d27);for(let i=0;i<3;i++)if(Math.hypot((x-.015-i*.017)*1.63,y-.975)<.009)c=rgb([0xff5f56,0xffbd2e,0x27c93f][i]!);return c}if(x<.05){c=rgb(0x20222d);const j=Math.floor(y*13),fy=(y*13)%1-.5,fx=(x/.05-.5);if(j>2&&Math.abs(fx)<.26&&Math.abs(fy)<.26)c=j===9?rgb(0x4a7aff):rgb(0x8a8ea2);return c}if(x>.80){c=rgb(0x20222d);const X=(x-.80)/.20;if(y>.62){const a=X*1.0,b=(y-.62)/.33;return a>.08&&a<.92&&b>.1&&b<.92?mixRGB(mixRGB(rgb(0xffffff),rgb(RED),(a-.08)/.84),rgb(0x08080c),1-(b-.1)/.82):c}const j=Math.floor(y*18),fy=(y*18)%1;if(y<.6&&X>.1&&X<.9){if(j>6){const i=Math.floor((X-.1)/.8*8);return fy>.1&&fy<.9?rgb([RED,BLUE,YELLOW,INK,PINK,CREAM,0x2fa866,0x6a3fc0][(i+j*3)%8]!):c}if(fy>.35&&fy<.62)return X<.1+.8*hash(j,3,1)?rgb(0x4a7aff):rgb(0x3a3d4d)}return c}
   const ax=(x-.425)*1.63,ay=y-.475,dx=((x*70)%1)<.04||((y*43)%1)<.04;if(dx)c=rgb(0x313443);if(Math.abs(ax)<.28&&Math.abs(ay)<.40){c=rgb(CREAM);if(Math.hypot(ax+.06,ay-.10)<.20)c=rgb(RED);if(ax>.02&&ay<.10&&Math.hypot(ax-.02,ay-.10)<.24)c=rgb(BLUE);if(Math.abs(ax-.15)<.055&&ay>.10&&ay<.34)c=rgb(YELLOW);const j=Math.floor((ay+.34)/.028);if(ay<-.18&&ay>-.34&&((ay+.34)/.028)%1<.42&&ax>-.23&&ax<-.23+.3*(.5+.5*hash(j,1,2)))c=rgb(INK)}const e=Math.max(Math.abs(ax)-.31,Math.abs(ay)-.43);if(Math.abs(e)<.003)c=rgb(0x5fd8ff);for(const [q,r] of [[-.31,-.43],[.31,-.43],[-.31,.43],[.31,.43],[0,.43],[0,-.43],[.31,0],[-.31,0]] as const)if(Math.max(Math.abs(ax-q),Math.abs(ay-r))<.011)c=rgb(0xffffff);return c})

@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import {loadAssets} from '../../src/assets/loader'
 import {createPaperScene} from '../../src/scene'
-type Cell={m?:string,t?:string,e?:string,face?:'front'|'back',time?:number,label?:string,/** no theme window */bare?:boolean,/** x0,y0,x1,y1 overriding the sheet crop */crop?:number[],/** a flat colour instead of a material, for effect thumbnails */plain?:string}
+type Cell={m?:string,t?:string,e?:string,face?:'front'|'back',time?:number,label?:string,/** no theme window */bare?:boolean,/** x0,y0,x1,y1 overriding the sheet crop */crop?:number[],/** a flat colour instead of a material, for effect thumbnails */plain?:string,/** only the ink, on nothing: `plain` still says which stock it was mixed for */ink?:boolean,/** the whole scene, not dissolved into the stock */whole?:boolean}
 const q=new URLSearchParams(location.search)
 const cells=JSON.parse(q.get('cells')||'[]') as Cell[],w=Number(q.get('w')||480),tight=q.has('tight'),h=Math.round(w*Number(q.get('ratio')||.6)),cols=Number(q.get('cols')||4)
 const sheetCrop=(q.get('crop')||'0,0,1,1').split(',').map(Number),oversample=Number(q.get('ss')||1)
@@ -38,12 +38,14 @@ async function run(){
   try{
    const assets=await loadAssets({material:c.m||'paper-studio',theme:c.t||'ai-robots',effect:c.e||'none'})
    if(c.bare)assets.theme=undefined
-   const plain=c.plain;if(plain)assets.material={kind:'material',id:'paper-studio',title:'Plain',create:()=>({surface:new THREE.MeshPhysicalMaterial({color:plain,roughness:.8,envMapIntensity:.35}),ink:'#ffffff',accent:'#ffffff',background:plain})}
+   if(c.whole&&assets.theme){const theme=assets.theme;assets.theme={...theme,create:ctx=>{const art=theme.create(ctx);((art.group.getObjectByName('world-ink') as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uWhole!.value=1;return art}}}
+   const plain=c.plain;if(plain)assets.material={kind:'material',id:'paper-studio',title:'Plain',create:()=>({surface:c.ink?new THREE.MeshBasicMaterial({colorWrite:false}):new THREE.MeshPhysicalMaterial({color:plain,roughness:.8,envMapIntensity:.35}),ink:'#ffffff',accent:'#ffffff',background:plain})}
    const t0=performance.now(),scene=createPaperScene(canvas,c.face||'front',assets);ms=performance.now()-t0
    const info=scene.renderAt(c.time??2);calls=info.calls;triangles=info.triangles
    const snap=scene.capture(),stats=measure(snap,scene.palette?.ink??'#34281f',c.face||'front');contrast=stats.contrast;blown=stats.blown;black=stats.black
    if(q.has('metrics')){noise=clutter(snap,scene.palette?.ink??'#34281f',c.face||'front');const base=scene.renderAt.bind(scene);base((c.time??2)+.7);const later=measure(scene.capture(),'#000000','front').pixels;motion=0;for(let k=0;k<later.length;k++)motion+=Math.abs(later[k]!-stats.pixels[k]!);motion=Number((motion/later.length/.75).toFixed(2))
     if(c.e&&c.e!=='none'){const bare=document.createElement('canvas');bare.style.cssText=canvas.style.cssText;document.body.append(bare);const s2=createPaperScene(bare,c.face||'front',{...assets,effect:undefined});s2.renderAt(c.time??2);const p=measure(s2.capture(),'#000000','front').pixels;let sum=0;for(let k=0;k<p.length;k++)sum+=Math.abs(p[k]!-stats.pixels[k]!);visible=Number((sum/p.length/.75).toFixed(2));s2.dispose();bare.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();bare.remove()}}
+   if(c.ink)g.clearRect(x,y,w,h)
    g.drawImage(snap,crop[0]!*canvas.width,crop[1]!*canvas.height,(crop[2]!-crop[0]!)*canvas.width,(crop[3]!-crop[1]!)*canvas.height,x,y,w,h)
    if(q.has('bench')){const gl=canvas.getContext('webgl2')!,px=new Uint8Array(4);const sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);sync();const b0=performance.now();for(let n=0;n<40;n++){scene.renderAt(2+n/60);sync()}fps=Math.round(40000/(performance.now()-b0))}
    scene.dispose();(canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context'))?.loseContext()

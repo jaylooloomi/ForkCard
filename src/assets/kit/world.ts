@@ -1,14 +1,12 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ArtworkContext, ArtworkInstance, AssetFrame } from '../contract'
+import { CARD, PRINT } from '../print.ts'
 import { random, fbm, cells, noise, clamp, mix, TAU, type RGB } from './noise.ts'
 import { dataTexture } from './surface.ts'
 
 export type V3=readonly [number,number,number]
 export type Look={
- /** Portal silhouette on the card. */
- shape?:'round'|'arch'
- frame?:{color:number;metal?:number;rough?:number}
  sky:{top:number;horizon:number;ground?:number;/** HDR multiplier */power?:number}
  fog?:{color:number;near:number;far:number}
  sun:{dir:V3;color:number;power:number;/** half extent of the shadowed area */area?:number}
@@ -17,7 +15,10 @@ export type Look={
  camera:{pos:V3;target:V3;fov?:number;/** parallax/drift, world units */drift?:number}
  exposure?:number;bloom?:number;bloomThreshold?:number;saturation?:number;contrast?:number
  /** Miniature focus: 0 none … 1 strong blur away from focusY (0 bottom … 1 top). */
- tilt?:number;focusY?:number;vignette?:number
+ tilt?:number;focusY?:number
+ /** How the picture sits on the bare stock. `keep`: distances (× camera to target) where things begin and cease to belong to the subject;
+  * `air`: strength of what lies behind it, 0 = bare stock … 1; `patch`: the inked patch as [centre x, centre y, radius x, radius y] of the printed area, 0..1. */
+ print?:{keep?:readonly [number,number];air?:number;patch?:readonly [number,number,number,number]}
  /** Shadow / highlight split-toning */
  shadowTint?:number;lightTint?:number
 }
@@ -29,7 +30,8 @@ vec3 whole(vec3 c,float light){float s=c.r+c.g+c.b;return isnan(s)||isinf(s)?vec
 vec3 aces(vec3 x){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(b*x,0.,1.);}
 vec3 cubic(sampler2D t,vec2 uv,float lod){vec2 s=vec2(textureSize(t,int(lod))),p=uv*s-.5,f=fract(p);p-=f;vec4 n=vec4(1,2,3,4)-f.xxxx,q=n*n*n;vec4 xc=vec4(q.x,q.y-4.*q.x,q.z-4.*q.y+6.*q.x,0);xc.w=6.-xc.x-xc.y-xc.z;n=vec4(1,2,3,4)-f.yyyy;q=n*n*n;vec4 yc=vec4(q.x,q.y-4.*q.x,q.z-4.*q.y+6.*q.x,0);yc.w=6.-yc.x-yc.y-yc.z;vec4 c=p.xxyy+vec2(-.5,1.5).xyxy,z=vec4(xc.xz+xc.yw,yc.xz+yc.yw),o=c+vec4(xc.yw,yc.yw)/z;o*=(1./s).xxyy;float sx=z.x/(z.x+z.y),sy=z.z/(z.z+z.w);return mix(mix(textureLod(t,o.yw,lod).rgb,textureLod(t,o.xw,lod).rgb,sx),mix(textureLod(t,o.yz,lod).rgb,textureLod(t,o.xz,lod).rgb,sx),sy);}`
 const quadVertex='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}'
-const PORTAL_Z=.152
+/** Just proud of the card face, whose top lies at .145. */
+const INK_Z=.147
 let grainCache=new Map<string,{size:number;data:Uint8Array}>()
 function grainPixels(kind:GrainKind){
  const hit=grainCache.get(kind);if(hit)return hit
@@ -84,6 +86,20 @@ export class World{
  lathe(profile:readonly (readonly [number,number])[],mat:THREE.Material,pos:V3=[0,0,0],parent?:THREE.Object3D,smoothing=true){const p=profile.map(([r,y])=>new THREE.Vector2(r,y)),pts=smoothing?new THREE.SplineCurve(p).getPoints(this.seg(profile.length*5)).map(v=>v.set(Math.max(0,v.x),v.y)):p;return this.add(new THREE.LatheGeometry(pts,this.seg(48)),mat,pos,parent)}
  tube(points:readonly V3[],r:number,mat:THREE.Material,parent?:THREE.Object3D,closed=false){return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),closed),this.seg(points.length*10),r,this.seg(10),closed),mat,[0,0,0],parent)}
  extrude(shape:THREE.Shape,depth:number,mat:THREE.Material,pos:V3=[0,0,0],parent?:THREE.Object3D,bevel=.02){return this.add(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:this.mobile?1:3,curveSegments:this.seg(20)}),mat,pos,parent)}
+ /** Walls, backdrops, far scenery: printed only as the pale wash behind the subject, however near they stand.
+  * Everything else is the subject and keeps its full ink. */
+ air<T extends THREE.Object3D>(root:T):T{
+  root.traverse(o=>{if(!(o instanceof THREE.Mesh)||Array.isArray(o.material))return
+   const from=o.material as THREE.Material;let to=this.airy.get(from)
+   if(!to){
+    to=from.clone();to.userData={...from.userData}
+    if(to instanceof THREE.ShaderMaterial){const u=(from as THREE.ShaderMaterial).uniforms;to.uniforms=u;const at=to.fragmentShader.lastIndexOf('}');to.fragmentShader=to.fragmentShader.slice(0,at)+'gl_FragColor.a=0.;}'}
+    else{const before=from.onBeforeCompile,key=from.customProgramCacheKey();to.onBeforeCompile=(x,r)=>{before.call(from,x,r);x.fragmentShader=x.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=0.;')};to.customProgramCacheKey=()=>'air:'+key}
+    if(from.transparent)to=from;this.airy.set(from,to)
+   }
+   o.material=to});return root
+ }
+ private airy=new Map<THREE.Material,THREE.Material>()
  /** Many copies in one draw. `place` gets an Object3D to pose; optionally return a tint. */
  scatter(count:number,geo:THREE.BufferGeometry,mat:THREE.Material,place:(o:THREE.Object3D,i:number)=>THREE.ColorRepresentation|void,parent:THREE.Object3D=this.scene){
   const m=new THREE.InstancedMesh(geo,mat,count),o=new THREE.Object3D(),c=new THREE.Color();for(let i=0;i<count;i++){o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);const tint=place(o,i);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(tint!==undefined)m.setColorAt(i,c.set(tint as THREE.ColorRepresentation))}
@@ -115,21 +131,16 @@ export class World{
  readonly clocks:{value:number}[]=[];readonly pointScale={value:600}
 }
 export type WorldUpdate=(time:number,world:World)=>void
-/** Portal rectangle per face, in card units. Text never enters it. */
-export const PORTAL={front:{x0:1.9,x1:4.7,y0:-2.83,y1:2.83},back:{x0:-4.7,x1:4.7,y0:-2.83,y1:-.52}} as const
-function outline(w:number,h:number,r:number,arch:boolean,grow=0){
- const s=new THREE.Shape(),x=w/2+grow,y=h/2+grow,q=r+grow
- s.moveTo(-x+q,-y);s.lineTo(x-q,-y);s.absarc(x-q,-y+q,q,-Math.PI/2,0,false)
- if(arch){s.lineTo(x,y-x);s.absarc(0,y-x,x,0,Math.PI,false)}else{s.lineTo(x,y-q);s.absarc(x-q,y-q,q,0,Math.PI/2,false);s.lineTo(-x+q,y);s.absarc(-x+q,y-q,q,Math.PI/2,Math.PI,false)}
- s.lineTo(-x,-y+q);s.absarc(-x+q,-y+q,q,Math.PI,Math.PI*1.5,false);return s
-}
-/** Stage a miniature world behind a die-cut window in the card. `build` returns the per-frame animation;
+/** The rectangle every camera was composed for, in card units. */
+const STAGE={front:{x0:1.9,x1:4.7,y0:-2.83,y1:2.83},back:{x0:-4.7,x1:4.7,y0:-2.83,y1:-.52}} as const
+const PATCH={front:[.585,.47,.46,.56],back:[.5,.39,.53,.57]} as const
+/** Stage a miniature world and print it straight on the card: no frame, its edges dissolve into the bare stock. `build` returns the per-frame animation;
  * it must be a pure function of time (no accumulated state) so exports and reduced motion are exact. */
 export function createWorld(ctx:ArtworkContext,look:Look,build:(w:World)=>WorldUpdate|void):ArtworkInstance{
- const r=PORTAL[ctx.mode],w=r.x1-r.x0,h=r.y1-r.y0,arch=look.shape==='arch'&&ctx.mode==='front',world=new World(ctx,look,w/h),{scene,camera}=world
+ const old=STAGE[ctx.mode],r=PRINT[ctx.mode],w=r.maxX-r.minX,h=r.maxY-r.minY,world=new World(ctx,look,w/h),{scene,camera}=world
  const col=(c:number,k=1)=>new THREE.Color(c).multiplyScalar(k),power=look.sky.power??1
  const skyUniforms={a:{value:col(look.sky.top,power)},b:{value:col(look.sky.horizon,power)},c:{value:col(look.sky.ground??look.sky.horizon,power)}}
- const sky=new THREE.Mesh(new THREE.SphereGeometry(180,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyUniforms,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform vec3 a,b,c;void main(){float y=normalize(d).y;gl_FragColor=vec4(y>0.?mix(b,a,pow(min(y*1.6,1.),.62)):mix(b,c,min(-y*5.,1.)),1.);}'}))
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(180,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyUniforms,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform vec3 a,b,c;void main(){float y=normalize(d).y;gl_FragColor=vec4(y>0.?mix(b,a,pow(min(y*1.6,1.),.62)):mix(b,c,min(-y*5.,1.)),0.);}'}))
  sky.name='world-sky';sky.renderOrder=-10;scene.add(sky)
  if(look.fog)scene.fog=new THREE.Fog(look.fog.color,look.fog.near,look.fog.far)
  const sun=new THREE.DirectionalLight(look.sun.color,look.sun.power),area=look.sun.area??6,[tx,ty,tz]=look.camera.target
@@ -137,24 +148,35 @@ export function createWorld(ctx:ArtworkContext,look:Look,build:(w:World)=>WorldU
  sun.castShadow=true;sun.shadow.mapSize.setScalar(ctx.mobile?1024:2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-area;sc.right=sc.top=area;sc.near=area*.2;sc.far=area*7;sun.shadow.normalBias=area*.004;sun.shadow.bias=-.0004;sun.shadow.radius=3.2
  scene.add(sun,sun.target)
  const animate=build(world)||(()=>{})
- const group=new THREE.Group();group.name='world-portal';group.position.set((r.x0+r.x1)/2,(r.y0+r.y1)/2,PORTAL_Z)
+ const group=new THREE.Group();group.name='world-print';group.position.set((r.minX+r.maxX)/2,(r.minY+r.maxY)/2,INK_Z)
  const target=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}),bright=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:false})
- target.texture.generateMipmaps=true;target.texture.minFilter=THREE.LinearMipmapLinearFilter
- const screen=new THREE.ShaderMaterial({transparent:true,toneMapped:false,uniforms:{tWorld:{value:target.texture},tBloom:{value:bright.texture},uSize:{value:new THREE.Vector2(w,h)},uArch:{value:arch?1:0},uExposure:{value:look.exposure??1},uBloom:{value:look.bloom??.55},uSat:{value:look.saturation??1.06},uContrast:{value:look.contrast??1.04},uTilt:{value:look.tilt??.25},uFocus:{value:look.focusY??.45},uVignette:{value:look.vignette??.32},uShadow:{value:col(look.shadowTint??0x808080)},uLight:{value:col(look.lightTint??0x808080)}},
+ target.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);target.texture.generateMipmaps=true;target.texture.minFilter=THREE.LinearMipmapLinearFilter
+ const reach=new THREE.Vector3(...look.camera.pos).distanceTo(new THREE.Vector3(...look.camera.target)),paper=new THREE.Color(ctx.backdrop??'#f4e5d0')
+ const screen=new THREE.ShaderMaterial({transparent:true,toneMapped:false,depthWrite:false,uniforms:{tWorld:{value:target.texture},tDepth:{value:target.depthTexture},tBloom:{value:bright.texture},uSize:{value:new THREE.Vector2(w,h)},uPatch:{value:new THREE.Vector4(...(look.print?.patch??PATCH[ctx.mode]))},uClip:{value:new THREE.Vector2(camera.near,camera.far)},uKeep:{value:new THREE.Vector2(...(look.print?.keep??[1.12,1.5])).multiplyScalar(reach)},uAir:{value:look.print?.air??.92},/** 1 = the undissolved picture, for the film's thumbnails */uWhole:{value:0},tStock:{value:ctx.stock??null},uTooth:{value:ctx.stock?.42:0},uStock:{value:new THREE.Vector4(r.minX/CARD.w+.5,r.minY/CARD.h+.5,w/CARD.w,h/CARD.h)},uPaper:{value:new THREE.Vector3(...paper.clone().convertLinearToSRGB().toArray())},uExposure:{value:look.exposure??1},uBloom:{value:look.bloom??.55},uSat:{value:look.saturation??1.06},uContrast:{value:look.contrast??1.04},uTilt:{value:look.tilt??.25},uFocus:{value:look.focusY??.45},uShadow:{value:col(look.shadowTint??0x808080)},uLight:{value:col(look.lightTint??0x808080)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 vUv;uniform sampler2D tWorld,tBloom;uniform vec2 uSize;const float REF=90.;uniform float uArch,uExposure,uBloom,uSat,uContrast,uTilt,uFocus,uVignette;uniform vec3 uShadow,uLight;${TONE}
-  float sdf(vec2 p){vec2 b=uSize*.5;if(uArch>.5&&p.y>b.y-b.x)return length(p-vec2(0.,b.y-b.x))-b.x;vec2 q=abs(p)-b+.2;return length(max(q,0.))+min(max(q.x,q.y),0.)-.2;}
-  void main(){vec2 p=(vUv-.5)*uSize;float d=sdf(p),aa=fwidth(d);float edge=1.-smoothstep(-aa,aa*.5,d);if(edge<.002)discard;
+  fragmentShader:`varying vec2 vUv;uniform sampler2D tWorld,tBloom;uniform highp sampler2D tDepth;uniform sampler2D tStock;uniform vec4 uStock;uniform vec2 uSize,uClip,uKeep;const float REF=90.;uniform vec4 uPatch;uniform float uAir,uWhole,uTooth,uExposure,uBloom,uSat,uContrast,uTilt,uFocus;uniform vec3 uShadow,uLight,uPaper;${TONE}
+  float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+  float cloud(vec2 p){return .5*noise(p)+.27*noise(p*2.1+4.)+.15*noise(p*4.3+9.)+.08*noise(p*9.1+2.);}
+  // 1 = belongs to the subject, 0 = far behind it
+  float nearness(vec2 uv){float s=0.;vec2 px=.75/vec2(textureSize(tDepth,0));for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.);float z=texture2D(tDepth,uv+o*px).r;z=uClip.x*uClip.y/(uClip.y-z*(uClip.y-uClip.x));s+=1.-smoothstep(uKeep.x,uKeep.y,z);}return s/9.;}
+  void main(){vec2 p=vUv*uSize;float n=cloud(p*.9+3.)-.5,fine=cloud(p*6.)-.5,near=nearness(vUv)*clamp(texture2D(tWorld,vUv).a,0.,1.);
+   float e=length((vUv-uPatch.xy)/uPatch.zw);
+   if(e>1.3&&uWhole<.5)discard;
    float blur=uTilt*pow(abs(vUv.y-uFocus)/max(uFocus,1.-uFocus),1.7)*3.2;vec3 c=whole(texture2D(tWorld,vUv).rgb,6.);
    if(blur>.15){vec2 px=exp2(blur)/(uSize*REF);float l=max(0.,blur-1.+log2(float(textureSize(tWorld,0).x)/(uSize.x*REF)));vec3 s=c;for(int i=0;i<8;i++){float a=float(i)*2.39996;s+=whole(textureLod(tWorld,vUv+vec2(cos(a),sin(a))*px*sqrt((float(i)+.5)/8.)*1.5,l).rgb,2.);}c=mix(c,s/9.,min(1.,blur*1.4));}
    vec3 g=cubic(tBloom,vUv,0.)*.34+cubic(tBloom,vUv,1.)*.28+cubic(tBloom,vUv,2.)*.22+cubic(tBloom,vUv,3.)*.16+cubic(tBloom,vUv,4.)*.12;c+=g*uBloom;
-   vec2 v=vUv-.5;c*=1.-uVignette*smoothstep(.12,.72,dot(v,v)*1.8);c=aces(c*uExposure*1.25);
+   c=aces(c*uExposure*1.25);
    c=pow(c,vec3(1./2.2));float y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(y),c,uSat);c=(c-.5)*uContrast+.5;c+=(pow(uShadow,vec3(1./2.2))-.5)*(1.-y)*(1.-y)*.45+(pow(uLight,vec3(1./2.2))-.5)*y*y*.35;
-   float lip=smoothstep(-.16,0.,d);c*=1.-lip*(.22+.30*smoothstep(-.2,.9,dot(normalize(p/uSize+1e-4),vec2(-.6,.8))));
-   gl_FragColor=vec4(clamp(c,0.,1.),edge);}`})
- const pane=new THREE.Mesh(new THREE.PlaneGeometry(w,h),screen);pane.name='world-window';group.add(pane)
- const ring=outline(w,h,.2,arch,.044);ring.holes.push(outline(w,h,.2,arch,.026));const f=look.frame??{color:0xc9ab78}
- const frame=new THREE.Mesh(new THREE.ExtrudeGeometry(ring,{depth:.012,bevelEnabled:true,bevelSize:.034,bevelThickness:.05,bevelSegments:6,curveSegments:ctx.mobile?20:40}),new THREE.MeshPhysicalMaterial({color:f.color,metalness:f.metal??1,roughness:f.rough??.28}));frame.name='world-frame';frame.position.z=-.004;frame.castShadow=frame.receiveShadow=true;group.add(frame)
+   // Ink far from the stock's own tone needs a longer fade to look as soft as ink close to it.
+   float gap=smoothstep(.12,.6,length(c-uPaper)*.75);
+   float fg=1.-smoothstep(mix(.82,.70,gap),1.05,e+n*.24+fine*.05),far=(1.-smoothstep(mix(.42,.02,gap),mix(1.02,.94,gap),e+n*.30+fine*.03));
+   float a=mix(far*uAir,fg,near);a=max(a,fg*min(.85,dot(g,vec3(.3333))*uBloom*.55));a=max(a,uWhole);if(a<.004)discard;
+   if(uTooth>0.){vec2 k=texture2D(tStock,uStock.xy+vUv*uStock.zw).xy*2.-1.;c*=1.+uTooth*dot(k,vec2(-.6,.8));}
+   gl_FragColor=vec4(clamp(c,0.,1.),a);}`})
+ const pane=new THREE.Mesh(new THREE.PlaneGeometry(w,h),screen);pane.name='world-ink';group.add(pane)
+ // The picture grew around the old composition: same scale, same place on the card, more world at the sides.
+ {const k=h/(old.y1-old.y0),cx=(old.x0+old.x1)/2-(r.minX+r.maxX)/2,cy=(old.y0+old.y1)/2-(r.minY+r.maxY)/2;camera.fov=2*Math.atan(Math.tan(camera.fov*Math.PI/360)*k)*180/Math.PI;camera.setViewOffset(1000*w/h,1000,-cx/h*1000,cy/h*1000,1000*w/h,1000)}
  const post=new THREE.Scene(),flat=new THREE.OrthographicCamera(-1,1,1,-1,0,1),glow=new THREE.Vector2(Math.ceil(w*22.5),Math.ceil(h*22.5)),pre=new THREE.ShaderMaterial({depthTest:false,uniforms:{t:{value:target.texture},k:{value:look.bloomThreshold??1},d:{value:glow.x}},vertexShader:quadVertex,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform float k,d;'+TONE+'void main(){vec3 c=min(whole(textureLod(t,vUv,max(0.,log2(float(textureSize(t,0).x)/d))).rgb,0.),vec3(24.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(0.,l-k)/max(l,1e-4),1.);}'})
  const preQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),pre);preQuad.frustumCulled=false;post.add(preQuad)
  const base=new THREE.Vector3(...look.camera.pos),aim=new THREE.Vector3(...look.camera.target),side=new THREE.Vector3().subVectors(aim,base).cross(new THREE.Vector3(0,1,0)).normalize(),drift=look.camera.drift??base.distanceTo(aim)*.035
@@ -184,7 +206,7 @@ export function createWorld(ctx:ArtworkContext,look:Look,build:(w:World)=>WorldU
   },
   /** Exposed for budgets and lifecycle tests. */
   inner:scene,buffers:[target,bright],
-  dispose(){if(disposed)return;disposed=true;environment?.dispose();target.dispose();bright.dispose();pre.dispose();preQuad.geometry.dispose();sun.shadow.dispose();disposeTree(scene)}
+  dispose(){if(disposed)return;disposed=true;environment?.dispose();target.dispose();bright.dispose();target.depthTexture?.dispose();pre.dispose();preQuad.geometry.dispose();sun.shadow.dispose();disposeTree(scene)}
  }
 }
 export function disposeTree(root:THREE.Object3D){

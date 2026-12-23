@@ -4,12 +4,19 @@ import { createWorld, type Look, type World, type V3, type MatOptions } from '..
 import { clamp, fbm, smooth, mix, mixRGB, ramp, rgb, noise, hash, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
- shape:'round',frame:{color:0x4a4038,metal:.9,rough:.42},
  sky:{top:0x9fc0e0,horizon:0xe6ecf2,ground:0x8b7a6a,power:1.0},fog:{color:0xb9c3cf,near:11,far:30},
  sun:{dir:[-1.5,1.35,1.25],color:0xffe3c2,power:3.3,area:4.6},ambient:.72,
  camera:{pos:[0,3.05,9.2],target:[0,1.92,0],fov:35,drift:.26},
- exposure:.98,bloom:.6,tilt:.25,focusY:.3,shadowTint:0x74809a,lightTint:0x8a8272,saturation:1.12
+ exposure:.98,bloom:.6,tilt:.25,focusY:.3,shadowTint:0x74809a,lightTint:0x8a8272,saturation:1.12,
+ // The bakehouse keeps its oven, bench and shelves and loses its walls: every surface says for itself how far it prints.
+ print:{keep:[90,99],air:0,patch:[.62,.5,.72,.86]}
 }
+/** Ink that thins out like a wash: `soft` is 1 at the heart of an ellipse and lets go along a ragged, unhurried edge. */
+const INK=/* glsl */`float inkH(vec2 v){vec3 k=fract(vec3(v.xyx)*.1031);k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}float inkN(vec2 v){vec2 i=floor(v),f=v-i;f=f*f*(3.-2.*f);return mix(mix(inkH(i),inkH(i+vec2(1,0)),f.x),mix(inkH(i+vec2(0,1)),inkH(i+vec2(1,1)),f.x),f.y);}
+float soft(vec2 v){return 1.-smoothstep(.30,1.,length(v)+(inkN(v*3.1+7.)-.5)*.34+(inkN(v*9.)-.5)*.13);}
+`
+/** Print the surfaces under `root` only as far as `keep` says (GLSL, 0..1): p is the world point, q its place in the printed area, 0..1. The rest stays bare stock. */
+function ink<T extends THREE.Object3D>(root:T,keep:string):T{const made=new Map<THREE.Material,THREE.Material>();root.traverse(o=>{if(!(o instanceof THREE.Mesh||o instanceof THREE.Points)||Array.isArray(o.material)||o.material instanceof THREE.ShaderMaterial)return;const from=o.material as THREE.Material;let to=made.get(from);if(!to){to=from.clone();const before=from.onBeforeCompile,key=from.customProgramCacheKey();to.onBeforeCompile=(x,r)=>{before.call(from,x,r);x.vertexShader='varying vec3 inkP,inkQ;\n'+x.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 inkW=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ninkW=instanceMatrix*inkW;\n#endif\ninkP=(modelMatrix*inkW).xyz;inkQ=gl_Position.xyw;');x.fragmentShader='varying vec3 inkP,inkQ;\n'+INK+x.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 p=inkP;vec2 q=inkQ.xy/inkQ.z*.5+.5;float a=clamp(${keep},0.,1.);gl_FragColor=vec4(mix(min(gl_FragColor.rgb,vec3(.7)),gl_FragColor.rgb,a),gl_FragColor.a*a);}`)};to.customProgramCacheKey=()=>'ink:'+keep+key;made.set(from,to)}o.material=to});return root}
 type K=(color:number,o?:MatOptions)=>THREE.MeshPhysicalMaterial
 /** Modelled organic form: a sphere pushed along each direction, with colour painted per vertex. */
 function sculpt(w:World,su:number,sv:number,f:(x:number,y:number,z:number)=>[number,RGB]){
@@ -60,7 +67,7 @@ const tiles=(w:World,nx:number,ny:number)=>w.paint(256,256,(u,v)=>{const x=u*nx,
 function hero(w:World){
  const white=w.mat(0xe9e6df,{roughness:.95,grain:'plaster',grainScale:2}),oak=w.mat(0xb98a5c,{roughness:.6,grain:'wood',grainScale:1,grainDepth:.35}),dark=w.mat(0x5a3b27,{roughness:.55,grain:'wood',grainScale:1,grainDepth:.3}),iron=w.mat(0x2b2927,{metalness:.7,roughness:.5}),brass=w.mat(0xd8a552,{metalness:1,roughness:.28})
  // Whitewashed oven breast with an arched mouth
- const wall=new THREE.Shape();wall.moveTo(-4,-1);wall.lineTo(4,-1);wall.lineTo(4,7);wall.lineTo(-4,7);wall.lineTo(-4,-1);const R=1.06,Y=2.62,Z=-2.1,hole=new THREE.Path();hole.moveTo(-R,Y);hole.lineTo(-R,Y+.38);hole.absarc(0,Y+.38,R,Math.PI,0,true);hole.lineTo(R,Y);hole.lineTo(-R,Y);wall.holes.push(hole);w.extrude(wall,.5,white,[0,0,Z-.5],undefined,.03)
+ const wall=new THREE.Shape();wall.moveTo(-4,-1);wall.lineTo(4,-1);wall.lineTo(4,7);wall.lineTo(-4,7);wall.lineTo(-4,-1);const R=1.06,Y=2.62,Z=-2.1,hole=new THREE.Path();hole.moveTo(-R,Y);hole.lineTo(-R,Y+.38);hole.absarc(0,Y+.38,R,Math.PI,0,true);hole.lineTo(R,Y);hole.lineTo(-R,Y);wall.holes.push(hole);ink(w.extrude(wall,.5,white,[0,0,Z-.5],undefined,.03),'.55*soft(vec2(p.x/1.95,(p.y-3.3)/1.9))')
  const brick=new THREE.BoxGeometry(.225,.34,.62);w.scatter(17,brick,w.mat(0xffffff,{roughness:.9,grain:'stone',grainScale:1}),(o,i)=>{const a=(i+.5)/17*Math.PI;o.position.set(Math.cos(a)*(R+.17),Y+.38+Math.sin(a)*(R+.17),Z-.22);o.rotation.z=a-Math.PI/2;return new THREE.Color([0xb5673f,0xa65532,0xc27a4c,0x9a4b2f][i%4]!)})
  w.scatter(6,brick,w.mat(0xffffff,{roughness:.9,grain:'stone',grainScale:1}),(o,i)=>{o.position.set((i%2?1:-1)*(R+.17),Y+.01+.13*Math.floor(i/2)*1.0,Z-.22);o.scale.set(1.5,.36,1);return new THREE.Color([0xb5673f,0xa65532,0xc27a4c][i%3]!)})
  w.box(3.1,.16,.86,w.mat(0x8f8a84,{roughness:.7,grain:'stone',grainScale:2}),[0,Y-.08,Z+.24],undefined,.04)
@@ -68,15 +75,15 @@ function hero(w:World){
  const glow=w.lamp(0xff7a2a,20,[-.35,Y+.75,Z-1.15],7),k1=fire(w,[-.55,Y-.02,Z-1.75],1.15,1.25,3.4,1),k2=fire(w,[-.15,Y-.02,Z-1.9],.9,.9,2.6,5);w.scatter(9,new THREE.CylinderGeometry(.06,.07,.8,8),w.mat(0x2a1710,{roughness:1,glow:.5,emissive:0xff3c08}),(o,i)=>{o.position.set(-.5+(w.rand()-.5)*.6,Y+.04+i*.014,Z-1.6+(w.rand()-.5)*.3);o.rotation.set(Math.PI/2,0,w.rand()*3)})
  const inside=w.add(bouleGeometry(w),crust(w),[.60,Y+.16,Z-1.15]);inside.scale.setScalar(.30)
  // Delft splash-back and hooks
- const band=w.add(new THREE.PlaneGeometry(7,1.75),w.mat(0xffffff,{map:tiles(w,14,3.5),roughness:.18,clearcoat:.8,clearcoatRoughness:.1}),[0,1.55,Z+.06]);band.castShadow=false;w.box(7,.09,.13,oak,[0,2.42,Z+.09]);w.box(7,.3,.34,dark,[0,5.35,Z+.2],undefined,.05)
+ const band=w.add(new THREE.PlaneGeometry(7,1.75),w.mat(0xffffff,{map:tiles(w,14,3.5),roughness:.18,clearcoat:.8,clearcoatRoughness:.1}),[0,1.55,Z+.06]);band.castShadow=false;ink(band,'.62*soft(vec2(p.x/2.1,(p.y-1.75)/1.45))');ink(w.box(7,.09,.13,oak,[0,2.42,Z+.09]),'1.-smoothstep(1.2,2.0,abs(p.x))');w.air(w.box(7,.3,.34,dark,[0,5.35,Z+.2],undefined,.05))
  // Bench: floured board, boule, croissants, baguettes
- w.box(9,.4,5.2,oak,[0,-.2,.6],undefined,.05);const board=w.cyl(1.02,1.02,.12,dark,[-.12,.06,.75],undefined,56);board.scale.z=.86;w.contact(-.12,.75,1.35,1.15,.6)
+ ink(w.box(9,.4,5.2,oak,[0,-.2,.6],undefined,.05),'soft((p.xz-vec2(0.,1.1))/vec2(1.95,1.95))');const board=w.cyl(1.02,1.02,.12,dark,[-.12,.06,.75],undefined,56);board.scale.z=.86;w.contact(-.12,.75,1.35,1.15,.6)
  const boule=w.add(bouleGeometry(w),crust(w),[-.12,.60,.75]);boule.scale.set(.90,.66,.86);boule.rotation.order='YXZ';boule.rotation.set(.30,.55,0)
  const g=croissantGeometry(w),cr=crust(w,{roughness:.32,clearcoat:.55,clearcoatRoughness:.3});for(const [x,y,z,r,s] of [[-.72,.03,2.10,.45,.78],[.06,.03,2.28,-.35,.80],[-.33,.26,2.12,.05,.70]] as const){const m=w.add(g,cr,[x,y,z]);m.rotation.y=r;m.scale.setScalar(s);if(y<.1)w.contact(x,z+.02,.5*s*1.3,.42*s*1.3,.5,.012)}
- const cloth=w.add(new THREE.PlaneGeometry(2.1,1.3,30,20),w.mat(0xffffff,{map:linen(w),roughness:.95,side:THREE.DoubleSide,grain:'fabric',grainScale:3}),[-.35,.022,2.32],w.scene,[-Math.PI/2,0,.12]);{const p=cloth.geometry.getAttribute('position');for(let i=0;i<p.count;i++)p.setZ(i,.012+.022*Math.max(0,noise(p.getX(i)*3,p.getY(i)*3,5)));cloth.geometry.computeVertexNormals()}
+ const cloth=w.add(new THREE.PlaneGeometry(1.75,1.0,30,20),w.mat(0xffffff,{map:linen(w),roughness:.95,side:THREE.DoubleSide,grain:'fabric',grainScale:3}),[-.33,.022,2.14],w.scene,[-Math.PI/2,0,.12]);{const p=cloth.geometry.getAttribute('position');for(let i=0;i<p.count;i++)p.setZ(i,.012+.022*Math.max(0,noise(p.getX(i)*3,p.getY(i)*3,5)));cloth.geometry.computeVertexNormals()}
  basket(w,[.94,0,-.35],.36,.46,.78);const bg=baguetteGeometry(w);w.scatter(5,bg,crust(w,{roughness:.5}),(o,i)=>{const q=[[-.18,-.10,.10,-.06],[.10,-.16,-.12,-.10],[.16,.10,-.17,.05],[-.12,.14,.14,.10],[0,0,-.02,0]][i]!;o.position.set(.94+q[0]!,1.12-(i%2)*.10,-.35+q[1]!);o.rotation.set(q[3]!,-1.57+[.35,-.5,-.2,.55,0][i]!,q[2]!)})
  // Peel sliding a fresh loaf from the sill
- const peel=w.group(w.scene,0,Y+.03,Z+.35),blade=new THREE.Shape();blade.absellipse(0,0,.46,.44,0,TAU);w.extrude(blade,.035,oak,[0,0,0],peel,.012).rotation.x=-Math.PI/2;const handle=w.cyl(.04,.045,3.2,oak,[0,.02,2.0],peel,14);handle.rotation.x=Math.PI/2;peel.rotation.order='YXZ';peel.rotation.y=.95;peel.rotation.x=-.02
+ const peel=w.group(w.scene,0,Y+.03,Z+.35),blade=new THREE.Shape();blade.absellipse(0,0,.46,.44,0,TAU);w.extrude(blade,.035,oak,[0,0,0],peel,.012).rotation.x=-Math.PI/2;const handle=w.cyl(.04,.045,1.4,oak,[0,.02,1.08],peel,14);handle.rotation.x=Math.PI/2;peel.rotation.order='YXZ';peel.rotation.y=.95;peel.rotation.x=-.02
  const loaf=w.add(bouleGeometry(w),crust(w),[0,.20,0],peel);loaf.scale.set(.36,.36,.34)
  // Rolling pin, wheat and flour
  const pin=w.group(w.scene,.86,.13,1.72);pin.rotation.y=.95;const roll=w.cyl(.12,.12,.80,oak,[0,0,0],pin,28);roll.rotation.z=Math.PI/2;for(const s of [-1,1]){const h=w.lathe([[.001,0],[.045,0],[.035,.06],[.055,.16],[.04,.23],[.001,.24]],dark,[s*.40,0,0],pin);h.rotation.z=-s*Math.PI/2}w.contact(.86,1.72,.42,.52,.5,.012)
@@ -89,16 +96,16 @@ function hero(w:World){
 /** Wide: the shop counter as the street outside turns blue to gold. */
 function shop(w:World){
  const oak=w.mat(0x9a6a42,{roughness:.55,grain:'wood',grainScale:2}),dark=w.mat(0x5a3b27,{roughness:.55,grain:'wood',grainScale:1,grainDepth:.3}),marble=w.mat(0xf0ede6,{roughness:.2,clearcoat:.6}),china=w.mat(0xf8f4ec,{roughness:.2,clearcoat:.9}),brass=w.mat(0xd8a552,{metalness:1,roughness:.26}),sage=w.mat(0x55789c,{roughness:.6,grain:'plaster',grainScale:3})
- w.box(24,.22,3.2,marble,[0,-.11,.2],undefined,.05);w.box(24,1.2,.2,sage,[0,-.8,1.6]);const back=w.add(new THREE.PlaneGeometry(26,4.4),w.mat(0xffffff,{map:tiles(w,52,8.8),roughness:.2,clearcoat:.7}),[0,1.6,-2.4]);back.castShadow=false;(back.material as THREE.MeshPhysicalMaterial).map!.wrapS=THREE.RepeatWrapping
+ ink(w.box(24,.22,3.2,marble,[0,-.11,.2],undefined,.05),'soft((p.xz-vec2(0.,.35))/vec2(6.0,1.5))');w.air(w.box(24,1.2,.2,sage,[0,-.8,1.6]));const back=w.add(new THREE.PlaneGeometry(26,4.4),w.mat(0xffffff,{map:tiles(w,52,8.8),roughness:.2,clearcoat:.7}),[0,1.6,-2.4]);back.castShadow=false;(back.material as THREE.MeshPhysicalMaterial).map!.wrapS=THREE.RepeatWrapping;ink(back,'.34*soft((q-vec2(.44,.56))/vec2(.46,.36))')
  // Bread wall
- const bg=baguetteGeometry(w,1.2,.55),bo=bouleGeometry(w,.4);for(const y of [1.22,2.05])w.box(11.4,.08,.7,oak,[-2.6,y,-2.05],undefined,.02);for(let i=0;i<5;i++)w.box(.08,3,.66,dark,[-7.6+i*2.6,1.4,-2.1],undefined,.02)
+ const bg=baguetteGeometry(w,1.2,.55),bo=bouleGeometry(w,.4);for(const y of [1.22,2.05])w.box(7.96,.08,.7,oak,[-1.1,y,-2.05],undefined,.02);for(let i=1;i<5;i++)w.box(.08,2.2,.66,dark,[-7.6+i*2.6,1.02,-2.1],undefined,.02)
  w.scatter(7,bo,crust(w),(o,i)=>{o.position.set(-4.75+i*.82+(i>2?.25:0)+(i>5?.3:0),1.46,-1.98);o.scale.set(.33,.30,.31);o.rotation.y=i*1.3});w.scatter(15,bg,crust(w),(o,i)=>{const b=Math.floor(i/5),j=i%5;o.position.set(-4.55+b*2.6+j*.30,.58-(j%2)*.03,-2.05+(j%2)*.14);o.rotation.set(-.14,w.rand()*1.0-2.07,-.20+(w.rand()-.5)*.16);o.scale.setScalar(.92+w.rand()*.14);const k=.9+w.rand()*.2;return new THREE.Color(k,k*.98,k*.95)})
  // Crates of rolls and flour sacks between the baguette bays
  for(let b=0;b<3;b++){const x=-2.85+b*2.6;w.box(.86,.34,.5,oak,[x,.22,-1.95],undefined,.02);w.scatter(7,bo,crust(w),(o,i)=>{o.position.set(x-.28+(i%4)*.19+(i>3?.09:0),.44+(i>3?.11:0),-1.86+(i%2)*.06);o.scale.setScalar(.125);o.rotation.y=w.rand()*TAU})}
  // Dawn window
  const t0=w.paint(256,128,(u,v)=>{let c=ramp([rgb(0xffcf9a),rgb(0xf6b9a0),rgb(0x9fb3d4),rgb(0x6f93c4)],v*1.05+.10*fbm(u*4,v*3,4,2));for(let i=0;i<6;i++){const b=.06+.18*i,h=.36+.20*hash(i,4,4),d=Math.abs(u-b);if(d<.095&&v<h+Math.max(0,.10-d*1.2)){c=mixRGB(rgb([0x8c7f92,0xa28a90,0x7d7a94][i%3]!),rgb(0xe0b59a),v*.5);const x=((u-b+.095)/.19*3)%1,y=(v*7)%1;if(v<h-.04&&x>.3&&x<.7&&y>.25&&y<.8)c=hash(i,Math.floor((u-b+.095)/.19*3),Math.floor(v*7))>.6?rgb(0xffd88a):rgb(0x59597a)}}return c})
- const win=w.add(new THREE.PlaneGeometry(4.3,2.1),w.mat(0xffffff,{map:t0,emissiveMap:t0,emissive:0xffffff,glow:1.25}),[5.5,1.55,-2.3]);win.castShadow=false;for(let i=0;i<4;i++)w.box(.09,2.2,.14,china,[3.35+i*1.433,1.55,-2.2],undefined,.02);for(const y of [.5,1.7,2.6])w.box(4.4,.09,.14,china,[5.5,y,-2.2],undefined,.02)
- const sway:THREE.Object3D[]=[];for(const x of [-3.2,.1,3.1]){const g=w.group(w.scene,x,2.02,-.7);sway.push(g);w.lathe([[.42,0],[.40,.03],[.30,.17],[.10,.27],[.06,.33],[.001,.34]],china,[0,0,0],g);w.ball(.09,w.mat(0xffd9a0,{glow:7}),[0,.05,0],g,16);w.lamp(0xffc98c,5,[x,1.85,-.5],5)}
+ const win=w.add(new THREE.PlaneGeometry(2.7,1.7),w.mat(0xffffff,{map:t0,emissiveMap:t0,emissive:0xffffff,glow:1.25}),[4.72,1.32,-2.3]);win.castShadow=false;for(let i=0;i<4;i++)w.box(.09,1.8,.14,china,[3.37+i*.9,1.32,-2.2],undefined,.02);for(const y of [.47,1.42,2.17])w.box(2.8,.09,.14,china,[4.72,y,-2.2],undefined,.02)
+ const sway:THREE.Object3D[]=[];for(const x of [-3.2,.1,3.1]){const g=w.group(w.scene,x,2.02,-.7);sway.push(g);w.lathe([[.42,0],[.40,.03],[.30,.17],[.10,.27],[.06,.33],[.001,.34]],china,[0,0,0],g);ink(w.cyl(.010,.010,1.2,dark,[0,.93,0],g,6),'smoothstep(.995,.92,q.y)');w.ball(.09,w.mat(0xffd9a0,{glow:7}),[0,.05,0],g,16);w.lamp(0xffc98c,5,[x,1.85,-.5],5)}
  // Baguette basket
  basket(w,[-4.25,0,-.05],.40,.50,.62);w.scatter(8,bg,crust(w,{roughness:.5}),(o,i)=>{const a=i/7*TAU,k=i===7?0:.22;o.position.set(-4.25+Math.cos(a)*k,.92-(i%3)*.07,-.05+Math.sin(a)*k);o.rotation.set(Math.sin(a)*.18,-1.57+(i%3-1)*.4,-Math.cos(a)*.18)})
  // Croissants on a copper tray
@@ -122,5 +129,5 @@ function shop(w:World){
 }
 export default {
  kind:'theme',id:'bakery',title:'Bakery',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,2.0,8.6],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,dir:[-1.1,1.5,1.5],area:7},exposure:.9},shop)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,look,hero):createWorld(ctx,{...look,camera:{pos:[0,2.0,8.6],target:[0,.93,0],fov:17,drift:.3},sun:{...look.sun,dir:[-1.1,1.5,1.5],area:7},exposure:.9,print:{keep:[90,99],air:0,patch:[.5,.42,.78,.9]}},shop)
 } satisfies ThemeAsset

@@ -1,0 +1,117 @@
+// Usage: node scripts/qa/steady.mjs [WIDTHxHEIGHT…] [--url http://127.0.0.1:5173/] [--only front,back,…] [--all]
+// (start scripts/qa/serve.mjs first)
+// Changing the language may change words and nothing else. This switches every view of the page through all eight
+// languages, in one window and without a reload, and says which boxes moved or changed their size, which lines of the
+// card do not begin at the same place, and which words do not fit the room they have.
+import {spawn} from 'node:child_process';import {mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os'
+const args=process.argv.slice(2),take=flag=>{const at=args.indexOf(flag);return at<0?undefined:args.splice(at,2)[1]}
+const base=take('--url')||'http://127.0.0.1:5173/',only=take('--only')?.split(','),all=args.includes('--all')
+const windows=args.filter(x=>/^\d+x\d+$/.test(x)).map(x=>x.split('x').map(Number))
+if(!windows.length)windows.push([1440,900],[2560,1440],[1024,768],[1180,560],[768,1024],[844,390],[568,320],[390,844],[360,640],[320,568])
+const locales=['zh-TW','en','ja','ko','de','fr','es','pt'],sleep=ms=>new Promise(r=>setTimeout(r,ms)),near=1
+
+/** Runs in the page. A box is every element that is not part of a line of text; `starts` are where lines of the card begin. */
+function look(){
+ const boxes={},starts={},tight=[],round=n=>Math.round(n*10)/10
+ const shown=el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})
+ const step=el=>{
+  if(el.id)return '#'+el.id
+  // Of eight translations lying on one another only one is seen; it stands for all of them.
+  const like=[...el.parentElement.children].filter(x=>x.tagName===el.tagName)
+  if(el.lang&&like.length>1&&like.every(x=>x.lang)&&like.filter(shown).length===1)return 'translation'
+  const name=el.classList[0]?'.'+el.classList[0]:el.tagName.toLowerCase(),same=[...el.parentElement.children].filter(x=>(x.classList[0]?'.'+x.classList[0]:x.tagName.toLowerCase())===name)
+  return name+(same.length>1?`(${same.indexOf(el)+1})`:'')
+ }
+ const walk=(el,path)=>{
+  const style=getComputedStyle(el);if(style.display==='none')return
+  const r=el.getBoundingClientRect(),line=style.display==='inline'||style.display==='contents',tiny=r.width<=1.5&&r.height<=1.5
+  if(shown(el)&&!line&&!tiny&&!el.closest('[data-follows]'))boxes[path]=[r.left,r.top,r.width,r.height].map(round)
+  const words=[...el.childNodes].filter(n=>n.nodeType===3&&n.data.trim())
+  if(words.length&&shown(el)&&!tiny){
+   let box=el;while(['inline','contents'].includes(getComputedStyle(box).display))box=box.parentElement
+   const room=box.getBoundingClientRect(),range=document.createRange();range.setStart(words[0],0);range.setEnd(words.at(-1),words.at(-1).length)
+   const t=range.getBoundingClientRect(),slack=parseFloat(getComputedStyle(el).fontSize)*.4,say=el.textContent.trim().slice(0,40)
+   if(t.width>1){
+    if(t.left<room.left-slack||t.right>room.right+slack||t.top<room.top-slack||t.bottom>room.bottom+slack)tight.push(`${path} “${say}” runs out of its box`)
+    if((box.scrollWidth>box.clientWidth+2||box.scrollHeight>box.clientHeight+4)&&/hidden|clip/.test(getComputedStyle(box).overflow))tight.push(`${path} “${say}” is cut off`)
+    if(!el.closest('.film,.scenes')&&(t.left<-1||t.right>innerWidth+1))tight.push(`${path} “${say}” leaves the page`)
+    if(el.closest('.card')){const first=range.getClientRects()[0];starts[path]=[round(first.left),round(first.bottom)]}
+   }
+  }
+  for(const child of el.children)if(!(child instanceof SVGElement)||child.tagName.toLowerCase()==='svg')if(!(el instanceof SVGElement))walk(child,path+' '+step(child))
+ }
+ for(const child of document.body.children)if(!/^(SCRIPT|STYLE)$/.test(child.tagName))walk(child,step(child))
+ return {lang:document.documentElement.lang,boxes,starts,tight,scroll:[document.documentElement.scrollWidth>innerWidth+1]}
+}
+
+async function open(width,height){
+ const profile=mkdtempSync(join(tmpdir(),'fcsteady-')),chrome=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','--disable-3d-apis','--hide-scrollbars','about:blank'],{stdio:['ignore','ignore','pipe']})
+ const port=await new Promise(r=>{let b='';chrome.stderr.on('data',d=>{b+=d;const m=b.match(/127\.0\.0\.1:(\d+)/);if(m)r(m[1])})})
+ const tab=await(await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json(),ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r)
+ let n=0;const wait=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)wait.get(m.id)(m)}
+ const send=(method,params={})=>new Promise(r=>{wait.set(++n,r);ws.send(JSON.stringify({id:n,method,params}))})
+ const ev=async expression=>{const {result}=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description?.split('\n')[0]);return result.result.value}
+ const until=async(x,limit=90000)=>{const t0=Date.now();while(!await ev(x).catch(()=>false)){if(Date.now()-t0>limit)throw Error('waited in vain for '+x);await sleep(100)}}
+ for(const domain of ['Page','Runtime'])await send(domain+'.enable')
+ const phone=width<800||height<500
+ await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:phone});if(phone)await send('Emulation.setTouchEmulationEnabled',{enabled:true})
+ const go=async(url,ready)=>{await send('Page.navigate',{url:base+url});await sleep(400);await until(ready);await ev('document.fonts.ready.then(()=>true)');await sleep(900)}
+ return {ev,until,go,close:async()=>{chrome.kill();await sleep(300);try{rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch{}}}
+}
+const press=selector=>`document.querySelector(${JSON.stringify(selector)}).click()`
+const views={
+ front:[],back:[press('#turn')],
+ materials:[press('#appearance-toggle'),press('[role=tab][data-slot=materials]')],themes:[press('#appearance-toggle'),press('[role=tab][data-slot=themes]')],
+ effects:[press('#appearance-toggle'),press('[role=tab][data-slot=effects]')],finish:[press('#appearance-toggle'),press('[role=tab][data-slot=finish]')],
+ wall:[press('#appearance-toggle'),press('#film-spread')],
+ languages:[press('#locale-toggle')],
+}
+const pages={save:'?view=download',showcase:'?view=showcase'}
+let moved=0,checked=0
+function judge(where,seen){
+ const lines=[],paths=new Set(seen.flatMap(x=>Object.keys(x.boxes)))
+ for(const path of paths){
+  const all8=seen.map(x=>x.boxes[path]);checked++
+  const missing=seen.filter((x,i)=>!all8[i]).map(x=>x.lang)
+  if(missing.length){lines.push(`${path} is not there in ${missing.join(' ')}`);continue}
+  const off=['left','top','width','height'].flatMap((side,i)=>{const values=all8.map(v=>v[i]),by=Math.max(...values)-Math.min(...values);return by>near?[`${side} ${Math.min(...values)}–${Math.max(...values)}`]:[]})
+  if(off.length)lines.push(`${path}  ${off.join(', ')}`)
+ }
+ for(const path of new Set(seen.flatMap(x=>Object.keys(x.starts)))){
+  if(/qr-|missing/.test(path))continue
+  const at=seen.map(x=>x.starts[path]).filter(Boolean),spread=i=>Math.max(...at.map(v=>v[i]))-Math.min(...at.map(v=>v[i]))
+  if(spread(0)>near*2)lines.push(`${path} begins ${spread(0).toFixed(1)} px apart`)
+ }
+ for(const x of seen){for(const say of new Set(x.tight))lines.push(`[${x.lang}] ${say}`);if(x.scroll[0])lines.push(`[${x.lang}] the page scrolls sideways`)}
+ moved+=lines.length
+ console.log((lines.length?'FAIL  ':'ok    ')+where+(lines.length?`  ${lines.length}`:''))
+ // A box that moves takes everything inside along: the outermost ones say enough.
+ const short=all?lines:lines.filter(line=>!lines.some(other=>other!==line&&line.startsWith(other.split('  ')[0]+' ')&&!line.startsWith('['))).slice(0,14)
+ for(const line of short)console.log('        '+line);if(short.length<lines.length)console.log(`        … ${lines.length-short.length} more (--all)`)
+}
+async function check([width,height]){
+ const name=`${width}×${height}`,p=await open(width,height)
+ try{
+  for(const [view,steps] of Object.entries(views)){
+   if(only&&!only.includes(view))continue
+   await p.go('','document.documentElement.dataset.boot==="ready"')
+   for(const step of steps){await p.ev(step+';0');await sleep(900)}
+   const seen=[]
+   for(const locale of [...locales,locales[0]]){
+    await p.ev(press(`.locale-menu [data-locale="${locale}"]`)+';0');await p.until(`document.documentElement.lang==='${locale}'`);await sleep(120)
+    if(view==='languages')await p.ev(press('#locale-toggle')+';0')
+    await p.ev('document.fonts.ready.then(()=>true)');await sleep(view==='languages'?1300:650);await p.ev('document.activeElement?.blur()')
+    seen.push(await p.ev(`(${look})()`))
+   }
+   judge(`${name} ${view}`,seen)
+  }
+  for(const [page,url] of Object.entries(pages)){
+   if(only&&!only.includes(page))continue
+   const seen=[]
+   for(const locale of locales){await p.go(url+'&l='+locale,`document.documentElement.lang==='${locale}'&&!!document.querySelector('.page-picture .done')`);seen.push(await p.ev(`(${look})()`))}
+   judge(`${name} ${page}`,seen)
+  }
+ }catch(error){moved++;console.log(`FAIL  ${name}  ${error.message}`)}finally{await p.close()}
+}
+const queue=[...windows];await Promise.all(Array.from({length:Math.min(5,queue.length)},async()=>{while(queue.length)await check(queue.shift())}))
+console.log(moved?`${moved} things move, change their size or do not fit`:`all still: ${checked} boxes in eight languages`);process.exit(moved?1:0)

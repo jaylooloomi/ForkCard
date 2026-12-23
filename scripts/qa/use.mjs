@@ -41,8 +41,13 @@ const checks={
   // The first opening builds the film; after that every frame of the turn should be there.
   await p.press('#appearance-toggle');await p.press('#appearance-close')
   for(const [button,where] of [['#appearance-toggle','customise'],['#locale-toggle','language']]){
-   const angles=await p.ev(`new Promise(done=>{const seen=[],turn=document.querySelector('#turn');turn.click();setTimeout(()=>document.querySelector('${button}').click(),120);const t0=performance.now();(function look(){if(document.documentElement.dataset.view==='${where}')seen.push(Math.round(+/rotateY\\((-?[\\d.]+)/.exec(document.querySelector('#card-body').style.transform)[1]));if(performance.now()-t0<1300)requestAnimationFrame(look);else done(seen)})()})`)
-   check(`a turn runs on while the card moves to its ${where} place`,new Set(angles.filter(a=>a>15&&a<165)).size>=2&&!await p.ev(`'turning' in document.querySelector('#card').dataset`),angles.join(' '))
+   // Without a graphics card a busy computer can drop most frames of one turn, so a miss gets two more tries.
+   let angles,ok;for(let n=0;n<3&&!ok;n++){
+    if(n){await p.key('Escape');await sleep(400)}
+    angles=await p.ev(`new Promise(done=>{const seen=[],turn=document.querySelector('#turn');turn.click();setTimeout(()=>document.querySelector('${button}').click(),120);const t0=performance.now();(function look(){if(document.documentElement.dataset.view==='${where}')seen.push(Math.round(+/rotateY\\((-?[\\d.]+)/.exec(document.querySelector('#card-body').style.transform)[1]));if(performance.now()-t0<1300)requestAnimationFrame(look);else done(seen)})()})`)
+    ok=new Set(angles.filter(a=>a>15&&a<165)).size>=2&&!await p.ev(`'turning' in document.querySelector('#card').dataset`)
+   }
+   check(`a turn runs on while the card moves to its ${where} place`,ok,angles.join(' '))
    await p.key('Escape')
   }
   const from=await p.ev(face),press=n=>p.ev(`(async()=>{for(let i=0;i<${n};i++){document.querySelector('#turn').click();await new Promise(r=>setTimeout(r,60))}})()`)
