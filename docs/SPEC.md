@@ -4,7 +4,7 @@
 Fork this repository, replace one profile/configuration file, enable GitHub Pages, and publish a personal creative business card in minutes; no back end or API keys.
 
 ## V0.1 — Paper Studio (selected design 02)
-- Actual Three.js physically-based rendering: textured cotton/letterpress, raised layered paper contours, warm champagne foil; realistic edge thickness, light and shadows. Front: Aster Forge / 星鑄, CTO, 宏思科技. No invented contact details. Back: AI Agents miniature workers, QR Code, configurable links. Miniature robots walk and perform useful-looking tasks; decorative animation must not obscure card info or pretend to represent live AI operations.
+- Actual Three.js physically-based rendering: textured cotton/letterpress, raised layered paper contours, warm champagne foil; realistic edge thickness, light and shadows. Front: Aster Forge / 顧行舟, CTO, 宏思科技. No invented contact details. Back: AI Agents miniature workers, QR Code, configurable links. Miniature robots walk and perform useful-looking tasks; decorative animation must not obscure card info or pretend to represent live AI operations.
 - Swipe left/right flips the physical card front/back. Accessible alternate button and keyboard controls; touch, pointer, reduced motion, responsive portrait layout without horizontal overflow. Use a real 2D accessible fallback if WebGL is unavailable, not a blank page.
 - Locale picker, with independent locale files: zh-TW, en, ja, ko, de, fr, es, pt. Preserve owner-entered names/organization; UI strings translated; no fabricated foreign company names.
 - QR must encode a valid HTTPS URL, defaulting to https://github.com/<fork-owner> (not the upstream repo nor fork repo). An explicit configured URL overrides the default. Generate QR locally, no URL sent to external QR service. Also provide an accessible link. Detect fork owner robustly from the build/deploy context or an explicit profile override; do not hard-code the upstream owner for forks.
@@ -31,3 +31,6 @@ Build and unit tests. Real browser tests: swipe, keyboard flip, language switch 
 
 ## Asset factory extension
 Current catalog: 150 locally tested selections (143 dynamic modules plus seven independently verified legacy selections). See [CATALOG-VERIFICATION.md](CATALOG-VERIFICATION.md) and [ASSET-FACTORY.md](ASSET-FACTORY.md) and `src/assets/catalog.ts` for the exact 150 slots and isolated module contracts. `npm run assets:list` derives installed modules from actual folders; catalog entries without implementations remain planned. Separate typed factories make material/theme/effect independent; no profile edits by asset workers.
+
+## Current export and phone behavior
+- The live card remains 90:54; portrait phones rotate the whole card 90° without rotating the controls. The default QR uses the current fork download route and selected catalog/locale values. Export is one lossless 1500 × 1800 PNG, front above back, retaining each original 1500 × 900 landscape face; one download and optional native share use the same file.

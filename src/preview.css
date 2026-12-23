@@ -1,0 +1,16 @@
+/* Candidate WebGL canvases occupy identical layout bounds but are not
+   revealed until both front and back are complete and validated. */
+.real-scene.preview-candidate{opacity:0!important;visibility:hidden!important;pointer-events:none}
+.preview-stage-status {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  max-width:min(90vw,560px);min-height:25px;flex-shrink:0;
+  padding:5px 10px;border-radius:8px;
+  color:#684423;background:#f7ead7e8;font:500 11px/1.35 system-ui,sans-serif;
+}
+.preview-stage-status[hidden]{display:none}
+.preview-spinner{display:none;flex:0 0 14px;height:14px;border:2px solid #af8e6755;border-top-color:#98652e;border-radius:50%}
+.preview-stage-status[data-state="loading"] .preview-spinner{display:block;animation:preview-spin .75s linear infinite}
+.preview-stage-status[data-state="failed"]{color:#85492b;background:#fae5d5}
+@keyframes preview-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.preview-stage-status[data-state="loading"] .preview-spinner{animation:none}}
+:root[data-motion="off"] .preview-spinner{animation:none!important}

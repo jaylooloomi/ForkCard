@@ -3,6 +3,10 @@ import './portrait.css'
 import './settings.css'
 import './card-copy.css'
 import './card-qr.css'
+import './preview.css'
+import {createLatestPreviewQueue, type PreviewRequest} from './preview-queue'
+import {previewMessage,type PreviewPhase} from './preview-copy'
+import type { Selections } from './settings-state'
 import { initialSelection, installSettings } from './settings'
 import { cardQrTarget } from './export-route'
 import { drawCardQr } from './card-qr'
@@ -10,6 +14,9 @@ import profileData from '../profile.json'
 import { copy } from './locales/strings'
 import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
+import { swipeAxis, swipeDistance, type SwipeAxis } from './card-orientation'
+import { toggleLocaleMenu } from './menu-state'
+import { languageOptions, flagMark, localeCheck } from './locale-picker-art'
 import { loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
 import type { PageCurl } from './page-curl'
@@ -25,19 +32,23 @@ let locale:Locale=isLocale(p.locale)?p.locale:'en'
 try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))locale=prev}catch{}
 const routeLocale=query.get('l')||'';if(query.get('preview')==='1'&&isLocale(routeLocale))locale=routeLocale
 let face:0|1=0, motions=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const portraitPhone=matchMedia('(max-width:600px) and (orientation:portrait)')
+root.dataset.cardOrientation=portraitPhone.matches?'rotated':'normal'
 const preferenceKey='forkcard:preferences:v1:'+location.pathname
 let storage:Storage|undefined
 try{storage=localStorage}catch{}
 let selected=initialSelection(p,query,storage,preferenceKey)
+let applied={...selected}
+const localeChevron='<svg class="chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 mount.innerHTML=`
   <div class="atmosphere" aria-hidden="true"></div>
   <header class="toolbar">
     <div class="brand" aria-label="ForkCard">FORK<span>·</span>CARD</div>
-    <div class="locale-picker"><button id="locale-toggle" type="button" aria-expanded="false" aria-controls="locale-menu">中 / EN <span class="chevron">⌄</span></button>
-      <div class="locale-menu" id="locale-menu" hidden></div></div>
+    <div class="locale-picker"><button id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${flagMark(locale)} <span class="locale-current">${languageOptions[locale].short}</span> ${localeChevron}</button>
+      <div class="locale-menu" id="locale-menu" role="listbox" hidden></div></div>
   </header>
   <section class="stage">
-    <div class="card-shell" aria-label="Business card">
+    <div class="card-viewport"><div class="card-shell" aria-label="Business card">
       <div class="card" id="card">
         <section class="face front" id="front" aria-label="Front">
           <div class="art" aria-hidden="true">${fallbackArt('front')}<canvas class="real-scene" id="front-canvas"></canvas></div>
@@ -56,7 +67,7 @@ mount.innerHTML=`
         </section>
       </div>
       <canvas id="curl-canvas" class="curl-canvas" hidden aria-hidden="true"></canvas>
-    </div>
+    </div></div>
     <nav class="flip-controls" aria-label="Flip card">
       <button class="arrow" id="prev" type="button" aria-label="Show front"><span aria-hidden="true">‹</span></button>
       <button class="dot selected" id="front-dot" type="button" aria-label="Front" aria-pressed="true"></button>
@@ -64,20 +75,42 @@ mount.innerHTML=`
       <button class="arrow" id="next" type="button" aria-label="Show back"><span aria-hidden="true">›</span></button>
     </nav>
     <p id="hint" class="hint"></p>
-    <p id="fallback-label" class="fallback-label" hidden></p>
+    <p id="fallback-label" class="fallback-label preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span class="preview-spinner" aria-hidden="true"></span><span id="preview-stage-message"></span></p>
   </section>
   <footer><span class="edition" id="edition">PAPER STUDIO <span>·</span> AI AGENTS</span><button id="motion" type="button"></button></footer>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
-const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;syncQr();requestPreview()})
+const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p,preferenceKey,s=>{selected=s;requestPreview()})
 // Keep appearance beside the language button.
 mount.querySelector('.toolbar')!.insertBefore(id('appearance-toggle'),mount.querySelector('.locale-picker'))
 let curl:PageCurl|undefined
 let snapshot:((face:HTMLElement,source:HTMLCanvasElement)=>HTMLCanvasElement)|undefined
 const nativeReduced=matchMedia('(prefers-reduced-motion: reduce)')
-let fallback=false
+let previewPhase:PreviewPhase='loading',previewShown=false,loadingTimer:number|undefined
+function syncPreviewText(){
+ const label=id('fallback-label')
+ label.dataset.state=previewPhase
+ label.hidden=previewPhase==='three'||(previewPhase==='loading'&&!previewShown)
+ id('preview-stage-message').textContent=previewMessage(locale,previewPhase,scenes.length===2)
+ card.setAttribute('aria-busy',String(previewPhase==='loading'))
+}
+function showPreviewPhase(phase:PreviewPhase){
+ const wasLoading=previewPhase==='loading'
+ previewPhase=phase;root.dataset.previewStatus=phase
+ if(phase==='loading'){
+   if(!wasLoading)previewShown=false
+   if(!previewShown&&loadingTimer===undefined)loadingTimer=window.setTimeout(()=>{
+     loadingTimer=undefined;if(previewPhase==='loading'){previewShown=true;syncPreviewText()}
+   },120)
+ }else{
+   if(loadingTimer!==undefined)window.clearTimeout(loadingTimer)
+   loadingTimer=undefined;previewShown=false
+ }
+ settings.setRenderer(phase,scenes.length===2)
+ syncPreviewText()
+}
 const syncText=()=>{
   const t=copy[locale];root.lang=locale;settings.setLocale(locale)
   const info=profileForLocale(p,locale)
@@ -100,9 +133,8 @@ const syncText=()=>{
   id('qr-caption').textContent=t.qr
   id('qr-link').setAttribute('aria-label',t.visit)
   id('qr-missing').textContent=t.noQr
-  id('hint').textContent=t.swipe
-  id('fallback-label').textContent=t.fallback
-  id('fallback-label').hidden=!fallback
+  id('hint').textContent=portraitPhone.matches?t.swipeRotated:t.swipe
+  syncPreviewText()
   id('motion').textContent=motions?t.motion:t.resume
   id('motion').setAttribute('aria-pressed',String(!motions))
   id('front-dot').setAttribute('aria-label',t.front)
@@ -111,23 +143,55 @@ const syncText=()=>{
   id('next').setAttribute('aria-label',t.back)
   front.setAttribute('aria-label',t.front)
   back.setAttribute('aria-label',t.back)
-  id('locale-toggle').setAttribute('aria-label',t.settings)
-  id('locale-toggle').innerHTML=(locale==='zh-TW'?'中 / EN':t.label==='EN'?'中 / EN':t.label+' / EN')+' <span class="chevron">⌄</span>'
-  for(const el of menu.querySelectorAll<HTMLButtonElement>('button'))el.setAttribute('aria-pressed',String(el.dataset.locale===locale))
+  id('locale-toggle').setAttribute('aria-label',t.settings+': '+languageOptions[locale].name)
+  id('locale-toggle').innerHTML=flagMark(locale)+' <span class="locale-current">'+languageOptions[locale].short+'</span> '+localeChevron
+  menu.setAttribute('aria-label',t.settings)
+  for(const el of menu.querySelectorAll<HTMLButtonElement>('button')){const checked=el.dataset.locale===locale;el.setAttribute('aria-selected',String(checked));el.tabIndex=checked?0:-1}
   document.title=info.name+' · '+info.title+' | ForkCard'
 }
 for(const l of locales){
-  const b=document.createElement('button');b.type='button';b.dataset.locale=l;b.lang=l;b.textContent=copy[l].label
+  const b=document.createElement('button');b.type='button';b.dataset.locale=l;b.lang=l;b.setAttribute('role','option');b.setAttribute('aria-selected',String(l===locale));b.tabIndex=l===locale?0:-1
+  b.innerHTML=flagMark(l)+'<span class="locale-option-name">'+languageOptions[l].name+'</span>'+localeCheck
   b.addEventListener('click',()=>{locale=l;try{localStorage.setItem('vibe-locale',locale)}catch{};syncText();closeMenu();id('locale-toggle').focus()})
   menu.appendChild(b)
 }
 function closeMenu(){menu.hidden=true;id('locale-toggle').setAttribute('aria-expanded','false')}
-id('locale-toggle').addEventListener('click',()=>{menu.hidden=!menu.hidden;id('locale-toggle').setAttribute('aria-expanded',String(!menu.hidden))})
+function focusLanguageOption(option:HTMLButtonElement|undefined){
+ if(!option)return
+ for(const el of menu.querySelectorAll<HTMLButtonElement>('button'))el.tabIndex=el===option?0:-1
+ option.focus({preventScroll:true})
+ const a=option.getBoundingClientRect(),b=menu.getBoundingClientRect()
+ if(a.top<b.top)menu.scrollTop+=a.top-b.top
+ else if(a.bottom>b.bottom)menu.scrollTop+=a.bottom-b.bottom
+}
+function openLanguagePicker(){
+ toggleLocaleMenu(menu,id('locale-toggle'),()=>settings.close(false))
+ if(!menu.hidden)focusLanguageOption(menu.querySelector<HTMLButtonElement>('[aria-selected=true]')||undefined)
+}
+id('locale-toggle').addEventListener('click',openLanguagePicker)
+id('locale-toggle').addEventListener('keydown',event=>{
+ if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return
+ event.preventDefault()
+ if(menu.hidden)openLanguagePicker()
+ else focusLanguageOption(menu.querySelector<HTMLButtonElement>('[aria-selected=true]')||undefined)
+})
+menu.addEventListener('keydown',event=>{
+ const options=[...menu.querySelectorAll<HTMLButtonElement>('button')],at=options.indexOf(event.target as HTMLButtonElement)
+ if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeMenu();id('locale-toggle').focus();return}
+ if(at<0)return
+ let next=at
+ if(event.key==='ArrowDown')next=(at+1)%options.length
+ else if(event.key==='ArrowUp')next=(at+options.length-1)%options.length
+ else if(event.key==='Home')next=0
+ else if(event.key==='End')next=options.length-1
+ else return // Native button Enter/Space invokes the selection click.
+ event.preventDefault();event.stopPropagation();focusLanguageOption(options[next])
+})
 document.addEventListener('click',e=>{if(!(e.target as Element).closest('.locale-picker'))closeMenu()})
 const anchor=id<HTMLAnchorElement>('qr-link')
 let previousQr:string|null|undefined
 function syncQr(){
- const qr=cardQrTarget(location.href,selected,p,locale)
+ const qr=cardQrTarget(location.href,applied,p,locale)
  if(qr===previousQr)return
  previousQr=qr
  if(qr){
@@ -189,8 +253,9 @@ function animateTurn(commit:boolean) {
   if(!turning||finishing)return
   finishing=true
   if(!motions){completeTurn(commit);return}
-  const begin=turning.p,end=commit?1:0,duration=170+420*Math.abs(end-begin),start=performance.now()
+  const current=turning,begin=current.p,end=commit?1:0,duration=170+420*Math.abs(end-begin),start=performance.now()
   const frame=(time:number)=>{
+    if(turning!==current)return
     const t=Math.min(1,(time-start)/duration),ease=1-Math.pow(1-t,3)
     drawTurn(begin+(end-begin)*ease)
     if(t<1&&turning)requestAnimationFrame(frame);else completeTurn(commit)
@@ -212,66 +277,136 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'){e.preventDefault();changeFace(1)}
   if(e.key==='ArrowLeft'){e.preventDefault();changeFace(0)}
 })
-let dragStart:{id:number,x:number,y:number}|null=null
-card.addEventListener('pointerdown',e=>{if(e.button!==0||finishing||(e.target as Element).closest('a,button'))return;dragStart={id:e.pointerId,x:e.clientX,y:e.clientY};card.setPointerCapture(e.pointerId)})
+let dragStart:{id:number,x:number,y:number,rotated:boolean,axis:SwipeAxis|null}|null=null
+card.addEventListener('pointerdown',e=>{
+  if(e.button!==0||finishing||(e.target as Element).closest('a,button'))return
+  dragStart={id:e.pointerId,x:e.clientX,y:e.clientY,rotated:portraitPhone.matches,axis:null}
+  card.setPointerCapture(e.pointerId)
+})
 card.addEventListener('pointermove',e=>{
   if(!dragStart||dragStart.id!==e.pointerId||finishing||!motions)return
   const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y
-  if(!turning&&Math.abs(dx)>14&&Math.abs(dy)<Math.abs(dx)*.75){const to=dx<0?1:0;if(to!==face)beginTurn(to)}
-  if(turning)drawTurn((-dx*turning.dir)/Math.max(80,card.clientWidth*.70))
+  dragStart.axis??=swipeAxis(dx,dy,dragStart.rotated)
+  if(!dragStart.axis)return
+  const distance=swipeDistance(dx,dy,dragStart.axis)
+  if(!turning){const to=distance<0?1:0;if(to!==face)beginTurn(to)}
+  if(turning)drawTurn((-distance*turning.dir)/Math.max(80,(dragStart.axis==='x'&&dragStart.rotated?card.clientHeight:card.clientWidth)*.70))
 })
 card.addEventListener('pointerup',e=>{
   if(!dragStart||dragStart.id!==e.pointerId)return
   const d=dragStart;dragStart=null
-  if(turning){animateTurn(turning.p>.22||Math.abs(e.clientX-d.x)>52);return}
-  if(Math.abs(e.clientY-d.y)<Math.abs(e.clientX-d.x)*.75)changeFace(faceAfterSwipe(d.x,e.clientX,face))
+  const dx=e.clientX-d.x,dy=e.clientY-d.y,axis=d.axis??swipeAxis(dx,dy,d.rotated)
+  const distance=axis?swipeDistance(dx,dy,axis):0
+  if(turning){animateTurn(turning.p>.22||(-distance*turning.dir)>52);return}
+  if(axis)changeFace(faceAfterSwipe(0,distance,face))
 })
 card.addEventListener('pointercancel',()=>{dragStart=null;if(turning&&!finishing)animateTurn(false)})
+portraitPhone.addEventListener('change',()=>{
+  // Never retain a captured curl or a gesture from the wrong orientation.
+  dragStart=null
+  if(turning)completeTurn(false)
+  root.dataset.cardOrientation=portraitPhone.matches?'rotated':'normal'
+  syncText()
+})
 function setMotion(v:boolean){motions=v;root.dataset.motion=motions?'on':'off';for(const s of scenes)s.setMotion(motions);syncText()}
 id('motion').addEventListener('click',()=>setMotion(!motions))
 nativeReduced.addEventListener('change',()=>setMotion(!nativeReduced.matches))
 setMotion(motions)
-let previewBusy=false,previewPending=false
-function requestPreview(){previewPending=true;settings.setRenderer('loading');if(!previewBusy)void runPreviews()}
-async function runPreviews(){
-  previewBusy=true
-  try{while(previewPending){previewPending=false;await boot3d()}}finally{previewBusy=false}
+// A selection is a transaction: no active canvas or theme palette changes
+// while chunks download. Both candidate faces must render the requested IDs.
+type LoadedAssets=Awaited<ReturnType<typeof loadAssets>>
+type PreviewCandidate={canvases:HTMLCanvasElement[];scenes:PaperScene[];assets:LoadedAssets;page?:typeof import('./page-curl')}
+function releaseCanvas(canvas:HTMLCanvasElement){
+ // Explicitly lose only retired contexts, avoiding a browser context-limit
+ // eviction during repeated appearance changes. Never touch active canvases.
+ try{canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
+ canvas.remove()
 }
-async function boot3d(){
-  // Reset the renderers safely before loading a new independent selection.
-  if(turning)completeTurn(false)
-  for(const s of scenes)s.dispose();scenes.length=0
-  curl?.dispose();curl=undefined;snapshot=undefined
-  delete root.dataset.renderer;delete root.dataset.customMaterial
-  delete root.dataset.material;delete root.dataset.theme;delete root.dataset.effect
-  for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
-  try{
-    const test=document.createElement('canvas').getContext('webgl2')
-    if(!test)throw Error('WebGL2 unavailable')
-    test.getExtension('WEBGL_lose_context')?.loseContext()
-    const assets=await loadAssets(selected)
-    if(assets.material)root.dataset.customMaterial='true'
-    const {createPaperScene}=await import('./scene')
-    const page=await import('./page-curl');snapshot=page.snapshotFace
-    scenes.push(createPaperScene(id<HTMLCanvasElement>('front-canvas'),'front',assets))
-    scenes.push(createPaperScene(id<HTMLCanvasElement>('back-canvas'),'back',assets))
-    if((assets.material&&!scenes.every(s=>s.renderedMaterial))||(assets.theme&&!scenes.every(s=>s.renderedTheme))||(assets.effect&&!scenes.every(s=>s.renderedEffect)))throw Error('Selected asset failed to create on both faces')
-    const palette=scenes[0].palette
-    if(palette){root.style.setProperty('--asset-ink',palette.ink);root.style.setProperty('--asset-accent',palette.accent);root.style.setProperty('--asset-background',palette.background)}
-    root.dataset.material=assets.materialId;root.dataset.theme=assets.themeId;root.dataset.effect=assets.effectId
-    id('edition').textContent=[assets.materialTitle,assets.themeTitle,assets.effectId==='none'?'':assets.effectTitle].filter(Boolean).join(' · ')
-    for(const [i,s] of scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
-    root.dataset.renderer='three';fallback=false;settings.setRenderer('three');syncText()
-    try{curl=page.createPageCurl(id<HTMLCanvasElement>('curl-canvas'))}catch(err){console.warn('Paper mesh unavailable; using accessible page reveal.',err)}
-  }catch(err){
-    for(const s of scenes)s.dispose();scenes.length=0
-    delete root.dataset.customMaterial
-    for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
-    fallback=true;root.dataset.renderer='fallback';id('edition').textContent='PAPER STUDIO · AI AGENTS';settings.setRenderer('fallback');syncText()
-    console.info('ForkCard is using its accessible 2D preview.',err)
-  }
+function retirePreview(candidate:Pick<PreviewCandidate,'canvases'|'scenes'>){
+ for(const s of candidate.scenes){try{s.dispose()}catch(error){console.warn('Failed to dispose retired preview.',error)}}
+ for(const c of candidate.canvases)releaseCanvas(c)
 }
+async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boolean):Promise<PreviewCandidate|null>{
+ const requested=job.selection
+ const [assets,sceneModule,page]=await Promise.all([loadAssets(requested),import('./scene'),import('./page-curl').catch(()=>undefined)])
+ if(!isCurrent())return null
+ // loadAssets may return a safe fallback module after a failed dynamic import.
+ // That fallback must never masquerade as a successfully selected asset.
+ if(assets.materialId!==requested.material||assets.themeId!==requested.theme||assets.effectId!==requested.effect)
+   throw Error('The requested appearance could not be loaded')
+ const next:PreviewCandidate={assets,page,canvases:[],scenes:[]}
+ try{
+   for(const side of ['front','back'] as const){
+     if(!isCurrent()){retirePreview(next);return null}
+     const canvas=document.createElement('canvas')
+     canvas.className='real-scene preview-candidate';canvas.setAttribute('aria-hidden','true')
+     id(side).querySelector('.art')!.append(canvas);next.canvases.push(canvas)
+     const scene=sceneModule.createPaperScene(canvas,side,assets);next.scenes.push(scene)
+     scene.setMotion(motions);scene.setActive(false)
+     if((assets.material&&!scene.renderedMaterial)||(assets.theme&&!scene.renderedTheme)||(assets.effect&&!scene.renderedEffect))
+       throw Error('Selected asset failed to render')
+   }
+   return next
+ }catch(error){retirePreview(next);throw error}
+}
+function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
+ // If a turn is actually finishing, honor its intended direction. Otherwise
+ // keep the current committed face; changing style is not a card-flip input.
+ if(turning)completeTurn(finishing||turning.p>.22)
+ const {assets,page}=candidate
+ // Render/activate candidates before touching the current renderer. A GPU
+ // error here is handled as a failed transaction with previous art intact.
+ for(const [i,s] of candidate.scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
+ const oldCanvases=[id<HTMLCanvasElement>('front-canvas'),id<HTMLCanvasElement>('back-canvas')]
+ const oldScenes=scenes.splice(0,scenes.length,...candidate.scenes)
+ const palette=scenes[0].palette
+ if(assets.material)root.dataset.customMaterial='true';else delete root.dataset.customMaterial
+ for(const key of ['--asset-ink','--asset-accent','--asset-background'])root.style.removeProperty(key)
+ if(palette){root.style.setProperty('--asset-ink',palette.ink);root.style.setProperty('--asset-accent',palette.accent);root.style.setProperty('--asset-background',palette.background)}
+ root.dataset.material=assets.materialId;root.dataset.theme=assets.themeId;root.dataset.effect=assets.effectId
+ id('edition').textContent=[assets.materialTitle,assets.themeTitle,assets.effectId==='none'?'':assets.effectTitle].filter(Boolean).join(' · ')
+ // The selected IDs, both canvases, and the palette switch in one JS turn.
+ oldCanvases.forEach(canvas=>canvas.removeAttribute('id'))
+ for(const [i,canvas] of candidate.canvases.entries()){
+   canvas.id=i===0?'front-canvas':'back-canvas';canvas.classList.remove('preview-candidate')
+ }
+ root.dataset.renderer='three'
+ // No default flash: only now is the previous rendered pair discarded.
+ // On initial load the old canvases are just unused placeholders.
+ for(const s of oldScenes){try{s.dispose()}catch(error){console.warn('Failed to dispose previous scene.',error)}}
+ oldCanvases.forEach((canvas,i)=>{if(oldScenes[i])releaseCanvas(canvas);else canvas.remove()})
+ if(page){snapshot=page.snapshotFace;if(!curl){try{curl=page.createPageCurl(id<HTMLCanvasElement>('curl-canvas'))}catch(error){console.warn('Paper mesh unavailable; using accessible page reveal.',error)}}}
+ applied={...job.selection};settings.commit(applied);showPreviewPhase('three');syncText()
+}
+const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
+ loading:job=>{
+   root.dataset.requestedMaterial=job.selection.material
+   root.dataset.requestedTheme=job.selection.theme
+   root.dataset.requestedEffect=job.selection.effect
+   showPreviewPhase('loading')
+ },
+ prepare:preparePreview,
+ commit:boot3d,
+ discard:retirePreview,
+ failed:error=>{
+   if(scenes.length===2){
+     // Keep actual renderer IDs, palette and both live scenes exactly as-is.
+     // The requested selection remains in the picker, but neither QR nor
+     // saved settings change until a successful render.
+     showPreviewPhase('failed')
+   }else{
+     root.dataset.renderer='fallback'
+     delete root.dataset.customMaterial
+     delete root.dataset.material;delete root.dataset.theme;delete root.dataset.effect
+     id('edition').textContent='PAPER PREVIEW'
+     showPreviewPhase('fallback')
+   }
+   console.info('ForkCard appearance unavailable.',error);syncText()
+ }
+})
+function requestPreview(){previewQueue.request(selected)}
+
 requestPreview()
-window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){for(const s of scenes)s.dispose();curl?.dispose()}})
+window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){previewQueue.close();if(loadingTimer!==undefined)window.clearTimeout(loadingTimer);for(const s of scenes)s.dispose();curl?.dispose()}})
 
 }

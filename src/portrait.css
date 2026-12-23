@@ -1,4 +1,4 @@
-/* Physical card proportions are invariant across screen orientations. Keep the
+/* Physical card proportions are invariant across display orientations. Keep the
    shell out of the flex shrink calculation; use the safe viewport dimensions
    to fit the same 90 × 54 silhouette on a phone, tablet, or desktop. */
 :root{--card-space:calc(100svh - 185px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));}
@@ -6,6 +6,7 @@
 .stage{width:100%;flex:1 0 auto;justify-content:center;padding:4px 0}
 .edition{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #motion{flex-shrink:0}
+.card-viewport{display:contents}
 .card-shell{
   flex:0 0 auto;
   width:min(94vw,860px,calc(var(--card-space) * 1.666667));
@@ -26,6 +27,25 @@
  .flip-controls{margin-top:10px}
  footer{padding-top:4px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
  .face{border-radius:3.4cqw}
+ /* On a portrait phone rotate the entire physical 5:3 card, not its layout.
+    The explicit wrapper owns the transformed bounding box in normal flow.
+    Header, language, appearance drawer and navigation remain upright. */
+ :root{
+   --portrait-visible-height:100svh;
+   --rotated-long-side:min(
+     calc((100vw - max(12px,env(safe-area-inset-left,0px)) - max(12px,env(safe-area-inset-right,0px))) * 1.666667),
+     max(1px,calc(var(--portrait-visible-height) - 190px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))
+   );
+ }
+ .card-viewport{display:block;position:relative;flex:0 0 auto;width:calc(var(--rotated-long-side) * .6);height:var(--rotated-long-side)}
+ .card-shell{position:absolute;left:50%;top:50%;width:var(--rotated-long-side);height:auto;aspect-ratio:5 / 3;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+ .card{touch-action:none}
+}
+@supports(height:100dvh){
+ @media(max-width:600px) and (orientation:portrait){
+  :root{--portrait-visible-height:100dvh}
+  :root[data-card-orientation=rotated] body,:root[data-card-orientation=rotated] #app{min-height:100dvh}
+ }
 }
 @media(max-height:550px) and (orientation:landscape){
  :root{--card-space:calc(100svh - 118px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));}

@@ -52,10 +52,10 @@ function fixture(mobile){
     const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},drawImage(){}}
     return {clientWidth:mobile?390:860,clientHeight:mobile?244:538,width:0,height:0,getContext:()=>ctx}
   }
-  const impl=new Function('THREE','RoundedBoxGeometry','RoomEnvironment','createSurface','createArt','disposeArt','ART_WIDTH','ART_HEIGHT','window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame',
+  const impl=new Function('THREE','RoundedBoxGeometry','RoomEnvironment','createSurface','createArt','disposeArt','maskEffectArt','ART_WIDTH','ART_HEIGHT','window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame',
     transpile(script+'\nreturn {createPaperScene,buildEffect}'))(
     {...THREE,WebGLRenderer:SpyRenderer,Clock:ManualClock},RoundedBoxGeometry,RoomEnvironment,
-    runtime.createSurface,runtime.createArt,runtime.disposeArt,runtime.ART_WIDTH,runtime.ART_HEIGHT,
+    runtime.createSurface,runtime.createArt,runtime.disposeArt,runtime.maskEffectArt,runtime.ART_WIDTH,runtime.ART_HEIGHT,
     {matchMedia:()=>({matches:mobile}),innerWidth:mobile?390:860,devicePixelRatio:1},
     {createElement:canvas},SpyObserver,callback=>{const id=++nextId;frames.set(id,callback);return id},id=>frames.delete(id))
   const tick=t=>{time=t;const scheduled=[...frames.values()];frames.clear();for(const cb of scheduled)cb()}
@@ -102,7 +102,7 @@ const transforms=objects=>objects.map(o=>[...o.position.toArray(),...o.rotation.
 test('legacy Sakura preserves petal geometry, shell proportions, palette and distinct descending/tumbling motion',()=>{
  for(const mobile of [false,true])for(const mode of ['front','back']){
   const f=fixture(mobile),g=new THREE.Group(),e=f.buildEffect(g,mode,'sakura'),p=drawObjects(g)
-  assert.equal(p.length,mobile?12:24)
+  assert.equal(p.length,mobile?20:34)
   assert.equal(new Set(p.map(x=>x.geometry)).size,1);assert.equal(new Set(p.map(x=>x.material)).size,2)
   assert.ok(p.every(x=>x.geometry.type==='SphereGeometry'&&x.geometry.parameters.radius===.043))
   assert.deepEqual(p[0].scale.toArray(),[1.4,.62,.24])
@@ -155,7 +155,7 @@ test('actual host flip and reduced-motion reuse Sakura objects and release all s
   const scenes=[front,back],renderers=f.renderers,resources=renderers.map(r=>watch(r.scene)),g=renderers.map(r=>stage(r).children.at(-1))
   assert.equal(f.frames.size,2);assert.equal(f.observers.length,2)
   const ids=g.map(group=>drawObjects(group).map(x=>x.uuid))
-  assert.ok(ids.every(x=>x.length===(mobile?12:24)))
+  assert.ok(ids.every(x=>x.length===(mobile?20:34)))
   for(let i=0;i<12;i++){
    const active=i%2,motion=i%3!==0
    scenes.forEach((s,n)=>{s.setMotion(motion);s.setActive(n===active)})
@@ -170,5 +170,23 @@ test('actual host flip and reduced-motion reuse Sakura objects and release all s
   assert.equal(f.frames.size,0);assert.ok(f.observers.every(v=>v.disconnections===1))
   assert.ok(renderers.every(v=>v.disposals===1))
   for(const track of resources)for(const [item,n] of track)assert.equal(n,1,item.type+' must dispose once')
+ }
+})
+
+test('actual sakura traverses a substantial 5:3 surface and uses shared print contrast mask',()=>{
+ for(const mobile of [false,true])for(const mode of ['front','back']){
+   const f=fixture(mobile),g=new THREE.Group(),e=f.buildEffect(g,mode,'sakura'),particles=drawObjects(g)
+   const union=new THREE.Box3()
+   for(const time of [0,.5,1,3,7,15,30,90]){
+     e.update(time,true)
+     for(const obj of particles)union.expandByPoint(obj.position)
+   }
+   const span=union.getSize(new THREE.Vector3())
+   assert.ok(span.x>=8.4&&span.y>=4.8,JSON.stringify(span.toArray()))
+   const material=particles[0].material
+   const shader={vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader,uniforms:{}}
+   material.onBeforeCompile(shader,{})
+   assert.match(shader.fragmentShader,/gl_FragColor\.a\*=forkEffectMask/)
+   runtime.disposeArt(g)
  }
 })

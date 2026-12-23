@@ -73,7 +73,7 @@ function seeded(seed:number,back:boolean){
   return ()=>{n=(n+0x6d2b79f5)>>>0;let t=Math.imul(n^(n>>>15),n|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
 }
 const frac=(x:number)=>((x%1)+1)%1
-type Cluster={phase:number;depth:number;width:number;height:number;row:number;drift:number}
+type Cluster={phase:number;depth:number;width:number;height:number;row:number;drift:number;laneX:number}
 export default {
   kind:'effect',id:'cloud-drift',title:'Cloud Drift',
   create(ctx){
@@ -104,9 +104,9 @@ export default {
     clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     const dummy=new THREE.Object3D(), clusters:Cluster[]=[]
     for(let i=0;i<count;i++){
-      const depth=rand(),phase=rand(),cw=Math.min(w*(.53+.19*depth),lane*1.75)
+      const depth=rand(),phase=rand(),cw=Math.min(w*(.53+.19*depth),lane*(w>3?2.35:1.75))
       const ch=Math.min(cw*(.59+.08*rand()),lane*.72)
-      clusters.push({phase,depth,width:cw,height:ch,row:minY+h*.18+lane*(i+.5),drift:.07+.04*depth})
+      clusters.push({phase,depth,width:cw,height:ch,row:minY+h*.18+lane*(i+.5),drift:.07+.04*depth,laneX:(i+.5)/count})
       cloudAttr.setXYZ(i,phase,rand(),.48+.27*depth)
     }
     group.add(clouds)
@@ -121,7 +121,7 @@ export default {
         const sy=c.height*(1+.055*Math.cos(t+p))
         // Drift positively or negatively along a long period, lightly bob and
         // evolve the silhouette. Earlier math caps every corner inside its lane.
-        const x=(minX+maxX)/2+w*c.drift*wave
+        const x=w>3?minX+sx/2+(w-sx)*Math.max(0,Math.min(1,c.laneX+.16*wave)):(minX+maxX)/2+w*c.drift*wave
         const y=c.row+lane*.035*Math.cos(t+p)
         dummy.position.set(x,y,.78+c.depth*.02)
         dummy.scale.set(sx,sy,1)

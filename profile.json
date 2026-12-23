@@ -1,6 +1,6 @@
 {
   "name": "Aster Forge",
-  "alternateName": "星鑄",
+  "alternateName": "顧行舟",
   "title": "CTO",
   "company": "宏思科技",
   "githubOwner": "",
@@ -14,7 +14,7 @@
   "tagline": "Human–AI collaboration and intelligent automation",
   "localized": {
     "zh-TW": {
-      "name": "星鑄",
+      "name": "顧行舟",
       "alternateName": "Aster Forge",
       "title": "技術長（CTO）",
       "company": "宏思科技",
@@ -28,7 +28,7 @@
     },
     "en": {
       "name": "Aster Forge",
-      "alternateName": "星鑄",
+      "alternateName": "顧行舟",
       "title": "Chief Technology Officer",
       "company": "Think4U Tech · 宏思科技",
       "headline": "AI Agent Engineering",
@@ -41,7 +41,7 @@
     },
     "ja": {
       "name": "アスター・フォージ",
-      "alternateName": "Aster Forge · 星鑄",
+      "alternateName": "Aster Forge · 顧行舟",
       "title": "最高技術責任者（CTO）",
       "company": "宏思科技",
       "headline": "AIエージェント設計",
@@ -54,7 +54,7 @@
     },
     "ko": {
       "name": "애스터 포지",
-      "alternateName": "Aster Forge · 星鑄",
+      "alternateName": "Aster Forge · 顧行舟",
       "title": "최고기술책임자 (CTO)",
       "company": "宏思科技",
       "headline": "AI 에이전트 엔지니어링",
@@ -67,7 +67,7 @@
     },
     "de": {
       "name": "Aster Forge",
-      "alternateName": "星鑄",
+      "alternateName": "顧行舟",
       "title": "Technischer Geschäftsführer (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "KI-Agenten-Engineering",
@@ -80,7 +80,7 @@
     },
     "fr": {
       "name": "Aster Forge",
-      "alternateName": "星鑄",
+      "alternateName": "顧行舟",
       "title": "Directeur technique (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Ingénierie des agents IA",
@@ -93,7 +93,7 @@
     },
     "es": {
       "name": "Aster Forge",
-      "alternateName": "星鑄",
+      "alternateName": "顧行舟",
       "title": "Director de tecnología (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Ingeniería de agentes de IA",
@@ -106,7 +106,7 @@
     },
     "pt": {
       "name": "Aster Forge",
-      "alternateName": "星鑄",
+      "alternateName": "顧行舟",
       "title": "Diretor de tecnologia (CTO)",
       "company": "Think4U Tech · 宏思科技",
       "headline": "Engenharia de agentes de IA",

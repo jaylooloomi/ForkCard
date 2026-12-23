@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { EffectId } from './config'
 import type { AssetSelection } from './assets/contract'
-import { createSurface, createArt, disposeArt, ART_WIDTH, ART_HEIGHT } from './assets/runtime'
+import { createSurface, createArt, disposeArt, maskEffectArt, ART_WIDTH, ART_HEIGHT } from './assets/runtime'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 type Robot = { group: THREE.Group; legs: THREE.Group[]; arms: THREE.Group[]; head:THREE.Group; work: boolean; baseX:number; baseY:number; phase:number; travel: number; floorSlope:number; reliefZ:number}
@@ -169,45 +169,40 @@ function makeRobot(
   return robot
 }
 
-// Decorative Three.js effects are intentionally confined to a narrow right-hand strip:
- // no particles pass over the printed name, links or QR. Object count is bounded.
+// Legacy effects retain four distinct particle identities. A seeded stratified
+// lane distribution covers the full card rather than trapping them in the right strip.
 function buildEffect(stage:THREE.Group,mode:Mode,effect:EffectId){
   const group=new THREE.Group();stage.add(group)
   if(effect==='none')return {update:(_t:number,_motion:boolean)=>{}}
-  const count=window.innerWidth<600?12:24
+  const mobile=window.innerWidth<600
+  const count=effect==='rain'?(mobile?40:68):effect==='sakura'?(mobile?20:34):effect==='fire'?(mobile?24:40):(mobile?40:64)
   const palette=effect==='fire'?[0xc97438,0xffd08b]:effect==='rain'?[0x9baeb6,0xc7dce6]:effect==='sakura'?[0xf4b3b6,0xffd9c0]:[0xcba666,0xffe1ac]
-  const mats=palette.map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72}))
+  const mats=palette.map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72,depthWrite:false}))
   const geo=effect==='rain'?new THREE.BoxGeometry(.016,.20,.012):effect==='sakura'?new THREE.SphereGeometry(.043,8,5):new THREE.SphereGeometry(.027,8,5)
   const particles=Array.from({length:count},(_,i)=>{
     const obj=new THREE.Mesh(geo,mats[i%2]);group.add(obj)
     if(effect==='sakura')obj.scale.set(1.4,.62,.24)
     if(effect==='rain')obj.rotation.z=-.19
-    return {obj,seed:i*.6180339%1,speed:.35+(i%5)*.12}
+    return {obj,seed:i*.6180339%1,lane:(i+.5)/count,speed:.35+(i%5)*.12}
   })
-  return {update(t:number,motion:boolean){group.visible=motion
-    if(!motion)return
+  maskEffectArt(group,mode)
+  return {update(t:number,motion:boolean){
+    group.visible=motion;if(!motion)return
     for(const p of particles){
       const phase=(p.seed+t*p.speed*.19)%1
-      // Embers fit shared reserved bounds including their largest sphere radius.
+      const drift=Math.sin(t*.9+p.seed*9)
       if(effect==='fire'){
-        p.obj.position.set(4.21+.37*p.seed+Math.sin(t*.9+p.seed*9)*.10,
-          mode==='front'?-1.61+phase*1.10:-2.71+phase*.58,.48)
-      }else p.obj.position.set(4.25+.41*p.seed+Math.sin(t*.9+p.seed*9)*.12,mode==='front'? -1.78+(1-phase)*1.27: -2.88+(1-phase)*.62,.48)
-      // Full tilted rain drop remains inside the reserved strip.
-      if(effect==='rain'){
-        p.obj.position.x=clamp(p.obj.position.x,3.49,4.68)
-        p.obj.position.y+=.24
-      }
-      // Golden dust preserves its descending path and pulse.
-      if(effect==='particles'){
-        p.obj.position.x=Math.min(4.68,p.obj.position.x)
-        p.obj.position.y+=.17
-      }
-      // Sakura's tumbling flattened petals require a .061-unit margin.
-      if(effect==='sakura'){
-        p.obj.position.set(4.25+.34*p.seed+Math.sin(t*.9+p.seed*9)*.065,
-          mode==='front'?-1.585+(1-phase)*1.20:-2.685+(1-phase)*.50,.48)
+        // Warm rising embers gather over a broad lower field, with visible
+        // sparks across the left as well as the foreground.
+        p.obj.position.set(clamp(-4.4+8.8*p.lane+.23*drift,-4.6,4.6),-2.58+phase*5.10,1.05+.3*p.seed)
+      }else if(effect==='rain'){
+        // Rain descends through almost the entire face, not a narrow sliver.
+        p.obj.position.set(clamp(-4.42+8.84*p.lane+.11*drift,-4.55,4.55),2.67-phase*5.34,1.26)
+      }else if(effect==='sakura'){
+        p.obj.position.set(clamp(-4.44+8.88*p.lane+.14*drift,-4.56,4.56),2.68-phase*5.36,1.05+.28*p.seed)
         p.obj.rotation.set(t*.9+p.seed*6,t*.35+p.seed*6,t*.5)
+      }else{
+        p.obj.position.set(clamp(-4.45+8.9*p.lane+.14*drift,-4.6,4.6),2.70-phase*5.40,1.05+.26*p.seed)
       }
       if(effect==='fire'||effect==='particles')p.obj.scale.setScalar(.58+.65*Math.sin(phase*Math.PI))
     }

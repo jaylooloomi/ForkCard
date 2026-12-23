@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { curlPoint } from './curl-math'
+import { cardLocalRect } from './card-orientation'
+import { drawQrTileFrame } from './card-qr'
 import portraitFibresUrl from './assets/legacy/materials/paper-studio/portrait-fibres.png'
 const portraitFibresImage=typeof Image==='undefined'?null:new Image()
 if(portraitFibresImage)portraitFibresImage.src=portraitFibresUrl
@@ -8,7 +10,9 @@ if(portraitFibresImage)portraitFibresImage.src=portraitFibresUrl
 // card art and printed fields, including the real QR bitmap, rather than using
 // the concept mockup as a texture.
 export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
-  const box=face.getBoundingClientRect(), scale=Math.min(2,1200/Math.max(box.width,box.height))
+  const screenBox=face.getBoundingClientRect(), rotated=document.documentElement.dataset.cardOrientation==='rotated'
+  const localRect=(element:Element)=>cardLocalRect(element.getBoundingClientRect(),screenBox,rotated)
+  const box=localRect(face), scale=Math.min(2,1200/Math.max(box.width,box.height))
   const canvas=document.createElement('canvas')
   canvas.width=Math.max(1,Math.round(box.width*scale));canvas.height=Math.max(1,Math.round(box.height*scale))
   const ctx=canvas.getContext('2d')!
@@ -25,7 +29,7 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
     }
   }
   const scene=face.querySelector<HTMLCanvasElement>('canvas.real-scene')!
-  const rect=scene.getBoundingClientRect()
+  const rect=localRect(scene)
   if(rect.width&&rect.height&&source.width){
     const art=document.createElement('canvas');art.width=source.width;art.height=source.height
     const a=art.getContext('2d')!;a.drawImage(source,0,0)
@@ -34,7 +38,7 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
   }
   for(const el of face.querySelectorAll<HTMLElement>('.foil-divider,h1,h2,p,#qr-caption,#profile-links a')){
     if(el.hidden||!el.getClientRects().length)continue
-    const r=el.getBoundingClientRect(),s=getComputedStyle(el)
+    const r=localRect(el),s=getComputedStyle(el)
     if(el.classList.contains('foil-divider')){ctx.fillStyle=customMaterial?s.backgroundColor:'#b68d57';ctx.fillRect(r.left-box.left,r.top-box.top,r.width,r.height);continue}
     if(el.id==='qr-caption')continue
     const text=el.textContent?.trim()||'';if(!text)continue
@@ -45,7 +49,7 @@ export function snapshotFace(face:HTMLElement,source:HTMLCanvasElement) {
     ctx.fillText(line,r.left-box.left,y)
   }
   const qr=face.querySelector<HTMLCanvasElement>('#qr-code'),tile=face.querySelector<HTMLElement>('#qr-link')
-  if(qr&&tile&&!tile.hidden){const r=tile.getBoundingClientRect(),b=qr.getBoundingClientRect();ctx.fillStyle='#fff9f0';ctx.beginPath();ctx.roundRect(r.left-box.left,r.top-box.top,r.width,r.height,Math.min(8,r.width*.08));ctx.fill();ctx.drawImage(qr,b.left-box.left,b.top-box.top,b.width,b.height);const caption=tile.querySelector<HTMLElement>('#qr-caption')!;const c=caption.getBoundingClientRect(),s=getComputedStyle(caption);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textAlign='center';ctx.fillText(caption.textContent||'',c.left+c.width/2-box.left,c.top-box.top)}
+  if(qr&&tile&&!tile.hidden){const r=localRect(tile),b=localRect(qr);drawQrTileFrame(ctx,r.left-box.left,r.top-box.top,r.width,r.height,parseFloat(getComputedStyle(tile).borderTopWidth)||1);ctx.drawImage(qr,b.left-box.left,b.top-box.top,b.width,b.height);const caption=tile.querySelector<HTMLElement>('#qr-caption')!;const c=localRect(caption),s=getComputedStyle(caption);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;ctx.fillStyle=s.color;ctx.textAlign='center';ctx.fillText(caption.textContent||'',c.left+c.width/2-box.left,c.top-box.top)}
   return canvas
 }
 

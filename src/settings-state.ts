@@ -22,3 +22,28 @@ export function initialSelection(profile:InputSelection,query:URLSearchParams,st
   }catch{}
   return baseline
 }
+
+type ChoiceField=keyof Selections
+const axisForField={material:'materials',theme:'themes',effect:'effects'} as const
+export type AppearanceWrite='none'|'save'|'reset'
+/** A requested appearance is separate from the last applied one.
+ * Save/reset intentions are consumed only by a matching successful commit. */
+export function createAppearanceDraft(initial:Selections,profile:InputSelection){
+ let requested=normalizeSelection(initial),applied={...requested},intent:AppearanceWrite='none'
+ const equal=(a:Selections,b:Selections)=>a.material===b.material&&a.theme===b.theme&&a.effect===b.effect
+ return {
+  requested:()=>({...requested}),
+  applied:()=>({...applied}),
+  choose(field:ChoiceField,id:unknown){
+   const canonical=canonicalAssetId(axisForField[field],id)
+   if(!canonical||requested[field]===canonical)return null
+   requested={...requested,[field]:canonical};intent='save'
+   return {...requested}
+  },
+  reset(){requested=normalizeSelection(profile);intent='reset';return {...requested}},
+  commit(selection:Selections):AppearanceWrite|null{
+   if(!equal(selection,requested))return null
+   applied={...requested};const write=intent;intent='none';return write
+  }
+ }
+}

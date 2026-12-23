@@ -91,7 +91,7 @@ const flame = {
     // Fit the entire decorative effect, including its soft halo, in the lower
     // portion of the host safe rectangle. Never place overlays outside it.
     const count = !ctx.mobile && sx >= 0.65 && sy >= 0.68 ? 2 : 1
-    const unit = Math.min(sx*0.77,sy*0.63,1.12)
+    const unit = Math.min(sx*0.77,sy*0.63,1.65)
     const geometry = new THREE.PlaneGeometry(2,2)
     for (let i = 0; i < count; i++) {
       const size = i === 0 ? 1 : 0.68

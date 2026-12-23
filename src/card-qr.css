@@ -1,3 +1,9 @@
 /* Compact download URLs can contain three public catalogue selectors. Give
    them enough pixels to decode while reserving the left copy column. */
 #qr-link{width:22%;max-width:164px}
+/* Print-style outline belongs to the whole tile, not any QR module. The
+   padding and canvas's integral four-module quiet zone remain untouched. */
+#qr-link{
+ border:1px solid #282420;border-radius:1px;
+ box-shadow:inset 0 1px 0 #fffdf8,inset 0 -1px 0 #e7d8c5,0 1.5px 2px #30272038;
+}

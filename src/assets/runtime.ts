@@ -4,10 +4,62 @@ import type { ArtworkContext, SurfaceInstance, ArtworkInstance, AssetContext, Ma
 /** Legacy artwork remains 10 × 6.25 units; mobile paints only the lower vignette. */
 export const ART_WIDTH=10, ART_HEIGHT=6.25
 export function artworkBounds(mode:AssetContext['mode'],axis:'theme'|'effect',mobile:boolean):Bounds{
-  // Keep decorative effects away from text, links and QR. A theme occupies center stage only.
+  // Themes retain their tailored bounds; effect envelopes span the canvas, with a soft print/QR mask.
   return axis==='theme'
     ? (mobile?{minX:-4.35,maxX:3.25,minY:-2.85,maxY:.48}:mode==='front'?{minX:.9,maxX:3.25,minY:-2.85,maxY:-.48}:{minX:-4.35,maxX:3.25,minY:-2.85,maxY:-.7})
-    : {minX:3.45,maxX:4.72,minY:mode==='front'?-1.65:-2.75,maxY:mode==='front'?1.65:-.75}
+    : {minX:-4.68,maxX:4.68,minY:-2.84,maxY:2.84}
+}
+/** Effects with a source/plume must keep an art-directed emission area, rather than
+ * generating a huge central fire. All other effects use the broad safe envelope. */
+export function effectBounds(mode:AssetContext['mode'],id:string,mobile:boolean):Bounds{
+ if(id==='flame'||id==='volcanic-eruption')return {minX:mode==='front'?1.1:.65,maxX:4.68,minY:-2.84,maxY:mode==='front'?1.35:.05}
+ return artworkBounds(mode,'effect',mobile)
+}
+const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
+ varying vec2 vForkEffectNdc;
+ float forkEffectMask(){
+   vec2 p=vForkEffectNdc*.5+.5;
+   float copyMask=(1.0-smoothstep(.65,.76,p.x))*smoothstep(${mode==='front'?'.46,.63':'.35,.54'},p.y);
+   float qrMask=${mode==='back'?'smoothstep(.68,.76,p.x)*smoothstep(.48,.60,p.y)':'0.0'};
+   // The corner/edge fade hides any cutout near the paper edge; typography
+   // stays readable without making the entire left half completely invisible.
+   float margin=smoothstep(.0,.045,min(p.x,1.0-p.x))*smoothstep(.0,.045,min(p.y,1.0-p.y));
+   return (.96-.76*copyMask)*(1.0-.95*qrMask)*margin;
+ }
+`
+const maskDeclaration='varying vec2 vForkEffectNdc;'
+const maskVertex='vForkEffectNdc=gl_Position.xy/max(abs(gl_Position.w),.00001);'
+const endMain=(code:string,extra:string)=>{
+ const last=code.lastIndexOf('}')
+ if(last<0)throw Error('Invalid effect shader')
+ return code.slice(0,last)+'\n'+extra+'\n'+code.slice(last)
+}
+/** Apply visual composition at the host boundary. Modules retain their own
+ * textures, positions, motion, shader identities and mobile draw budgets. */
+export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode']){
+ const seen=new Set<THREE.Material>()
+ group.traverse(obj=>{
+   if(!(obj instanceof THREE.Mesh||obj instanceof THREE.Line||obj instanceof THREE.Points))return
+   for(const material of Array.isArray(obj.material)?obj.material:[obj.material]){
+     if(seen.has(material))continue;seen.add(material)
+     material.transparent=true;material.depthWrite=false
+     if(material instanceof THREE.ShaderMaterial){
+       // All current native shaders have gl_Position and gl_FragColor main outputs.
+       material.vertexShader=maskDeclaration+'\n'+endMain(material.vertexShader,maskVertex)
+       material.fragmentShader=screenMask(mode)+'\n'+endMain(material.fragmentShader,'gl_FragColor.a*=forkEffectMask();')
+     }else{
+       const before=material.onBeforeCompile
+       const oldKey=material.customProgramCacheKey.bind(material)
+       material.onBeforeCompile=function(shader:Parameters<THREE.Material["onBeforeCompile"]>[0],renderer:THREE.WebGLRenderer){
+         before.call(this,shader,renderer)
+         shader.vertexShader=maskDeclaration+'\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+maskVertex)
+         shader.fragmentShader=screenMask(mode)+'\n'+shader.fragmentShader.replace('#include <premultiplied_alpha_fragment>','gl_FragColor.a*=forkEffectMask();\n#include <premultiplied_alpha_fragment>')
+       }
+       material.customProgramCacheKey=()=>oldKey()+':forkcard-composition-'+mode
+     }
+     material.needsUpdate=true
+   }
+ })
 }
 const safeHex=(candidate:unknown,value:string)=>typeof candidate==='string'&&/^#[0-9a-f]{6}$/i.test(candidate)?candidate:value
 export function createSurface(asset:MaterialAsset|undefined,context:AssetContext):SurfaceInstance|undefined{
@@ -18,9 +70,10 @@ export function createSurface(asset:MaterialAsset|undefined,context:AssetContext
 }
 export function createArt(asset:ThemeAsset|EffectAsset|undefined,context:AssetContext,axis:'theme'|'effect'):ArtworkInstance|undefined{
   if(!asset)return
-  const ctx:ArtworkContext={...context,bounds:artworkBounds(context.mode,axis,context.mobile)}
+  const ctx:ArtworkContext={...context,bounds:axis==='effect'?effectBounds(context.mode,asset.id,context.mobile):artworkBounds(context.mode,axis,context.mobile)}
   const instance=asset.create(ctx)
   if(!(instance.group instanceof THREE.Group)||typeof instance.update!=='function')throw Error('Asset did not supply an artwork group and update')
+  if(axis==='effect')maskEffectArt(instance.group,context.mode)
   return instance
 }
 /** Traverse any reachable material/texture/geometry exactly once; handles dynamic assets. */

@@ -52,10 +52,10 @@ function fixture(mobile){
     const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},drawImage(){}}
     return {clientWidth:mobile?390:860,clientHeight:mobile?244:538,width:0,height:0,getContext:()=>ctx}
   }
-  const impl=new Function('THREE','RoundedBoxGeometry','RoomEnvironment','createSurface','createArt','disposeArt','ART_WIDTH','ART_HEIGHT','window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame',
+  const impl=new Function('THREE','RoundedBoxGeometry','RoomEnvironment','createSurface','createArt','disposeArt','maskEffectArt','ART_WIDTH','ART_HEIGHT','window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame',
     transpile(script+'\nreturn {createPaperScene,buildEffect}'))(
     {...THREE,WebGLRenderer:SpyRenderer,Clock:ManualClock},RoundedBoxGeometry,RoomEnvironment,
-    runtime.createSurface,runtime.createArt,runtime.disposeArt,runtime.ART_WIDTH,runtime.ART_HEIGHT,
+    runtime.createSurface,runtime.createArt,runtime.disposeArt,runtime.maskEffectArt,runtime.ART_WIDTH,runtime.ART_HEIGHT,
     {matchMedia:()=>({matches:mobile}),innerWidth:mobile?390:860,devicePixelRatio:1},
     {createElement:canvas},SpyObserver,callback=>{const id=++nextId;frames.set(id,callback);return id},id=>frames.delete(id))
   const tick=t=>{time=t;const scheduled=[...frames.values()];frames.clear();for(const cb of scheduled)cb()}
@@ -106,14 +106,14 @@ test('canonical golden dust and old particles alias select one legacy option; ne
 test('actual golden dust factory retains shared sphere/material budget and descending animated motion with wrapped lifetimes',()=>{
  for(const mobile of [false,true])for(const mode of ['front','back']){
   const f=fixture(mobile),g=new THREE.Group(),e=f.buildEffect(g,mode,'particles')
-  const p=drawObjects(g);assert.equal(p.length,mobile?12:24)
+  const p=drawObjects(g);assert.equal(p.length,mobile?40:64)
   assert.equal(new Set(p.map(x=>x.geometry)).size,1)
   assert.equal(new Set(p.map(x=>x.material)).size,2)
   const colors=[...new Set(p.map(x=>x.material.color.getHex()))].sort((a,b)=>a-b)
   assert.deepEqual(colors,[0xcba666,0xffe1ac]);assert.ok(p.every(x=>x.material.opacity===.72&&x.material.transparent))
   e.update(0,true);const y=p[0].position.y, scale=p[0].scale.x
   e.update(.5,true);assert.ok(p[0].position.y<y);assert.ok(p[0].scale.x>scale)
-  e.update(16,true);assert.ok(p[0].position.y>y-.25)
+  const cycle=1/(.35*.19);e.update(cycle-.04,true);const low=p[0].position.y;e.update(cycle+.04,true);assert.ok(p[0].position.y>low+4,'full-height wrap returns particles to upper edge')
   const f2=fixture(mobile),g2=new THREE.Group(),e2=f2.buildEffect(g2,mode,'particles')
   e.update(13.27,true);e2.update(13.27,true)
   assert.deepEqual(drawObjects(g2).map(x=>[...x.position.toArray(),...x.scale.toArray()]),p.map(x=>[...x.position.toArray(),...x.scale.toArray()]))
@@ -160,7 +160,7 @@ test('real scene host flips and toggles legacy particles without duplicating res
   const effectGroups=renderers.map(r=>stage(r).children.at(-1))
   assert.equal(f.frames.size,2);assert.equal(f.observers.length,2)
   const ids=effectGroups.map(g=>drawObjects(g).map(x=>x.uuid))
-  assert.ok(ids.every(x=>x.length===(mobile?12:24)))
+  assert.ok(ids.every(x=>x.length===(mobile?40:64)))
   for(let i=0;i<12;i++){
    const active=i%2,motion=i%3!==0
    scenes.forEach((s,n)=>{s.setMotion(motion);s.setActive(n===active)})
@@ -175,5 +175,23 @@ test('real scene host flips and toggles legacy particles without duplicating res
   assert.equal(f.frames.size,0);assert.ok(f.observers.every(x=>x.disconnections===1))
   assert.ok(renderers.every(x=>x.disposals===1))
   for(const track of resources)for(const [item,n] of track)assert.equal(n,1,item.type+' must dispose once')
+ }
+})
+
+test('actual golden-dust traverses a substantial 5:3 surface and uses shared print contrast mask',()=>{
+ for(const mobile of [false,true])for(const mode of ['front','back']){
+   const f=fixture(mobile),g=new THREE.Group(),e=f.buildEffect(g,mode,'particles'),particles=drawObjects(g)
+   const union=new THREE.Box3()
+   for(const time of [0,.5,1,3,7,15,30,90]){
+     e.update(time,true)
+     for(const obj of particles)union.expandByPoint(obj.position)
+   }
+   const span=union.getSize(new THREE.Vector3())
+   assert.ok(span.x>=8.4&&span.y>=4.8,JSON.stringify(span.toArray()))
+   const material=particles[0].material
+   const shader={vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader,uniforms:{}}
+   material.onBeforeCompile(shader,{})
+   assert.match(shader.fragmentShader,/gl_FragColor\.a\*=forkEffectMask/)
+   runtime.disposeArt(g)
  }
 })

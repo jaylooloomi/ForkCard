@@ -61,24 +61,24 @@ test('landscape business-card layout explicitly disables flex shrinking and pres
    assert.ok(Math.min(width*qrPercent/100,164)-2*width*padding/100>=64)
  }
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
- assert.match(main,/installSettings\(/);assert.match(main,/forkcard:preferences:v1:/);assert.match(main,/settings\.setRenderer\('fallback'\)/)
+ assert.match(main,/installSettings\(/);assert.match(main,/forkcard:preferences:v1:/);assert.match(main,/showPreviewPhase\('fallback'\)/);assert.match(main,/settings\.setRenderer\(phase,scenes\.length===2\)/)
 })
 
 test('all eight demo profile translations fit reserved horizontal print columns under a conservative source-level text estimate',t=>{
  const raw=readFileSync(new URL('../profile.json',import.meta.url),'utf8')
  // Demo-specific metrics are not a mandatory length limit for somebody else's
  // intentionally customized fork. Generic column/QR geometry is always tested.
- if(createHash('sha256').update(raw).digest('hex')!=='eb36bf9fe07d35fa9117bcdec6527814eda65d89b372c81e9acfe03a5f1feec6'){
+ if(createHash('sha256').update(raw).digest('hex')!=='c9c6cf2b977854d5a7087ae5116b562d4988715702c70c765ed0a02a96a64f37'){
    t.skip('personalized profile; manually verify its localized text fit')
    return
  }
  const profile=JSON.parse(raw) as Profile
  assert.equal(profile.name,'Aster Forge')
- assert.equal(profile.alternateName,'星鑄')
+ assert.equal(profile.alternateName,'顧行舟')
  for(const locale of locales){
    const value=profileForLocale(profile,locale)
-   assert.ok(['Aster Forge','星鑄','アスター・フォージ','애스터 포지'].includes(value.name))
-   assert.ok(['Aster Forge','星鑄','Aster Forge · 星鑄'].includes(value.alternateName))
+   assert.ok(['Aster Forge','顧行舟','アスター・フォージ','애스터 포지'].includes(value.name))
+   assert.ok(['Aster Forge','顧行舟','Aster Forge · 顧行舟'].includes(value.alternateName))
  }
  const copy=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8')
  // Assert the actual typography tokens used by this estimate, including long-field overrides.
