@@ -31,3 +31,11 @@
 }
 @media(prefers-reduced-motion:reduce){.preview-stage-status[data-state="loading"] .preview-spinner{animation:none}}
 :root[data-motion="off"] .preview-spinner{animation:none!important}
+/* Reserve the real card footprint for WebGL sizing without exposing stale art. */
+:root:is([data-boot="loading"],[data-boot="failed"]) .card-shell{visibility:hidden;pointer-events:none}
+:root:is([data-boot="loading"],[data-boot="failed"]) .card-shell *{visibility:hidden!important}
+:root:is([data-boot="loading"],[data-boot="failed"]) :is(.edition,#showcase-link,.flip-controls){visibility:hidden;pointer-events:none}
+:root[data-boot="failed"] .preview-stage-status[data-state="failed"]{top:50%;bottom:auto;transform:translate(-50%,-50%);flex-wrap:wrap;font-size:12px;pointer-events:auto;padding:13px 16px;max-width:84%}
+#boot-retry{min-height:44px;padding:8px 14px;border:1px solid #ae7759;border-radius:7px;background:#fff8ed;color:#78502e;font:600 12px/1.35 system-ui,sans-serif;cursor:pointer}
+#boot-retry[hidden]{display:none}
+#boot-retry:focus-visible{outline:2px solid #87582d;outline-offset:2px}

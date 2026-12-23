@@ -13,5 +13,17 @@ const messages:Record<Locale,Messages>={
 }
 export function previewMessage(locale:Locale,phase:PreviewPhase,hasPrevious=false){
  const t=messages[locale]
- return phase==='loading'?t[hasPrevious?1:0]:phase==='fallback'?t[2]:phase==='failed'?t[3]:''
+ return phase==='loading'?t[hasPrevious?1:0]:phase==='fallback'?t[2]:phase==='failed'?(hasPrevious?t[3]:bootFailureMessage(locale)):''
 }
+const bootErrors:Record<Locale,readonly [string,string]>={
+ 'zh-TW':['無法載入所選名片，請重試。','重新載入'],
+ en:['Could not load your selected card. Please try again.','Try again'],
+ ja:['選択した名刺を読み込めませんでした。再試行してください。','再試行'],
+ ko:['선택한 명함을 불러올 수 없습니다. 다시 시도해 주세요.','다시 시도'],
+ de:['Die ausgewählte Karte konnte nicht geladen werden. Bitte erneut versuchen.','Erneut versuchen'],
+ fr:['Impossible de charger la carte sélectionnée. Réessayez.','Réessayer'],
+ es:['No se pudo cargar la tarjeta seleccionada. Inténtalo de nuevo.','Reintentar'],
+ pt:['Não foi possível carregar o cartão selecionado. Tente novamente.','Tentar novamente']
+}
+export const bootFailureMessage=(locale:Locale)=>bootErrors[locale][0]
+export const bootRetryLabel=(locale:Locale)=>bootErrors[locale][1]

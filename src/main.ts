@@ -9,7 +9,9 @@ import './contact-card.css'
 import {contactRows,contactDemoLabel,contactIcons} from './contact-card'
 import {rigidPose,turnDuration,turnEase} from './rigid-flip'
 import {createLatestPreviewQueue, type PreviewRequest} from './preview-queue'
-import {previewMessage,type PreviewPhase} from './preview-copy'
+import {prepareCardFonts} from './card-fonts'
+import {startColdWork,assertRenderedContext,isWebGLUnavailable} from './cold-start'
+import {previewMessage,bootFailureMessage,bootRetryLabel,type PreviewPhase} from './preview-copy'
 import type { Selections } from './settings-state'
 import { initialSelection, installSettings } from './settings'
 import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
@@ -49,6 +51,9 @@ let textFinish=initialFinish(p.textFinish,query,storage,finishKey)
 root.dataset.textFinish=textFinish
 let selected=initialSelection(p,query,storage,preferenceKey)
 let applied={...selected}
+let bootUnrevealed=true
+root.dataset.boot='loading'
+let cancelColdWork:(()=>void)|undefined
 const localeChevron='<svg class="chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 mount.innerHTML=`
   <div class="atmosphere" aria-hidden="true"></div>
@@ -79,7 +84,7 @@ mount.innerHTML=`
         </section>
       </div></div>
     </div>
-      <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span class="preview-spinner" aria-hidden="true"></span><span id="preview-stage-message"></span></p>
+      <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span class="preview-spinner" aria-hidden="true"></span><span id="preview-stage-message"></span><button id="boot-retry" type="button" hidden></button></p>
     </div>
     <nav class="flip-controls" aria-label="Flip card">
       <button class="arrow" id="prev" type="button" aria-label="Show front"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -97,19 +102,24 @@ const settings=installSettings(mount.querySelector('.toolbar')!,mount,selected,p
 // Keep appearance beside the language button.
 mount.querySelector('.toolbar')!.insertBefore(id('appearance-toggle'),mount.querySelector('.locale-picker'))
 const nativeReduced=matchMedia('(prefers-reduced-motion: reduce)')
-let previewPhase:PreviewPhase='loading',previewShown=false,loadingTimer:number|undefined
+let previewPhase:PreviewPhase='loading',previewShown=true,loadingTimer:number|undefined
 function syncPreviewText(){
  const label=id('fallback-label')
  label.dataset.state=previewPhase
  label.hidden=previewPhase==='three'||(previewPhase==='loading'&&!previewShown)
- id('preview-stage-message').textContent=previewMessage(locale,previewPhase,scenes.length===2)
+ id('preview-stage-message').textContent=bootUnrevealed&&previewPhase==='failed'?bootFailureMessage(locale):previewMessage(locale,previewPhase,scenes.length===2)
+ const retry=id<HTMLButtonElement>('boot-retry')
+ retry.textContent=bootRetryLabel(locale);retry.hidden=!(bootUnrevealed&&previewPhase==='failed')
+ card.inert=bootUnrevealed
+ for(const key of ['prev','next','front-dot','back-dot'])id<HTMLButtonElement>(key).disabled=bootUnrevealed
  card.setAttribute('aria-busy',String(previewPhase==='loading'))
 }
 function showPreviewPhase(phase:PreviewPhase){
  const wasLoading=previewPhase==='loading'
  previewPhase=phase;root.dataset.previewStatus=phase
  if(phase==='loading'){
-   if(!wasLoading)previewShown=false
+   if(bootUnrevealed){root.dataset.boot='loading';previewShown=true}
+   else if(!wasLoading)previewShown=false
    if(!previewShown&&loadingTimer===undefined)loadingTimer=window.setTimeout(()=>{
      loadingTimer=undefined;if(previewPhase==='loading'){previewShown=true;syncPreviewText()}
    },120)
@@ -291,6 +301,7 @@ function animateTurn(commit:boolean) {
   requestAnimationFrame(frame)
 }
 function changeFace(which:0|1) {
+  if(bootUnrevealed)return
   dragStart=null
   if(!motions){if(turning)completeTurn(which===turning.to);else if(which!==face)commitFace(which);return}
   if(turning){animateTurn(which===turning.to);return}
@@ -309,7 +320,7 @@ document.addEventListener('keydown',e=>{
 })
 let dragStart:{id:number,x:number,y:number,rotated:boolean,axis:SwipeAxis|null}|null=null
 card.addEventListener('pointerdown',e=>{
-  if(e.button!==0||finishing||dragStart||(e.target as Element).closest('a,button'))return
+  if(bootUnrevealed||e.button!==0||finishing||dragStart||(e.target as Element).closest('a,button'))return
   dragStart={id:e.pointerId,x:e.clientX,y:e.clientY,rotated:portraitPhone.matches,axis:null}
   card.setPointerCapture(e.pointerId)
 })
@@ -362,6 +373,11 @@ function retirePreview(candidate:Pick<PreviewCandidate,'canvases'|'scenes'>){
 async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boolean):Promise<PreviewCandidate|null>{
  const requested=job.selection
  const [assets,sceneModule]=await Promise.all([loadAssets(requested),import('./scene')])
+ if(bootUnrevealed){
+   // Locale can change during loading. Wait for the latest actual glyph set.
+   let fontLocale:Locale
+   do{fontLocale=locale;await prepareCardFonts(p,fontLocale);if(!isCurrent())return null}while(fontLocale!==locale)
+ }
  if(!isCurrent())return null
  // loadAssets may return a safe fallback module after a failed dynamic import.
  // That fallback must never masquerade as a successfully selected asset.
@@ -375,7 +391,12 @@ async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boole
      canvas.className='real-scene preview-candidate';canvas.setAttribute('aria-hidden','true')
      id(side).querySelector('.art')!.append(canvas);next.canvases.push(canvas)
      const scene=sceneModule.createPaperScene(canvas,side,assets);next.scenes.push(scene)
-     scene.setMotion(motions);scene.setActive(false)
+     scene.setMotion(motions)
+     if(bootUnrevealed){
+       // setActive(true) synchronously updates and renders this live face.
+       scene.setActive(true);assertRenderedContext(canvas,true)
+     }
+     scene.setActive(false)
      if((assets.material&&!scene.renderedMaterial)||(assets.theme&&!scene.renderedTheme)||(assets.effect&&!scene.renderedEffect))
        throw Error('Selected asset failed to render')
    }
@@ -390,6 +411,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  // Render/activate candidates before touching the current renderer. A GPU
  // error here is handled as a failed transaction with previous art intact.
  for(const [i,s] of candidate.scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
+ if(bootUnrevealed)for(const canvas of candidate.canvases)assertRenderedContext(canvas)
  const oldCanvases=[id<HTMLCanvasElement>('front-canvas'),id<HTMLCanvasElement>('back-canvas')]
  const oldScenes=scenes.splice(0,scenes.length,...candidate.scenes)
  const palette=scenes[0].palette
@@ -409,7 +431,9 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  for(const s of oldScenes){try{s.dispose()}catch(error){console.warn('Failed to dispose previous scene.',error)}}
  oldCanvases.forEach((canvas,i)=>{if(oldScenes[i])releaseCanvas(canvas);else canvas.remove()})
 
- applied={...job.selection};settings.commit(applied);showPreviewPhase('three');syncText()
+ applied={...job.selection};settings.commit(applied)
+ bootUnrevealed=false;root.dataset.boot='ready'
+ showPreviewPhase('three');syncText()
 }
 const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
  loading:job=>{
@@ -418,7 +442,12 @@ const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
    root.dataset.requestedEffect=job.selection.effect
    showPreviewPhase('loading')
  },
- prepare:preparePreview,
+ prepare:(job,current)=>{
+   if(!bootUnrevealed)return preparePreview(job,current)
+   const cold=startColdWork(onTime=>preparePreview(job,()=>current()&&onTime()),retirePreview)
+   cancelColdWork=cold.cancel
+   return cold.promise.finally(()=>{if(cancelColdWork===cold.cancel)cancelColdWork=undefined})
+ },
  commit:boot3d,
  discard:retirePreview,
  failed:error=>{
@@ -427,7 +456,11 @@ const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
      // The requested selection remains in the picker, but neither QR nor
      // saved settings change until a successful render.
      showPreviewPhase('failed')
+   }else if(bootUnrevealed&&!isWebGLUnavailable(error)){
+     root.dataset.boot='failed'
+     showPreviewPhase('failed')
    }else{
+     bootUnrevealed=false;root.dataset.boot='ready'
      root.dataset.renderer='fallback'
      delete root.dataset.customMaterial
      delete root.dataset.material;delete root.dataset.theme;delete root.dataset.effect
@@ -437,9 +470,10 @@ const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
    console.info('ForkCard appearance unavailable.',error);syncText()
  }
 })
-function requestPreview(){previewQueue.request(selected)}
+function requestPreview(){cancelColdWork?.();previewQueue.request(selected)}
+id('boot-retry').addEventListener('click',requestPreview)
 
 requestPreview()
-window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){previewQueue.close();if(loadingTimer!==undefined)window.clearTimeout(loadingTimer);for(const s of scenes)s.dispose()}})
+window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){previewQueue.close();cancelColdWork?.();if(loadingTimer!==undefined)window.clearTimeout(loadingTimer);for(const s of scenes)s.dispose()}})
 
 }
