@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 737-555-0105",
+ "email": "merle@stillroom.example",
+ "localized": {
+  "zh-TW": {
+   "name": "傅以恆",
+   "alternateName": "Merle Vogt",
+   "title": "製程整合工程師",
+   "company": "靜室半導體",
+   "headline": "先進邏輯製程整合",
+   "tagline": "八百道工序，零顆微塵",
+   "expertise": [
+    "前段與後段製程整合",
+    "良率分析與缺陷改善",
+    "新製程導入量產"
+   ],
+   "address": "德國德勒斯登 靜風巷 5 號"
+  },
+  "en": {
+   "name": "Merle Vogt",
+   "alternateName": "傅以恆",
+   "title": "Process Integration Engineer",
+   "company": "Stillroom Semiconductor",
+   "headline": "Advanced Logic Process",
+   "tagline": "Eight hundred steps, not one speck",
+   "expertise": [
+    "FEOL & BEOL integration",
+    "Yield analysis & defect reduction",
+    "New nodes into volume production"
+   ],
+   "address": "Windstillenweg 5, Dresden, Germany"
+  },
+  "ja": {
+   "name": "メルレ・フォークト",
+   "alternateName": "Merle Vogt",
+   "title": "プロセス統合エンジニア",
+   "company": "スティルルーム半導体",
+   "headline": "先端ロジックのプロセス統合",
+   "tagline": "八百の工程に、塵ひとつなく",
+   "expertise": [
+    "前工程・配線工程の統合",
+    "歩留まり解析と欠陥低減",
+    "新プロセスの量産立ち上げ"
+   ],
+   "address": "ドイツ ドレスデン 凪小路 5番地"
+  },
+  "ko": {
+   "name": "메를레 포크트",
+   "alternateName": "Merle Vogt",
+   "title": "공정 통합 엔지니어",
+   "company": "스틸룸 반도체",
+   "headline": "첨단 로직 공정 통합",
+   "tagline": "800개 공정, 먼지 한 톨 없이",
+   "expertise": [
+    "전공정·배선 공정 통합",
+    "수율 분석과 결함 저감",
+    "신공정 양산 이관"
+   ],
+   "address": "독일 드레스덴 빈트슈틸렌베크 5"
+  },
+  "de": {
+   "name": "Merle Vogt",
+   "alternateName": "傅以恆",
+   "title": "Prozessintegration",
+   "company": "Stillraum Halbleiter",
+   "headline": "Moderne Logikprozesse",
+   "tagline": "Achthundert Schritte, kein Staubkorn",
+   "expertise": [
+    "Integration von FEOL und BEOL",
+    "Ausbeuteanalyse, weniger Defekte",
+    "Neue Prozesse in die Serie"
+   ],
+   "address": "Windstillenweg 5, Dresden"
+  },
+  "fr": {
+   "name": "Merle Vogt",
+   "alternateName": "傅以恆",
+   "title": "Ingénierie d’intégration procédés",
+   "company": "Stillraum Semiconducteurs",
+   "headline": "Procédés logiques avancés",
+   "tagline": "Huit cents étapes, zéro poussière",
+   "expertise": [
+    "Intégration FEOL et BEOL",
+    "Rendement et réduction des défauts",
+    "Montée en volume des procédés"
+   ],
+   "address": "Windstillenweg 5, Dresde, Allemagne"
+  },
+  "es": {
+   "name": "Merle Vogt",
+   "alternateName": "傅以恆",
+   "title": "Integración de procesos",
+   "company": "Stillraum Semiconductores",
+   "headline": "Procesos lógicos avanzados",
+   "tagline": "Ochocientos pasos, ni una mota",
+   "expertise": [
+    "Integración FEOL y BEOL",
+    "Análisis de rendimiento y defectos",
+    "Arranque de nuevos procesos"
+   ],
+   "address": "Windstillenweg 5, Dresde, Alemania"
+  },
+  "pt": {
+   "name": "Merle Vogt",
+   "alternateName": "傅以恆",
+   "title": "Integração de processos",
+   "company": "Stillraum Semicondutores",
+   "headline": "Processos lógicos avançados",
+   "tagline": "Oitocentos passos, nem um grão de pó",
+   "expertise": [
+    "Integração FEOL e BEOL",
+    "Análise de rendimento e defeitos",
+    "Arranque de novos processos"
+   ],
+   "address": "Windstillenweg 5, Dresden, Alemanha"
+  }
+ }
+}

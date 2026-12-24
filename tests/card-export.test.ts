@@ -37,10 +37,9 @@ test('one exact 1500×1800 PNG holds original front then back with unscaled deco
 })
 test('the download page uses one image, one blob, one download button and the same share file',()=>{
  const source=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(source,/const canvas=stackCardFaces\(front,rear\)/)
  const mount=source.slice(source.indexOf('export async function mountDownload'))
  assert.equal((mount.match(/document\.createElement\('img'\)/g)||[]).length,1)
- assert.equal((mount.match(/await toPng\(canvas\)/g)||[]).length,1)
+ assert.equal((mount.match(/await toPng\(stackCardFaces\(front,rear\)\)/g)||[]).length,1)
  assert.match(mount,/forkcard-front-back\.png/)
  assert.match(mount,/download\.download=file\.name;download\.href=url/)
  assert.match(mount,/navigator\.share\(\{files:\[file\]\}\)/)

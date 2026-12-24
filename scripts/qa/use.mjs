@@ -1,11 +1,12 @@
-// Usage: node scripts/qa/use.mjs [name…] [--url http://127.0.0.1:5173/]   (start scripts/qa/serve.mjs first)
+// Usage: node scripts/qa/use.mjs [name…] [--url http://127.0.0.1:5173/] [--cpu]   (start scripts/qa/serve.mjs first)
 // Uses the page with a real mouse, finger and keyboard and says what does not happen. Run it before a release:
-// npm test cannot see any of this. The paper card is enough for most of it, so only "links" needs a graphics card.
+// npm test cannot see any of this. The paper card is enough for most of it, so only "links" and "strength" draw in 3D;
+// with --cpu they do so without the graphics card.
 import {spawn} from 'node:child_process';import {mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os'
-const args=process.argv.slice(2),at=args.indexOf('--url'),base=at<0?'http://127.0.0.1:5173/':args.splice(at,2)[1],sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const args=process.argv.slice(2),cpu=args.indexOf('--cpu'),drawing=cpu<0?[]:(args.splice(cpu,1),['--use-angle=swiftshader','--enable-unsafe-swiftshader']),at=args.indexOf('--url'),base=at<0?'http://127.0.0.1:5173/':args.splice(at,2)[1],sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const vk={Tab:9,Enter:13,Escape:27,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40}
 async function open({url='',phone=false,gpu=false,block=[],ready=true}={}){
- const prof=mkdtempSync(join(tmpdir(),'fcuse-')),ch=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0',`--user-data-dir=${prof}`,'--no-first-run',...(gpu?[]:['--disable-gpu','--disable-3d-apis']),'about:blank'],{stdio:['ignore','ignore','pipe']})
+ const prof=mkdtempSync(join(tmpdir(),'fcuse-')),ch=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0',`--user-data-dir=${prof}`,'--no-first-run',...(gpu?drawing:['--disable-gpu','--disable-3d-apis']),'about:blank'],{stdio:['ignore','ignore','pipe']})
  const port=await new Promise(r=>{let b='';ch.stderr.on('data',d=>{b+=d;const m=b.match(/127\.0\.0\.1:(\d+)/);if(m)r(m[1])})})
  const t=await(await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json(),ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r)
  let n=0;const wait=new Map(),errors=[];ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)wait.get(m.id)(m);else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description?.split('\n')[0])}
@@ -17,7 +18,7 @@ async function open({url='',phone=false,gpu=false,block=[],ready=true}={}){
  const booted=async()=>{await until(`document.documentElement.dataset.boot==='ready'`);await sleep(700)}
  await c('Page.navigate',{url:base+url});if(ready)await booted()
  const mouse=(type,x,y)=>c('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1}),centre=`(()=>{const r=document.querySelector('#card').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`
- return {ev,until,errors,unblock:()=>c('Network.setBlockedURLs',{urls:[]}),press:async selector=>{await ev(`document.querySelector('${selector}').click()`);await sleep(700)},focus:selector=>ev(`document.querySelector('${selector}').focus()`),
+ return {ev,until,errors,unblock:()=>c('Network.setBlockedURLs',{urls:[]}),press:async selector=>{await ev(`document.querySelector('${selector}').click()`);await sleep(700)},focus:selector=>ev(`document.querySelector('${selector}').focus()`),write:async(field,text)=>{await ev(`(()=>{const at=document.querySelector('#write-${field}');at.focus();at.select()})()`);if(text)await c('Input.insertText',{text});else await c('Input.dispatchKeyEvent',{type:'keyDown',key:'Delete',code:'Delete',windowsVirtualKeyCode:46});await sleep(500)},
   key:async key=>{for(const type of ['keyDown','keyUp'])await c('Input.dispatchKeyEvent',{type,key,code:key,windowsVirtualKeyCode:vk[key]});await sleep(500)},
   tapCard:async()=>{const [x,y]=await ev(centre);if(phone){await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}else{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y)}await sleep(1100)},
   resize:(width,height)=>c('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false}),
@@ -65,10 +66,36 @@ const checks={
   await p.press('#appearance-toggle');await p.press('#frame-themes-ocean');await p.until(`document.documentElement.dataset.theme==='ocean'`);await sleep(400);await p.reload();now=await state()
   check('a look chosen on a preview link is kept together with the language',now.join()==='de,ocean,',now)
  }},
+ async editor(p){
+  const said=selector=>p.ev(`document.querySelector('${selector}').textContent`),speak=async lang=>{await p.press(`.tongues [data-locale=${lang}]`);await p.until(`document.documentElement.lang==='${lang}'`)}
+  await p.press('#locale-toggle');await p.press('.locale-menu [data-locale=zh-TW]');await p.press('#write-toggle');const before=await said('#name')
+  await p.write('name','陳柏翰');await p.write('company','方寸精密');check('the card shows what is written',await said('#name')==='陳柏翰'&&await said('#company')==='方寸精密',[before,await said('#name'),await said('#company')])
+  await speak('en');await p.write('company','Fangcun Precision');await speak('zh-TW');check('each language keeps its own words',await said('#company')==='方寸精密',await said('#company'))
+  await p.press('#write-back');check('the sheet and the card turn together',await p.ev(face)==='1');await p.write('qrUrl','http://example.com');await p.focus('#write-back')
+  check('an address without https is refused and the QR code stays',await p.ev(`document.querySelector('#write-qrUrl').getAttribute('aria-invalid')`)==='true'&&!(await p.ev(`document.querySelector('#qr-link').href`)).includes('example.com'))
+  await p.write('qrUrl','https://example.com/me');check('a good one is taken',await p.ev(`document.querySelector('#qr-link').href`)==='https://example.com/me',await p.ev(`document.querySelector('#qr-link').href`))
+  await p.key('Escape');check('Escape leaves the sheet',await p.ev(view)==='viewer'&&await p.ev(active)==='write-toggle',[await p.ev(view),await p.ev(active)])
+  await p.reload();check('it is still there after a reload',await said('#name')==='陳柏翰'&&await said('#company')==='方寸精密',await said('#name'))
+  await p.press('#write-toggle');await p.press('#write-reset');check('Reset brings the first card back',await said('#name')===before,await said('#name'));await p.press('#write-reset');check('and can be taken back',await said('#name')==='陳柏翰',await said('#name'))
+  await p.tapCard();check('a tap on a line opens its field and does not turn the card',(await p.ev(active)).startsWith('write-')&&await p.ev(face)==='0',[await p.ev(active),await p.ev(face)])
+ },
+ strength:{url:'?preview=1&material=paper-studio&theme=ai-robots&effect=snow&l=en&strength=62',gpu:true,async run(p){
+  const slider='#effect-strength',now=()=>p.ev(`document.querySelector('${slider}').value`)
+  await p.press('#appearance-toggle');await p.press('#slot-effects');check('the slider shows the exact preview value',await now()==='62',await now());await p.focus(slider);for(let i=0;i<8;i++)await p.key('ArrowRight');check('the arrow keys move the slider',await now()==='70',await now())
+  check('the QR code and the save link carry it',(await p.ev(`document.querySelector('#save-link').href`)).includes('s=70'),await p.ev(`document.querySelector('#save-link').href`))
+  await p.reload();check('it is kept after a reload',await now()==='70',await now());await p.press('#appearance-toggle');await p.press('#appearance-reset');await sleep(1500);check('Reset brings it back',await now()==='100',await now())
+ }},
+ showroom:{url:'?view=showcase&t=42&l=zh-TW',ready:false,async run(p){
+  const still=`!!document.querySelector('.picture.done[aria-busy=false]')`,picture=()=>p.ev(`document.querySelector('.picture img').src`);await p.until(still)
+  const first=await picture();await p.press('.tongues [data-locale=ja]');await p.until(`document.documentElement.lang==='ja'&&${still}`);await p.until(`document.querySelector('.picture img').src!==${JSON.stringify(first)}`)
+  check('another language prints the photographed card again',true);check('the address says which',(await p.ev('location.search')).includes('l=ja'),await p.ev('location.search'))
+  const second=await picture();await p.press('#looks-all');await p.press('.look:nth-child(6)');await p.until(`document.querySelector('.picture img').src!==${JSON.stringify(second)}`);await p.until(still)
+  check('another look is photographed in the same language',await p.ev('document.documentElement.lang')==='ja'&&!(await p.ev('location.search')).includes('t=42'),await p.ev('location.search'))
+ }},
  async lost(){
   for(const [url,block] of [['?view=download&l=fr',['*src/download*','*/download-*']],['?view=showcase&l=fr',['*src/showcase.ts*','*/showcase-*']]]){
    const p=await open({url,block,ready:false});await p.until(`document.querySelector('.page-acts .btn')`,20000);const said=await p.ev(`[document.documentElement.lang,document.querySelector('.page-status').textContent]`)
-   await p.unblock();await p.press('.page-acts .btn');await p.until(`document.querySelector('.page-picture .done')`);check(`${url}: says that its script did not come, and loading again helps`,said[0]==='fr'&&said[1].length>10,said);await p.close()
+   await p.unblock();await p.press('.page-acts .btn');await p.until(`document.querySelector('.picture.done')`);check(`${url}: says that its script did not come, and loading again helps`,said[0]==='fr'&&said[1].length>10,said);await p.close()
   }
  }
 }

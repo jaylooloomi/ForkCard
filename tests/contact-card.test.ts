@@ -63,7 +63,7 @@ test('the saved picture prints every line of the layout where the live card has 
   }
   assert.equal(places.size,1,side+' keeps its places in all eight languages')
  }
- for(const finish of ['gold-foil','emboss'])assert.ok(printed(ctx=>drawCard(ctx,'front',profile,'en',palette,finish)).paints.some(paint=>paint.text==='Linden Wren'))
+ for(const finish of ['gold-foil','emboss'])assert.ok(printed(ctx=>drawCard(ctx,'front',profile,'en',palette,finish)).paints.some(paint=>paint.text==='Ting-Hsuan Lin'))
 })
 test('the line under the QR code is one line in the middle of its square',()=>{
  const spots=locales.map(locale=>{const {paints}=printed(ctx=>drawQrCaption(ctx,locale,'#33291d'));assert.deepEqual(paints.map(paint=>paint.text),[copy[locale].qr]);return [paints[0].x,paints[0].y].join()})

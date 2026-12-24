@@ -50,9 +50,9 @@ test('actual maximal compact code, including finish, still decodes with 64px bit
 })
 test('picker remains separate from async 3D choices, export and interactive routes retain finish',()=>{
  const main=readFileSync('src/main.ts','utf8'),settings=readFileSync('src/settings.ts','utf8'),download=readFileSync('src/download.ts','utf8')
- assert.match(main,/root\.dataset\.textFinish=textFinish/);assert.match(main,/cardQrTarget\(location.href,applied,p,locale,textFinish\)/)
+ assert.match(main,/root\.dataset\.textFinish=textFinish/);assert.match(main,/cardQrTarget\(location.href,applied,shown,locale,textFinish,strength\)/)
  assert.match(settings,/if\(slot==='finish'\)\{activeFinish=id as TextFinish;[^}]*onFinish\(activeFinish,false\);return\}/);assert.match(settings,/activeFinish=resetTextFinish/)
- assert.match(download,/dataset\.textFinish=finish/)
+ assert.match(download,/dataset\.textFinish=look\.finish/)
  const back=new URL(cardPageUrl('https://fork-owner.github.io/card/?view=download&f=2#x',{material:'walnut',theme:'coffee',effect:'rain'},'ja','gold-foil'))
  assert.equal(back.origin+back.pathname+back.hash,'https://fork-owner.github.io/card/');assert.equal(back.searchParams.get('view'),null);assert.equal(back.searchParams.get('l'),'ja')
  assert.equal(initialFinish('ink',back.searchParams),'gold-foil')

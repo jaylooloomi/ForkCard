@@ -1,14 +1,14 @@
 {
  "materials": {
   "atlas": "materials.webp",
-  "atlasSha256": "dfb64fc408fc159c2f284de3d52f33dbdd04b51fdec47232a9621b1ce50c9550",
+  "atlasSha256": "1f10768e1c0d41a0ecd9fc0c1d562b981e39ec41040f685b001beac7943d72e5",
   "tileSize": [
    216,
    168
   ],
   "grid": [
    10,
-   5
+   6
   ],
   "cells": [
    {
@@ -810,19 +810,179 @@
       0.9989
      ]
     }
+   },
+   {
+    "number": 51,
+    "id": "smooth-white",
+    "title": "Smooth white",
+    "render": {
+     "m": "smooth-white",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 52,
+    "id": "cool-grey-board",
+    "title": "Cool grey board",
+    "render": {
+     "m": "cool-grey-board",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 53,
+    "id": "bead-blasted-aluminum",
+    "title": "Bead-blasted aluminum",
+    "render": {
+     "m": "bead-blasted-aluminum",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 54,
+    "id": "graphite",
+    "title": "Graphite",
+    "render": {
+     "m": "graphite",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 55,
+    "id": "white-zirconia",
+    "title": "White zirconia",
+    "render": {
+     "m": "white-zirconia",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 56,
+    "id": "silicon-wafer",
+    "title": "Silicon wafer",
+    "render": {
+     "m": "silicon-wafer",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 57,
+    "id": "circuit-board",
+    "title": "Circuit board",
+    "render": {
+     "m": "circuit-board",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 58,
+    "id": "midnight-glass",
+    "title": "Midnight glass",
+    "render": {
+     "m": "midnight-glass",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 59,
+    "id": "machined-fins",
+    "title": "Machined fins",
+    "render": {
+     "m": "machined-fins",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
+   },
+   {
+    "number": 60,
+    "id": "light-guide",
+    "title": "Light guide",
+    "render": {
+     "m": "light-guide",
+     "bare": true,
+     "time": 2,
+     "crop": [
+      0.355,
+      0.1951,
+      0.975,
+      0.9989
+     ]
+    }
    }
   ]
  },
  "themes": {
   "atlas": "themes.webp",
-  "atlasSha256": "3aa9c87b0246a9982aaa8286fc231c22b7707403e860a755414f7a5e80b4348f",
+  "atlasSha256": "b39498fecaadba4abd5c40e1ff9d0cd34d227bed6a984dda2d21c0b38fbf3f96",
   "tileSize": [
    216,
    168
   ],
   "grid": [
    10,
-   5
+   6
   ],
   "cells": [
    {
@@ -1724,19 +1884,199 @@
       0.513
      ]
     }
+   },
+   {
+    "number": 51,
+    "id": "flagship-chip",
+    "title": "Flagship chip",
+    "render": {
+     "t": "flagship-chip",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.367,
+      0.948,
+      0.673
+     ]
+    }
+   },
+   {
+    "number": 52,
+    "id": "semiconductor-fab",
+    "title": "Semiconductor fab",
+    "render": {
+     "t": "semiconductor-fab",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.157,
+      0.948,
+      0.463
+     ]
+    }
+   },
+   {
+    "number": 53,
+    "id": "data-center",
+    "title": "Data center",
+    "render": {
+     "t": "data-center",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.267,
+      0.948,
+      0.573
+     ]
+    }
+   },
+   {
+    "number": 54,
+    "id": "cloud-platform",
+    "title": "Cloud platform",
+    "render": {
+     "t": "cloud-platform",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.227,
+      0.948,
+      0.533
+     ]
+    }
+   },
+   {
+    "number": 55,
+    "id": "wireless-network",
+    "title": "Wireless network",
+    "render": {
+     "t": "wireless-network",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.087,
+      0.948,
+      0.393
+     ]
+    }
+   },
+   {
+    "number": 56,
+    "id": "precision-assembly",
+    "title": "Precision assembly",
+    "render": {
+     "t": "precision-assembly",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.197,
+      0.948,
+      0.503
+     ]
+    }
+   },
+   {
+    "number": 57,
+    "id": "electric-mobility",
+    "title": "Electric mobility",
+    "render": {
+     "t": "electric-mobility",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.635,
+      0.5391,
+      0.945,
+      0.9409
+     ]
+    }
+   },
+   {
+    "number": 58,
+    "id": "quantum-computer",
+    "title": "Quantum computer",
+    "render": {
+     "t": "quantum-computer",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.227,
+      0.948,
+      0.533
+     ]
+    }
+   },
+   {
+    "number": 59,
+    "id": "headquarters",
+    "title": "Headquarters",
+    "render": {
+     "t": "headquarters",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.712,
+      0.227,
+      0.948,
+      0.533
+     ]
+    }
+   },
+   {
+    "number": 60,
+    "id": "kinetic-sculpture",
+    "title": "Kinetic sculpture",
+    "render": {
+     "t": "kinetic-sculpture",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.685,
+      0.195,
+      0.955,
+      0.545
+     ]
+    }
    }
   ]
  },
  "effects": {
   "atlas": "effects.webp",
-  "atlasSha256": "9a39ea18e962e1660a518a9e1b1c0a87955bceaa10c033d7bd7e4c6334021c5a",
+  "atlasSha256": "1bcc8d110b1b673db663111c722c7471b66c9916850e9bb91ad8431fd8250c48",
   "tileSize": [
    216,
    168
   ],
   "grid": [
    10,
-   5
+   6
   ],
   "cells": [
    {
@@ -2579,6 +2919,176 @@
     "render": {
      "plain": "#12141b",
      "e": "light-rays",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 51,
+    "id": "soft-sheen",
+    "title": "Soft sheen",
+    "render": {
+     "plain": "#12141b",
+     "e": "soft-sheen",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 52,
+    "id": "breathing-glow",
+    "title": "Breathing glow",
+    "render": {
+     "plain": "#12141b",
+     "e": "breathing-glow",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 53,
+    "id": "fine-grid",
+    "title": "Fine grid",
+    "render": {
+     "plain": "#12141b",
+     "e": "fine-grid",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 54,
+    "id": "signal-waves",
+    "title": "Signal waves",
+    "render": {
+     "plain": "#12141b",
+     "e": "signal-waves",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 55,
+    "id": "node-network",
+    "title": "Node network",
+    "render": {
+     "plain": "#12141b",
+     "e": "node-network",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 56,
+    "id": "edge-light",
+    "title": "Edge light",
+    "render": {
+     "plain": "#12141b",
+     "e": "edge-light",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 57,
+    "id": "dot-matrix",
+    "title": "Dot matrix",
+    "render": {
+     "plain": "#12141b",
+     "e": "dot-matrix",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 58,
+    "id": "gradient-flow",
+    "title": "Gradient flow",
+    "render": {
+     "plain": "#12141b",
+     "e": "gradient-flow",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 59,
+    "id": "spectrum-lines",
+    "title": "Spectrum lines",
+    "render": {
+     "plain": "#12141b",
+     "e": "spectrum-lines",
+     "bare": true,
+     "time": 5,
+     "crop": [
+      0.09,
+      0.0913,
+      0.79,
+      0.9987
+     ]
+    }
+   },
+   {
+    "number": 60,
+    "id": "wave-lines",
+    "title": "Wave lines",
+    "render": {
+     "plain": "#12141b",
+     "e": "wave-lines",
      "bare": true,
      "time": 5,
      "crop": [

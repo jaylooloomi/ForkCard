@@ -48,5 +48,15 @@
  "retro-arcade":{"lamp":"#ffcfa3","ink":"#fcf6f0","shade":"#220f0b"},
  "japanese-zen":{"lamp":"#efd4b7","ink":"#fbf6f0","shade":"#171603"},
  "art-deco":{"lamp":"#fcd291","ink":"#fbf6ef","shade":"#1d1303"},
- "origami":{"lamp":"#e5d9b1","ink":"#f9f7ef","shade":"#01181f"}
+ "origami":{"lamp":"#e5d9b1","ink":"#f9f7ef","shade":"#01181f"},
+ "flagship-chip":{"lamp":"#e4d8c1","ink":"#faf6ef","shade":"#1c1303"},
+ "semiconductor-fab":{"lamp":"#c9dcec","ink":"#f1f8fd","shade":"#081623"},
+ "data-center":{"lamp":"#cddaed","ink":"#f3f7fe","shade":"#0b1524"},
+ "cloud-platform":{"lamp":"#e7d6c5","ink":"#fbf6f0","shade":"#0e1424"},
+ "wireless-network":{"lamp":"#efd3c2","ink":"#fdf5f1","shade":"#0a1524"},
+ "precision-assembly":{"lamp":"#ead4c7","ink":"#fdf5f1","shade":"#091624"},
+ "electric-mobility":{"lamp":"#f7ccd7","ink":"#fdf4f6","shade":"#121324"},
+ "quantum-computer":{"lamp":"#cadaf6","ink":"#f3f7fe","shade":"#0d1524"},
+ "headquarters":{"lamp":"#f2d4ae","ink":"#fbf6f0","shade":"#1f1204"},
+ "kinetic-sculpture":{"lamp":"#c7ddea","ink":"#f1f8fd","shade":"#071623"}
 }

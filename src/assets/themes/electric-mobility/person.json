@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 248-555-0123",
+ "email": "rowan@quietmile.example",
+ "localized": {
+  "zh-TW": {
+   "name": "沈亦行",
+   "alternateName": "Rowan Shen",
+   "title": "整車專案經理",
+   "company": "靜途電動車",
+   "headline": "電動車整車開發",
+   "tagline": "人到了，聲音沒跟來",
+   "expertise": [
+    "整車專案與量產時程",
+    "電驅與電池系統整合",
+    "快充與熱管理驗證"
+   ],
+   "address": "桃園市觀音區 風行路 23 號"
+  },
+  "en": {
+   "name": "Rowan Shen",
+   "alternateName": "沈亦行",
+   "title": "Vehicle Program Manager",
+   "company": "Quiet Mile Motors",
+   "headline": "Electric Vehicle Programs",
+   "tagline": "You arrive. The noise does not.",
+   "expertise": [
+    "Concept to start of production",
+    "E-drive & battery integration",
+    "Fast-charge & thermal testing"
+   ],
+   "address": "23 Fengxing Rd., Guanyin, Taoyuan"
+  },
+  "ja": {
+   "name": "ローワン・シェン",
+   "alternateName": "Rowan Shen · 沈亦行",
+   "title": "車両開発マネージャー",
+   "company": "クワイエットマイル自動車",
+   "headline": "電気自動車の車両開発",
+   "tagline": "音を立てずに、目的地へ",
+   "expertise": [
+    "企画から量産開始までの統括",
+    "電動アクスルと電池の統合",
+    "急速充電と熱管理の評価"
+   ],
+   "address": "桃園市観音区 風行路 23番地"
+  },
+  "ko": {
+   "name": "로언 선",
+   "alternateName": "Rowan Shen · 沈亦行",
+   "title": "차량 개발 프로그램 매니저",
+   "company": "콰이어트마일 모터스",
+   "headline": "전기차 개발 총괄",
+   "tagline": "도착해도 소리는 따라오지 않습니다",
+   "expertise": [
+    "콘셉트부터 양산까지 일정 관리",
+    "전기 구동계·배터리 통합",
+    "급속 충전·열관리 검증"
+   ],
+   "address": "타오위안시 관인구 펑싱로 23"
+  },
+  "de": {
+   "name": "Rowan Shen",
+   "alternateName": "沈亦行",
+   "title": "Programmleitung Fahrzeuge",
+   "company": "Quiet Mile Motors",
+   "headline": "Elektrofahrzeuge",
+   "tagline": "Sie kommen an, der Lärm nicht",
+   "expertise": [
+    "Vom Konzept bis zum Serienstart",
+    "E-Antrieb und Batterieintegration",
+    "Schnellladen und Thermotests"
+   ],
+   "address": "Fengxing-Str. 23, Guanyin, Taoyuan"
+  },
+  "fr": {
+   "name": "Rowan Shen",
+   "alternateName": "沈亦行",
+   "title": "Chef de programme véhicule",
+   "company": "Quiet Mile Motors",
+   "headline": "Véhicules électriques",
+   "tagline": "Vous arrivez, le bruit non",
+   "expertise": [
+    "Du concept au début de série",
+    "Intégration moteur et batterie",
+    "Essais thermiques, charge rapide"
+   ],
+   "address": "23, rue Fengxing, Guanyin, Taoyuan"
+  },
+  "es": {
+   "name": "Rowan Shen",
+   "alternateName": "沈亦行",
+   "title": "Responsable de programa de vehículo",
+   "company": "Quiet Mile Motors",
+   "headline": "Vehículos eléctricos",
+   "tagline": "Usted llega; el ruido, no",
+   "expertise": [
+    "Del concepto a la producción",
+    "Integración de motor y batería",
+    "Ensayos térmicos y de carga rápida"
+   ],
+   "address": "C/ Fengxing 23, Guanyin, Taoyuan"
+  },
+  "pt": {
+   "name": "Rowan Shen",
+   "alternateName": "沈亦行",
+   "title": "Responsável de programa automóvel",
+   "company": "Quiet Mile Motors",
+   "headline": "Veículos elétricos",
+   "tagline": "Chega-se ao destino sem ruído",
+   "expertise": [
+    "Do conceito à produção em série",
+    "Integração de motor e bateria",
+    "Ensaios térmicos e carga rápida"
+   ],
+   "address": "Rua Fengxing 23, Guanyin, Taoyuan"
+  }
+ }
+}

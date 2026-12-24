@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 480-555-0108",
+ "email": "leona@ninthaisle.example",
+ "localized": {
+  "zh-TW": {
+   "name": "郭昭寧",
+   "alternateName": "Leona Kuo",
+   "title": "資料中心維運主管",
+   "company": "第九廊資料中心",
+   "headline": "電力、散熱與可用率",
+   "tagline": "光留下，熱帶走",
+   "expertise": [
+    "機房容量規劃與擴建",
+    "液冷系統導入",
+    "事故應變與不斷線維護"
+   ],
+   "address": "桃園市龜山區 恆溫路 8 號"
+  },
+  "en": {
+   "name": "Leona Kuo",
+   "alternateName": "郭昭寧",
+   "title": "Data Center Operations Lead",
+   "company": "Ninth Aisle Data Centers",
+   "headline": "Power, Cooling & Uptime",
+   "tagline": "The light stays, the heat goes",
+   "expertise": [
+    "Capacity planning & build-outs",
+    "Liquid cooling rollouts",
+    "Incident response & maintenance"
+   ],
+   "address": "8 Hengwen Rd., Guishan, Taoyuan"
+  },
+  "ja": {
+   "name": "レオナ・クオ",
+   "alternateName": "Leona Kuo · 郭昭寧",
+   "title": "データセンター運用責任者",
+   "company": "ナインスアイル・データセンター",
+   "headline": "電源・冷却・稼働率",
+   "tagline": "光は残し、熱は逃がす",
+   "expertise": [
+    "設備容量の計画と増設",
+    "液冷システムの導入",
+    "障害対応と無停止メンテナンス"
+   ],
+   "address": "桃園市亀山区 恒温路 8番地"
+  },
+  "ko": {
+   "name": "레오나 궈",
+   "alternateName": "Leona Kuo · 郭昭寧",
+   "title": "데이터센터 운영 총괄",
+   "company": "나인스아일 데이터센터",
+   "headline": "전력·냉각·가용성",
+   "tagline": "빛은 남기고 열은 내보냅니다",
+   "expertise": [
+    "용량 계획과 증설",
+    "액체 냉각 시스템 도입",
+    "장애 대응과 무중단 점검"
+   ],
+   "address": "타오위안시 구이산구 헝원로 8"
+  },
+  "de": {
+   "name": "Leona Kuo",
+   "alternateName": "郭昭寧",
+   "title": "Leitung Rechenzentrumsbetrieb",
+   "company": "Neunter Gang Rechenzentren",
+   "headline": "Strom, Kühlung und Betrieb",
+   "tagline": "Das Licht bleibt, die Wärme geht",
+   "expertise": [
+    "Kapazitätsplanung und Ausbau",
+    "Einführung von Flüssigkühlung",
+    "Störungsdienst und Wartung"
+   ],
+   "address": "Hengwen-Str. 8, Guishan, Taoyuan"
+  },
+  "fr": {
+   "name": "Leona Kuo",
+   "alternateName": "郭昭寧",
+   "title": "Responsable de centre de données",
+   "company": "Neuvième Allée Data centers",
+   "headline": "Énergie, froid, disponibilité",
+   "tagline": "La lumière reste, la chaleur s’en va",
+   "expertise": [
+    "Capacité et extension de salles",
+    "Passage au refroidissement liquide",
+    "Incidents et maintenance continue"
+   ],
+   "address": "8, rue Hengwen, Guishan, Taoyuan"
+  },
+  "es": {
+   "name": "Leona Kuo",
+   "alternateName": "郭昭寧",
+   "title": "Responsable de centro de datos",
+   "company": "Ninth Aisle Data Centers",
+   "headline": "Energía, frío y disponibilidad",
+   "tagline": "La luz se queda, el calor se va",
+   "expertise": [
+    "Capacidad y ampliación de salas",
+    "Despliegue de refrigeración líquida",
+    "Incidencias y mantenimiento"
+   ],
+   "address": "C/ Hengwen 8, Guishan, Taoyuan"
+  },
+  "pt": {
+   "name": "Leona Kuo",
+   "alternateName": "郭昭寧",
+   "title": "Responsável de centro de dados",
+   "company": "Ninth Aisle Data Centers",
+   "headline": "Energia, frio e operação",
+   "tagline": "A luz fica, o calor vai-se embora",
+   "expertise": [
+    "Capacidade e ampliação de salas",
+    "Adoção de arrefecimento líquido",
+    "Incidentes e manutenção contínua"
+   ],
+   "address": "Rua Hengwen 8, Guishan, Taoyuan"
+  }
+ }
+}

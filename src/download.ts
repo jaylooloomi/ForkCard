@@ -1,23 +1,28 @@
 import type { Locale, Profile, OwnerContext } from './config'
 import { profileForLocale, githubProfileDestination } from './config'
+import { readEdits, withEdits } from './card-edits'
+import { FULL_STRENGTH } from './effect-strength'
+import type { TextFinish } from './text-finish'
 import { copy } from './locales/strings'
-import { cardPageUrl, cardQrTarget, readExportOptions, readExportFinish } from './export-route'
+import { cardDownloadUrl, cardPageUrl, cardQrTarget, readExportOptions, readExportFinish, readExportStrength } from './export-route'
 import { drawCardQr, qrPigments, PAPER_QR_PALETTE } from './card-qr'
 import { stackCardFaces } from './card-export'
 import { fallbackArt } from './fallback'
 import type { Selections } from './settings-state'
-import { prepareCardFonts } from './card-fonts'
+import { loadWritingFonts, prepareCardFonts } from './card-fonts'
 import { QR } from './card-layout'
 import { drawCard,drawQrCaption } from './card-print'
 import { siteCopy } from './site-copy'
 import { previewMessage } from './preview-copy'
-import { openPage, pageLink, solidLink } from './site/page'
-import { label } from './site/words'
+import { openPage } from './site/page'
 import { announce } from './site/announce'
 import { icons } from './site/shell'
 import { assertRenderedContext } from './cold-start'
 type Side='front'|'back'
 type Palette={ink:string;accent:string;background:string}
+/** Everything about a card but its words. */
+export type Look={selection:Selections;finish:TextFinish;strength:number}
+export type Faces={front:HTMLCanvasElement;rear:HTMLCanvasElement;/** The front without its words. */bare:CanvasImageSource;fallback:boolean;card:Profile}
 const W=1500,H=900
 const paperPalette={...PAPER_QR_PALETTE,accent:'#a77a49'}
 function createCanvas(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
@@ -26,7 +31,7 @@ async function svgArtwork(side:Side){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
  try{const img=new Image();img.src=url;await img.decode();return img}finally{URL.revokeObjectURL(url)}
 }
-async function captureArt(selection:Selections,step:(done:number)=>void){
+async function captureArt({selection,strength}:Look,step:(done:number)=>void){
  const sources:HTMLCanvasElement[]=[]
  const palette:Palette={...paperPalette}
  const work=document.createElement('div')
@@ -42,7 +47,7 @@ async function captureArt(selection:Selections,step:(done:number)=>void){
    const c=document.createElement('canvas');work.append(c)
    let scene:ReturnType<typeof createPaperScene>|undefined
    try{
-    scene=createPaperScene(c,side,assets,{width:W,height:H})
+    scene=createPaperScene(c,side,{...assets,effectStrength:strength/FULL_STRENGTH},{width:W,height:H})
     if((assets.material&&!scene.renderedMaterial)||(assets.theme&&!scene.renderedTheme)||(assets.effect&&!scene.renderedEffect))throw Error('A selected asset could not render')
     await scene.prepare()
     scene.setMotion(false);scene.setActive(true);assertRenderedContext(c,true);sources.push(scene.capture())
@@ -56,11 +61,11 @@ async function captureArt(selection:Selections,step:(done:number)=>void){
   return {sources:await Promise.all([svgArtwork('front'),svgArtwork('back')]),palette:paperPalette,fallback:true}
  }finally{work.remove()}
 }
-function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile,locale:Locale,qr:string|null){
+function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile,locale:Locale,finish:TextFinish,qr:string|null){
  const c=createCanvas(),ctx=c.getContext('2d')
  if(!ctx)throw Error('Canvas unavailable')
  ctx.fillStyle=palette.background;ctx.fillRect(0,0,W,H);ctx.drawImage(art,0,0,W,H)
- drawCard(ctx,side,profile,locale,palette,document.documentElement.dataset.textFinish||'ink')
+ drawCard(ctx,side,profile,locale,palette,finish)
  if(side==='back'&&qr){
   // Drawn four times as large, in whole pixels, so that it fills its square exactly as on the live card.
   const bitmap=document.createElement('canvas');drawCardQr(bitmap,qr,4*QR.size,palette)
@@ -70,50 +75,83 @@ function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile
  return c
 }
 function toPng(canvas:HTMLCanvasElement){return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG conversion failed')),'image/png'))}
-export async function renderCardFaces(profile:Profile,href:string,step:(done:number)=>void=()=>{}){
- const query=new URL(href).searchParams
- const {selection,locale}=readExportOptions(profile,query),finish=readExportFinish(profile,query)
- document.documentElement.dataset.textFinish=finish
- const {cardFor}=await import('./assets/loader'),card=await cardFor(profile,selection.theme)
- await prepareCardFonts(card,locale);step(.15)
- const {sources,palette,fallback}=await captureArt(selection,step)
- const qr=cardQrTarget(href,selection,profile,locale,finish)
- const front=compose('front',sources[0],palette,card,locale,qr)
- const rear=compose('back',sources[1],palette,card,locale,qr)
- return {front,rear,fallback,card}
+/** Draws the faces of any look in any language. The picture is made once for a
+ * look; another language only prints its own words over it. */
+export function createStudio(profile:Profile,href:string){
+ let art:{key:string;done:ReturnType<typeof captureArt>}|undefined
+ const storage=(()=>{try{return localStorage}catch{return undefined}})(),edits=readEdits(storage,'forkcard:card:v1:'+new URL(href).pathname)
+ async function cardWith(theme:string){
+  const {cardFor}=await import('./assets/loader')
+  return edits?withEdits(await cardFor(profile,edits.theme),edits):cardFor(profile,theme)
+ }
+ return async function faces(look:Look,locale:Locale,step:(done:number)=>void=()=>{}):Promise<Faces>{
+  document.documentElement.dataset.textFinish=look.finish
+  const [card]=await Promise.all([cardWith(look.selection.theme),edits?loadWritingFonts().catch(()=>{}):null])
+  await prepareCardFonts(card,locale);step(.15)
+  const key=JSON.stringify([look.selection,look.strength])
+  if(art?.key!==key)art={key,done:captureArt(look,step)}
+  const {sources,palette,fallback}=await art.done
+  const qr=cardQrTarget(href,look.selection,card,locale,look.finish,look.strength)
+  const front=compose('front',sources[0],palette,card,locale,look.finish,qr)
+  const rear=compose('back',sources[1],palette,card,locale,look.finish,qr)
+  return {front,rear,bare:sources[0],fallback,card}
+ }
+}
+function readLook(profile:Profile,href:string){
+ const query=new URL(href).searchParams,{selection,locale}=readExportOptions(profile,query)
+ return {locale,look:{selection,finish:readExportFinish(profile,query),strength:readExportStrength(profile,query)}}
+}
+export async function renderCardFaces(profile:Profile,href:string,step?:(done:number)=>void){
+ const {look,locale}=readLook(profile,href);return createStudio(profile,href)(look,locale,step)
 }
 export async function mountDownload(mount:HTMLElement,profile:Profile,href:string,ownerContext:OwnerContext){
- const {selection,locale}=readExportOptions(profile,new URL(href).searchParams),words=siteCopy[locale]
- const finish=readExportFinish(profile,new URL(href).searchParams)
- document.documentElement.dataset.textFinish=finish
- // Interactive return uses the same public preview design and locale.
- const back=cardPageUrl(href,selection,locale,finish),other=new URL(href)
- if(other.searchParams.get('view')==='showcase'){
-  other.searchParams.set('view','download')
-  const {mountShowcase}=await import('./showcase');await mountShowcase(mount,{locale,selection,back,save:other.href},step=>renderCardFaces(profile,href,step));return
+ const {look,locale:first}=readLook(profile,href),faces=createStudio(profile,href)
+ /** The addresses of the card itself, of its two pages and of this one. */
+ const lead=({selection,finish,strength}:Look,locale:Locale)=>{
+  const at=(view:string)=>{const url=new URL(cardDownloadUrl(href,selection,profile,locale,finish,strength)??href);url.searchParams.set('view',view);return url.href}
+  // Interactive return uses the same public preview design and locale.
+  return {back:cardPageUrl(href,selection,locale,finish,strength),save:at('download'),showcase:at('showcase')}
  }
- other.searchParams.set('view','showcase')
- document.title=words.save+' | ForkCard'
+ const keep=(locale:Locale)=>{try{localStorage.setItem('vibe-locale',locale)}catch{/* it is still in the address */}}
+ if(new URL(href).searchParams.get('view')==='showcase'){
+  const {mountShowcase}=await import('./showcase');await mountShowcase(mount,{locale:first,look,lead,keep,faces});return
+ }
+ let locale=first,version=0,url='',file:File|undefined
+ const links=lead(look,locale)
+ const page=openPage(mount,{kind:'save',locale,selection:look.selection,title:lang=>siteCopy[lang].saveTitle,text:lang=>siteCopy[lang].saveText,back:links.back,links:[{href:links.showcase,label:lang=>siteCopy[lang].showcase,icon:icons.photo}],speak:next=>{
+  if(next===locale)return
+  locale=next;keep(next);page.setLocale(next)
+  const links=lead(look,next);page.lead(links.back,[links.showcase]);history.replaceState(history.state,'',links.save);void print()
+ }})
+ const img=document.createElement('img');img.width=W;img.height=2*H;img.draggable=false
+ const download=page.link(lang=>siteCopy[lang].download,'',icons.save,true)
+ const share=page.button(lang=>siteCopy[lang].share,icons.share)
+ share.addEventListener('click',()=>{if(file)navigator.share({files:[file]}).catch(()=>{/* user cancelled or OS share unavailable */})})
  const github=githubProfileDestination({githubOwner:profile.githubOwner},ownerContext)
- const page=openPage(mount,{kind:'save',locale,selection,title:words.saveTitle,text:lang=>siteCopy[lang].saveText,back,links:[{href:other.href,label:lang=>siteCopy[lang].showcase,icon:icons.photo}]})
- page.say(lang=>siteCopy[lang].rendering)
- try{
-  const {front,rear,fallback,card}=await renderCardFaces(profile,href,page.progress),{name}=profileForLocale(card,locale)
-  document.title=name+' · '+words.save+' | ForkCard'
-  const canvas=stackCardFaces(front,rear)
-  const blob=await toPng(canvas),file=new File([blob],'forkcard-front-back.png',{type:'image/png'})
-  const url=URL.createObjectURL(blob),img=document.createElement('img')
-  img.src=url;img.width=W;img.height=2*H;img.alt=name+': '+copy[locale].front+' / '+copy[locale].back;img.draggable=false
-  const download=solidLink(lang=>siteCopy[lang].download,locale,icons.save)
-  download.download=file.name;download.href=url;page.acts.append(download)
-  if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
-   const share=document.createElement('button');share.type='button';share.className='btn';share.innerHTML=icons.share;share.append(label(lang=>siteCopy[lang].share,locale))
-   share.addEventListener('click',()=>{navigator.share({files:[file]}).catch(()=>{/* user cancelled or OS share unavailable */})})
-   page.acts.append(share)
-  }
-  if(github)page.acts.append(pageLink(github,'GitHub','',true))
-  page.progress(1);await img.decode().catch(()=>{});page.show(img);announce(locale,'ready')
-  window.addEventListener('pagehide',event=>{if(!(event as PageTransitionEvent).persisted)URL.revokeObjectURL(url)},{once:true})
-  if(fallback)page.note(lang=>previewMessage(lang,'fallback'))
- }catch(error){page.say(lang=>siteCopy[lang].failed,true);console.error(error)}
+ async function print(){
+  const token=++version
+  document.title=siteCopy[locale].save+' | ForkCard'
+  page.wait();page.say(lang=>siteCopy[lang].rendering)
+  try{
+   const {front,rear,fallback,card}=await faces(look,locale,done=>{if(token===version)page.progress(done)})
+   if(token!==version)return
+   const blob=await toPng(stackCardFaces(front,rear)),next=URL.createObjectURL(blob),before=url
+   if(token!==version){URL.revokeObjectURL(next);return}
+   const {name}=profileForLocale(card,locale)
+   document.title=name+' · '+siteCopy[locale].save+' | ForkCard'
+   url=next;file=new File([blob],'forkcard-front-back.png',{type:'image/png'})
+   img.src=url;img.alt=name+': '+copy[locale].front+' / '+copy[locale].back
+   download.download=file.name;download.href=url
+   if(!download.parentNode){
+    page.acts.append(download)
+    if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]}))page.acts.append(share)
+    if(github){const link=page.link(()=>'GitHub',github);link.target='_blank';link.rel='noopener noreferrer';page.acts.append(link)}
+   }
+   page.progress(1);await img.decode().catch(()=>{});if(before)URL.revokeObjectURL(before)
+   if(token!==version)return
+   page.show(img);announce(locale,'ready');page.note(fallback?lang=>previewMessage(lang,'fallback'):undefined)
+  }catch(error){if(token===version)page.say(lang=>siteCopy[lang].failed,true);console.error(error)}
+ }
+ window.addEventListener('pagehide',event=>{if(!(event as PageTransitionEvent).persisted)URL.revokeObjectURL(url)},{once:true})
+ await print()
 }

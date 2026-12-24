@@ -8,14 +8,14 @@ const settings=read('../src/settings.ts'),main=read('../src/main.ts'),css=read('
 test('changing the look can be left by its own button, by Escape and by the languages, and gives the focus back',()=>{
  assert.match(settings,/done\.addEventListener\('click',\(\)=>\{film\.take\(\);close\(\)\}\)/)
  assert.match(settings,/if\(restoreFocus\)button\.focus\(\)/)
- // Escape goes back one step at a time: the search, the wall of fifty, the tools.
+ // Escape goes back one step at a time: the search, the wall of all frames, the tools.
  // Focus may be on the card or in the toolbar, so the page asks for the same step.
  assert.match(settings,/if\(search\.value\)\{search\.value='';sift\(\)\}else if\(seek\)setSeek\(false\);else if\(spread\)setSpread\(false\);else close\(\)/)
  assert.match(settings,/e\.key==='Escape'\)\{e\.preventDefault\(\);back\(\)\}/);assert.match(settings,/return \{commit,close,back,/);assert.match(main,/settings\.back\(\)/)
  for(const locale of locales){const words=siteCopy[locale];assert.ok(words.done&&words.reset&&words.customise);assert.notEqual(words.done,words.reset)}
  assert.match(settings,/\[done,'done'\]/);assert.match(settings,/reset\.setAttribute\('aria-label',t\.reset\)/)
  // The two buttons are there only while the tools are.
- assert.match(css,/#appearance-reset,#appearance-close\{display:none\}\s*\[data-view=customise\] :is\(#appearance-reset,#appearance-close\)\{display:inline-flex\}/)
+ assert.match(css,/#appearance-reset,#appearance-close\{display:none\}[^}]*\}\s*\[data-view=customise\] :is\(#appearance-reset,#appearance-close\)[^{]*\{display:inline-flex\}/)
 })
 test('the card is never covered: each view keeps its own place for it, and the four slots are tabs of one film',()=>{
  assert.match(main,/opened:\(\)=>\{closeMenu\(\);setView\('customise'\)\}/)

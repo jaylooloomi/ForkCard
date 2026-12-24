@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 650-555-0102",
+ "email": "robin@longnoon.example",
+ "localized": {
+  "zh-TW": {
+   "name": "葉承光",
+   "alternateName": "Robin Yeh",
+   "title": "處理器產品總監",
+   "company": "長晝半導體",
+   "headline": "旗艦處理器產品線",
+   "tagline": "三年的功夫，收在一片上蓋底下",
+   "expertise": [
+    "處理器產品定義與藍圖",
+    "效能、功耗與成本取捨",
+    "從投片到量產上市"
+   ],
+   "address": "新竹市東區 日晷路 2 號"
+  },
+  "en": {
+   "name": "Robin Yeh",
+   "alternateName": "葉承光",
+   "title": "Processor Product Director",
+   "company": "Long Noon Semiconductor",
+   "headline": "Flagship Processors",
+   "tagline": "Three years of work under one lid",
+   "expertise": [
+    "Processor roadmap & definition",
+    "Power, performance & cost",
+    "From tape-out to launch"
+   ],
+   "address": "2 Rigui Rd., East Dist., Hsinchu"
+  },
+  "ja": {
+   "name": "ロビン・イェ",
+   "alternateName": "Robin Yeh · 葉承光",
+   "title": "プロセッサ製品ディレクター",
+   "company": "ロングヌーン半導体",
+   "headline": "フラッグシップ・プロセッサ",
+   "tagline": "三年の仕事を、一枚の蓋の下に",
+   "expertise": [
+    "製品企画とロードマップ策定",
+    "性能・電力・コストの最適化",
+    "テープアウトから量産・発売まで"
+   ],
+   "address": "新竹市東区 日晷路 2番地"
+  },
+  "ko": {
+   "name": "로빈 예",
+   "alternateName": "Robin Yeh · 葉承光",
+   "title": "프로세서 제품 총괄 디렉터",
+   "company": "긴한낮 반도체",
+   "headline": "플래그십 프로세서",
+   "tagline": "3년의 작업을 덮개 하나 아래에",
+   "expertise": [
+    "제품 정의와 로드맵 수립",
+    "성능·전력·원가의 균형",
+    "테이프아웃부터 양산·출시까지"
+   ],
+   "address": "신주시 둥구 르구이로 2"
+  },
+  "de": {
+   "name": "Robin Yeh",
+   "alternateName": "葉承光",
+   "title": "Produktleitung Prozessoren",
+   "company": "Long Noon Halbleiter",
+   "headline": "Flaggschiff-Prozessoren",
+   "tagline": "Drei Jahre Arbeit unter einem Deckel",
+   "expertise": [
+    "Roadmap und Produktdefinition",
+    "Leistung, Verbrauch und Kosten",
+    "Vom Tape-out zum Serienstart"
+   ],
+   "address": "Rigui-Str. 2, East Dist., Hsinchu"
+  },
+  "fr": {
+   "name": "Robin Yeh",
+   "alternateName": "葉承光",
+   "title": "Direction produit, processeurs",
+   "company": "Long Noon Semiconducteurs",
+   "headline": "Processeurs haut de gamme",
+   "tagline": "Trois ans de travail sous un capot",
+   "expertise": [
+    "Définition produit et roadmap",
+    "Performance, énergie et coût",
+    "Du tape-out au lancement"
+   ],
+   "address": "2, rue Rigui, East Dist., Hsinchu"
+  },
+  "es": {
+   "name": "Robin Yeh",
+   "alternateName": "葉承光",
+   "title": "Dirección de producto, chips",
+   "company": "Long Noon Semiconductor",
+   "headline": "Procesadores de gama alta",
+   "tagline": "Tres años de trabajo bajo una tapa",
+   "expertise": [
+    "Hoja de ruta y definición",
+    "Rendimiento, consumo y coste",
+    "Del tape-out al lanzamiento"
+   ],
+   "address": "C/ Rigui 2, East Dist., Hsinchu"
+  },
+  "pt": {
+   "name": "Robin Yeh",
+   "alternateName": "葉承光",
+   "title": "Direção de produto, processadores",
+   "company": "Long Noon Semiconductor",
+   "headline": "Processadores topo de gama",
+   "tagline": "Três anos de trabalho sob uma tampa",
+   "expertise": [
+    "Definição de produto e roadmap",
+    "Desempenho, consumo e custo",
+    "Do tape-out ao lançamento"
+   ],
+   "address": "Rua Rigui 2, East Dist., Hsinchu"
+  }
+ }
+}

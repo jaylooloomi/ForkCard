@@ -47,5 +47,5 @@ export type MaterialAsset = {kind:'material';id:string;title:string;create(ctx:A
 export type ThemeAsset = {kind:'theme';id:string;title:string;create(ctx:ArtworkContext):ArtworkInstance}
 export type EffectAsset = {kind:'effect';id:string;title:string;create(ctx:ArtworkContext):ArtworkInstance}
 export type AssetModule = MaterialAsset | ThemeAsset | EffectAsset
-export type AssetSelection = {material?:MaterialAsset;theme?:ThemeAsset;effect?:EffectAsset;legacyEffect:'none'|'fire'|'rain'|'particles'|'sakura'}
+export type AssetSelection = {material?:MaterialAsset;theme?:ThemeAsset;effect?:EffectAsset;legacyEffect:'none'|'fire'|'rain'|'particles'|'sakura';/** 0–1, how strongly the effect is shown */effectStrength?:number}
 export type AssetCatalogEntry = { number:number; id:string; title:string; legacy?:string }

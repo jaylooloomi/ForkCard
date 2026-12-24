@@ -1,0 +1,58 @@
+ForkCard License
+MIT License with attribution and a commercial-use term
+
+Copyright (c) 2026 jaylooloomi (https://github.com/jaylooloomi/fork-card)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, merge, publish, distribute and quote the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following
+conditions:
+
+1. Notice. The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Software.
+
+2. Attribution. Wherever you publish the Software, or a work that is based on
+   it or shows parts of it, name the source where people can see it, for
+   example in your README, on the page or in the caption of a picture:
+
+       ForkCard by jaylooloomi, https://github.com/jaylooloomi/fork-card
+
+   A public fork on GitHub, which shows where it was forked from, already
+   meets this condition.
+
+3. Commercial use. Please contact the developer before you use
+   the Software commercially: https://github.com/jaylooloomi/fork-card/issues
+   Commercial use means selling the Software or a work based on it, offering it
+   as part of a paid product or service, or rolling it out for the staff or the
+   customers of an organisation. Making and showing your own business card,
+   also one that names your employer or your own business, is not commercial
+   use in this sense and needs no permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+This text is based on the MIT License. Because of conditions 2 and 3 it is not
+the unmodified MIT License. The fonts in src/assets/fonts and
+src/assets/site/fonts are under the SIL Open Font License 1.1, and the npm
+packages the project uses are under their own licenses; those terms apply to
+them instead of this one.
+
+--------------------------------------------------------------------------------
+中文說明（以英文條款為準）
+
+以 MIT 授權為基礎，另加「註明出處」與「商用請先聯絡」兩項條款：
+
+1. 可以免費使用、引用、修改、分享。
+2. 公開使用時，請在看得到的地方附上出處：
+   ForkCard by jaylooloomi，https://github.com/jaylooloomi/fork-card
+   在 GitHub 上公開 fork 時，頁面會自動標示來源，已經符合這項要求。
+3. 想要商用，請先聯絡開發者：https://github.com/jaylooloomi/fork-card/issues
+   商用是指販售本專案或衍生作品、放進付費的產品或服務，或替整個組織的
+   員工、客戶大量導入。替自己做一張名片（包含印上公司名稱）不算商用。

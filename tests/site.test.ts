@@ -144,10 +144,10 @@ test('a title, a language name and a sample of print are each drawn in one face'
   }
  }
 })
-test('all fifty frames can be reached on the strip, the reel and the wall, and none leaves the page',()=>{
- for(const [tile,width] of [[96,1286],[157,1345],[200,1744]] as const)for(const open of [0,1,24,48,49]){
-  const frames=strip(50,open,tile,width)
-  assert.equal(frames.length,50)
+test('all sixty frames can be reached on the strip, the reel and the wall, and none leaves the page',()=>{
+ for(const [tile,width] of [[96,1286],[157,1345],[200,1744]] as const)for(const open of [0,1,29,58,59]){
+  const frames=strip(60,open,tile,width)
+  assert.equal(frames.length,60)
   frames.forEach((frame,k)=>{
    if(k)assert.ok(frame.x-frames[k-1]!.x>=4,'a visible slice of each')
    assert.ok(frame.x-tile*frame.s/2>=-1&&frame.x+tile*frame.s/2<=width+1,`${open}/${k} inside`)
@@ -155,9 +155,9 @@ test('all fifty frames can be reached on the strip, the reel and the wall, and n
   })
  }
  const row=strip(8,3,157,1345);row.forEach((frame,k)=>{if(k)assert.ok(frame.x-row[k-1]!.x>=157*frame.s,'eight print finishes do not overlap')})
- const middle=reel(50,20,240,390)[20]!;assert.equal(middle.x,195)
+ const middle=reel(60,20,240,390)[20]!;assert.equal(middle.x,195)
  for(const [tile,width,height,compact,head] of [[157,1345,480,false,0],[96,1286,400,false,0],[200,1744,760,false,0],[230,390,450,true,0],[230,360,300,true,24],[330,820,700,true,0]] as const){
-  const count=head?8:50,grid=wall(count,tile,width,height,compact,head),frames=wallFrames(count,grid,tile,0),w=tile*grid.s,h=w*7/9
+  const count=head?8:60,grid=wall(count,tile,width,height,compact,head),frames=wallFrames(count,grid,tile,0),w=tile*grid.s,h=w*7/9
   assert.ok(grid.columns*grid.rows>=count)
   frames.forEach((a,i)=>{
    assert.ok(a.x-w/2>=-1&&a.x+w/2<=width+1,'inside the page')

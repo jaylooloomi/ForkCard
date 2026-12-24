@@ -4,7 +4,7 @@ type Tile={el:HTMLElement;entry:FilmEntry;now:Frame&{o:number};goal:Frame&{o:num
 type Hold={x:number;y:number;pos:number;far:number;stopped:boolean;trail:{x:number;time:number}[]}
 /** How long the hand has to rest on a frame before the card puts it on. */
 export const DWELL=500
-/** A strip of fifty frames. All of them are always in sight; the one under the
+/** A strip of sixty frames. All of them are always in sight; the one under the
  * hand opens. Browsing (`look`) and choosing (`wear`) are separate: nothing
  * about the card changes until a frame is chosen. A frame that is only
  * `passing` must not make anybody fetch anything. */

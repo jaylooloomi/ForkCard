@@ -49,7 +49,17 @@
   "glitter-lacquer": ["紫に沈む星", "ラメ入りラッカー"],
   "concrete": ["型枠の記憶", "打ち放しコンクリート"],
   "sandstone": ["石になった|砂丘", "砂岩"],
-  "ice-crystal": ["凍る湖の|息づかい", "氷の結晶"]
+  "ice-crystal": ["凍る湖の|息づかい", "氷の結晶"],
+  "smooth-white": ["白で|足りる", "平滑ホワイト紙"],
+  "cool-grey-board": ["格子の|朝もや", "クールグレー紙"],
+  "bead-blasted-aluminum": ["砂が|しずまる", "ブラスト加工アルミ"],
+  "graphite": ["日の落ちる|手前", "グラファイト"],
+  "white-zirconia": ["月を|焼きしめる", "白色ジルコニア"],
+  "silicon-wafer": ["砂の|二度目の生", "シリコンウエハー"],
+  "circuit-board": ["黒の下を|走る金", "黒い基板"],
+  "midnight-glass": ["零時の|窓", "ミッドナイトガラス"],
+  "machined-fins": ["熱は|風へ", "放熱フィン"],
+  "light-guide": ["横から|差す光", "導光板"]
  },
  "themes": {
   "ai-robots": ["灯を|ともす苗", "AIロボット"],
@@ -101,7 +111,17 @@
   "retro-arcade": ["最後の|百円玉", "レトロアーケード"],
   "japanese-zen": ["掃いて|また紅葉", "禅の庭"],
   "art-deco": ["尖塔と|飛行船", "アール・デコ"],
-  "origami": ["折り目から|飛ぶ", "折り紙"]
+  "origami": ["折り目から|飛ぶ", "折り紙"],
+  "flagship-chip": ["一寸に|千里", "フラッグシップチップ"],
+  "semiconductor-fab": ["月のような|鏡", "半導体工場"],
+  "data-center": ["灯りの|廊下", "データセンター"],
+  "cloud-platform": ["雲の上の|階段", "クラウド基盤"],
+  "wireless-network": ["山の向こうへ|届く声", "無線通信"],
+  "precision-assembly": ["部品は|位置について", "精密組立"],
+  "electric-mobility": ["音もなく|出発", "電気自動車"],
+  "quantum-computer": ["絶対零度の|手前", "量子コンピュータ"],
+  "headquarters": ["環の中の|木立", "本社ビル"],
+  "kinetic-sculpture": ["宙に|かかる波", "動く彫刻"]
  },
  "effects": {
   "none": ["余白", "エフェクトなし"],
@@ -153,6 +173,16 @@
   "scanlines": ["深夜の|受像機", "走査線"],
   "ink-swirls": ["墨流し", "インクの渦"],
   "soft-bokeh": ["目を細めて", "玉ボケ"],
-  "light-rays": ["木漏れ日", "差し込む光"]
+  "light-rays": ["木漏れ日", "差し込む光"],
+  "soft-sheen": ["光が|かすめる", "やわらかな艶"],
+  "breathing-glow": ["吸って、|吐いて", "呼吸する光"],
+  "fine-grid": ["たてと|よこ", "細い格子"],
+  "signal-waves": ["アンテナ|四本", "電波の輪"],
+  "node-network": ["つながる|点", "ノードの網"],
+  "edge-light": ["縁を|めぐる", "縁の光"],
+  "dot-matrix": ["点の|大小", "網点"],
+  "gradient-flow": ["二色の|あいだ", "流れるグラデーション"],
+  "spectrum-lines": ["低い|声部", "音のスペクトル"],
+  "wave-lines": ["ひと息の|線", "流れる線"]
  }
 }

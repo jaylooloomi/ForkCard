@@ -58,5 +58,17 @@
   {"file": "57-space-station-carbon-fiber.webp", "theme": "space-station", "material": "carbon-fiber", "effect": "galaxy-dust", "textFinish": "silver-foil", "locale": "ja"},
   {"file": "58-retro-arcade-glitter-lacquer.webp", "theme": "retro-arcade", "material": "glitter-lacquer", "effect": "floating-cubes", "textFinish": "silver-foil", "locale": "zh-TW"},
   {"file": "59-origami-washi-paper.webp", "theme": "origami", "material": "washi-paper", "effect": "lotus-petals", "textFinish": "rose-gold", "locale": "zh-TW"},
-  {"file": "60-forest-blackened-steel.webp", "theme": "forest", "material": "blackened-steel", "effect": "falling-stars", "textFinish": "silver-foil", "locale": "ko"}
+  {"file": "60-forest-blackened-steel.webp", "theme": "forest", "material": "blackened-steel", "effect": "falling-stars", "textFinish": "silver-foil", "locale": "ko"},
+  {"file": "61-flagship-chip-graphite.webp", "theme": "flagship-chip", "material": "graphite", "effect": "soft-sheen", "effectStrength": 80, "textFinish": "silver-foil", "locale": "zh-TW", "series": "tech"},
+  {"file": "62-semiconductor-fab-smooth-white.webp", "theme": "semiconductor-fab", "material": "smooth-white", "effect": "fine-grid", "effectStrength": 60, "textFinish": "ink", "locale": "zh-TW", "series": "tech"},
+  {"file": "63-data-center-midnight-glass.webp", "theme": "data-center", "material": "midnight-glass", "effect": "spectrum-lines", "effectStrength": 70, "textFinish": "silver-foil", "locale": "en", "series": "tech"},
+  {"file": "64-cloud-platform-white-zirconia.webp", "theme": "cloud-platform", "material": "white-zirconia", "effect": "gradient-flow", "effectStrength": 60, "textFinish": "ink", "locale": "en", "series": "tech"},
+  {"file": "65-wireless-network-cool-grey-board.webp", "theme": "wireless-network", "material": "cool-grey-board", "effect": "signal-waves", "effectStrength": 70, "textFinish": "spot-uv", "locale": "ja", "series": "tech"},
+  {"file": "66-precision-assembly-bead-blasted-aluminum.webp", "theme": "precision-assembly", "material": "bead-blasted-aluminum", "effect": "edge-light", "textFinish": "deboss", "locale": "zh-TW", "series": "tech"},
+  {"file": "67-electric-mobility-machined-fins.webp", "theme": "electric-mobility", "material": "machined-fins", "effect": "wave-lines", "effectStrength": 70, "textFinish": "silver-foil", "locale": "de", "series": "tech"},
+  {"file": "68-quantum-computer-silicon-wafer.webp", "theme": "quantum-computer", "material": "silicon-wafer", "effect": "dot-matrix", "effectStrength": 50, "textFinish": "copper-foil", "locale": "en", "series": "tech"},
+  {"file": "69-headquarters-smooth-white.webp", "theme": "headquarters", "material": "smooth-white", "effect": "none", "textFinish": "ink", "locale": "en", "series": "tech"},
+  {"file": "70-kinetic-sculpture-light-guide.webp", "theme": "kinetic-sculpture", "material": "light-guide", "effect": "breathing-glow", "effectStrength": 70, "textFinish": "emboss", "locale": "fr", "series": "tech"},
+  {"file": "71-ic-design-circuit-board.webp", "theme": "ic-design", "material": "circuit-board", "effect": "node-network", "effectStrength": 70, "textFinish": "gold-foil", "locale": "ko", "series": "tech"},
+  {"file": "72-headquarters-midnight-glass.webp", "theme": "headquarters", "material": "midnight-glass", "effect": "soft-sheen", "effectStrength": 60, "textFinish": "rose-gold", "locale": "es", "series": "tech"}
 ]

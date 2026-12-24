@@ -28,7 +28,8 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   const surface=attempt('Material',()=>createSurface(assets.material,ctx))
   const lit={...ctx,backdrop:surface?.background??'#f4e5d0',stock:(surface?.surface as THREE.MeshPhysicalMaterial|undefined)?.normalMap??undefined}
   const theme=attempt('Theme',()=>createArt(assets.theme,lit,'theme'))
-  const effect=attempt('Effect',()=>createArt(assets.effect,lit,'effect'))
+  const strength={value:clamp(assets.effectStrength??1,0,1)}
+  const effect=attempt('Effect',()=>createArt(assets.effect,lit,'effect',strength))
   let environment=studioEnvironment(renderer);scene.environment=environment.texture
   const key=new THREE.DirectionalLight(0xfff3e4,1.55);key.position.set(-4.6,6.2,8.5)
   const rim=new THREE.DirectionalLight(0xdfe9ff,.45);rim.position.set(7,-3,5);scene.add(key,rim)
@@ -37,7 +38,7 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
   slab(9.99,6.24,.24,.12,0,edge)
   bowNormals(slab(9.96,6.21,.08,.04,.105,stock).geometry)
   if(theme)stage.add(theme.group)
-  if(effect)stage.add(effect.group)
+  if(effect){stage.add(effect.group);effect.group.visible=strength.value>0}
   let frame=0,active=false,motion=true,disposed=false,lastFrame=0
   const start=performance.now(),clock=()=>(performance.now()-start)/1000
   const pointer={x:0,y:0},look={x:0,y:0}
@@ -109,6 +110,13 @@ export function createPaperScene(canvas:HTMLCanvasElement, mode:Mode, assets:Ass
     renderAt(time:number){activate(false);lastFrame=Math.max(0,time-1/60);update(time);present();return renderer.info.render},
     setActive(v:boolean){activate(v);if(v){update(clock());present()}},
     setMotion(v:boolean){motion=v;if(fitted!==share())layout();if(active){update(clock());present()}},
+    /** Fades the effect, 0–1, without building anything again. */
+    setEffectStrength(v:number){
+      strength.value=clamp(v,0,1);if(!effect)return
+      effect.group.visible=strength.value>0
+      // With movement on, the next frame shows it anyway.
+      if(active&&drawn&&!motion)draw()
+    },
     dispose(){
       activate(false);disposed=true;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextrestored',onRestored);observer.disconnect();window.removeEventListener('pointermove',onPointer)
       theme?.dispose?.();effect?.dispose?.();surface?.dispose?.()

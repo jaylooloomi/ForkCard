@@ -49,7 +49,17 @@
   "glitter-lacquer": ["Étoiles|sous la laque", "Laque pailletée"],
   "concrete": ["Mémoire|du coffrage", "Béton brut"],
   "sandstone": ["Dunes|devenues pierre", "Grès"],
-  "ice-crystal": ["Le souffle|du lac gelé", "Cristal de glace"]
+  "ice-crystal": ["Le souffle|du lac gelé", "Cristal de glace"],
+  "smooth-white": ["Blanc,|et c’est assez", "Carte blanche lisse"],
+  "cool-grey-board": ["Brume|quadrillée", "Carton gris froid"],
+  "bead-blasted-aluminum": ["Sable|retombé", "Aluminium microbillé"],
+  "graphite": ["Juste|avant la nuit", "Graphite"],
+  "white-zirconia": ["Clair de lune|cuit", "Zircone blanche"],
+  "silicon-wafer": ["La seconde vie|du sable", "Plaquette de silicium"],
+  "circuit-board": ["L’or|sous le noir", "Circuit imprimé noir"],
+  "midnight-glass": ["La fenêtre|à minuit", "Verre minuit"],
+  "machined-fins": ["La chaleur|au vent", "Ailettes usinées"],
+  "light-guide": ["Lumière|de côté", "Panneau guide de lumière"]
  },
  "themes": {
   "ai-robots": ["Une pousse|de lumière", "Robots IA"],
@@ -101,7 +111,17 @@
   "retro-arcade": ["Le dernier|jeton", "Arcade rétro"],
   "japanese-zen": ["Après le râteau,|l’érable", "Jardin zen japonais"],
   "art-deco": ["Le dirigeable|et la flèche", "Art déco"],
-  "origami": ["L’envol|des plis", "Origami"]
+  "origami": ["L’envol|des plis", "Origami"],
+  "flagship-chip": ["Mille lieues|en un pouce", "Puce phare"],
+  "semiconductor-fab": ["Un miroir|comme la lune", "Usine de puces"],
+  "data-center": ["Le couloir|allumé", "Centre de données"],
+  "cloud-platform": ["Un escalier|sur les nuages", "Plateforme cloud"],
+  "wireless-network": ["Par-delà|la colline", "Réseau sans fil"],
+  "precision-assembly": ["Chaque pièce|à sa place", "Assemblage de précision"],
+  "electric-mobility": ["Départ|sans bruit", "Voiture électrique"],
+  "quantum-computer": ["Presque|zéro absolu", "Ordinateur quantique"],
+  "headquarters": ["Des arbres|dans l’anneau", "Siège social"],
+  "kinetic-sculpture": ["Une vague|suspendue", "Sculpture cinétique"]
  },
  "effects": {
   "none": ["La part|du vide", "Aucun effet"],
@@ -153,6 +173,16 @@
   "scanlines": ["Fin|des programmes", "Lignes de balayage"],
   "ink-swirls": ["Deux encres|se mêlent", "Volutes d’encre"],
   "soft-bokeh": ["Les yeux|mi-clos", "Bokeh doux"],
-  "light-rays": ["Soleil|tamisé", "Rayons de lumière"]
+  "light-rays": ["Soleil|tamisé", "Rayons de lumière"],
+  "soft-sheen": ["Une lumière|passe", "Reflet doux"],
+  "breathing-glow": ["Inspirer,|expirer", "Lueur qui respire"],
+  "fine-grid": ["Chaîne|et trame", "Grille fine"],
+  "signal-waves": ["Plein|réseau", "Ondes de signal"],
+  "node-network": ["Tout|se relie", "Réseau de nœuds"],
+  "edge-light": ["Le long|du bord", "Liseré lumineux"],
+  "dot-matrix": ["Points fins,|points gras", "Trame de points"],
+  "gradient-flow": ["Entre|deux teintes", "Dégradé mouvant"],
+  "spectrum-lines": ["Les voix|graves", "Lignes de spectre"],
+  "wave-lines": ["D’un seul|souffle", "Lignes fluides"]
  }
 }

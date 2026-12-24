@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 773-555-0132",
+ "email": "avery@stillcourt.example",
+ "localized": {
+  "zh-TW": {
+   "name": "江予安",
+   "alternateName": "Avery Chiang",
+   "title": "公共事務總監",
+   "company": "靜庭科技",
+   "headline": "企業傳播",
+   "tagline": "大門敞開，話說清楚",
+   "expertise": [
+    "媒體與公共關係",
+    "議題管理與危機溝通",
+    "年報與永續報告書"
+   ],
+   "address": "台中市南屯區 環庭路 32 號"
+  },
+  "en": {
+   "name": "Avery Chiang",
+   "alternateName": "江予安",
+   "title": "Public Affairs Director",
+   "company": "Stillcourt Technologies",
+   "headline": "Corporate Communications",
+   "tagline": "Open doors and plain words",
+   "expertise": [
+    "Press & public relations",
+    "Issues & crisis communication",
+    "Annual & sustainability reports"
+   ],
+   "address": "32 Huanting Rd., Nantun, Taichung"
+  },
+  "ja": {
+   "name": "エイヴリー・チアン",
+   "alternateName": "Avery Chiang · 江予安",
+   "title": "広報渉外ディレクター",
+   "company": "静庭テクノロジーズ",
+   "headline": "企業コミュニケーション",
+   "tagline": "扉はひらいて、言葉はわかりやすく",
+   "expertise": [
+    "報道対応と広報活動",
+    "危機管理広報",
+    "年次・サステナビリティ報告書"
+   ],
+   "address": "台中市南屯区 環庭路 32番地"
+  },
+  "ko": {
+   "name": "에이버리 장",
+   "alternateName": "Avery Chiang · 江予安",
+   "title": "대외협력 디렉터",
+   "company": "고요한뜰 테크놀로지",
+   "headline": "기업 커뮤니케이션",
+   "tagline": "문은 활짝, 말은 알기 쉽게",
+   "expertise": [
+    "언론 홍보와 대외 관계",
+    "이슈·위기 커뮤니케이션",
+    "연차·지속가능경영 보고서"
+   ],
+   "address": "타이중시 난툰구 환팅로 32"
+  },
+  "de": {
+   "name": "Avery Chiang",
+   "alternateName": "江予安",
+   "title": "Leitung Public Affairs",
+   "company": "Stillcourt Technologies",
+   "headline": "Konzernkommunikation",
+   "tagline": "Offene Türen und klare Worte",
+   "expertise": [
+    "Presse- und Öffentlichkeitsarbeit",
+    "Themen- und Krisenkommunikation",
+    "Geschäfts- und Umweltberichte"
+   ],
+   "address": "Huanting-Str. 32, Nantun, Taichung"
+  },
+  "fr": {
+   "name": "Avery Chiang",
+   "alternateName": "江予安",
+   "title": "Direction des affaires publiques",
+   "company": "Stillcourt Technologies",
+   "headline": "Communication d’entreprise",
+   "tagline": "Portes ouvertes et mots simples",
+   "expertise": [
+    "Presse et relations publiques",
+    "Communication de crise",
+    "Rapports annuels et de durabilité"
+   ],
+   "address": "32, rue Huanting, Nantun, Taichung"
+  },
+  "es": {
+   "name": "Avery Chiang",
+   "alternateName": "江予安",
+   "title": "Dirección de Asuntos Públicos",
+   "company": "Stillcourt Technologies",
+   "headline": "Comunicación corporativa",
+   "tagline": "Puertas abiertas y palabras claras",
+   "expertise": [
+    "Prensa y relaciones públicas",
+    "Comunicación de crisis",
+    "Informes anuales y sostenibilidad"
+   ],
+   "address": "C/ Huanting 32, Nantun, Taichung"
+  },
+  "pt": {
+   "name": "Avery Chiang",
+   "alternateName": "江予安",
+   "title": "Direção de Assuntos Públicos",
+   "company": "Stillcourt Technologies",
+   "headline": "Comunicação empresarial",
+   "tagline": "Portas abertas e palavras claras",
+   "expertise": [
+    "Imprensa e relações públicas",
+    "Comunicação de crise",
+    "Relatório anual e sustentabilidade"
+   ],
+   "address": "Rua Huanting 32, Nantun, Taichung"
+  }
+ }
+}

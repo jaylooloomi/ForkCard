@@ -23,4 +23,5 @@ export function contactRows(info:LocalizedFields,locale:Locale){
   return value?[{id,label:labels[locale][index],value}]:[]
  })
 }
+export function contactLabels(locale:Locale):Record<ContactId,string>{const [telephone,email,address]=labels[locale];return {telephone,email,address}}
 export function contactDemoLabel(locale:Locale){return labels[locale][3]}

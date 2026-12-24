@@ -1,55 +1,104 @@
-# ForkCard
+<h1 align="center"><img src="src/assets/site/seal.svg" width="84" alt="方寸, the seal of ForkCard"><br>ForkCard 方寸</h1>
 
-**Fork a card. Make it yours. Share it anywhere.**
+<p align="center">
+  <b>Fork a card. Make it yours. Share it anywhere.</b><br>
+  A business card that is a small world: real materials, living miniature scenes and a card that turns over in your hand.<br>Free on your own GitHub Pages, with no server and no API key.
+</p>
 
-ForkCard is an open-source, tactile digital business card for GitHub Pages. Real Three.js materials, miniature animated characters and rigid three-dimensional card flips bring a familiar 90:54 landscape business card to life. Fork it once, let your coding agent personalize it, then share one link or download both sides in one clean PNG image.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%20with%20credit%20%C2%B7%20commercial%3A%20contact%20first-blue" alt="license: free with credit, contact the developer before commercial use"></a>
+  <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
+  <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/tests-315%20passing-brightgreen" alt="315 tests passing"></a>
+  <a href="#design-library"><img src="https://img.shields.io/badge/works-60%20%C3%97%2060%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
+  <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
+  <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6" alt="TypeScript 5.9">
+  <img src="https://img.shields.io/badge/Vite-7.3-646CFF" alt="Vite 7.3">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-5FA04E" alt="Node.js 22 or newer">
+  <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/lang-繁體中文-green" alt="繁體中文"></a>
+</p>
 
-[Interactive demo](https://jaylooloomi.github.io/fork-card/) · [Save both sides](https://jaylooloomi.github.io/fork-card/?view=download) · [Showcase studio](https://jaylooloomi.github.io/fork-card/?view=showcase) · [Fork this project](https://github.com/jaylooloomi/fork-card/fork)
+<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>Open the live card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">Save a card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork this project</a></p>
 
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-intro-en.mp4"><img src="docs/media/fork-card-demo-en.gif" width="720" alt="Animated demo: the card leans toward the pointer and flips over, then the Customize film switches it to The Late Pour, a coffee look"></a><br><sub>▶ Click for the full video with music · <a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-intro-zh-TW.mp4">看中文版影片</a></sub></p>
+<p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="720" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · The floor is paved with the <a href="#60-ready-made-looks--60-組現成搭配">60 ready-made looks</a> ・ 機翼下鋪滿的，就是下方 60 組現成搭配</sub></p>
+<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
 
-![The card page in Traditional Chinese: a titled card standing in the blurred world of its theme](docs/site-card.webp)
-
-*Screenshot of the running site: cotton paper × AI robots. The name, company and contact details are fictional.*
+<p align="center"><img src="docs/site-card.webp" width="900" alt="The card page in Traditional Chinese: a titled card standing in the blurred world of its theme"><br><sub>The card stands in the world of its own theme. Name, company and contact details are invented.</sub></p>
 
 ## Highlights
 
-- **A real card, not a portfolio:** landscape 90:54; rotates the complete card 90° to use a portrait phone display, while navigation remains upright and each exported card face stays landscape. Rigid, physical-style 3D card flip by click, drag, swipe, arrow keys or button. The card leans a little toward your pointer.
-- **A miniature world printed on every card:** each of the 50 themes is a lit, animated 3D set with its own depth, shadows, bloom and camera drift. It is printed straight on the stock, without a frame: walls and sky dissolve into bare paper, wood or metal, and the grain shows through the ink. The front stages one hero beside your details; the back is a different panorama. Devices without WebGL show an explicitly identified 2D fallback instead.
-- **A page that belongs to the card:** the room around it is the theme's own world, far out of focus, and lends the page its light and colours. The look carries a literary title that runs down beside the card, and a red seal, 方寸 (“a square inch”), signs it.
-- **Make it yours:** 50 materials × 50 themes × 50 effects — 125,000 theoretical combinations. All fifty options of an axis lie on one filmstrip; run over it to open a frame, search it, or lay the whole film out. Resting on a theme already lights the room with it. Choosing shows it on the card; the previous rendering stays visible while the newest selection loads, and the selection is saved only after a successful render. Reset or retain selections on your device.
-- **150 titles in eight languages:** every material, theme and effect has a title and a plain name, for example 夜半手沖 / The Late Pour for Coffee. Both can be searched. Edit them in `src/locales/works/`.
-- **Share and keep:** scan the default QR to open a dedicated page showing one 1500 × 1800 PNG (front above back, each a full 1500 × 900 card). Download the combined image, long-press on iPhone, or use native sharing when supported. A confirmed HTTPS custom QR URL is optional.
-- **Showcase studio:** use the currently applied front and back in four original photographic mockup scenes (Floating studio, Stacked cards, Handheld detail, Marble plinth). Your exact current card artwork is perspective-projected onto generated blank-card photography, preserving scene lighting and foreground objects; no AI redraws your name or details. Download one 1800 × 1200 PNG; the unstyled two-face QR download remains separate.
-- **Words that suit the picture:** the sample card belongs to somebody who would choose its picture. The sea turtle is the card of an ocean engineer, the tossed pan that of an executive chef. There are 50 invented people, each written in all eight languages (`src/assets/themes/*/person.json`). As soon as `profile.json` carries your name, only your own words are shown.
-- **Eight languages:** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. Changing the language changes the words and nothing else: every part of the page and of the card keeps its place and its size. Translated public profile details can be authored per locale.
-- **Simple hosting:** free static GitHub Pages deployment, no backend, no API key. Fits your own fork, not a central user database.
+- **A real card, not a portfolio.** Landscape 90:54, both faces, a rigid three-dimensional turn by click, drag, swipe, key or button. On an upright phone the whole card turns 90° and the controls stay upright.
+- **A miniature world printed on every card.** Each of the 60 themes is a lit, animated 3D set, printed straight on the stock without a frame. The paper grain, wood or metal shows through the ink, and the back is a different panorama.
+- **60 materials × 60 themes × 60 effects.** 216,000 possible combinations, all chosen on one filmstrip and shown on your card. Eight print finishes come on top, from ink to foil to spot UV.
+- **A quiet series for technology companies.** Ten materials, ten themes and ten effects made to be calm: [twelve finished looks](#for-technology-companies) show them together.
+- **An effect as strong as you like.** Choose an effect in Customize, then drag Strength or use the arrow keys in 1% steps. Set it to 0% to hide the effect.
+- **Write on the card itself.** Choose *Edit text*, tap a line, type. Each of the eight languages has its own words, and the card changes as you write.
+- **Eight languages, one layout.** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. Changing the language changes the words and nothing else: no part of the page or the card moves.
+- **Words that suit the picture.** The sea turtle is the card of an ocean engineer, the wafer that of a semiconductor engineer. 60 invented people, each written in eight languages, lend the sample its words until you write your own.
+- **Share and keep.** Scanning the QR code opens a page with both sides in one 1500 × 1800 PNG. The showroom photographs your card in four scenes.
 
-**繁體中文：** ForkCard 是可直接 Fork 的創意數位名片。名片本身維持橫式 90:54，直式手機自動旋轉整張名片 90°，50 種材質、50 種主題、50 種動態元素獨立搭配，全部排在一條膠卷上挑選；每一件都有自己的標題，網頁的背景就是名片主題的世界。掃描 QR 可開啟正反面上下拼合的一張 1500 × 1800 PNG，儲存到裝置。將下方提示詞交給你的 Agent，即可預填資料、預覽並確認後免費發布到自己的 GitHub Pages。
+## Write your own card
 
-The 150 selectable catalog slots are individually implemented; not all 125,000 combinations have been tested on physical devices. See [catalog verification](docs/CATALOG-VERIFICATION.md) for the distinction between module verification and rendered acceptance.
+<p align="center"><img src="docs/site-edit.webp" width="900" alt="The editor open beside the card, with the fields of the front in Traditional Chinese"><br><sub>Edit text: tap a line on the card or a field beside it. Every language has its own words.</sub></p>
 
-![Customize open on the cotton paper × AI robots card, with the filmstrip of themes below it](docs/site-customize.webp)
+1. Open the [live card](https://jaylooloomi.github.io/fork-card/) and choose **Edit text**. Name, job title, company, telephone, e-mail, address, headline, tagline, three skills, the QR code and a link can all be changed.
+2. Pick a language at the top of the sheet to write its version. A line you have not written in a language borrows what you wrote in the first one, and the sheet marks it; lines you never touch stay as they are.
+3. Drafts stay in this browser. Someone scanning the default QR code sees the published profile. To publish it, first change or empty every line that still shows the sample (telephone, e-mail, address, headline, tagline, skills), in the language you began in; the others follow. Whatever you leave is published as yours. Then take `profile.json` from the foot of the sheet and put it into your fork.
 
-*Screenshot of the running site: Customize open on cotton paper × AI robots, with the filmstrip of themes below.*
+<p align="center"><img src="docs/site-customize.webp" width="900" alt="Customize open with the strength slider on the left and effects along the bottom"><br><sub>Customize: the filmstrip of effects, with the slider that fades the chosen effect.</sub></p>
 
-![Photograph page: the front and back of the card photographed on a floating scene](docs/site-photograph.webp)
+## For technology companies
 
-*Screenshot of the running site: the Photograph page, showing the card in the Floating scene.*
+A card for a chip maker, a manufacturer or a software company should be calm first: an even stock, one precise object, and an effect that only just moves. Numbers 51 to 60 on every shelf are made for that and can be mixed with everything else.
 
-![Save card page: the front above the back as one 1500 × 1800 image](docs/site-save.webp)
+| | |
+| --- | --- |
+| **Materials** | Smooth white card, cool grey card, bead-blasted aluminum, graphite, white zirconia, silicon wafer, black circuit board, midnight glass, heat-sink fins, light guide panel |
+| **Themes** | Flagship chip, semiconductor fab, data center, cloud platform, wireless network, precision assembly, electric car, quantum computer, headquarters, kinetic sculpture |
+| **Effects** | Soft sheen, breathing glow, fine grid, signal waves, node network, edge light, dot matrix, gradient flow, spectrum lines, flowing lines |
 
-*Screenshot of the running site: the Save card page, with both sides in one PNG.*
+The scenes are generic and show no brand. Add your own company name in the editor.
 
-## 60 ready-made looks ・ 60 組現成搭配
+<!-- tech:start -->
+<table>
+<tr>
+<td width="33%" valign="top"><a href="templates/61-flagship-chip-graphite.webp"><img src="templates/61-flagship-chip-graphite.webp" width="100%" alt="Flagship chip, Graphite, Soft sheen, Silver foil"></a><br><b>61. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=graphite&amp;theme=flagship-chip&amp;effect=soft-sheen&amp;finish=silver-foil&amp;strength=80&amp;l=zh-TW">方寸千里<br>Miles in an Inch</a></b><br>旗艦晶片・石墨灰・柔光掠影・燙銀<br><sub>Flagship chip · Graphite · Soft sheen · Silver foil</sub></td>
+<td width="33%" valign="top"><a href="templates/62-semiconductor-fab-smooth-white.webp"><img src="templates/62-semiconductor-fab-smooth-white.webp" width="100%" alt="Semiconductor fab, Smooth white card, Fine grid"></a><br><b>62. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=smooth-white&amp;theme=semiconductor-fab&amp;effect=fine-grid&amp;finish=ink&amp;strength=60&amp;l=zh-TW">一片鏡面的月<br>A Mirror Like the Moon</a></b><br>晶圓廠・雪白平滑卡・細格線<br><sub>Semiconductor fab · Smooth white card · Fine grid</sub></td>
+<td width="33%" valign="top"><a href="templates/63-data-center-midnight-glass.webp"><img src="templates/63-data-center-midnight-glass.webp" width="100%" alt="Data center, Midnight glass, Spectrum lines, Silver foil"></a><br><b>63. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=midnight-glass&amp;theme=data-center&amp;effect=spectrum-lines&amp;finish=silver-foil&amp;strength=70&amp;l=en">燈火長廊<br>The Lit Corridor</a></b><br>資料中心・午夜藍玻璃・頻譜線・燙銀<br><sub>Data center · Midnight glass · Spectrum lines · Silver foil</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="templates/64-cloud-platform-white-zirconia.webp"><img src="templates/64-cloud-platform-white-zirconia.webp" width="100%" alt="Cloud platform, White zirconia, Gradient flow"></a><br><b>64. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=white-zirconia&amp;theme=cloud-platform&amp;effect=gradient-flow&amp;finish=ink&amp;strength=60&amp;l=en">雲上有階梯<br>Stairs Above the Clouds</a></b><br>雲端平台・白色氧化鋯陶瓷・漸層流動<br><sub>Cloud platform · White zirconia · Gradient flow</sub></td>
+<td width="33%" valign="top"><a href="templates/65-wireless-network-cool-grey-board.webp"><img src="templates/65-wireless-network-cool-grey-board.webp" width="100%" alt="Wireless network, Cool grey card, Signal waves, Spot UV"></a><br><b>65. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=cool-grey-board&amp;theme=wireless-network&amp;effect=signal-waves&amp;finish=spot-uv&amp;strength=70&amp;l=ja">把話說到山後<br>Heard Beyond the Hill</a></b><br>無線通訊・冷灰卡紙・訊號波・局部上光<br><sub>Wireless network · Cool grey card · Signal waves · Spot UV</sub></td>
+<td width="33%" valign="top"><a href="templates/66-precision-assembly-bead-blasted-aluminum.webp"><img src="templates/66-precision-assembly-bead-blasted-aluminum.webp" width="100%" alt="Precision assembly, Bead-blasted aluminum, Edge light, Deboss"></a><br><b>66. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=bead-blasted-aluminum&amp;theme=precision-assembly&amp;effect=edge-light&amp;finish=deboss&amp;l=zh-TW">零件各就各位<br>Every Part in Place</a></b><br>精密組裝・噴砂鋁・邊框流光・打凹<br><sub>Precision assembly · Bead-blasted aluminum · Edge light · Deboss</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="templates/67-electric-mobility-machined-fins.webp"><img src="templates/67-electric-mobility-machined-fins.webp" width="100%" alt="Electric car, Heat-sink fins, Flowing lines, Silver foil"></a><br><b>67. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=machined-fins&amp;theme=electric-mobility&amp;effect=wave-lines&amp;finish=silver-foil&amp;strength=70&amp;l=de">安靜地出發<br>A Quiet Departure</a></b><br>電動車・散熱鰭片・流動線條・燙銀<br><sub>Electric car · Heat-sink fins · Flowing lines · Silver foil</sub></td>
+<td width="33%" valign="top"><a href="templates/68-quantum-computer-silicon-wafer.webp"><img src="templates/68-quantum-computer-silicon-wafer.webp" width="100%" alt="Quantum computer, Silicon wafer, Dot matrix, Copper foil"></a><br><b>68. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=silicon-wafer&amp;theme=quantum-computer&amp;effect=dot-matrix&amp;finish=copper-foil&amp;strength=50&amp;l=en">只差零點零一度<br>Nearly Absolute Zero</a></b><br>量子電腦・矽晶圓・點陣網紋・燙銅<br><sub>Quantum computer · Silicon wafer · Dot matrix · Copper foil</sub></td>
+<td width="33%" valign="top"><a href="templates/69-headquarters-smooth-white.webp"><img src="templates/69-headquarters-smooth-white.webp" width="100%" alt="Headquarters, Smooth white card"></a><br><b>69. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=smooth-white&amp;theme=headquarters&amp;effect=none&amp;finish=ink&amp;l=en">圓環裡的樹<br>Trees Inside the Ring</a></b><br>企業總部・雪白平滑卡<br><sub>Headquarters · Smooth white card</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="templates/70-kinetic-sculpture-light-guide.webp"><img src="templates/70-kinetic-sculpture-light-guide.webp" width="100%" alt="Kinetic sculpture, Light guide panel, Breathing glow, Emboss"></a><br><b>70. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=light-guide&amp;theme=kinetic-sculpture&amp;effect=breathing-glow&amp;finish=emboss&amp;strength=70&amp;l=fr">懸著的一道浪<br>A Wave, Suspended</a></b><br>動態雕塑・導光板・呼吸光暈・打凸<br><sub>Kinetic sculpture · Light guide panel · Breathing glow · Emboss</sub></td>
+<td width="33%" valign="top"><a href="templates/71-ic-design-circuit-board.webp"><img src="templates/71-ic-design-circuit-board.webp" width="100%" alt="IC design, Black circuit board, Node network, Gold foil"></a><br><b>71. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=circuit-board&amp;theme=ic-design&amp;effect=node-network&amp;finish=gold-foil&amp;strength=70&amp;l=ko">長在矽上的城<br>City Grown on Silicon</a></b><br>IC 設計・黑色電路板・節點網路・燙金<br><sub>IC design · Black circuit board · Node network · Gold foil</sub></td>
+<td width="33%" valign="top"><a href="templates/72-headquarters-midnight-glass.webp"><img src="templates/72-headquarters-midnight-glass.webp" width="100%" alt="Headquarters, Midnight glass, Soft sheen, Rose gold"></a><br><b>72. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=midnight-glass&amp;theme=headquarters&amp;effect=soft-sheen&amp;finish=rose-gold&amp;strength=60&amp;l=es">圓環裡的樹<br>Trees Inside the Ring</a></b><br>企業總部・午夜藍玻璃・柔光掠影・燙玫瑰金<br><sub>Headquarters · Midnight glass · Soft sheen · Rose gold</sub></td>
+</tr>
+</table>
+<!-- tech:end -->
 
-Sixty combinations chosen by hand. Together they use every one of the 50 materials, 50 themes and 50 effects at least once, and all eight print finishes. Each picture is the image a visitor would download: front above back, in one of the eight languages. Click a picture to see it in full, click its title to open that card in the live demo, or scan the code printed on it.
+## Showroom
 
-To use one, copy its row from the [settings table](templates/README.md) into `profile.json`, or tell your coding agent “use template 12”.
+<p align="center"><img src="docs/site-photograph.webp" width="900" alt="The showroom: the card photographed in a scene, with the languages and the ready-made looks below"><br><sub>Showroom: four photographic scenes, eight languages, and all ready-made looks in one strip.</sub></p>
 
-六十組親手挑選的搭配，合起來把 50 種材質、50 種主題、50 種特效每一項都用上至少一次，也包含全部八種印刷。每張圖就是訪客會下載到的成品：正面在上、背面在下，並輪流使用八種語言。點圖片看大圖，點標題直接在網頁上打開那張名片，或掃描圖上的 QR。想套用時，把[設定表](templates/README.md)裡那一列填進 `profile.json`，或直接跟你的 AI 助手說「用第 12 組」。
+Choose a floating, stacked, handheld or marble setting and download the photograph (1800 × 1200). Switch languages to see the translated card in the same scene. Each theme comes with a different sample person. Once you edit your card, switching themes preserves your text.
+
+<p align="center"><img src="docs/site-save.webp" width="900" alt="Save card page: the front above the back as one 1500 × 1800 image"><br><sub>Save card: both sides in one PNG, in the language you choose.</sub></p>
+
+## 72 ready-made looks
+
+Combinations chosen by hand. Together they use every material, theme, effect and print finish at least once. Each picture is what a visitor would download, in one of the eight languages. Click a picture to see it in full, or its title to open that card in the live demo.
+
+To use one, copy its row from the [settings table](templates/README.md) into `profile.json`, or tell your coding agent “use template 12”. Numbers 61 to 72 are the [technology series](#for-technology-companies) above.
 
 <!-- templates:start -->
 <table>
@@ -158,66 +207,62 @@ To use one, copy its row from the [settings table](templates/README.md) into `pr
 
 ## 1. Let your coding agent do the setup
 
-Copy the following prompt into your coding agent (Codex, Claude Code, Gemini, etc.). No manual fork is necessary if your agent has GitHub access. Use either language.
+Copy this prompt into your coding agent (Claude Code, Codex, Gemini and so on). If it has access to your GitHub account, you do not need to fork by hand. 中文版提示詞在 [README.zh-TW.md](README.zh-TW.md#1-交給你的-ai-助手)。
 
-**English**
-
-> Please fork Aster Forge's https://github.com/jaylooloomi/fork-card into MY own GitHub account (reuse my existing verified fork if present; don't touch upstream). Verify my account and the fork relationship; ask only if ambiguous. Clone MY fork, install dependencies with npm ci, read README.md and skills/edit-business-card/SKILL.md, and configure a digital business card for me. Prefill my name, alternate name, title, company, locale, headline/tagline, confirmed public expertise (up to three short focus areas), and optional links using only available non-sensitive memory/context and my public profile; do not invent missing details or use private contact data. Leave unknown fields blank. Replace or remove every demo localized field and demo expertise; clear all demo telephone, email, address (including localized addresses) and demoContact, and populate contacts only if confirmed explicitly for public display; translate only confirmed details and use phonetic names only with confirmation. Run npm run assets:list, then choose a random actually supported material/theme by default (if only one, use it), with animated effect set to none unless I request another supported effect; honor my already-stated preferences. QR defaults to my deployed ForkCard download page (same fork path with ?view=download and compact selection/locale parameters), with a valid HTTPS custom override. The download page shows one combined 1500 × 1800 PNG containing both landscape faces and a separate verified GitHub profile link. Before local preview, set VITE_GITHUB_OWNER to my verified fork account handle (ensure no stale GITHUB_REPOSITORY_OWNER overrides it) or set githubOwner in profile.json to that verified handle; remove any stale demo githubOwner/qrUrl values. Never let the localhost demo owner substitute for my profile. A confirmed custom HTTPS qrUrl overrides the default. Run the app, preview both faces, decode the actual rendered QR and verify the clickable QR link against the expected destination, then present all proposed public fields, material/theme/effect, language, links and the verified QR destination. Ask only YES / NO / OTHER: YES approves this exact profile for publication; NO revises only incorrect fields; OTHER lets me customize. After confirmation, run tests/build and deploy only MY fork to GitHub Pages. Enable the GitHub Actions publishing source with authorization if necessary. Verify the resulting public URL opens, decode its actual QR and check its clickable link again against the approved destination; verify the default QR download page opens one 1500 × 1800 combined PNG, and correct any mismatch before reporting success. Reply with the link, what passed, and any limitations. Never commit secrets, make unrelated repos public, write upstream, or claim deployment without verification.
-
-**繁體中文**
-
-> 請幫我將 Aster Forge 的 https://github.com/jaylooloomi/fork-card Fork 到我自己的 GitHub 帳號（如果已經有確認過來源的 Fork，就重用；不要修改上游）。確認我的 GitHub 身分與 Fork 關係，不明確才詢問。Clone 我的 Fork、npm ci 安裝、閱讀 README.md 與 skills/edit-business-card/SKILL.md 並建立我的數位名片。先從你已有的非敏感記憶、對話脈絡與我的公開個人資料預填姓名、別名、公司、職稱、語言、專業標題／短句和可選連結；不知道就留空，不要猜測或填私人聯絡資料。務必替換或刪除所有示範語系欄位、電話、電子郵件、地址（包含各語系地址）和 demoContact；只有經本人明確同意公開的聯絡資訊才可填寫；翻譯已確認的資料，姓名音譯由我確認。沒有指定偏好時，先執行 npm run assets:list，再隨機選目前確實支援的材質與主題，動態效果預設無（none）（只有一組就用它），有已知偏好則優先採用。QR 預設連到我的 ForkCard 下載頁（同一個部署路徑加上 ?view=download 與必要的素材／語系參數），可指定有效的 HTTPS 自訂網址。下載頁提供正反面上下合併的一張 1500 × 1800 PNG 及獨立的 GitHub 個人首頁連結。本機預覽前，將 VITE_GITHUB_OWNER 設為已確認的我的 Fork 帳號（確認沒有舊的 GITHUB_REPOSITORY_OWNER 環境變數覆蓋它），或將 profile.json 的 githubOwner 設為已確認的帳號；移除舊的示範 githubOwner／qrUrl 值，不得使用 localhost 的示範帳號代替。已確認的自訂 HTTPS qrUrl 優先於預設網址。跑起來預覽正反面，實際解碼畫面上的 QR 並核對可點擊的 QR 連結是否都符合預期，再列出即將公開的所有資料、材質、主題、動態效果、語言、連結及已核對的 QR 目的地，只問我 YES / NO / OTHER；YES 確認公開這份資料，NO 只調整錯的欄位，OTHER 可自行指定。確認才執行測試與建置，只發布我自己的 Fork 到 GitHub Pages，必要時在授權下啟用 GitHub Actions 部署來源。確認實際網址可開啟，並再次解碼正式網站上的 QR、核對可點擊連結是否都符合已核准的目的地；若是預設 QR，也要確認下載頁正反面上下合併的一張 1500 × 1800 PNG 能開啟；若不符先修正再回覆成功。回覆連結、測試結果和限制。禁止提交密碼、改其他 repo、改上游或假稱已部署。 清除範例專業領域 expertise；如有確定可公開的專長，最多預填三項並一起讓我確認，亦請移除每種語系中的範例專長。
+> Please fork Aster Forge's https://github.com/jaylooloomi/fork-card into MY own GitHub account (reuse my existing verified fork if present; don't touch upstream). Verify my account and the fork relationship; ask only if ambiguous. Clone MY fork, install dependencies with npm ci, read README.md and skills/edit-business-card/SKILL.md, and configure a digital business card for me. Prefill my name, alternate name, title, company, locale, headline/tagline, confirmed public expertise (up to three short focus areas), and optional links using only available non-sensitive memory/context and my public profile; do not invent missing details or use private contact data. Leave unknown fields blank. Replace or remove every demo localized field and demo expertise; clear all demo telephone, email, address (including localized addresses) and demoContact, and populate contacts only if confirmed explicitly for public display; translate only confirmed details and use phonetic names only with confirmation. Run npm run assets:list, then choose a random actually supported material/theme by default (if only one, use it), with animated effect set to none unless I request another supported effect; honor my already-stated preferences. QR defaults to my deployed ForkCard download page (same fork path with ?view=download and compact selection/locale parameters), with a valid HTTPS custom override. The download page shows one combined 1500 × 1800 PNG containing both landscape faces and a separate verified GitHub profile link. Before local preview, set VITE_GITHUB_OWNER to my verified fork account handle (ensure no stale GITHUB_REPOSITORY_OWNER overrides it) or set githubOwner in profile.json to that verified handle; remove any stale demo githubOwner/qrUrl values. Never let the localhost demo owner substitute for my profile. A confirmed custom HTTPS qrUrl overrides the default. Run the app, preview both faces, decode the actual rendered QR and verify the clickable QR link against the expected destination, then present all proposed public fields, material/theme/effect, language, links and the verified QR destination. Ask only YES / NO / OTHER: YES approves this exact profile for publication; NO revises only incorrect fields; OTHER lets me customize. After confirmation, run tests/build and deploy only MY fork to GitHub Pages. Enable the GitHub Actions publishing source with authorization if necessary. Verify the resulting public URL opens, decode its actual QR and check its clickable link again against the approved destination; verify the default QR download page opens one 1500 × 1800 combined PNG, and correct any mismatch before reporting success. Reply with the link, what passed, and any limitations. Keep the LICENSE file and the credit to the source. Never commit secrets, make unrelated repos public, write upstream, or claim deployment without verification.
 
 ## 2. Manual setup
 
-1. Fork this repo, then clone **your fork**.
-2. Edit [profile.json](profile.json) with your public details; remove all demo personal data, including every entry in the localized map. The bundled company **Small Wonder Studio / 見微工作室** is a fictional identity, and so are the 49 sample people of the other themes; they appear only while `name` is still `Linden Wren` and `demoContact` is `true`. The printed phone `+1 415-555-0142` uses the reserved fictional number range, `hello@small-wonder.example` uses the reserved example domain, and all localized Weiguang Road addresses are invented; none represent functioning contact methods. The card art omits a visible sample label for a polished mockup; `demoContact: true` preserves this disclosure as accessibility metadata and in configuration. Remove all demo contact fields when forking. Optional `telephone`, `email`, `address` fields are plain printed text; `demoContact: true` marks a fictional sample. Supported fields: `name`, `alternateName`, `title`, `company`, `locale`, `headline`, `tagline`, `expertise` (optional list of up to three confirmed, public focus areas), `localized` (optional per-locale overrides of name, alternateName, title, company, headline, tagline, expertise and address), `links` (optional array of label + HTTPS URL), `material`, `theme`, `effect`, `githubOwner` (optional explicit profile username), `qrUrl` (optional HTTPS override). Blank qrUrl links to this fork’s own download page. The separate GitHub profile link derives its username from the verified owner, build context or host. Before local preview, set `VITE_GITHUB_OWNER` to your verified fork account handle (clear any stale `GITHUB_REPOSITORY_OWNER` override) or set `githubOwner` explicitly to that verified handle. Remove stale demo QR fields; a confirmed HTTPS `qrUrl` overrides the default. Locale IDs: zh-TW, en, ja, ko, de, fr, es, pt.
-3. Node.js 22+ required. In your own checkout:
+1. Fork this repository, then clone **your fork**. Node.js 22 or newer is required.
+2. Write your card in the [editor](#write-your-own-card) and put the `profile.json` you get there into the fork, or edit [profile.json](profile.json) by hand with the fields below.
+3. Try it:
 
 ```sh
 npm ci
 npm test
 npm run dev
-# or npm run build
-# npm run preview
 ```
 
-4. Confirm front/back, decode the actual rendered QR and check its clickable URL against the fork’s same-path download page or approved HTTPS override; fix any mismatch before approval. Commit only approved public information to your fork. In the fork's **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**. Run **Actions → Deploy business card → Run workflow** ( or push your approved changes to main ). If Actions is disabled, enable only the fork's workflow. After deployment succeeds, open the exact URL reported by Pages and repeat both QR checks. If this fails, inspect workflow rather than assuming live deployment.
-5. Later ask your coding agent to use [edit-business-card](skills/edit-business-card/SKILL.md) in your fork. The skill is a portable repository file; tell your agent to read it, rather than assuming global auto-installation.
+4. Look at both faces, scan the QR code and check that it opens the address you expect. Commit only what you want to be public.
+5. In the fork choose **Settings → Pages → Build and deployment → Source: GitHub Actions**, then run **Actions → Deploy business card → Run workflow** or push to `main`. Open the address Pages reports and scan the code once more.
+6. For later changes ask your coding agent to read [skills/edit-business-card/SKILL.md](skills/edit-business-card/SKILL.md).
+
+### Fields of profile.json
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `alternateName`, `title`, `company` | The front of the card |
+| `telephone`, `email`, `address` | Optional, printed as plain text |
+| `headline`, `tagline`, `expertise` | The back; up to three skills |
+| `links` | Optional list of label and HTTPS address |
+| `locale` | Language shown first: `zh-TW`, `en`, `ja`, `ko`, `de`, `fr`, `es`, `pt` |
+| `localized` | The same fields again for each language |
+| `material`, `theme`, `effect` | IDs from the [settings table](templates/README.md) or `npm run assets:list` |
+| `effectStrength` | 0 to 100, how strong the effect is (default 100) |
+| `textFinish` | `ink` (default), `gold-foil`, `silver-foil`, `copper-foil`, `rose-gold`, `emboss`, `deboss`, `spot-uv` |
+| `qrUrl` | Optional HTTPS address for the QR code; empty means the save page of your own fork |
+| `githubOwner` | Optional; otherwise taken from the fork |
+| `demoContact` | Marks invented contact details; remove it from your card |
+
+**Remove every sample detail when you fork:** telephone, e-mail, address and `demoContact`, also the localized addresses. Small Wonder Studio / 見微工作室, 林婷璇 / Ting-Hsuan Lin and the 59 people of the other themes are invented; they use telephone numbers and `.example` addresses reserved for fiction, and appear only while the profile is still the sample. For a local preview set `VITE_GITHUB_OWNER` to your own account, or fill in `githubOwner`, so that the links lead to you.
 
 ## Design library
 
-These are the shipping scenes, rendered by the same code as the card. Read left to right, top to bottom, in catalog order.
+These are the shipping scenes, drawn by the same code as the card, in catalogue order from left to right and top to bottom. The last ten of each board are the technology series.
 
-**50 materials** — each one is a physical stock with its own relief, reflections and edge.
+**60 materials.** Each is a physical stock with its own relief, reflections and edge.
 
-![50 materials](src/assets/swatches/materials.webp)
+![60 materials](src/assets/swatches/materials.webp)
 
-**50 themes** — details from the front scenes, before they dissolve into the stock; every theme has a second scene on the back.
+**60 themes.** Details from the front scenes, before they dissolve into the stock. Every theme has a second scene on the back.
 
-![50 themes](src/assets/swatches/themes.webp)
+![60 themes](src/assets/swatches/themes.webp)
 
-**50 effects** — animated over the whole card and held back behind text and the QR code.
+**60 effects.** They move over the whole card and step back behind text and the QR code.
 
-![50 effects](src/assets/swatches/effects.webp)
+![60 effects](src/assets/swatches/effects.webp)
 
-The look, lighting and readability rules are in the [art direction](docs/ART-DIRECTION.md).
-
-### Original concepts
-
-The design studies are retained in [docs](docs/). The three card concepts have been reworked with the public Aster Forge / 顧行舟 sample identity; these are concept images, not runtime screenshots.
-
-| [Brushed titanium](docs/01-titanium.webp) | [Paper Studio](docs/02-paper-studio.webp) | [Crystal circuit](docs/03-crystal-circuit.webp) |
-| --- | --- | --- |
-| ![Titanium concept](docs/01-titanium.webp) | ![Paper concept](docs/02-paper-studio.webp) | ![Crystal concept](docs/03-crystal-circuit.webp) |
-
-The original numbered design boards, which the scenes above were built from, remain unchanged:
-
-| Material concepts | Theme concepts | Motion concepts |
-| --- | --- | --- |
-| [50 materials](docs/50-materials.png) | [50 themes](docs/50-themes.png) | [50 dynamic elements](docs/50-animated-elements.png) |
-
-The visual selector uses the three rendered atlases above; numbered labels and IDs match the supported catalog. Re-render them after changing a scene with `node scripts/qa/serve.mjs` in one terminal and `node --experimental-strip-types scripts/qa/swatches.mjs` in another. [Atlas manifest](src/assets/swatches/manifest.json). The sixty looks are listed in `templates/templates.json`; `node --experimental-strip-types scripts/qa/templates.mjs render tables` draws their pictures again and rewrites both tables.
+Every work has a title and a plain name in eight languages, for example 夜半手沖 / The Late Pour for Coffee; they are in `src/locales/works/`. The rules for look, light and readability are in the [art direction](docs/ART-DIRECTION.md).
 
 ## Development
 
@@ -229,22 +274,29 @@ npm test
 npm run build
 ```
 
-- Runtime: TypeScript, Vite, Three.js, locally generated QR codes; relative asset paths work on forked GitHub Pages.
-- The page around the card is in `src/site/`, `src/site.css` (page) and `src/card-face.css` (card). Its words are in `src/site-copy.ts`.
-- `scripts/prepare-site-assets.py` builds the blurred rooms, the pictures shown while a scene loads and the title fonts in `src/assets/site/`. The fonts are cut down to the characters in use: run its `fonts` step after changing a title, or that character falls back to a system font (a test reports it). `scripts/prepare-card-fonts.py --cjk-only` does the same for the printed name on the card.
-- Fonts are bundled and need no font service: Marcellus, Cactus Classical Serif, Shippori Mincho, Gowun Batang and WDXL Lubrifont (outlines of the seal), all under the SIL Open Font License; the licences are in `src/assets/site/fonts/`.
-- Add assets only in `src/assets/{materials,themes,effects}/<id>` using the shared [asset factory](docs/ASSET-FACTORY.md). The original aliases (`fire`, `particles`, `rain`, `sakura`, `none`) remain supported.
-- Preview a combination without editing the profile: `?preview=1&material=brushed-titanium&theme=pets&effect=underwater-bubbles`. Browser preferences remain local to that device; opening the QR download URL uses the encoded public selection and language, not the visitor's stored preferences.
-- Export route: `?view=download` uses the current fork path. It has only validated catalog-number and locale URL parameters, and renders original art and profile text into PNG; no toolbar/settings appear in the images.
-- Accessibility: keyboard controls, visible selection, native touch scroll, reduced motion, pause, and 2D preview on unsupported devices.
+- **Made with** TypeScript, Vite and Three.js. QR codes are made in the browser, fonts are bundled, and the page sends no request to another server.
+- **The page** is in `src/site/`, `src/site.css` and `src/card-face.css`, its words in `src/site-copy.ts` and `src/editor-copy.ts`.
+- **New works** go into `src/assets/{materials,themes,effects}/<id>`; the [asset factory](docs/ASSET-FACTORY.md) has the contract and the commands for menu pictures, rooms and fonts.
+- **After changing a title or a sample person** run `scripts/prepare-site-assets.py` (`fonts`) and `scripts/prepare-card-fonts.py --cjk-only`. Otherwise a new character falls back to a system font; a test reports it.
+- **The gallery above** is listed in `templates/templates.json`. With `node scripts/qa/serve.mjs` running, `node --experimental-strip-types scripts/qa/templates.mjs render tables` draws the pictures and writes the tables.
+- **Showroom and screenshots.** With the same server running, run `node --experimental-strip-types scripts/qa/templates.mjs thumbs --jobs 1 --cpu` to rebuild the strip. Run `node scripts/qa/shots.mjs --cpu` to capture the five page views, then `node scripts/qa/tour.mjs` to encode the tour with FFmpeg.
+- **Preview a combination** without editing the profile: `?preview=1&material=graphite&theme=flagship-chip&effect=soft-sheen&strength=60`.
+- **Fonts:** Fraunces, DM Sans, Marcellus, Cactus Classical Serif, Shippori Mincho, Gowun Batang, WDXL Lubrifont and Noto CJK, all under the SIL Open Font License.
 
-## Verification and limits
+## Limits
 
-The original default is Paper Studio × AI robots × none. Dynamic effects use a full-card overlay independent of theme artwork; a soft opacity mask keeps printed text and QR readable. Flame spreads across the lower edge, rain and snow across the face, and volcanic eruption retains a distinct emission shape with airborne effects. If a graphics card cannot keep up, the site lowers the refresh rate of the miniature world first and the drawing resolution second; text and the QR code always stay sharp. The independent 2D fallback does not render 3D effects. Three.js artwork and dynamic effects need WebGL2. If selected 3D art cannot render, the site explicitly labels an independent paper-and-robot SVG preview; the download page also labels fallback images rather than misrepresenting them as the chosen 3D design. Device-specific GPU performance, physical QR scans, and the iPhone Photos save workflow still require actual device testing. Native save/share availability depends on the browser.
+- The scenes need WebGL2. Without it the page shows a two-dimensional preview and says so.
+- If a graphics card cannot keep up, the scene slows down and then loses resolution. Text and the QR code stay sharp.
+- Not all 216,000 combinations were looked at. What was checked, and what was not (physical phones, Safari, Firefox, screen readers), is in the [verification record](docs/VERIFICATION.md).
 
-Run the commands above after any changes. See the [specification](docs/SPEC.md), [catalog verification](docs/CATALOG-VERIFICATION.md) and [verification record](docs/VERIFICATION.md) for recorded evidence, component tests and limitations. A successful build is not evidence that every combination renders correctly on every device.
+## License and credit
 
-Created by [Aster Forge](https://github.com/jaylooloomi). ForkCard is designed to be customized in your own repository, and contributions should preserve the isolated asset contracts.
+[MIT with attribution and a commercial-use term](LICENSE), in short:
 
-### Text print finish
-Set optional `textFinish` in `profile.json` to `ink` (default), `gold-foil`, `silver-foil`, `copper-foil`, `rose-gold`, `emboss`, `deboss`, or `spot-uv`. The fourth slot under Customize previews these eight finishes independently of the 50 × 50 × 50 scene choices; changing the finish does not reload the 3D scene. Default download QR links include the chosen finish when it differs from the profile default. Local finish preferences reset with Customize → Reset.
+- **Free to use, quote, change and share.** Please name the source: `ForkCard by jaylooloomi, https://github.com/jaylooloomi/fork-card`. A public fork on GitHub already does.
+- **Your own business card is always free,** also with your employer's name on it.
+- **For commercial use, contact the developer first:** open an [issue](https://github.com/jaylooloomi/fork-card/issues). That means selling it, building it into a paid product or service, or introducing it for a whole organisation.
+
+Because of these two terms it is not the unmodified MIT License. Bundled fonts and packages keep their own licences.
+
+Created by [Aster Forge](https://github.com/jaylooloomi) (jaylooloomi on GitHub).

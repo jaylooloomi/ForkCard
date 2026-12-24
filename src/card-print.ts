@@ -1,5 +1,5 @@
 import {paintFinishedRule,paintFinishedText,type FinishPalette} from './card-finish.ts'
-import {cardTypography} from './card-fonts.ts'
+import {cardTypography,lineFamily} from './card-fonts.ts'
 import {AREAS,CONTACTS,cardLayout,cardLinks,LINK_GAP,QR,qrCaption,type Field,type Line,type Rule,type Side} from './card-layout.ts'
 import {profileForLocale,type Locale,type Profile} from './config.ts'
 import {contactDemoLabel,contactIcons,contactRows} from './contact-card.ts'
@@ -10,11 +10,15 @@ const id=(value:string)=>document.getElementById(value)!
 function place(el:HTMLElement,at:Rule|Line){
  for(const key of ['left','top','width','height','pitch','drop','size','tracking','weight'] as const){const value=(at as Partial<Line>)[key];if(value!==undefined)el.style.setProperty('--'+key,String(+value.toFixed(3)))}
 }
+/** Only a line that is not in the faces of the stylesheet names its own. */
+function letter(el:HTMLElement,line:Line,locale:Locale){
+ const family=lineFamily(line.face,line.weight,line.text,locale);el.style.fontFamily=family===cardTypography(locale)[line.face]?'':family
+}
 const svg=(name:string,attributes:Record<string,string>)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [key,value] of Object.entries(attributes))el.setAttribute(key,value);return el}
 /** Fills the two faces of the live card. A field that is empty in this language only leaves its place empty. */
 export function fillCard(profile:Profile,locale:Locale){
  const {rules,lines}=cardLayout(profile),own=lines[locale],known=(field:Field)=>own[field]??Object.values(lines).map(all=>all[field]).find(line=>line)
- const set=(el:HTMLElement,field:Field)=>{const at=known(field);el.hidden=!at;el.textContent=own[field]?.text??'';if(at)place(el,at)}
+ const set=(el:HTMLElement,field:Field)=>{const at=known(field);el.hidden=!at;el.textContent=own[field]?.text??'';if(at){place(el,at);letter(el,own[field]??at,locale)}}
  for(const [name,field] of [['name','name'],['alternate','alternate'],['title','title'],['company','company'],['agents','headline'],['tagline','tagline']] as const)set(id(name),field)
  for(const name of ['name','agents'])id(name).dataset.text=id(name).textContent!
  for(const side of ['front','back'] as const)place(id(side).querySelector<HTMLElement>('.foil-divider')!,rules[side])
@@ -23,23 +27,23 @@ export function fillCard(profile:Profile,locale:Locale){
  if(rows.length&&info.demoContact)contact.setAttribute('aria-description',contactDemoLabel(locale));else contact.removeAttribute('aria-description')
  contact.replaceChildren(...rows.map(row=>{
   const item=document.createElement('div'),icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false'}),value=document.createElement('span')
-  item.className='contact-row';item.setAttribute('aria-label',row.label+': '+row.value);place(item,own[row.id]!)
+  item.className='contact-row';item.setAttribute('aria-label',row.label+': '+row.value);place(item,own[row.id]!);letter(item,own[row.id]!,locale);item.dataset.field=row.id
   icon.append(svg('path',{d:contactIcons[row.id],fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round'}))
   value.className='contact-value';value.textContent=own[row.id]!.text
   item.append(icon,value);return item
  }))
  const expertise=id('expertise');expertise.hidden=!AREAS.some(known)
- expertise.replaceChildren(...AREAS.filter(known).map(field=>{const area=document.createElement('p');set(area,field);return area}))
+ expertise.replaceChildren(...AREAS.filter(known).map(field=>{const area=document.createElement('p');area.dataset.field=field;set(area,field);return area}))
  if(own.links)place(id('profile-links'),own.links)
  const caption=qrCaption(locale);id('qr-caption').textContent=caption.text;id('qr-caption').style.setProperty('--size',caption.size.toFixed(2))
 }
 /** Prints the words of one face over its picture. */
 export function drawCard(ctx:CanvasRenderingContext2D,side:Side,profile:Profile,locale:Locale,palette:FinishPalette,finish:string){
- const {rules,lines}=cardLayout(profile),type=cardTypography(locale),rule=rules[side],own=lines[locale]
+ const {rules,lines}=cardLayout(profile),rule=rules[side],own=lines[locale]
  const each=(fields:readonly Field[],draw:(text:string,left:number,baseline:number,line:Line)=>void,also?:(line:Line,field:Field)=>void)=>{
   for(const field of fields){
    const line=own[field];if(!line)continue
-   ctx.font=`${line.weight} ${line.size}px ${type[line.face]}`
+   ctx.font=`${line.weight} ${line.size}px ${lineFamily(line.face,line.weight,line.text,locale)}`
    if('letterSpacing' in ctx)ctx.letterSpacing=line.tracking*line.size+'px'
    ctx.fillStyle=palette.ink;line.text.split('\n').forEach((text,i)=>draw(text,line.left,line.baseline+i*line.pitch,line));also?.(line,field)
   }

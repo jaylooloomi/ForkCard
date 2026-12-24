@@ -4,7 +4,8 @@
       wide/<theme>.png  the panorama on the back, about 1434 x 332
   python scripts/prepare-site-assets.py prints  <tall dir>
       tall/<theme>.png  the ink on the front, on a clear ground, 420 x 564
-      (both come from the shipping scenes: node scripts/qa/plates.mjs <out> [wide|tall])
+      (both come from the shipping scenes: node scripts/qa/plates.mjs <out> [wide|tall]; a theme whose
+      picture is not in the folder keeps what it has, so a new one can be done alone)
   python scripts/prepare-site-assets.py fonts   <fontsource dir>
       the unpacked npm packages @fontsource/{marcellus,cactus-classical-serif,shippori-mincho,gowun-batang}
   python scripts/prepare-site-assets.py grain
@@ -20,7 +21,7 @@ CATALOG = open(os.path.join(ROOT, 'src', 'assets', 'catalog.ts'), encoding='utf-
 
 def ids(axis):
     found = re.findall(r'id:"([^"]+)"', CATALOG.split(f'export const {axis}:')[1].split(']\n')[0])
-    assert len(found) == 50, (axis, len(found))
+    assert len(found) == 60, (axis, len(found))
     return found
 
 
@@ -56,6 +57,9 @@ def prints(tall):
     np, cv2, lin, enc, lens = optics()
     os.makedirs(os.path.join(OUT, 'prints'), exist_ok=True)
     for i in ids('themes'):
+        if not os.path.exists(f'{tall}/{i}.png'):
+            assert os.path.exists(f'{OUT}/prints/{i}.webp'), i
+            continue
         f = cv2.imread(f'{tall}/{i}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
         a = f[..., 3:]
         s = lin(f[..., :3]) * a
@@ -110,9 +114,14 @@ def rooms(wide):
     free = smooth(.27, .46, xx) * smooth(.10, .24, yy) * (1 - smooth(.60, .76, yy))
     CAP = .155 + (.40 - .155) * free
     os.makedirs(os.path.join(OUT, 'rooms'), exist_ok=True)
+    with open(f'{OUT}/rooms.json', encoding='utf-8') as f:
+        before = json.load(f)
     colours, worst = {}, []
     for i in ids('themes'):
         h = HAND.get(i, {})
+        if not os.path.exists(f'{wide}/{i}.png'):
+            colours[i] = before[i]
+            continue
         im = lin(cv2.imread(f'{wide}/{i}.png')[..., ::-1].astype(np.float32) / 255).astype(np.float32)
         im = im[int(im.shape[0] * .055):int(im.shape[0] * .975)]                       # the bevel shadow of the window
         sh, sw = im.shape[:2]

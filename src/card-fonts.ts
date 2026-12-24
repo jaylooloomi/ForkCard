@@ -3,6 +3,10 @@ import { profileForLocale } from './config.ts'
 
 const primaryLetter='"ForkCard Letter"'
 const primaryBody='"ForkCard Grotesk"'
+/** Characters of the East, which the hosted Latin faces do not have. */
+const eastern=/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\u{20000}-\u{3ffff}]/u
+/** The faces for whatever a visitor writes: asked for only where something is written. */
+export const loadWritingFonts=()=>Promise.all([import('./person-fonts.css'),import('./name-fonts.css')])
 const isCjkCard=(locale:Locale)=>locale==='zh-TW'||locale==='ja'||locale==='ko'
 export function cardTypography(locale:Locale){
  const region=locale==='ja'?'JP':locale==='ko'?'KR':'TC'
@@ -11,11 +15,31 @@ export function cardTypography(locale:Locale){
  return {
    serif:primaryLetter+',"ForkCard Ming '+region+'",Georgia,'+regional.serif+',serif',
    sans:primaryBody+',"ForkCard Sans '+region+'",'+regional.sans+',system-ui,sans-serif',
+   system:{serif:primaryLetter+','+regional.serif+',serif',sans:primaryBody+','+regional.sans+',system-ui,sans-serif'},
    serifFamily:'ForkCard Ming '+region,
    sansFamily:'ForkCard Sans '+region,
    headingWeight:east?700:400,headlineWeight:700,
    headingTracking:east?.035:-.02
  }
+}
+const held=new Map<string,{of:number;spans:[number,number][]}>()
+function spansOf(family:string,weight:number){
+ const fonts=document.fonts,key=family+weight,known=held.get(key)
+ if(known?.of===fonts.size)return known.spans
+ const spans:[number,number][]=[]
+ for(const face of fonts)if(face.family.replace(/["']/g,'')===family&&String(face.weight)===String(weight))
+  for(const [,a,b] of face.unicodeRange.matchAll(/U\+([\da-f]+)(?:-([\da-f]+))?/gi))spans.push([parseInt(a!,16),parseInt(b||a!,16)])
+ held.set(key,{of:fonts.size,spans});return spans
+}
+/** The face of one line. A visitor may write a character the hosted face does not
+ * have. One strange letter in a word looks like a mistake, so such a line is set
+ * in the system's face as a whole, on the page and in the saved picture alike. */
+export function lineFamily(face:'serif'|'sans',weight:number,text:string,locale:Locale){
+ const type=cardTypography(locale)
+ if(typeof document==='undefined'||!document.fonts?.size||!eastern.test(text))return type[face]
+ const spans=spansOf(face==='serif'?type.serifFamily:type.sansFamily,weight)
+ const whole=[...text].every(char=>!eastern.test(char)||spans.some(([a,b])=>char.codePointAt(0)!>=a&&char.codePointAt(0)!<=b))
+ return whole?type[face]:type.system[face]
 }
 /** Canvas text does not trigger CSS face downloads soon enough on every
  * browser. Explicitly load the exact same locally hosted families and glyph

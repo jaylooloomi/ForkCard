@@ -1,6 +1,6 @@
 {
-  "name": "Linden Wren",
-  "alternateName": "葉知微",
+  "name": "Ting-Hsuan Lin",
+  "alternateName": "林婷璇",
   "title": "CTO",
   "company": "見微工作室",
   "githubOwner": "",
@@ -14,8 +14,8 @@
   "tagline": "Human–AI teamwork, smart automation",
   "localized": {
     "zh-TW": {
-      "name": "葉知微",
-      "alternateName": "Linden Wren",
+      "name": "林婷璇",
+      "alternateName": "Ting-Hsuan Lin",
       "title": "技術長（CTO）",
       "company": "見微工作室",
       "headline": "AI 代理工程",
@@ -28,8 +28,8 @@
       "address": "台北市信義區 微光路 88 號"
     },
     "en": {
-      "name": "Linden Wren",
-      "alternateName": "葉知微",
+      "name": "Ting-Hsuan Lin",
+      "alternateName": "林婷璇",
       "title": "Chief Technology Officer",
       "company": "Small Wonder Studio",
       "headline": "AI Agent Engineering",
@@ -42,8 +42,8 @@
       "address": "88 Weiguang Rd., Xinyi, Taipei"
     },
     "ja": {
-      "name": "リンデン・レン",
-      "alternateName": "Linden Wren · 葉知微",
+      "name": "リン・ティンシュエン",
+      "alternateName": "Ting-Hsuan Lin · 林婷璇",
       "title": "最高技術責任者（CTO）",
       "company": "スモールワンダー工房",
       "headline": "AIエージェント設計",
@@ -56,8 +56,8 @@
       "address": "台北市信義区 微光路 88番地"
     },
     "ko": {
-      "name": "린든 렌",
-      "alternateName": "Linden Wren · 葉知微",
+      "name": "린팅쉬안",
+      "alternateName": "Ting-Hsuan Lin · 林婷璇",
       "title": "최고기술책임자 (CTO)",
       "company": "스몰원더 스튜디오",
       "headline": "AI 에이전트 엔지니어링",
@@ -70,9 +70,9 @@
       "address": "타이베이 신이구 웨이광로 88"
     },
     "de": {
-      "name": "Linden Wren",
-      "alternateName": "葉知微",
-      "title": "Technischer Direktor (CTO)",
+      "name": "Ting-Hsuan Lin",
+      "alternateName": "林婷璇",
+      "title": "Technische Leitung (CTO)",
       "company": "Small Wonder Studio",
       "headline": "KI-Agenten-Engineering",
       "tagline": "Mensch und KI, klug automatisiert",
@@ -84,9 +84,9 @@
       "address": "Weiguang-Str. 88, Xinyi, Taipeh"
     },
     "fr": {
-      "name": "Linden Wren",
-      "alternateName": "葉知微",
-      "title": "Directeur technique (CTO)",
+      "name": "Ting-Hsuan Lin",
+      "alternateName": "林婷璇",
+      "title": "Direction technique (CTO)",
       "company": "Small Wonder Studio",
       "headline": "Ingénierie des agents IA",
       "tagline": "Humain et IA, automatisation intelligente",
@@ -98,9 +98,9 @@
       "address": "88, rue Weiguang, Xinyi, Taipei"
     },
     "es": {
-      "name": "Linden Wren",
-      "alternateName": "葉知微",
-      "title": "Director de tecnología (CTO)",
+      "name": "Ting-Hsuan Lin",
+      "alternateName": "林婷璇",
+      "title": "Dirección de tecnología (CTO)",
       "company": "Small Wonder Studio",
       "headline": "Ingeniería de agentes IA",
       "tagline": "Personas e IA, automatización inteligente",
@@ -112,9 +112,9 @@
       "address": "C/ Weiguang 88, Xinyi, Taipéi"
     },
     "pt": {
-      "name": "Linden Wren",
-      "alternateName": "葉知微",
-      "title": "Diretor de tecnologia (CTO)",
+      "name": "Ting-Hsuan Lin",
+      "alternateName": "林婷璇",
+      "title": "Direção de tecnologia (CTO)",
       "company": "Small Wonder Studio",
       "headline": "Engenharia de agentes IA",
       "tagline": "Pessoas e IA, automação inteligente",
