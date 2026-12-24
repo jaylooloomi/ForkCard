@@ -23,3 +23,11 @@
 - **Page text:** 3,600 samples over all 50 rooms reach at least 5.7:1 contrast for small text. The text on the card is checked separately for every finish on every stock.
 - **Not verified:** physical phones and tablets (everything ran in Chrome's device emulation), Safari and Firefox, a real screen reader, printing. The 125,000 combinations were not each looked at.
 - **Known limits:** choosing a new look can hold the page for a moment while its two faces are built, most of all on a weak graphics chip. The picture quality steps down by itself when frames become slow. On dark stock the QR code is light on dark, which a few old scanner apps cannot read. Some effects pass in front of the scene on the back.
+
+## One layout for all languages, and fitting people (2026-12-24)
+
+- **What changed:** the pictures are printed straight on the stock without a frame; changing the language moves nothing; each theme shows a sample person who suits its picture; 16 theme pictures were repaired; the drifting clouds part in front of the picture.
+- **Stillness:** `scripts/qa/steady.mjs` switches every view through all eight languages and compares the place and size of every box: about 3,000 boxes in ten window sizes from 320 × 568 to 2560 × 1440, with the default look and with three looks that have the longest names. Nothing moved.
+- **People:** `tests/sample-person.test.ts` checks that every text fits its line in every language, that telephone numbers and addresses are of the invented kind, and that a card with its own name never shows a sample person.
+- **Pictures:** the 60 template pictures were rendered again with the final code and looked at one by one; every QR code on them was decoded.
+- **Not verified:** the same limits as above. The invented texts were proofread, but not by native speakers of all eight languages; about half of the invented company names were not looked up.

@@ -1,15 +1,15 @@
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, fbm, hash, noise, smooth, mix, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
+import { clamp, hash, noise, smooth, mix, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const nook:Look={
  sky:{top:0xffe0a0,horizon:0xffd59a,ground:0xa86a48,power:.72},fog:{color:0xf0b860,near:13,far:40},
  sun:{dir:[-1.25,1.45,1.35],color:0xffe6bc,power:3.8,area:4.8},ambient:.82,
  camera:{pos:[.25,2.75,9.7],target:[0,2.22,0],fov:33.9,drift:.36},
- exposure:.92,bloom:.3,tilt:.2,focusY:.55,print:{keep:[7,9],air:.2,patch:[.61,.48,.50,.70]},saturation:1.1,shadowTint:0x84788c,lightTint:0x8c8474
+ exposure:.92,bloom:.1,bloomThreshold:1.6,tilt:.2,focusY:.55,print:{keep:[7,9],air:0,patch:[.61,.48,.90,1.0]},saturation:1.1,shadowTint:0x84788c,lightTint:0x8c8474
 }
-const market:Look={...nook,sky:{top:0x5f8a78,horizon:0xf4dca8,ground:0x6a4a38,power:.72},fog:{color:0x3f6a58,near:12,far:32},sun:{...nook.sun,dir:[-1.15,1.5,1.3],power:4,area:7.5},camera:{pos:[0,2.55,8.4],target:[0,.98,0],fov:17,drift:.28},exposure:1,bloom:.4,focusY:.42,print:{keep:[7,9],air:.1,patch:[.5,.30,.66,.82]}}
+const market:Look={...nook,sky:{top:0x5f8a78,horizon:0xf4dca8,ground:0x6a4a38,power:.72},fog:{color:0x3f6a58,near:12,far:32},sun:{...nook.sun,dir:[-1.15,1.5,1.3],power:4,area:7.5},camera:{pos:[0,2.55,8.4],target:[0,.98,0],fov:17,drift:.28},exposure:1,bloom:.4,bloomThreshold:1,focusY:.42,print:{keep:[7,9],air:.1,patch:[.5,.30,.66,.82]}}
 const WOOL=[0xd43f5e,0xf2a03a,0x2f8f8a,0xf6e8cf,0x7a3f78,0x5f9ac8,0xe8745a,0x6f9a4a]
 /** Ink only a soft pool of a surface: full inside the ellipsoid at `c` with radii `r`, bare stock at its rim. */
 function pool<T extends THREE.Material>(from:T,c:V3,r:V3,k=1):T{
@@ -62,9 +62,9 @@ function relight(g:THREE.BufferGeometry,C:number,R:number,wrap:boolean){
 /** Hero: a knitted hare finishing its own scarf. */
 function hare(w:World){
  const p=palette(w),Y=new Yarn(w),wool=Y.knit(0xf8ead4,26,20),limb=Y.knit(0xf8ead4,12,9),ear=Y.knit(0xf8ead4,12,18),pink=Y.felt(0xf2a0a0)
- // Papered wall, shelf and table
- const paper=w.paint(w.mobile?128:224,w.mobile?128:224,(u,v)=>{const base=rgb(0xf0b04a),motif=(x:number,y:number,big:boolean):RGB=>{const d=Math.hypot(x,y),q=Math.atan2(y,x);if(!big)return mixRGB(base,rgb(0xd98a34),smooth(.056,.040,d));let c=mixRGB(base,rgb(0xf8d189),smooth(.012,-.012,d-.21*(.66+.34*Math.abs(Math.cos(q*2.5)))));c=mixRGB(c,rgb(0xe09a45),smooth(.012,.0,Math.abs(Math.sin(q*2.5))*d)*smooth(.055,.07,d)*smooth(.17,.14,d)*.7);return mixRGB(c,rgb(0xd97f35),smooth(.062,.046,d))},a=u*2,b=v*2,i=Math.floor(a),j=Math.floor(b);return motif(a-i-.5,b-j-.5,(i+j)%2===1)});paper.wrapS=paper.wrapT=THREE.RepeatWrapping;paper.repeat.set(3.5,5);w.add(new THREE.PlaneGeometry(9,12.6),pool(w.mat(0xffffff,{map:paper,roughness:.95}),[.12,3.1,-3],[2.25,3.0,9],.6),[0,4.4,-3.0]).castShadow=false;w.box(12,.3,6,pool(p.wood,[.05,0,.7],[1.9,9,2.5]),[0,-.15,.2],undefined,.05)
- w.box(3.7,.10,.62,p.dark,[0,4.30,-2.62],undefined,.03);balls(w,[{p:[-1.36,4.72,-2.6],r:.37,c:WOOL[2]!},{p:[-.72,4.65,-2.62],r:.30,c:WOOL[0]!},{p:[1.44,4.70,-2.6],r:.36,c:WOOL[4]!}]);const jar=w.group(w.scene,.76,4.35,-2.6);w.lathe([[.001,.01],[.26,0],[.29,.05],[.29,.50],[.23,.60],[.23,.66]],w.glass(0xffffff,.26),[0,0,0],jar,false).renderOrder=3;w.lathe([[.25,.64],[.25,.74],[.23,.76],[.001,.76]],p.brass,[0,0,0],jar,false);const bg=buttonGeo(w);w.scatter(26,bg,w.mat(0xffffff,{roughness:.25,clearcoat:.8}),(o,i)=>{const a=i*2.4,r=.05+.16*hash(i,1,1);o.position.set(Math.cos(a)*r,.05+i*.017,Math.sin(a)*r);o.rotation.set(hash(i,2,1)*3,hash(i,3,1)*3,i);o.scale.setScalar(.12);return WOOL[i%8]!},jar)
+ // No wall behind them: on dark stock it shows as a glowing patch. The card itself is the wall.
+ w.box(12,.3,6,pool(w.mat(0xb07a4e,{roughness:.62,grain:'wood',grainScale:1.6,grainDepth:.5}),[.05,0,.9],[1.95,9,1.9],.9),[0,-.15,.2],undefined,.05)
+ w.box(3.7,.10,.62,p.dark,[0,4.30,-2.62],undefined,.03);balls(w,[{p:[-1.36,4.72,-2.6],r:.37,c:WOOL[2]!},{p:[-.72,4.65,-2.62],r:.30,c:WOOL[0]!},{p:[1.44,4.70,-2.6],r:.36,c:WOOL[4]!}]);const jar=w.group(w.scene,.76,4.35,-2.6);w.lathe([[.001,.01],[.26,0],[.29,.05],[.29,.50],[.23,.60],[.23,.66]],w.glass(0xcfe6e4,.34,{depthWrite:true,side:THREE.FrontSide}),[0,0,0],jar,false).renderOrder=3;w.lathe([[.25,.64],[.25,.74],[.23,.76],[.001,.76]],p.brass,[0,0,0],jar,false);const bg=buttonGeo(w);w.scatter(26,bg,w.mat(0xffffff,{roughness:.25,clearcoat:.8}),(o,i)=>{const a=i*2.4,r=.05+.16*hash(i,1,1);o.position.set(Math.cos(a)*r,.05+i*.017,Math.sin(a)*r);o.rotation.set(hash(i,2,1)*3,hash(i,3,1)*3,i);o.scale.setScalar(.12);return WOOL[i%8]!},jar)
  const flags=bunting(w,Y,p,-1.8,1.8,5.45,-1.9,7,.12,.84)
  // Embroidery hoop as a halo
  const H=w.group(w.scene,.10,2.95,-1.75);H.rotation.set(-.06,.10,.04);hoop(w,Y,p,H,1.42)
@@ -87,7 +87,7 @@ function hare(w:World){
  // Working yarn back to its ball
  const ballG=w.group(w.scene,-1.02,.30,1.62);balls(w,[{p:[0,0,0],r:.30,c:SC[0]!}],ballG);w.contact(-1.02,1.62,.42,.36,.55);w.tube([[-.92,.55,1.60],[-.95,.9,1.45],[-.72,1.25,1.25],[-.42,1.36,1.02],[-.14,1.40,.86]],.016,Y.felt(SC[0]!))
  // Buttons, thimble, snips
- w.scatter(7,bg,w.mat(0xffffff,{roughness:.22,clearcoat:.9}),(o,i)=>{const q=[[-.62,2.10,.19],[-.36,2.28,.14],[-1.10,2.12,.15],[1.34,1.18,.17],[-.14,2.05,.11],[-.80,2.26,.17],[.98,2.24,.15]][i]!;o.position.set(q[0]!,.012,q[1]!);o.rotation.set(-Math.PI/2,0,i);o.scale.setScalar(q[2]!*1.15);return WOOL[(i*3+2)%8]!});w.lathe([[.10,0],[.105,.02],[.085,.17],[.05,.215],[.001,.22]],p.steel,[1.22,0,1.42])
+ w.scatter(7,bg,w.mat(0xffffff,{roughness:.22,clearcoat:.9}),(o,i)=>{const q=[[-.62,2.10,.19],[-.36,2.28,.14],[-1.10,2.12,.15],[1.40,1.86,.16],[-.14,2.05,.11],[-.80,2.26,.17],[.98,2.24,.15]][i]!;o.position.set(q[0]!,.012,q[1]!);o.rotation.set(-Math.PI/2,0,i);o.scale.setScalar(q[2]!*1.15);return WOOL[(i*3+2)%8]!});w.lathe([[.10,0],[.105,.02],[.085,.17],[.05,.215],[.001,.22]],p.steel,[1.22,0,1.42])
  w.lamp(0xffd090,8,[1.9,4.2,2.0],7);w.lamp(0xff9a8a,5,[-1.9,1.5,2.2],5);w.motes(40,{box:[3.4,4.8,3],center:[0,2.6,.5],size:.024,color:0xfff0c8,power:1.1,flow:[.02,.03,0]})
  const P0=new THREE.Vector3(),T0=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),side=new THREE.Vector3(),nrm=new THREE.Vector3()
  const rest=new Float32Array(sa.count*3),swing=new Float32Array(sa.count*2),shade=relight(scarfG,w.seg(16),w.seg(70),false);for(let i=0;i<sa.count;i++){const s=sv[i]!,x=su[i]!;curve.getPointAt(s,P0);curve.getTangentAt(s,T0);side.set(1,0,0).addScaledVector(T0,-T0.x).normalize();if(s>.55)side.lerp(nrm.crossVectors(up,T0).normalize(),smooth(.55,.85,s)).normalize();const curl=.045*Math.pow(Math.abs(x)/.30,3)+.018*Math.sin(s*22+x*5)*smooth(.55,.7,s);rest.set([P0.x+side.x*x,P0.y+side.y*x+(s>.6?Math.abs(curl):0),P0.z+side.z*x+(s<=.6?curl:0)],i*3);swing.set([s*7,.035*smooth(0,.25,s)*(1-smooth(.4,.6,s))],i*2)}

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
+import { clamp, hash, mixRGB, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
  sky:{top:0x0e2a33,horizon:0xc98a4a,ground:0x1a1410,power:.9},fog:{color:0x5a5240,near:12,far:52},
@@ -49,7 +49,6 @@ function bake(root:THREE.Object3D){
   const merged=mergeGeometries(parts);for(const p of parts)p.dispose();const mesh=new THREE.Mesh(merged,mat);mesh.castShadow=list.some(o=>o.castShadow);mesh.receiveShadow=true;mesh.renderOrder=list[0]!.renderOrder;for(const o of list){o.removeFromParent();o.geometry.dispose()}root.add(mesh)}
  return root
 }
-const joint=<T extends THREE.Object3D>(o:T)=>{o.userData.joint=true;return o}
 type Limb={a:THREE.Vector3;b:THREE.Vector3;ra:number;rb:number;ca?:number;cb?:number}
 /** Thousands of tapered twigs in one mesh: trees, coral, vines. */
 function limbs(list:readonly Limb[],sides:number,mat:THREE.Material,w:World,parent?:THREE.Object3D){

@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 385-555-0127",
+ "email": "shizuka@fallenmaple.example",
+ "localized": {
+  "zh-TW": {
+   "name": "蓮見靜",
+   "alternateName": "Shizuka Hasumi",
+   "title": "枯山水庭園師",
+   "company": "落楓造園",
+   "headline": "禪庭設計與養護",
+   "tagline": "掃過，再等一片葉子落下",
+   "expertise": [
+    "石組與砂紋設計",
+    "苔庭四季養護",
+    "茶庭步石與竹筧水缽"
+   ],
+   "address": "京都市左京區 苔石町 27 號"
+  },
+  "en": {
+   "name": "Shizuka Hasumi",
+   "alternateName": "蓮見靜",
+   "title": "Zen Garden Maker",
+   "company": "Fallen Maple Gardens",
+   "headline": "Dry Landscape Gardens",
+   "tagline": "Raked, then left for one more leaf",
+   "expertise": [
+    "Stone setting & raked gravel",
+    "Year-round moss garden care",
+    "Tea garden paths & water basins"
+   ],
+   "address": "27 Kokeishi-cho, Sakyo, Kyoto"
+  },
+  "ja": {
+   "name": "蓮見 静",
+   "alternateName": "Shizuka Hasumi",
+   "title": "作庭家（枯山水）",
+   "company": "落ち紅葉造園",
+   "headline": "禅の庭の設計と手入れ",
+   "tagline": "掃いて、もう一葉が落ちるのを待つ",
+   "expertise": [
+    "石組みと砂紋",
+    "苔庭の四季の手入れ",
+    "露地の飛石とつくばい"
+   ],
+   "address": "京都市左京区 苔石町 27番地"
+  },
+  "ko": {
+   "name": "하스미 시즈카",
+   "alternateName": "Shizuka Hasumi · 蓮見静",
+   "title": "가레산스이 정원사",
+   "company": "지는 단풍 조경",
+   "headline": "선 정원 설계와 관리",
+   "tagline": "쓸고 나서 한 잎 더 지기를 기다린다",
+   "expertise": [
+    "돌 놓기와 모래 무늬",
+    "이끼 정원 사계절 관리",
+    "다정(茶庭) 디딤돌과 물확"
+   ],
+   "address": "교토시 사쿄구 고케이시초 27"
+  },
+  "de": {
+   "name": "Shizuka Hasumi",
+   "alternateName": "蓮見靜",
+   "title": "Gestalterin für Zen-Gärten",
+   "company": "Ahornlaub Gartenkunst",
+   "headline": "Japanische Trockengärten",
+   "tagline": "Geharkt, bis das nächste Blatt fällt",
+   "expertise": [
+    "Steinsetzung und Kiesmuster",
+    "Moosgartenpflege das ganze Jahr",
+    "Teegartenpfade und Wasserbecken"
+   ],
+   "address": "Kokeishi-cho 27, Sakyo, Kyoto"
+  },
+  "fr": {
+   "name": "Shizuka Hasumi",
+   "alternateName": "蓮見靜",
+   "title": "Créatrice de jardins zen",
+   "company": "Jardins de la Feuille d’érable",
+   "headline": "Jardins secs",
+   "tagline": "Ratissé, en attendant une feuille",
+   "expertise": [
+    "Pose des pierres, ondes de gravier",
+    "Mousses, soin en toute saison",
+    "Jardins de thé : allées et bassins"
+   ],
+   "address": "27 Kokeishi-cho, Sakyo, Kyoto"
+  },
+  "es": {
+   "name": "Shizuka Hasumi",
+   "alternateName": "蓮見靜",
+   "title": "Paisajista de jardines zen",
+   "company": "Fallen Maple Gardens",
+   "headline": "Jardín seco japonés",
+   "tagline": "Rastrillar y esperar otra hoja",
+   "expertise": [
+    "Piedras y grava rastrillada",
+    "Jardines de musgo todo el año",
+    "Senderos y pilas del jardín de té"
+   ],
+   "address": "Kokeishi-cho 27, Sakyo, Kioto"
+  },
+  "pt": {
+   "name": "Shizuka Hasumi",
+   "alternateName": "蓮見靜",
+   "title": "Paisagista de jardins zen",
+   "company": "Fallen Maple Gardens",
+   "headline": "Jardim seco japonês",
+   "tagline": "Ancinho, pausa e mais uma folha",
+   "expertise": [
+    "Pedras e gravilha penteada",
+    "Jardins de musgo todo o ano",
+    "Caminhos e bacias de jardim de chá"
+   ],
+   "address": "Kokeishi-cho 27, Sakyo, Quioto"
+  }
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 503-555-0128",
+ "email": "duncan@scaffold.example",
+ "localized": {
+  "zh-TW": {
+   "name": "游守恆",
+   "alternateName": "Duncan Yu",
+   "title": "家庭牙醫師",
+   "company": "小鷹架牙醫診所",
+   "headline": "牙體復形與保存",
+   "tagline": "像修老屋那樣，慢慢修一顆牙",
+   "expertise": [
+    "蛀牙填補與根管治療",
+    "全瓷冠與陶瓷嵌體",
+    "每半年一次的洗牙回診"
+   ],
+   "address": "宜蘭縣羅東鎮 薄荷街 8 號"
+  },
+  "en": {
+   "name": "Duncan Yu",
+   "alternateName": "游守恆",
+   "title": "Family Dentist",
+   "company": "Little Scaffold Dental",
+   "headline": "Restorative Dentistry",
+   "tagline": "One tooth, mended like an old house",
+   "expertise": [
+    "Fillings & root canal treatment",
+    "Ceramic crowns & inlays",
+    "Cleanings every six months"
+   ],
+   "address": "8 Bohe St., Luodong, Yilan"
+  },
+  "ja": {
+   "name": "ダンカン・ユー",
+   "alternateName": "Duncan Yu · 游守恆",
+   "title": "歯科医師（一般歯科）",
+   "company": "ちいさな足場歯科医院",
+   "headline": "歯を残す治療",
+   "tagline": "古い家を直すように、一本の歯を",
+   "expertise": [
+    "むし歯と根管の治療",
+    "セラミックのクラウン・インレー",
+    "半年に一度の定期クリーニング"
+   ],
+   "address": "宜蘭県羅東鎮 薄荷街 8番地"
+  },
+  "ko": {
+   "name": "던컨 유",
+   "alternateName": "Duncan Yu · 游守恆",
+   "title": "가족 치과주치의",
+   "company": "작은발판 치과의원",
+   "headline": "치아 보존 치료",
+   "tagline": "오래된 집 고치듯 이 하나도 천천히",
+   "expertise": [
+    "충치 및 근관 치료",
+    "세라믹 크라운·인레이",
+    "여섯 달에 한 번 스케일링"
+   ],
+   "address": "이란현 뤄둥진 보허가 8"
+  },
+  "de": {
+   "name": "Duncan Yu",
+   "alternateName": "游守恆",
+   "title": "Zahnarzt für die ganze Familie",
+   "company": "Zahnarztpraxis Kleines Gerüst",
+   "headline": "Zahnerhaltung",
+   "tagline": "Ein Zahn, saniert wie ein altes Haus",
+   "expertise": [
+    "Füllungen und Wurzelbehandlungen",
+    "Keramikkronen und Inlays",
+    "Zahnreinigung alle sechs Monate"
+   ],
+   "address": "Bohe-Str. 8, Luodong, Yilan"
+  },
+  "fr": {
+   "name": "Duncan Yu",
+   "alternateName": "游守恆",
+   "title": "Chirurgien-dentiste de famille",
+   "company": "Cabinet dentaire du Petit Échafaudage",
+   "headline": "Dentisterie restauratrice",
+   "tagline": "Une dent restaurée comme un vieux logis",
+   "expertise": [
+    "Caries et traitements de racine",
+    "Couronnes et inlays en céramique",
+    "Détartrage tous les six mois"
+   ],
+   "address": "8, rue Bohe, Luodong, Yilan"
+  },
+  "es": {
+   "name": "Duncan Yu",
+   "alternateName": "游守恆",
+   "title": "Odontólogo de familia",
+   "company": "Clínica Dental El Andamio",
+   "headline": "Odontología restauradora",
+   "tagline": "Restauro dientes como casas antiguas",
+   "expertise": [
+    "Obturaciones y endodoncias",
+    "Coronas e incrustaciones cerámicas",
+    "Limpieza cada seis meses"
+   ],
+   "address": "C/ Bohe 8, Luodong, Yilan"
+  },
+  "pt": {
+   "name": "Duncan Yu",
+   "alternateName": "游守恆",
+   "title": "Médico dentista de família",
+   "company": "Clínica Dentária O Andaime",
+   "headline": "Dentisteria restauradora",
+   "tagline": "Restauro dentes como casas antigas",
+   "expertise": [
+    "Obturações e desvitalizações",
+    "Coroas e inlays em cerâmica",
+    "Higiene oral de seis em seis meses"
+   ],
+   "address": "Rua Bohe 8, Luodong, Yilan"
+  }
+ }
+}

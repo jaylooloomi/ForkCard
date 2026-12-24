@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 609-555-0180",
+ "email": "felix@lasttoken.example",
+ "localized": {
+  "zh-TW": {
+   "name": "涂景暉",
+   "alternateName": "Felix Tu",
+   "title": "街機修復師",
+   "company": "一枚代幣街機工房",
+   "headline": "街機與映像管修復",
+   "tagline": "讓最後一枚代幣還投得進去",
+   "expertise": [
+    "映像管校正與高壓檢修",
+    "基板維修與 ROM 備份",
+    "整座機台翻新"
+   ],
+   "address": "高雄市鹽埕區 晚風街 23 號"
+  },
+  "en": {
+   "name": "Felix Tu",
+   "alternateName": "涂景暉",
+   "title": "Arcade Restorer",
+   "company": "Last Token Arcade Works",
+   "headline": "Cabinets & CRTs",
+   "tagline": "So the last token still finds a slot",
+   "expertise": [
+    "CRT calibration & repair",
+    "PCB repair & ROM backups",
+    "Full cabinet restoration"
+   ],
+   "address": "23 Wanfeng St., Kaohsiung"
+  },
+  "ja": {
+   "name": "フェリックス・トゥ",
+   "alternateName": "Felix Tu · 涂景暉",
+   "title": "アーケードゲーム修復師",
+   "company": "ラストコイン・アーケード工房",
+   "headline": "筐体とブラウン管の修理",
+   "tagline": "最後のコインが、まだ入るように",
+   "expertise": [
+    "ブラウン管の調整、高圧系の修理",
+    "基板修理とROMバックアップ",
+    "筐体まるごとのレストア"
+   ],
+   "address": "高雄市塩埕区 晩風街 23番地"
+  },
+  "ko": {
+   "name": "펠릭스 투",
+   "alternateName": "Felix Tu · 涂景暉",
+   "title": "아케이드 게임기 복원가",
+   "company": "마지막 동전 오락기 공방",
+   "headline": "오락기와 브라운관",
+   "tagline": "마지막 동전이 아직 들어가도록",
+   "expertise": [
+    "브라운관 조정과 고압부 수리",
+    "기판 수리와 롬 백업",
+    "오락기 캐비닛 전체 복원"
+   ],
+   "address": "가오슝 옌청구 완펑가 23"
+  },
+  "de": {
+   "name": "Felix Tu",
+   "alternateName": "涂景暉",
+   "title": "Restaurator für Arcade-Automaten",
+   "company": "Werkstatt Letzte Münze",
+   "headline": "Automaten und Röhren",
+   "tagline": "Damit die letzte Münze noch fällt",
+   "expertise": [
+    "Röhrenabgleich und Reparatur",
+    "Platinenreparatur, ROM-Backups",
+    "Komplette Gehäuserestaurierung"
+   ],
+   "address": "Wanfeng-Str. 23, Kaohsiung"
+  },
+  "fr": {
+   "name": "Felix Tu",
+   "alternateName": "涂景暉",
+   "title": "Restaurateur de bornes d’arcade",
+   "company": "Le Dernier Jeton",
+   "headline": "Bornes et écrans à tube",
+   "tagline": "Pour que le jeton tombe encore",
+   "expertise": [
+    "Réglage et réparation des tubes",
+    "Réparation de PCB, copie des ROM",
+    "Remise à neuf de bornes entières"
+   ],
+   "address": "23, rue Wanfeng, Kaohsiung"
+  },
+  "es": {
+   "name": "Felix Tu",
+   "alternateName": "涂景暉",
+   "title": "Restaurador de máquinas arcade",
+   "company": "Last Token Arcade Works",
+   "headline": "Arcade y pantallas CRT",
+   "tagline": "Para que aún entre la última ficha",
+   "expertise": [
+    "Calibración y arreglo de CRT",
+    "Reparación de placas y copia de ROM",
+    "Restauración completa del mueble"
+   ],
+   "address": "C/ Wanfeng 23, Yancheng, Kaohsiung"
+  },
+  "pt": {
+   "name": "Felix Tu",
+   "alternateName": "涂景暉",
+   "title": "Restaurador de máquinas arcade",
+   "company": "Last Token Arcade Works",
+   "headline": "Arcade e ecrãs CRT",
+   "tagline": "Para a última ficha ainda entrar",
+   "expertise": [
+    "Calibração e arranjo de CRT",
+    "Reparação de placas e cópia de ROM",
+    "Restauro completo do móvel"
+   ],
+   "address": "Rua Wanfeng 23, Yancheng, Kaohsiung"
+  }
+ }
+}

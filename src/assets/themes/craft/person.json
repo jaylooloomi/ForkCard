@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 802-555-0137",
+ "email": "anson@hareskein.example",
+ "localized": {
+  "zh-TW": {
+   "name": "施延緒",
+   "alternateName": "Anson Shih",
+   "title": "編織玩偶設計師",
+   "company": "兔與線球",
+   "headline": "編織與刺繡",
+   "tagline": "舊毛衣拆開，織成新玩偶",
+   "expertise": [
+    "手織玩偶與圍巾訂製",
+    "用刺繡修補破洞",
+    "週末編織小聚"
+   ],
+   "address": "彰化縣鹿港鎮 紡車巷 22 號"
+  },
+  "en": {
+   "name": "Anson Shih",
+   "alternateName": "施延緒",
+   "title": "Knitted Toy Maker",
+   "company": "Hare & Skein",
+   "headline": "Knitting & Embroidery",
+   "tagline": "Old sweaters, unraveled into toys",
+   "expertise": [
+    "Hand-knitted toys & scarves",
+    "Holes mended with embroidery",
+    "Weekend knitting circle"
+   ],
+   "address": "22 Fangche Ln., Lukang, Changhua"
+  },
+  "ja": {
+   "name": "アンソン・シー",
+   "alternateName": "Anson Shih · 施延緒",
+   "title": "編みぐるみ作家",
+   "company": "野うさぎと毛糸玉",
+   "headline": "編みものと刺繍",
+   "tagline": "ほどいたセーターが、うさぎになる",
+   "expertise": [
+    "編みぐるみとマフラーの注文制作",
+    "虫食い穴の刺繍お直し",
+    "週末の編みもの会"
+   ],
+   "address": "彰化県鹿港鎮 紡車巷 22番地"
+  },
+  "ko": {
+   "name": "앤슨 시",
+   "alternateName": "Anson Shih · 施延緒",
+   "title": "손뜨개 인형 작가",
+   "company": "토끼와 실타래",
+   "headline": "뜨개와 자수",
+   "tagline": "헌 스웨터를 풀어 토끼를 뜹니다",
+   "expertise": [
+    "손뜨개 인형·목도리 주문 제작",
+    "구멍 난 옷 자수 수선",
+    "주말 뜨개 모임"
+   ],
+   "address": "장화현 루강진 팡처길 22"
+  },
+  "de": {
+   "name": "Anson Shih",
+   "alternateName": "施延緒",
+   "title": "Designer für Strickfiguren",
+   "company": "Hase & Knäuel",
+   "headline": "Stricken und Sticken",
+   "tagline": "Aus alten Pullovern werden Tiere",
+   "expertise": [
+    "Handgestrickte Tiere und Schals",
+    "Löcher, mit Stickerei geflickt",
+    "Strickrunde am Wochenende"
+   ],
+   "address": "Fangche-Gasse 22, Lukang, Changhua"
+  },
+  "fr": {
+   "name": "Anson Shih",
+   "alternateName": "施延緒",
+   "title": "Créateur de doudous tricotés",
+   "company": "Lièvre & Écheveau",
+   "headline": "Tricot et broderie",
+   "tagline": "Vieux pulls détricotés, lapins neufs",
+   "expertise": [
+    "Doudous et écharpes tricotés main",
+    "Trous reprisés à la broderie",
+    "Cercle de tricot du week-end"
+   ],
+   "address": "22, ruelle Fangche, Lukang, Changhua"
+  },
+  "es": {
+   "name": "Anson Shih",
+   "alternateName": "施延緒",
+   "title": "Creador de muñecos tejidos",
+   "company": "Hare & Skein",
+   "headline": "Punto y bordado",
+   "tagline": "Del jersey viejo, un muñeco nuevo",
+   "expertise": [
+    "Muñecos y bufandas tejidos a mano",
+    "Agujeros remendados con bordado",
+    "Tardes de punto en fin de semana"
+   ],
+   "address": "Cjón. Fangche 22, Lukang, Changhua"
+  },
+  "pt": {
+   "name": "Anson Shih",
+   "alternateName": "施延緒",
+   "title": "Criador de bonecos de malha",
+   "company": "Hare & Skein",
+   "headline": "Tricô e bordado",
+   "tagline": "Da camisola velha, um boneco novo",
+   "expertise": [
+    "Bonecos e cachecóis feitos à mão",
+    "Buracos remendados com bordado",
+    "Roda de tricô ao fim de semana"
+   ],
+   "address": "Trav. Fangche 22, Lukang, Changhua"
+  }
+ }
+}

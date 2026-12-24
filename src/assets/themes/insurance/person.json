@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 860-555-0145",
+ "email": "sindre@dryeaves.example",
+ "localized": {
+  "zh-TW": {
+   "name": "歐信霖",
+   "alternateName": "Sindre Aarvik",
+   "title": "保險經紀人",
+   "company": "簷下保險經紀",
+   "headline": "住宅與家庭保險",
+   "tagline": "趁天還晴，把條款讀完",
+   "expertise": [
+    "住宅火險與天災附加險",
+    "家庭壽險與醫療險規劃",
+    "理賠文件準備協助"
+   ],
+   "address": "挪威卑爾根 雨傘巷 17 號"
+  },
+  "en": {
+   "name": "Sindre Aarvik",
+   "alternateName": "歐信霖",
+   "title": "Insurance Broker",
+   "company": "Dry Eaves Insurance",
+   "headline": "Home & Family Policies",
+   "tagline": "The small print, read before the rain",
+   "expertise": [
+    "Home, fire & storm insurance",
+    "Life & health coverage planning",
+    "Help with claims paperwork"
+   ],
+   "address": "Paraplysmauet 17, Bergen, Norway"
+  },
+  "ja": {
+   "name": "シンドレ・オルビク",
+   "alternateName": "Sindre Aarvik",
+   "title": "保険仲立人",
+   "company": "軒の下保険事務所",
+   "headline": "住まいと家族の保険",
+   "tagline": "雨が降る前に、約款を一緒に読む",
+   "expertise": [
+    "火災保険と風水害の補償",
+    "生命保険・医療保険の設計",
+    "保険金請求の書類サポート"
+   ],
+   "address": "ノルウェー ベルゲン 傘小路 17番地"
+  },
+  "ko": {
+   "name": "신드레 오르비크",
+   "alternateName": "Sindre Aarvik",
+   "title": "보험중개사",
+   "company": "처마밑 보험중개",
+   "headline": "주택·가족 보험",
+   "tagline": "비 오기 전에 약관을 함께 읽습니다",
+   "expertise": [
+    "주택화재·풍수해 보험",
+    "생명·의료보험 설계",
+    "보험금 청구 서류 지원"
+   ],
+   "address": "노르웨이 베르겐 우산골목 17"
+  },
+  "de": {
+   "name": "Sindre Aarvik",
+   "alternateName": "歐信霖",
+   "title": "Versicherungsmakler",
+   "company": "Vordach Versicherungen",
+   "headline": "Haus und Familie",
+   "tagline": "Kleingedrucktes lesen, ehe es regnet",
+   "expertise": [
+    "Wohngebäude, Feuer und Sturm",
+    "Lebens- und Krankenversicherung",
+    "Hilfe bei der Schadenmeldung"
+   ],
+   "address": "Paraplysmauet 17, Bergen, Norwegen"
+  },
+  "fr": {
+   "name": "Sindre Aarvik",
+   "alternateName": "歐信霖",
+   "title": "Courtier en assurances",
+   "company": "L’Auvent Assurances",
+   "headline": "Maison et famille",
+   "tagline": "Les petites lignes, lues avant la pluie",
+   "expertise": [
+    "Habitation, incendie et tempête",
+    "Prévoyance et santé de la famille",
+    "Aide aux dossiers de sinistre"
+   ],
+   "address": "Paraplysmauet 17, Bergen, Norvège"
+  },
+  "es": {
+   "name": "Sindre Aarvik",
+   "alternateName": "歐信霖",
+   "title": "Corredor de seguros",
+   "company": "Dry Eaves Seguros",
+   "headline": "Hogar y familia",
+   "tagline": "La letra pequeña, antes de la lluvia",
+   "expertise": [
+    "Hogar, incendio y temporales",
+    "Seguros de vida y de salud",
+    "Ayuda con trámites de siniestros"
+   ],
+   "address": "Paraplysmauet 17, Bergen, Noruega"
+  },
+  "pt": {
+   "name": "Sindre Aarvik",
+   "alternateName": "歐信霖",
+   "title": "Corretor de seguros",
+   "company": "Dry Eaves Seguros",
+   "headline": "Casa e família",
+   "tagline": "A letra miúda, lida antes da chuva",
+   "expertise": [
+    "Casa, incêndio e tempestades",
+    "Seguros de vida e de saúde",
+    "Ajuda na participação de sinistros"
+   ],
+   "address": "Paraplysmauet 17, Bergen, Noruega"
+  }
+ }
+}

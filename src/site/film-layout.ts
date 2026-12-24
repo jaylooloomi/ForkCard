@@ -57,7 +57,7 @@ export function wall(count:number,tile:number,width:number,height:number,rolls:b
  let columns=1,s=0
  if(rolls&&head){
   // As few in a row as still show all of them at once; else as many as can be read.
-  const most=Math.min(count,Math.max(count>8?3:4,Math.floor(room/110)));columns=Math.min(2,most)
+  const most=Math.min(count,Math.max(count<=8?4:room<300?2:3,Math.floor(room/110)));columns=Math.min(2,most)
   while(columns<most&&Math.ceil(count/columns)*(high*fit(columns)+gap+head)>height)columns++
   s=fit(columns)
  }else if(rolls){columns=Math.min(count,Math.max(4,Math.floor(room/104)));s=fit(columns)}

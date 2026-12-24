@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 928-555-0190",
+ "email": "tomas@opendome.example",
+ "localized": {
+  "zh-TW": {
+   "name": "安拓明",
+   "alternateName": "Tomás Arancibia",
+   "title": "觀測天文學家",
+   "company": "開穹天文台",
+   "headline": "星系與深空觀測",
+   "tagline": "替遠方的光記下抵達時刻",
+   "expertise": [
+    "自適應光學與雷射導星",
+    "電波干涉陣列觀測",
+    "公眾觀星夜解說"
+   ],
+   "address": "智利比庫尼亞 仙人掌路 1 號"
+  },
+  "en": {
+   "name": "Tomás Arancibia",
+   "alternateName": "安拓明",
+   "title": "Observational Astronomer",
+   "company": "Open Dome Observatory",
+   "headline": "Deep-Sky Observation",
+   "tagline": "Noting the hour old light arrives",
+   "expertise": [
+    "Adaptive optics & laser guide stars",
+    "Radio interferometry",
+    "Public stargazing nights"
+   ],
+   "address": "Camino Quisco 1, Vicuña, Chile"
+  },
+  "ja": {
+   "name": "T・アランシビア",
+   "alternateName": "Tomás Arancibia",
+   "title": "観測天文学者",
+   "company": "オープンドーム天文台",
+   "headline": "銀河と深宇宙の観測",
+   "tagline": "遠い光が着いた時刻を、書きとめる",
+   "expertise": [
+    "補償光学とレーザーガイド星",
+    "電波干渉計による観測",
+    "一般向けの観望会"
+   ],
+   "address": "チリ ビクーニャ サボテン通り 1番地"
+  },
+  "ko": {
+   "name": "토마스 아란시비아",
+   "alternateName": "Tomás Arancibia",
+   "title": "관측천문학자",
+   "company": "열린돔 천문대",
+   "headline": "은하·심우주 관측",
+   "tagline": "먼 빛이 도착한 시각을 적어 둡니다",
+   "expertise": [
+    "적응광학과 레이저 가이드별",
+    "전파간섭계 관측",
+    "시민 공개 관측의 밤"
+   ],
+   "address": "칠레 비쿠냐 선인장길 1"
+  },
+  "de": {
+   "name": "Tomás Arancibia",
+   "alternateName": "安拓明",
+   "title": "Beobachtender Astronom",
+   "company": "Sternwarte Offene Kuppel",
+   "headline": "Deep-Sky-Beobachtung",
+   "tagline": "Ich notiere, wann altes Licht ankommt",
+   "expertise": [
+    "Adaptive Optik, Laserleitsterne",
+    "Radiointerferometrie",
+    "Öffentliche Sternabende"
+   ],
+   "address": "Camino Quisco 1, Vicuña, Chile"
+  },
+  "fr": {
+   "name": "Tomás Arancibia",
+   "alternateName": "安拓明",
+   "title": "Astronome observateur",
+   "company": "Observatoire de la Coupole ouverte",
+   "headline": "Ciel profond",
+   "tagline": "Noter l’heure des lumières anciennes",
+   "expertise": [
+    "Optique adaptative, étoiles laser",
+    "Interférométrie radio",
+    "Nuits d’observation publiques"
+   ],
+   "address": "Camino Quisco 1, Vicuña, Chili"
+  },
+  "es": {
+   "name": "Tomás Arancibia",
+   "alternateName": "安拓明",
+   "title": "Astrónomo observacional",
+   "company": "Observatorio Cúpula Abierta",
+   "headline": "Cielo profundo",
+   "tagline": "Anoto a qué hora llega la luz antigua",
+   "expertise": [
+    "Óptica adaptativa y estrellas láser",
+    "Radiointerferometría",
+    "Noches abiertas de observación"
+   ],
+   "address": "Camino Quisco 1, Vicuña, Chile"
+  },
+  "pt": {
+   "name": "Tomás Arancibia",
+   "alternateName": "安拓明",
+   "title": "Astrónomo observacional",
+   "company": "Observatório Cúpula Aberta",
+   "headline": "Céu profundo",
+   "tagline": "Anoto a hora a que chega a luz antiga",
+   "expertise": [
+    "Ótica adaptativa e estrelas laser",
+    "Radiointerferometria",
+    "Noites abertas de observação"
+   ],
+   "address": "Camino Quisco 1, Vicuña, Chile"
+  }
+ }
+}

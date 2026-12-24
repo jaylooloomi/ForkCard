@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 504-555-0133",
+ "email": "jesse@sundownsix.example",
+ "localized": {
+  "zh-TW": {
+   "name": "姚哲文",
+   "alternateName": "Jesse Yao",
+   "title": "吉他手與編曲人",
+   "company": "落日六弦樂坊",
+   "headline": "爵士與藍調吉他",
+   "tagline": "為你的場子彈一段晚霞",
+   "expertise": [
+    "現場演出與錄音伴奏",
+    "小編制編曲與配樂",
+    "吉他即興個別課"
+   ],
+   "address": "新北市淡水區 晚潮街 61 號"
+  },
+  "en": {
+   "name": "Jesse Yao",
+   "alternateName": "姚哲文",
+   "title": "Guitarist & Arranger",
+   "company": "Sundown Six Music",
+   "headline": "Jazz & Blues Guitar",
+   "tagline": "An evening’s music for your room",
+   "expertise": [
+    "Live sets & studio sessions",
+    "Small-band arranging & scores",
+    "One-to-one improvisation lessons"
+   ],
+   "address": "61 Wanchao St., Tamsui, New Taipei"
+  },
+  "ja": {
+   "name": "ジェシー・ヤオ",
+   "alternateName": "Jesse Yao · 姚哲文",
+   "title": "ギタリスト・編曲家",
+   "company": "夕焼け六弦音楽室",
+   "headline": "ジャズ＆ブルースギター",
+   "tagline": "お店の夜に、夕焼け色の一曲を",
+   "expertise": [
+    "ライブ演奏とスタジオ録音",
+    "小編成のアレンジ・劇伴",
+    "アドリブの個人レッスン"
+   ],
+   "address": "新北市淡水区 晩潮街 61番地"
+  },
+  "ko": {
+   "name": "제시 야오",
+   "alternateName": "Jesse Yao · 姚哲文",
+   "title": "기타리스트 · 편곡가",
+   "company": "여섯줄노을 뮤직",
+   "headline": "재즈·블루스 기타",
+   "tagline": "당신의 공간에 저녁놀 한 곡을",
+   "expertise": [
+    "라이브 공연과 녹음 세션",
+    "소편성 편곡 및 영상 음악",
+    "일대일 즉흥연주 레슨"
+   ],
+   "address": "신베이 단수이구 완차오가 61"
+  },
+  "de": {
+   "name": "Jesse Yao",
+   "alternateName": "姚哲文",
+   "title": "Gitarrist und Arrangeur",
+   "company": "Sundown Six Music",
+   "headline": "Jazz- und Bluesgitarre",
+   "tagline": "Ein Stück Abendrot für Ihren Saal",
+   "expertise": [
+    "Konzerte und Studioaufnahmen",
+    "Arrangements für kleine Besetzung",
+    "Improvisation im Einzelunterricht"
+   ],
+   "address": "Wanchao-Str. 61, Tamsui, Neu-Taipeh"
+  },
+  "fr": {
+   "name": "Jesse Yao",
+   "alternateName": "姚哲文",
+   "title": "Guitariste et arrangeur",
+   "company": "Sundown Six Music",
+   "headline": "Guitare jazz et blues",
+   "tagline": "Je joue le couchant dans votre salle",
+   "expertise": [
+    "Concerts et séances de studio",
+    "Arrangements pour petit ensemble",
+    "Cours particuliers d’improvisation"
+   ],
+   "address": "61, rue Wanchao, Tamsui, New Taipei"
+  },
+  "es": {
+   "name": "Jesse Yao",
+   "alternateName": "姚哲文",
+   "title": "Guitarrista y arreglista",
+   "company": "Sundown Six Music",
+   "headline": "Guitarra de jazz y blues",
+   "tagline": "Un atardecer de guitarra en su sala",
+   "expertise": [
+    "Conciertos y sesiones de estudio",
+    "Arreglos para conjuntos pequeños",
+    "Clases individuales de improvisación"
+   ],
+   "address": "C/ Wanchao 61, Tamsui, Nueva Taipéi"
+  },
+  "pt": {
+   "name": "Jesse Yao",
+   "alternateName": "姚哲文",
+   "title": "Guitarrista e arranjador",
+   "company": "Sundown Six Music",
+   "headline": "Guitarra de jazz e blues",
+   "tagline": "Um pôr do sol à guitarra, na sua sala",
+   "expertise": [
+    "Concertos e sessões de estúdio",
+    "Arranjos para pequenas formações",
+    "Aulas individuais de improvisação"
+   ],
+   "address": "Rua Wanchao 61, Tamsui, Nova Taipé"
+  }
+ }
+}

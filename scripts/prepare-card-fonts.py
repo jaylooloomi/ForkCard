@@ -12,6 +12,7 @@ parser.add_argument('--latin-font-root',type=Path,default=Path('/usr/share/fonts
 parser.add_argument('--cjk-font-root',type=Path,default=Path('/usr/share/fonts/opentype/noto'))
 parser.add_argument('--noto-copyright',type=Path,default=Path('/usr/share/doc/fonts-noto-cjk/copyright'))
 parser.add_argument('--cjk-only',action='store_true',help='refresh only the CJK subsets after the sample text changed; keep the Latin files and licences')
+parser.add_argument('--people-only',action='store_true',help='refresh only the fonts of the sample persons (src/assets/themes/*/person.json)')
 args=parser.parse_args()
 out=root/'src/assets/fonts';out.mkdir(parents=True,exist_ok=True)
 latin=set(range(0x20,0x250))|set(range(0x300,0x370))|set(range(0x2000,0x2070))|set(range(0x20a0,0x20d0))|{0x2190,0x2192,0x2713}
@@ -81,6 +82,31 @@ def make(source,index,family,weight,filename,points):
     records.append(record)
     rules.append(face(family,filename,weight,supported))
     print(filename,record['bytes'],record['glyphs'])
+CUTS=[('TC',3,'zh-TW'),('JP',0,'ja'),('KR',1,'ko')]
+def people():
+    """Each theme's sample person needs some fifty characters which the card of profile.json does not have.
+    Characters of more than one shelf of seven persons share a file and every shelf has its own, so a
+    visitor who tries another theme loads a small part. The page asks for person-fonts.css only then."""
+    base={r['file']:{int(q,16) for q in r['codepoints']} for r in json.loads((out/'coverage.json').read_text(encoding='utf-8'))}
+    # In the order of the catalogue, where related trades stand together.
+    order=list(json.loads((root/'src/locales/works/en.json').read_text(encoding='utf-8'))['themes'])
+    cards=[json.loads(file.read_text(encoding='utf-8'))['localized'] for file in (root/'src/assets/themes'/theme/'person.json' for theme in order) if file.exists()]
+    folder=out/'people';folder.mkdir(exist_ok=True)
+    for old in folder.glob('*.woff2'):old.unlink()
+    # A card in a language of Latin letters shows the Chinese name on its second line.
+    second=lambda card:[text['alternateName'] for language,text in card.items() if language not in ('zh-TW','ja','ko')]
+    for locale,index,key in CUTS:
+        for stem,family,source,weight,fields in [('ming','Ming','NotoSerifCJK-Bold.ttc',700,['name','headline']),('sans','Sans','NotoSansCJK-Bold.ttc',700,['title']),('sans','Sans','NotoSansCJK-Regular.ttc',400,['alternateName','company','tagline','address','expertise'])]:
+            name=f'{stem}-{locale.lower()}-{weight}';shelves={}
+            for at,card in enumerate(cards):
+                for q in cjk_chars(flatten([card[key][field] for field in fields]+(second(card) if locale=='TC' and weight==400 else [])))-punct-base[name+'.woff2']:shelves.setdefault(q,set()).add(at//7)
+            for shelf in ['all',*range(-(-len(cards)//7))]:
+                points={q for q,at in shelves.items() if (len(at)>1 if shelf=='all' else at=={shelf})}
+                if points:make(args.cjk_font_root/source,index,f'ForkCard {family} {locale}',weight,f'people/{name}-{shelf if shelf=="all" else shelf+1}.woff2',points)
+    (root/'src/person-fonts.css').write_text('/* Generated: what the sample persons need beyond card-fonts.css. */\n'+'\n'.join(rules)+'\n',encoding='utf-8',newline='\n')
+    print('people WOFF2 bytes',sum(r['bytes'] for r in records))
+if args.people_only:
+    people();raise SystemExit
 if args.cjk_only:
     for r in json.loads((out/'coverage.json').read_text(encoding='utf-8')):
         if r['file'].startswith(('letter','grotesk')):
@@ -89,7 +115,7 @@ else:
   for source_dir,basename,family,stem in [('fraunces','Fraunces','ForkCard Letter','letter'),('dm-sans','DMSans','ForkCard Grotesk','grotesk')]:
     for weight,style in [(400,'Regular'),(700,'Bold')]:
         make(args.latin_font_root/source_dir/f'{basename}_{weight}{style}.ttf',None,family,weight,f'{stem}-{weight}.woff2',latin)
-for locale,index,key in [('TC',3,'zh-TW'),('JP',0,'ja'),('KR',1,'ko')]:
+for locale,index,key in CUTS:
     heading,body=regional(key)
     make(args.cjk_font_root/'NotoSerifCJK-Bold.ttc',index,f'ForkCard Ming {locale}',700,f'ming-{locale.lower()}-700.woff2',heading)
     for weight,style in [(400,'Regular'),(700,'Bold')]:
@@ -108,3 +134,5 @@ if not args.cjk_only:
 (root/'src/card-fonts.css').write_text('/* Generated local, renamed OFL subsets; no external font service. */\n'+'\n'.join(rules)+'\n',encoding='utf-8',newline='\n')
 (out/'coverage.json').write_text(json.dumps(records,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
 print('total WOFF2 bytes',sum(r['bytes'] for r in records))
+# The persons' files leave out what the files above hold, so they are cut again after them.
+records.clear();rules.clear();people()

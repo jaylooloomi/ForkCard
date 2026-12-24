@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 971-555-0101",
+ "email": "nolan@latekettle.example",
+ "localized": {
+  "zh-TW": {
+   "name": "陳柏勳",
+   "alternateName": "Nolan Chen",
+   "title": "咖啡師與烘豆師",
+   "company": "晚一壺咖啡",
+   "headline": "手沖與自家烘焙",
+   "tagline": "末班車後，還有一壺熱的",
+   "expertise": [
+    "單品豆烘焙與杯測",
+    "深夜手沖吧台",
+    "沖煮課與店家配豆"
+   ],
+   "address": "台南市中西區 夜合巷 3 號"
+  },
+  "en": {
+   "name": "Nolan Chen",
+   "alternateName": "陳柏勳",
+   "title": "Barista & Roaster",
+   "company": "Late Kettle Coffee",
+   "headline": "Pour-Over & Roasting",
+   "tagline": "Still pouring after the last train",
+   "expertise": [
+    "Single-origin roasting & cupping",
+    "Late-night pour-over bar",
+    "Brewing classes & cafe blends"
+   ],
+   "address": "3 Yehe Ln., West Central, Tainan"
+  },
+  "ja": {
+   "name": "ノーラン・チェン",
+   "alternateName": "Nolan Chen · 陳柏勳",
+   "title": "バリスタ・焙煎士",
+   "company": "夜更けのケトル珈琲",
+   "headline": "ハンドドリップと焙煎",
+   "tagline": "終電のあとも、湯は沸いています",
+   "expertise": [
+    "シングルオリジン焙煎・カッピング",
+    "深夜のドリップカウンター",
+    "抽出教室と店舗向けブレンド"
+   ],
+   "address": "台南市中西区 夜合巷 3番地"
+  },
+  "ko": {
+   "name": "놀런 첸",
+   "alternateName": "Nolan Chen · 陳柏勳",
+   "title": "바리스타 · 로스터",
+   "company": "늦은 주전자 커피",
+   "headline": "핸드드립·로스팅",
+   "tagline": "막차가 떠난 뒤에도 물은 끓습니다",
+   "expertise": [
+    "싱글 오리진 로스팅과 커핑",
+    "심야 핸드드립 바",
+    "브루잉 클래스, 카페 납품 블렌드"
+   ],
+   "address": "타이난 중시구 예허길 3"
+  },
+  "de": {
+   "name": "Nolan Chen",
+   "alternateName": "陳柏勳",
+   "title": "Barista und Kaffeeröster",
+   "company": "Late Kettle Coffee",
+   "headline": "Handfilter und Röstung",
+   "tagline": "Auch nach der letzten Bahn noch heiß",
+   "expertise": [
+    "Single-Origin-Röstung und Cupping",
+    "Filterbar bis spät in die Nacht",
+    "Brühkurse, Mischungen für Cafés"
+   ],
+   "address": "Yehe-Gasse 3, Mitte-West, Tainan"
+  },
+  "fr": {
+   "name": "Nolan Chen",
+   "alternateName": "陳柏勳",
+   "title": "Barista et torréfacteur",
+   "company": "La Bouilloire tardive",
+   "headline": "Filtre et torréfaction",
+   "tagline": "Encore chaud après le dernier train",
+   "expertise": [
+    "Torréfaction de pures origines",
+    "Bar à café filtre nocturne",
+    "Ateliers, assemblages pour cafés"
+   ],
+   "address": "3, ruelle Yehe, Tainan Centre-Ouest"
+  },
+  "es": {
+   "name": "Nolan Chen",
+   "alternateName": "陳柏勳",
+   "title": "Barista y tostador",
+   "company": "Late Kettle Coffee",
+   "headline": "Filtro y tueste propio",
+   "tagline": "Café caliente tras el último tren",
+   "expertise": [
+    "Tueste de origen único y catas",
+    "Barra de filtro de madrugada",
+    "Cursos y mezclas para cafeterías"
+   ],
+   "address": "Callejón Yehe 3, Zhongxi, Tainan"
+  },
+  "pt": {
+   "name": "Nolan Chen",
+   "alternateName": "陳柏勳",
+   "title": "Barista e torrefator",
+   "company": "Late Kettle Coffee",
+   "headline": "Filtro e torra própria",
+   "tagline": "Café quente depois do último comboio",
+   "expertise": [
+    "Torra de origem única e provas",
+    "Balcão de filtro noite dentro",
+    "Aulas e lotes para cafés"
+   ],
+   "address": "Travessa Yehe 3, Zhongxi, Tainan"
+  }
+ }
+}

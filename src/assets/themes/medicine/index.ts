@@ -8,7 +8,7 @@ const clinic:Look={
  sky:{top:0xbfe3e6,horizon:0x5fa3a8,ground:0x17363b,power:.75},fog:{color:0x2c6a70,near:11,far:26},
  sun:{dir:[-.9,1.5,1.25],color:0xfff1dd,power:3.9,area:4.4},ambient:.62,
  camera:{pos:[.1,2.95,9.7],target:[0,2.02,0],fov:33,drift:.36},
- exposure:1.02,bloom:.6,tilt:.26,focusY:.5,shadowTint:0x6c8088,lightTint:0x86827a,print:{keep:[9,11],air:.3,patch:[.66,.5,.56,.68]}
+ exposure:1.02,bloom:.26,bloomThreshold:1.3,tilt:.2,focusY:.5,shadowTint:0x6c8088,lightTint:0x86827a,print:{keep:[9,11],air:0,patch:[.60,.5,.95,1.05]}
 }
 const dusk:Look={
  sky:{top:0x0a2f86,horizon:0xdf9aa6,ground:0x26335a,power:.95},fog:{color:0xa88aa6,near:13,far:50},
@@ -112,22 +112,23 @@ function theatreLamp(w:World,g:THREE.Object3D,white:THREE.Material,steel:THREE.M
 }
 /** Hero: the cardiologist's bench. A beating heart model under the theatre lamp. */
 function hero(w:World){
- const steel=w.mat(0xd3dcde,{metalness:1,roughness:.24}),white=w.mat(0xe9f1f0,{roughness:.3,clearcoat:.7,clearcoatRoughness:.15}),wall=w.mat(0x3d868b,{roughness:.9,grain:'plaster',grainScale:3,grainDepth:.4}),dark=w.mat(0x14272c,{roughness:.35,clearcoat:.5}),top=w.mat(0xc9dcda,{roughness:.28,clearcoat:.6,clearcoatRoughness:.2,grain:'stone',grainScale:2,grainDepth:.15}),rubber=w.mat(0x15506b,{roughness:.38,clearcoat:.55,clearcoatRoughness:.3})
- w.box(10,.36,5,soak(top,[.1,0,.7],[2.5,9,2.7],.3),[0,-.18,.6],undefined,.07);w.air(w.box(12,9,.3,wall,[0,3,-3.4]))
- // Light box with the film of the day
- w.box(1.72,2.2,.14,white,[.74,3.22,-3.18],undefined,.06);const f=film(w),pane=w.add(new THREE.PlaneGeometry(1.56,2.0),w.mat(0xffffff,{map:f,emissiveMap:f,glow:1.15,roughness:.4}),[.74,3.22,-3.10]);pane.castShadow=false;w.box(1.4,.07,.08,steel,[.74,4.24,-3.06],undefined,.02)
+ const steel=w.mat(0xd3dcde,{metalness:1,roughness:.24}),white=w.mat(0xe9f1f0,{roughness:.3,clearcoat:.7,clearcoatRoughness:.15}),shell=w.mat(0x86a9b2,{roughness:.32,clearcoat:.7,clearcoatRoughness:.15}),dark=w.mat(0x14272c,{roughness:.35,clearcoat:.5}),top=w.mat(0x4c7f86,{roughness:.28,clearcoat:.6,clearcoatRoughness:.2,grain:'stone',grainScale:2,grainDepth:.15}),rubber=w.mat(0x15506b,{roughness:.38,clearcoat:.55,clearcoatRoughness:.3})
+ w.add(new THREE.PlaneGeometry(4.6,5.2),soak(top,[.05,0,.1],[2.2,9,2.5],.1,.55),[.05,0,.1],w.scene,[-Math.PI/2,0,0]).castShadow=false
+ // One floor stand carries the light box with the film of the day and, over the top, the theatre lamp
+ const L=w.group(w.scene,.80,3.10,-2.12);w.box(1.60,2.06,.14,shell,[0,0,0],L,.06);const f=film(w),pane=w.add(new THREE.PlaneGeometry(1.44,1.86),w.mat(0xffffff,{map:f,emissiveMap:f,glow:1.0,roughness:.4}),[0,0,.08],L);pane.castShadow=false;w.box(1.3,.07,.08,steel,[0,.95,.12],L,.02)
+ w.tube([[1.74,.06,-2.0],[1.74,1.6,-2.0],[1.74,3.2,-2.0],[1.74,4.35,-2.0],[1.58,4.90,-1.86],[1.05,5.04,-1.45],[.35,4.92,-.92],[-.10,4.60,-.6]],.05,shell);w.lathe([[.001,0],[.34,0],[.36,.03],[.31,.08],[.10,.12],[.06,.22]],shell,[1.74,0,-2.0]);for(const y of [2.5,3.7]){w.box(.26,.07,.07,steel,[1.66,y,-2.06],undefined,.02);w.cyl(.075,.075,.12,dark,[1.74,y,-2.0],undefined,20)}w.ball(.085,steel,[-.10,4.58,-.6],undefined,20)
  // Monitor on its arm
  const mon=w.group(w.scene,-1.02,2.05,-1.75);mon.rotation.y=.28;monitor(w,mon,1.30,1.0,white,dark);w.cyl(.05,.05,2,steel,[-1.08,1.0,-1.95]);w.cyl(.34,.40,.09,white,[-1.08,.045,-1.95])
  w.scatter(3,new THREE.CylinderGeometry(.035,.035,.03,w.seg(14)),dark,(o,i)=>{o.position.set(.30+i*.13,-.555,.0);o.rotation.x=Math.PI/2},mon)
  // Heart on its turned stand
  w.lathe([[.001,0],[.60,0],[.63,.03],[.60,.08],[.44,.12],[.14,.16],[.08,.24],[.001,.26]],dark,[0,0,0]);w.lathe([[.001,.0],[.34,.0],[.35,.02],[.001,.03]],steel,[0,.115,0]);w.cyl(.035,.045,1.0,steel,[.02,.66,0]);const h=w.group(w.scene,-.06,2.06,.05);h.scale.setScalar(1.02);h.rotation.set(.04,-.12,.02);const hm=w.group(h);heart(w,hm);fuse(hm)
  // Lamp
- const lamp=w.group(w.scene,-.22,4.50,-.55);lamp.rotation.set(-.42,0,-.14);theatreLamp(w,lamp,white,steel);w.tube([[.0,.24,0],[.05,.65,-.05],[.8,1.1,-.3],[2,1.3,-.5]],.075,white,lamp);fuse(lamp)
- w.lamp(0xeaf6ff,13,[-.28,4.0,.35],7);w.lamp(0xff6a58,2.4,[.4,1.0,1.3],3.4);w.lamp(0x49d6d0,7,[-1.9,2.3,-1.2],5);w.lamp(0x9fe0ff,4,[1.4,3.1,-2.2],4)
+ const lamp=w.group(w.scene,-.10,4.58,-.6),bowl=w.group(lamp,0,-.27,0);lamp.rotation.set(-.42,0,-.14);bowl.scale.setScalar(.76);theatreLamp(w,bowl,shell,steel);fuse(lamp)
+ w.lamp(0xeaf6ff,13,[-.28,4.0,.35],7);w.lamp(0xff6a58,2.4,[.4,1.0,1.3],3.4);w.lamp(0x49d6d0,4,[-1.9,2.3,-1.2],5);w.lamp(0x9fe0ff,4,[1.4,3.1,-2.2],4)
  const shaft=w.beam(0xd6f1ff,.20,.62,1.35,3.9,[-.12,2.42,-.25],[.05,0,-.03]);hush(shaft).renderOrder=4
  // Stethoscope sprawled across the bench
- const ring:V3[]=[[-2.2,.07,.7],[-1.35,.07,.98],[-.78,.07,1.42],[-.20,.07,1.60],[.42,.07,1.46],[.72,.07,1.14],[.46,.10,.94],[.06,.15,1.12],[.02,.08,1.52],[.26,.10,1.80],[.44,.14,1.80]]
- w.tube(ring,.058,rubber);const chest=w.group(w.scene,.80,.06,1.72);chest.rotation.set(.16,.2,-.05);w.lathe([[.001,0],[.31,0],[.33,.025],[.33,.06],[.27,.10],[.13,.13],[.10,.20],[.13,.24],[.13,.27],[.001,.28]],steel,[0,0,0],chest);w.torus(.325,.024,dark,[0,.045,0],chest).rotation.x=Math.PI/2;w.tube([[-.05,.17,0],[-.22,.17,0],[-.34,.10,.0]],.045,steel,chest)
+ const ring:V3[]=[[-1.42,.07,.94],[-1.15,.07,1.12],[-.78,.07,1.42],[-.20,.07,1.60],[.42,.07,1.46],[.72,.07,1.14],[.46,.10,.94],[.06,.15,1.12],[.02,.08,1.52],[.26,.10,1.80],[.44,.14,1.80]]
+ w.tube(ring,.058,rubber);w.ball(.085,rubber,[-1.45,.08,.92],undefined,18);for(const [a,b,c] of [[[-1.70,.09,.74],[-1.98,.10,.74],[-2.12,.10,.93]],[[-1.68,.09,1.14],[-1.90,.10,1.32],[-2.12,.10,1.24]]] as [V3,V3,V3][]){w.tube([[-1.45,.08,.92],a,b,c],.026,steel);w.ball(.056,dark,c,undefined,14)}const chest=w.group(w.scene,.80,.06,1.72);chest.rotation.set(.16,.2,-.05);w.lathe([[.001,0],[.31,0],[.33,.025],[.33,.06],[.27,.10],[.13,.13],[.10,.20],[.13,.24],[.13,.27],[.001,.28]],steel,[0,0,0],chest);w.torus(.325,.024,dark,[0,.045,0],chest).rotation.x=Math.PI/2;w.tube([[-.05,.17,0],[-.22,.17,0],[-.34,.10,.0]],.045,steel,chest)
  // Bottles, swabs and a dish
  const amber=w.mat(0x7c3d10,{roughness:.12,clearcoat:1}),cap=w.mat(0xf2efe8,{roughness:.4});const bottle:[number,number][]=[[.001,0],[.17,0],[.18,.03],[.18,.42],[.10,.52],[.09,.60]];for(const [x,z,s] of [[1.12,-.85,1.15],[1.48,-.55,.9]] as const){w.lathe(bottle.map(([r,y])=>[r*s,y*s]),amber,[x,0,z]);w.cyl(.105*s,.105*s,.15*s,cap,[x,.66*s,z],undefined,24);w.cyl(.196*s,.196*s,.24*s,cap,[x,.23*s,z],undefined,32);w.box(.02,.08*s,.012,w.mat(0x2f9a96,{roughness:.5}),[x,.23*s,z+.198*s],undefined,.003);w.box(.08*s,.02,.012,w.mat(0x2f9a96,{roughness:.5}),[x,.23*s,z+.198*s],undefined,.003)}
  for(const [x,z,r,s] of [[0,0,.95,.6],[1.12,-.85,.36,.6],[1.48,-.55,.3,.6],[.80,1.72,.46,.6],[-1.08,-1.95,.6,.5]] as const)w.contact(x,z,r,r*.9,s)

@@ -1,6 +1,6 @@
 import type { MaterialAsset } from '../../contract'
 import { surface } from '../../kit/surface.ts'
-import { clamp, fbm, noise, ramp, random, rgb, smooth } from '../../kit/noise.ts'
+import { clamp, fbm, noise, ramp, random, rgb } from '../../kit/noise.ts'
 
 const tones=['#7f5d3c','#9b7650','#b08a63','#c39f79','#d6b793'].map(rgb)
 // Fibres are rasterised once as curved strokes; the painter samples them, so a texel never loops over thousands.

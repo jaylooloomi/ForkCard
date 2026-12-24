@@ -8,7 +8,7 @@ const look:Look={
  sun:{dir:[.75,1.15,-.85],color:0xffdf9c,power:7.5,area:5.6},ambient:.78,
  camera:{pos:[0,1.55,10],target:[0,2.42,0],fov:34,drift:.32},
  exposure:.96,bloom:.6,tilt:.26,focusY:.36,saturation:1.06,shadowTint:0x5f7f78,lightTint:0x9a8c66,
- print:{air:.5,keep:[1.16,1.62],patch:[.60,.50,.47,.64]}
+ print:{air:.5,keep:[1.16,1.62],patch:[.62,.50,.66,.80]}
 }
 /** Ink coverage 0..1 of everything under `root` from its world position W: ground thins to bare stock around what stands on it, instead of ending at the mask. */
 function ink<T extends THREE.Object3D>(root:T,cover:string):T{root.traverse(m=>{if(!(m instanceof THREE.Mesh)||m.material instanceof THREE.ShaderMaterial)return
@@ -158,15 +158,17 @@ function stag(w:World){
  const ground=ink(w.terrain(18,24,110,(x,z)=>h(x,z-5),mossy(w),[0,0,-5]),pool(-.05,.3,2.5,4.4));paintGround(ground,(x,z)=>hue(0x3a4a1d,0x7f8c3a,.5+.7*fbm(x*1.4,z*1.4,3,4)).lerp(new THREE.Color(0x4f3a22),smooth(.1,.5,noise(x*.8,z*.8+4))*.7))
  const bark=w.mat(0xffffff,{vertexColors:true,roughness:.92,grain:'soil',grainScale:4,grainDepth:.8,side:THREE.DoubleSide})
  /** Boles thin out into the paper before they reach the trim. */
- const rise='1.-smoothstep(1.6,5.1,W.y+.5*inkN(W.xy*1.3+W.z))',crownFade='1.-smoothstep(5.0,6.8,W.y+.3*inkN(W.xy*1.3))',near=trunkGeometry(w,1,.85);for(const [x,z,r,l,a] of [[2.03,-1.95,.32,13,2.2]] as const){const m=ink(w.add(near,bark,[x,h(x,z)-.15,z]),'1.-smoothstep(5.8,6.7,W.y+.2*inkN(W.xy*1.3))');m.scale.set(r,l,r);m.rotation.y=a}
+ const rise='1.-smoothstep(1.6,5.1,W.y+.5*inkN(W.xy*1.3+W.z))',near=trunkGeometry(w,1,.85);for(const [x,z,r,l,a] of [[2.03,-1.95,.32,13,2.2]] as const){const m=ink(w.add(near,bark,[x,h(x,z)-.15,z]),'1.-smoothstep(5.9,6.5,W.y+.2*inkN(W.xy*1.3))');m.scale.set(r,l,r);m.rotation.y=a}
  const farTrunk=trunkGeometry(w,4,.5,.8,26,26);ink(w.scatter(26,farTrunk,bark,(o,i)=>{let z=-2.9-i*.55-R()*.6;if(Math.abs(z+6.5)<.9)z-=1.8;const s=i%2?1:-1,x=s*(.75+R()*(1.2+i*.30))+(i%5===0?s*.4:0);o.position.set(x,h(x,z+5)-.2,z);const r=.16+R()*.22;o.scale.set(r,12,r);o.rotation.set((R()-.5)*.05,R()*6,(R()-.5)*.07)}),rise)
  const S=deer(w,{antlers:true,look:.25});S.root.position.set(-.28,h(-.15,.0)-.012,.0);S.root.rotation.y=-.62;S.root.scale.setScalar(1.14);w.contact(-.25,.02,1.0,.62,.42,h(-.15,0)+.02);const hoof=S.feet.map(([x,z])=>[-.28+1.14*(x*Math.cos(.62)-z*Math.sin(.62)),1.14*(x*Math.sin(.62)+z*Math.cos(.62))] as const);for(const [x,z] of hoof)w.contact(x-.03,z,.17,.10,.85,h(x,z)+.024)
- undergrowth(w,(x,z)=>h(x,z),[[-1.68,1.75,.85],[1.45,1.35,1.05],[1.05,2.4,.62],[-.95,2.75,.62],[-1.7,-.8,.9],[1.75,-1.6,1],[.9,-2.6,.8],[-1.1,-3.2,.9],[2.0,.5,.8]],[{n:1500,box:[-2.4,2.4,-2.5,3.4],h:.34,clear:(x,z)=>Math.hypot(x-.35,z-3.1)<.25||hoof.some(([a,b])=>Math.abs(x-a)<.17&&z>b-.10&&z<b+.75)},{n:260,box:[-1.1,1.0,-.7,1.0],h:.075}])
+ undergrowth(w,(x,z)=>h(x,z),[[-1.42,1.70,.74],[1.45,1.35,1.05],[1.05,2.4,.62],[-.95,2.75,.62],[-1.7,-.8,.9],[1.75,-1.6,1],[.9,-2.6,.8],[-1.1,-3.2,.9],[2.0,.5,.8]],[{n:1500,box:[-2.4,2.4,-2.5,3.4],h:.34,clear:(x,z)=>Math.hypot((x+.05)/2.15,(z-.4)/3.4)>.8+.25*R()||Math.hypot(x-.35,z-3.1)<.25||hoof.some(([a,b])=>Math.abs(x-a)<.17&&z>b-.10&&z<b+.75)},{n:260,box:[-1.1,1.0,-.7,1.0],h:.075}])
  toadstools(w,[[-.30,h(-.3,2.35)-.03,2.35,.72],[-.06,h(-.06,2.5)-.03,2.5,.46],[-.52,h(-.52,2.6)-.03,2.6,.34]]);mossRocks(w,[[.72,.05,2.35,.42,.26,.34],[1.02,.02,2.55,.26,.18,.26],[-1.4,.05,.6,.4,.3,.35]])
- // Beech boughs: dark in front, sunlit behind.
- const twigs:Limb[]=[],tips:THREE.Vector3[]=[],grow=(a:THREE.Vector3,d:THREE.Vector3,len:number,r:number,k:number)=>{const b=a.clone().addScaledVector(d,len);twigs.push({a,b,ra:r,rb:r*.7,ca:0x3b2f22,cb:0x4a3b29});if(k<2)tips.push(a.clone().lerp(b,.5),b);if(!k)return;for(let i=0;i<(k>2?2:3);i++)grow(b,d.clone().add(new THREE.Vector3((R()-.5)*1.3,(R()-.42)*.9,(R()-.5)*1.1)).normalize(),len*(.62+R()*.25),r*.62,k-1)}
- grow(new THREE.Vector3(1.92,5.2,-1.9),new THREE.Vector3(-.9,.30,.1).normalize(),.62,.08,4);grow(new THREE.Vector3(1.92,5.8,-1.9),new THREE.Vector3(-1,.05,0).normalize(),.8,.08,4);ink(limbs(twigs,5,w.mat(0xffffff,{vertexColors:true,roughness:.9}),w),`(${crownFade})*(1.-.62*smoothstep(1.,1.7,W.x))`)
- ink(foliage(w,2400,(o,i)=>{const p=tips[i%tips.length]!;o.position.set(p.x+(R()-.5)*.42,p.y+(R()-.5)*.36,p.z+(R()-.5)*.42);o.scale.setScalar(.65+R()*.65);return .15+R()*.75},.8),crownFade)
+ // Beech boughs: they leave the near bole, arch over the antlers and thin out to single leaves; the bole itself ends inside its own crown.
+ const twigs:Limb[]=[],sprays:THREE.Vector3[]=[],wood=(a:THREE.Vector3,b:THREE.Vector3,ra:number,rb:number)=>twigs.push({a:a.clone(),b:b.clone(),ra,rb,ca:0x3b2f22,cb:0x4a3b29}),bough=(pts:readonly V3[],r:number,n:number,len:number)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),K=14;for(let i=0;i<K;i++)wood(c.getPoint(i/K),c.getPoint((i+1)/K),r*(1-.86*i/K),r*(1-.86*(i+1)/K))
+  for(let i=0;i<n;i++){const t=.16+.84*(i+.4*R())/n,a=c.getPoint(t),d=c.getTangent(t).multiplyScalar(.75).add(new THREE.Vector3(0,[.75,-.55,.30,-.85,.5,-.2][i%6]!,(i%2?1:-1)*.6)).normalize(),L=len*(1.12-.55*t)*(.55+.8*R()),b=a.clone().addScaledVector(d,L*.55);d.y-=.5;const e=b.clone().addScaledVector(d.normalize(),L*.45),q=r*.30*(1.1-t);wood(a,b,q,q*.7);wood(b,e,q*.7,q*.35);for(const k of [.45,.8])sprays.push(a.clone().lerp(b,k));sprays.push(b,b.clone().lerp(e,.55),e)}}
+ bough([[2.0,4.55,-1.9],[1.66,5.02,-1.72],[1.12,5.52,-1.55],[.36,5.84,-1.4],[-.45,5.98,-1.3],[-1.30,5.86,-1.2]],.095,19,.92);bough([[2.02,5.20,-1.95],[1.70,5.70,-1.85],[1.20,6.02,-1.75],[.62,6.16,-1.65]],.07,11,.80);bough([[2.06,5.1,-1.72],[2.17,5.6,-1.45],[2.10,6.12,-1.35]],.06,19,.60);bough([[2.0,5.6,-1.7],[1.84,5.95,-1.5],[1.62,6.25,-1.45]],.05,9,.60)
+ limbs(twigs,5,w.mat(0xffffff,{vertexColors:true,roughness:.9}),w)
+ foliage(w,w.mobile?4600:2500,(o,i)=>{const p=sprays[i%sprays.length]!;o.position.set(p.x+(R()-.5)*.24,p.y+(R()-.5)*.17,p.z+(R()-.5)*.24);o.scale.setScalar(.72+R()*.72);return .10+R()*.60+.32*smooth(5.3,6.2,p.y)},.8)
  w.air(foliage(w,1900,o=>{o.position.set((R()-.5)*9,5.5+R()*3.2-1.2*Math.abs(R()-.5),-3.5-R()*5);o.scale.setScalar(1.3+R()*1.1);return .5+R()*.5},.9))
  mist(w,-2.2,1.5,11,3.2,.55,0xe9e6bd);mist(w,-6.5,2.4,20,6,.8,0xf4e9bb,.02);mist(w,1.35,.65,8,1.5,.16,0xe6e9cd,.05);shafts(w,-2.4,9,9,1.25,.86);shafts(w,1.9,6,8,.40,.95,7)
  w.lamp(0xffe2a8,16,[-1.2,3.2,3.6],8)

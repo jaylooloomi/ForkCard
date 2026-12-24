@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 401-555-0139",
+ "email": "rosemary@rainlight.example",
+ "localized": {
+  "zh-TW": {
+   "name": "薛采苓",
+   "alternateName": "Rosemary Hsueh",
+   "title": "社區藥師",
+   "company": "雨燈藥局",
+   "headline": "處方調劑與諮詢",
+   "tagline": "把藥袋上的字說到你聽懂",
+   "expertise": [
+    "慢性病連續處方箋調劑",
+    "居家用藥整理與訪視",
+    "中西藥併用諮詢"
+   ],
+   "address": "嘉義市西區 藥圃街 31 號"
+  },
+  "en": {
+   "name": "Rosemary Hsueh",
+   "alternateName": "薛采苓",
+   "title": "Community Pharmacist",
+   "company": "Rainlight Pharmacy",
+   "headline": "Dispensing & Advice",
+   "tagline": "Your prescription, in plain words",
+   "expertise": [
+    "Refills for long-term medication",
+    "Home medication reviews",
+    "Herb & drug interaction checks"
+   ],
+   "address": "31 Yaopu St., West Dist., Chiayi"
+  },
+  "ja": {
+   "name": "ローズマリ・シュエ",
+   "alternateName": "Rosemary Hsueh · 薛采苓",
+   "title": "かかりつけ薬剤師",
+   "company": "雨あかり薬局",
+   "headline": "調剤とお薬相談",
+   "tagline": "薬袋の文字を、わかる言葉に",
+   "expertise": [
+    "リフィル処方箋の調剤",
+    "在宅訪問での残薬整理",
+    "漢方薬と西洋薬の飲み合わせ相談"
+   ],
+   "address": "嘉義市西区 薬圃街 31番地"
+  },
+  "ko": {
+   "name": "로즈메리 쉐",
+   "alternateName": "Rosemary Hsueh · 薛采苓",
+   "title": "지역약국 약사",
+   "company": "빗속등불 약국",
+   "headline": "조제와 복약상담",
+   "tagline": "약봉투 글씨를 쉬운 말로 옮깁니다",
+   "expertise": [
+    "만성질환 장기처방 조제",
+    "가정 방문 복약 점검",
+    "한약·양약 병용 상담"
+   ],
+   "address": "자이 시구 야오푸가 31"
+  },
+  "de": {
+   "name": "Rosemary Hsueh",
+   "alternateName": "薛采苓",
+   "title": "Offizinapothekerin",
+   "company": "Regenlicht-Apotheke",
+   "headline": "Arznei und Beratung",
+   "tagline": "Ihr Rezept, verständlich erklärt",
+   "expertise": [
+    "Folgerezepte bei Dauermedikation",
+    "Medikationscheck beim Hausbesuch",
+    "Wechselwirkungen mit Heilkräutern"
+   ],
+   "address": "Yaopu-Str. 31, Bezirk West, Chiayi"
+  },
+  "fr": {
+   "name": "Rosemary Hsueh",
+   "alternateName": "薛采苓",
+   "title": "Pharmacienne d’officine",
+   "company": "Pharmacie Lueur de pluie",
+   "headline": "Délivrance et conseil",
+   "tagline": "Votre ordonnance, en mots simples",
+   "expertise": [
+    "Traitements au long cours",
+    "Bilan de médication à domicile",
+    "Interactions plantes-médicaments"
+   ],
+   "address": "31, rue Yaopu, Chiayi-Ouest"
+  },
+  "es": {
+   "name": "Rosemary Hsueh",
+   "alternateName": "薛采苓",
+   "title": "Farmacéutica comunitaria",
+   "company": "Farmacia Luz de Lluvia",
+   "headline": "Dispensación y consejo",
+   "tagline": "Su receta, en palabras sencillas",
+   "expertise": [
+    "Recetas de tratamientos crónicos",
+    "Revisión de la medicación en casa",
+    "Interacciones de plantas y fármacos"
+   ],
+   "address": "C/ Yaopu 31, Dist. Oeste, Chiayi"
+  },
+  "pt": {
+   "name": "Rosemary Hsueh",
+   "alternateName": "薛采苓",
+   "title": "Farmacêutica comunitária",
+   "company": "Farmácia Luz da Chuva",
+   "headline": "Receitas e aconselhamento",
+   "tagline": "A sua receita, em palavras simples",
+   "expertise": [
+    "Renovação de medicação crónica",
+    "Revisão da medicação em casa",
+    "Interações entre plantas e fármacos"
+   ],
+   "address": "Rua Yaopu 31, Dist. Oeste, Chiayi"
+  }
+ }
+}

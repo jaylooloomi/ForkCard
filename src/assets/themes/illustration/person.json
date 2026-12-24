@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 808-555-0106",
+ "email": "muriel@papersea.example",
+ "localized": {
+  "zh-TW": {
+   "name": "鍾郁汀",
+   "alternateName": "Muriel Chung",
+   "title": "繪本插畫家",
+   "company": "紙海插畫室",
+   "headline": "水彩繪本創作",
+   "tagline": "為睡前的孩子畫一頭躍起的鯨",
+   "expertise": [
+    "繪本故事與分鏡",
+    "手繪封面與內頁",
+    "兒童水彩工作坊"
+   ],
+   "address": "台東縣成功鎮 浪花路 19 號"
+  },
+  "en": {
+   "name": "Muriel Chung",
+   "alternateName": "鍾郁汀",
+   "title": "Picture Book Illustrator",
+   "company": "Paper Sea Studio",
+   "headline": "Watercolor Stories",
+   "tagline": "Painting whales for bedtime pages",
+   "expertise": [
+    "Picture book stories & dummies",
+    "Hand-painted covers & pages",
+    "Watercolor workshops for children"
+   ],
+   "address": "19 Langhua Rd., Chenggong, Taitung"
+  },
+  "ja": {
+   "name": "ミュリエル・チョン",
+   "alternateName": "Muriel Chung · 鍾郁汀",
+   "title": "絵本画家・イラストレーター",
+   "company": "紙の海アトリエ",
+   "headline": "水彩の絵本づくり",
+   "tagline": "眠る前のページに、跳ねる鯨を",
+   "expertise": [
+    "絵本のお話とダミー本制作",
+    "表紙と本文の手描き原画",
+    "子どものための水彩教室"
+   ],
+   "address": "台東県成功鎮 浪花路 19番地"
+  },
+  "ko": {
+   "name": "뮤리얼 청",
+   "alternateName": "Muriel Chung · 鍾郁汀",
+   "title": "그림책 작가",
+   "company": "종이바다 화실",
+   "headline": "수채 그림책",
+   "tagline": "잠들기 전 펴는 책에 고래를 그립니다",
+   "expertise": [
+    "그림책 글과 더미북 제작",
+    "손그림 표지·본문 원화",
+    "어린이 수채화 교실"
+   ],
+   "address": "타이둥현 청궁진 랑화로 19"
+  },
+  "de": {
+   "name": "Muriel Chung",
+   "alternateName": "鍾郁汀",
+   "title": "Bilderbuchillustratorin",
+   "company": "Atelier Papiermeer",
+   "headline": "Geschichten in Aquarell",
+   "tagline": "Ich male Wale fürs Gutenachtbuch",
+   "expertise": [
+    "Bilderbücher, vom Text zum Dummy",
+    "Handgemalte Umschläge und Seiten",
+    "Aquarellkurse für Kinder"
+   ],
+   "address": "Langhua-Str. 19, Chenggong, Taitung"
+  },
+  "fr": {
+   "name": "Muriel Chung",
+   "alternateName": "鍾郁汀",
+   "title": "Illustratrice d’albums jeunesse",
+   "company": "Atelier Mer de papier",
+   "headline": "Histoires à l’aquarelle",
+   "tagline": "Des baleines pour l’heure du coucher",
+   "expertise": [
+    "Albums, du récit à la maquette",
+    "Planches et couvertures peintes",
+    "Ateliers aquarelle pour enfants"
+   ],
+   "address": "19, rue Langhua, Chenggong, Taitung"
+  },
+  "es": {
+   "name": "Muriel Chung",
+   "alternateName": "鍾郁汀",
+   "title": "Ilustradora de libros infantiles",
+   "company": "Paper Sea Studio",
+   "headline": "Cuentos en acuarela",
+   "tagline": "Pinto ballenas para antes de dormir",
+   "expertise": [
+    "Guion y maqueta de álbum ilustrado",
+    "Cubiertas y páginas pintadas a mano",
+    "Talleres de acuarela para niños"
+   ],
+   "address": "C/ Langhua 19, Chenggong, Taitung"
+  },
+  "pt": {
+   "name": "Muriel Chung",
+   "alternateName": "鍾郁汀",
+   "title": "Ilustradora de livros infantis",
+   "company": "Paper Sea Studio",
+   "headline": "Histórias em aguarela",
+   "tagline": "Pinto baleias para a hora de dormir",
+   "expertise": [
+    "Guião e maqueta de álbum ilustrado",
+    "Capas e miolo pintados à mão",
+    "Oficinas de aguarela para crianças"
+   ],
+   "address": "Rua Langhua 19, Chenggong, Taitung"
+  }
+ }
+}

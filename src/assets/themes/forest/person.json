@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 218-555-0122",
+ "email": "annika@listeningwood.example",
+ "localized": {
+  "zh-TW": {
+   "name": "柏安凝",
+   "alternateName": "Annika Buchwald",
+   "title": "森林生態學家",
+   "company": "聽林生態研究站",
+   "headline": "森林與野生動物",
+   "tagline": "坐得夠久，鹿就會走出來",
+   "expertise": [
+    "紅鹿族群調查",
+    "自動相機與聲景監測",
+    "山毛櫸老林經營建議"
+   ],
+   "address": "德國艾森納赫 山毛櫸徑 6 號"
+  },
+  "en": {
+   "name": "Annika Buchwald",
+   "alternateName": "柏安凝",
+   "title": "Forest Ecologist",
+   "company": "Listening Wood Field Station",
+   "headline": "Woodland Wildlife",
+   "tagline": "Sit long enough and the deer appear",
+   "expertise": [
+    "Red deer population surveys",
+    "Camera traps & sound monitoring",
+    "Advice on old beech woods"
+   ],
+   "address": "Buchenstieg 6, Eisenach, Germany"
+  },
+  "ja": {
+   "name": "アニカ・ブフバルト",
+   "alternateName": "Annika Buchwald",
+   "title": "森林生態学者",
+   "company": "耳すます森の研究所",
+   "headline": "森と野生動物",
+   "tagline": "じっと待てば、鹿のほうから現れる",
+   "expertise": [
+    "アカシカの個体数調査",
+    "自動撮影カメラと音のモニタリング",
+    "老齢ブナ林の管理アドバイス"
+   ],
+   "address": "ドイツ アイゼナハ ブナの小径 6番地"
+  },
+  "ko": {
+   "name": "아니카 부흐발트",
+   "alternateName": "Annika Buchwald",
+   "title": "산림생태학자",
+   "company": "귀 기울이는 숲 연구소",
+   "headline": "숲과 야생동물",
+   "tagline": "오래 앉아 있으면 사슴이 나옵니다",
+   "expertise": [
+    "붉은사슴 개체군 조사",
+    "무인카메라·소리 모니터링",
+    "너도밤나무 노령림 관리 자문"
+   ],
+   "address": "독일 아이제나흐 너도밤나무길 6"
+  },
+  "de": {
+   "name": "Annika Buchwald",
+   "alternateName": "柏安凝",
+   "title": "Waldökologin",
+   "company": "Feldstation Lauschwald",
+   "headline": "Wald und Wild",
+   "tagline": "Wer lange sitzt, sieht den Hirsch",
+   "expertise": [
+    "Bestandserfassung beim Rotwild",
+    "Fotofallen und Akustikmonitoring",
+    "Beratung für alte Buchenwälder"
+   ],
+   "address": "Buchenstieg 6, Eisenach"
+  },
+  "fr": {
+   "name": "Annika Buchwald",
+   "alternateName": "柏安凝",
+   "title": "Écologue forestière",
+   "company": "Station du Bois qui écoute",
+   "headline": "Faune des bois",
+   "tagline": "À force d’attendre, on voit le cerf",
+   "expertise": [
+    "Comptage des cerfs élaphes",
+    "Pièges photo et suivi acoustique",
+    "Conseil pour vieilles hêtraies"
+   ],
+   "address": "Buchenstieg 6, Eisenach, Allemagne"
+  },
+  "es": {
+   "name": "Annika Buchwald",
+   "alternateName": "柏安凝",
+   "title": "Ecóloga forestal",
+   "company": "Estación Biológica Bosque a la Escucha",
+   "headline": "Fauna del bosque",
+   "tagline": "Con calma y silencio, sale el ciervo",
+   "expertise": [
+    "Censos de ciervo rojo",
+    "Fototrampeo y paisaje sonoro",
+    "Asesoría en hayedos maduros"
+   ],
+   "address": "Buchenstieg 6, Eisenach, Alemania"
+  },
+  "pt": {
+   "name": "Annika Buchwald",
+   "alternateName": "柏安凝",
+   "title": "Ecóloga florestal",
+   "company": "Estação Biológica Bosque à Escuta",
+   "headline": "Fauna da floresta",
+   "tagline": "Com calma e silêncio, o veado aparece",
+   "expertise": [
+    "Censos de veado-vermelho",
+    "Fotoarmadilhagem e paisagem sonora",
+    "Consultoria para faiais antigos"
+   ],
+   "address": "Buchenstieg 6, Eisenach, Alemanha"
+  }
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 216-555-0104",
+ "email": "a.tseng@morningbell.example",
+ "localized": {
+  "zh-TW": {
+   "name": "曾靜聞",
+   "alternateName": "Adela Tseng",
+   "title": "心臟外科主治醫師",
+   "company": "晨鐘醫院",
+   "headline": "心臟血管外科",
+   "tagline": "聽心音，也聽你把話說完",
+   "expertise": [
+    "瓣膜修補與置換手術",
+    "冠狀動脈繞道手術",
+    "術後追蹤與復健銜接"
+   ],
+   "address": "花蓮市 鐘聲路 110 號"
+  },
+  "en": {
+   "name": "Adela Tseng",
+   "alternateName": "曾靜聞",
+   "title": "Attending Cardiac Surgeon",
+   "company": "Morning Bell Hospital",
+   "headline": "Heart Surgery",
+   "tagline": "I listen to you, then to your heart",
+   "expertise": [
+    "Valve repair & replacement",
+    "Coronary bypass surgery",
+    "Follow-up & cardiac rehab"
+   ],
+   "address": "110 Zhongsheng Rd., Hualien City"
+  },
+  "ja": {
+   "name": "アデラ・ツェン",
+   "alternateName": "Adela Tseng · 曾靜聞",
+   "title": "心臓血管外科専門医",
+   "company": "朝の鐘病院",
+   "headline": "心臓と血管の手術",
+   "tagline": "心音の前に、あなたの話を聴きます",
+   "expertise": [
+    "弁形成術・弁置換術",
+    "冠動脈バイパス手術",
+    "術後の経過観察と心臓リハビリ"
+   ],
+   "address": "花蓮市 鐘声路 110番地"
+  },
+  "ko": {
+   "name": "아델라 쩡",
+   "alternateName": "Adela Tseng · 曾靜聞",
+   "title": "심장혈관흉부외과 전문의",
+   "company": "아침종 병원",
+   "headline": "심장·혈관 수술",
+   "tagline": "말씀부터 듣고, 심장 소리를 듣습니다",
+   "expertise": [
+    "심장판막 성형술·치환술",
+    "관상동맥우회술",
+    "수술 후 추적 관찰과 심장 재활"
+   ],
+   "address": "화롄 중성로 110"
+  },
+  "de": {
+   "name": "Adela Tseng",
+   "alternateName": "曾靜聞",
+   "title": "Oberärztin für Herzchirurgie",
+   "company": "Klinikum Morgenglocke",
+   "headline": "Herzchirurgie",
+   "tagline": "Erst zuhören, dann das Herz abhören",
+   "expertise": [
+    "Klappenrekonstruktion und -ersatz",
+    "Koronare Bypassoperationen",
+    "Nachsorge und kardiale Reha"
+   ],
+   "address": "Zhongsheng-Str. 110, Hualien"
+  },
+  "fr": {
+   "name": "Adela Tseng",
+   "alternateName": "曾靜聞",
+   "title": "Chirurgienne cardiaque",
+   "company": "Hôpital de la Cloche du matin",
+   "headline": "Chirurgie du cœur",
+   "tagline": "Je vous écoute, vous et votre cœur",
+   "expertise": [
+    "Valves : réparation, remplacement",
+    "Pontages coronariens",
+    "Suivi et réadaptation cardiaque"
+   ],
+   "address": "110, rue Zhongsheng, Hualien"
+  },
+  "es": {
+   "name": "Adela Tseng",
+   "alternateName": "曾靜聞",
+   "title": "Cirujana cardíaca",
+   "company": "Hospital Campana del Alba",
+   "headline": "Cirugía cardiovascular",
+   "tagline": "Escucho el corazón y a quien lo lleva",
+   "expertise": [
+    "Reparación y recambio valvular",
+    "Cirugía de bypass coronario",
+    "Seguimiento y rehabilitación cardíaca"
+   ],
+   "address": "C/ Zhongsheng 110, Hualien"
+  },
+  "pt": {
+   "name": "Adela Tseng",
+   "alternateName": "曾靜聞",
+   "title": "Cirurgiã cardíaca",
+   "company": "Hospital Sino da Manhã",
+   "headline": "Cirurgia cardiovascular",
+   "tagline": "Ouço o coração e quem o traz no peito",
+   "expertise": [
+    "Reparação e substituição valvular",
+    "Cirurgia de bypass coronário",
+    "Seguimento e reabilitação cardíaca"
+   ],
+   "address": "Rua Zhongsheng 110, Hualien"
+  }
+ }
+}

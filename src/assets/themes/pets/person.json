@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 206-555-0113",
+ "email": "hazel@windowseat.example",
+ "localized": {
+  "zh-TW": {
+   "name": "溫佑禾",
+   "alternateName": "Hazel Wen",
+   "title": "小動物獸醫師",
+   "company": "同窗動物醫院",
+   "headline": "犬貓家庭醫學",
+   "tagline": "看診不急，先讓牠聞聞手",
+   "expertise": [
+    "健康檢查與預防接種",
+    "貓狗同住行為諮詢",
+    "高齡犬貓居家照護"
+   ],
+   "address": "台南市東區 榕蔭街 26 號"
+  },
+  "en": {
+   "name": "Hazel Wen",
+   "alternateName": "溫佑禾",
+   "title": "Small Animal Veterinarian",
+   "company": "Windowseat Animal Hospital",
+   "headline": "Companion Animal Care",
+   "tagline": "We let them sniff the hand first",
+   "expertise": [
+    "Wellness exams & vaccinations",
+    "Advice for cat-and-dog homes",
+    "Home care for older pets"
+   ],
+   "address": "26 Rongyin St., East Dist., Tainan"
+  },
+  "ja": {
+   "name": "ヘイゼル・ウェン",
+   "alternateName": "Hazel Wen · 溫佑禾",
+   "title": "獣医師（小動物臨床）",
+   "company": "窓辺どうぶつ病院",
+   "headline": "犬と猫の総合診療",
+   "tagline": "診察の前に、まず手の匂いを",
+   "expertise": [
+    "健康診断とワクチン接種",
+    "犬猫同居の行動相談",
+    "高齢の犬猫の在宅ケア"
+   ],
+   "address": "台南市東区 榕蔭街 26番地"
+  },
+  "ko": {
+   "name": "헤이즐 웬",
+   "alternateName": "Hazel Wen · 溫佑禾",
+   "title": "소동물 임상수의사",
+   "company": "창가자리 동물병원",
+   "headline": "개와 고양이 진료",
+   "tagline": "진료보다 먼저, 손 냄새부터",
+   "expertise": [
+    "건강검진 및 예방접종",
+    "개·고양이 합사 행동 상담",
+    "노령견·노령묘 홈케어"
+   ],
+   "address": "타이난 둥구 룽인가 26"
+  },
+  "de": {
+   "name": "Hazel Wen",
+   "alternateName": "溫佑禾",
+   "title": "Tierärztin für Kleintiere",
+   "company": "Tierklinik Fensterplatz",
+   "headline": "Hunde und Katzen",
+   "tagline": "Erst schnuppern, dann untersuchen",
+   "expertise": [
+    "Vorsorge und Impfungen",
+    "Beratung für Hund-Katze-Haushalte",
+    "Betreuung alter Tiere zu Hause"
+   ],
+   "address": "Rongyin-Str. 26, Bezirk Ost, Tainan"
+  },
+  "fr": {
+   "name": "Hazel Wen",
+   "alternateName": "溫佑禾",
+   "title": "Vétérinaire, animaux de compagnie",
+   "company": "Clinique vétérinaire Côté fenêtre",
+   "headline": "Chiens et chats",
+   "tagline": "On laisse d’abord flairer la main",
+   "expertise": [
+    "Bilans de santé et vaccins",
+    "Cohabitation du chien et du chat",
+    "Animaux âgés : soins à domicile"
+   ],
+   "address": "26, rue Rongyin, Tainan-Est"
+  },
+  "es": {
+   "name": "Hazel Wen",
+   "alternateName": "溫佑禾",
+   "title": "Veterinaria de pequeños animales",
+   "company": "Clínica Veterinaria El Alféizar",
+   "headline": "Medicina canina y felina",
+   "tagline": "Primero dejamos que huelan la mano",
+   "expertise": [
+    "Revisiones y vacunas",
+    "Convivencia entre perros y gatos",
+    "Cuidados a domicilio en la vejez"
+   ],
+   "address": "C/ Rongyin 26, Dist. Este, Tainan"
+  },
+  "pt": {
+   "name": "Hazel Wen",
+   "alternateName": "溫佑禾",
+   "title": "Veterinária de pequenos animais",
+   "company": "Clínica Veterinária À Janela",
+   "headline": "Medicina canina e felina",
+   "tagline": "Primeiro deixamo-los cheirar a mão",
+   "expertise": [
+    "Consultas de rotina e vacinação",
+    "Convivência entre cães e gatos",
+    "Cuidados em casa a animais idosos"
+   ],
+   "address": "Rua Rongyin 26, Dist. Leste, Tainan"
+  }
+ }
+}

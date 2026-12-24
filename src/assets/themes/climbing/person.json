@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 970-555-0181",
+ "email": "illari@paleridge.example",
+ "localized": {
+  "zh-TW": {
+   "name": "華依嵐",
+   "alternateName": "Illari Huamán",
+   "title": "高山嚮導",
+   "company": "白稜高山嚮導社",
+   "headline": "攀岩與雪攀",
+   "tagline": "繩結檢查兩次，才往上走",
+   "expertise": [
+    "多繩距花崗岩路線",
+    "雪地行進與滑落制動",
+    "高度適應與天氣判斷"
+   ],
+   "address": "秘魯瓦拉斯 坎圖塔街 18 號"
+  },
+  "en": {
+   "name": "Illari Huamán",
+   "alternateName": "華依嵐",
+   "title": "Mountain Guide",
+   "company": "Pale Ridge Mountain Guides",
+   "headline": "Rock, Snow & Ice",
+   "tagline": "No one climbs on a knot checked once",
+   "expertise": [
+    "Multi-pitch granite routes",
+    "Snow travel & ice axe arrest",
+    "Acclimatization & weather calls"
+   ],
+   "address": "Jr. Cantuta 18, Huaraz, Peru"
+  },
+  "ja": {
+   "name": "イリャリ・ワマン",
+   "alternateName": "Illari Huamán",
+   "title": "山岳ガイド",
+   "company": "白い稜線山岳ガイド",
+   "headline": "岩と雪と氷",
+   "tagline": "結び目は二度確かめてから、上へ",
+   "expertise": [
+    "花崗岩のマルチピッチルート",
+    "雪上歩行と滑落停止",
+    "高所順応、天候の判断"
+   ],
+   "address": "ペルー ワラス カントゥタ通り 18番地"
+  },
+  "ko": {
+   "name": "이야리 우아만",
+   "alternateName": "Illari Huamán",
+   "title": "산악 가이드",
+   "company": "흰능선 산악가이드",
+   "headline": "바위와 눈, 얼음",
+   "tagline": "매듭은 두 번 확인하고 오릅니다",
+   "expertise": [
+    "화강암 멀티피치 루트",
+    "설상 보행과 활락 정지",
+    "고소 적응, 날씨 판단"
+   ],
+   "address": "페루 우아라스 칸투타길 18"
+  },
+  "de": {
+   "name": "Illari Huamán",
+   "alternateName": "華依嵐",
+   "title": "Bergführerin",
+   "company": "Bergschule Weißgrat",
+   "headline": "Fels, Schnee und Eis",
+   "tagline": "Jeder Knoten wird zweimal geprüft",
+   "expertise": [
+    "Mehrseillängen im Granit",
+    "Schneetechnik und Pickelbremse",
+    "Akklimatisierung und Wetterlage"
+   ],
+   "address": "Jr. Cantuta 18, Huaraz, Peru"
+  },
+  "fr": {
+   "name": "Illari Huamán",
+   "alternateName": "華依嵐",
+   "title": "Guide de haute montagne",
+   "company": "Guides de l’Arête pâle",
+   "headline": "Rocher, neige et glace",
+   "tagline": "Chaque nœud, vérifié deux fois",
+   "expertise": [
+    "Grandes voies en granit",
+    "Neige : marche et arrêt au piolet",
+    "Acclimatation et lecture du ciel"
+   ],
+   "address": "Jr. Cantuta 18, Huaraz, Pérou"
+  },
+  "es": {
+   "name": "Illari Huamán",
+   "alternateName": "華依嵐",
+   "title": "Guía de alta montaña",
+   "company": "Cresta Pálida Guías de Montaña",
+   "headline": "Roca, nieve y hielo",
+   "tagline": "Cada nudo se revisa dos veces",
+   "expertise": [
+    "Vías de varios largos en granito",
+    "Progresión en nieve y autodetención",
+    "Aclimatación y lectura del tiempo"
+   ],
+   "address": "Jr. Cantuta 18, Huaraz, Perú"
+  },
+  "pt": {
+   "name": "Illari Huamán",
+   "alternateName": "華依嵐",
+   "title": "Guia de alta montanha",
+   "company": "Cresta Pálida Guías de Montaña",
+   "headline": "Rocha, neve e gelo",
+   "tagline": "Cada nó é verificado duas vezes",
+   "expertise": [
+    "Vias de vários largos em granito",
+    "Progressão em neve e autodetenção",
+    "Aclimatação e leitura do tempo"
+   ],
+   "address": "Jr. Cantuta 18, Huaraz, Peru"
+  }
+ }
+}

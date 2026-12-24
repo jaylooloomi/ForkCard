@@ -35,7 +35,7 @@ Current catalog: 150 selections, each a native module (effect 01, None, is inten
 ## The page around the card
 - One page, three places to stand: the card, *customize*, and the languages. The card is never covered; when tools need room it moves aside. `?view=download` and `?view=showcase` share one layout with it.
 - The page stands inside the theme's world, out of focus (`src/assets/site/rooms`); lamp, ink and shade colours are measured from it and must keep AA contrast. Only what can be used is sharp.
-- Titles: vertical in zh-TW and ja, short lines in the other languages. Every catalog entry has a title and a plain name in all eight languages (`src/locales/works`).
+- Titles: on a wide page a column beside the card in all eight languages, ideographs and Hangul upright, Latin letters turned as on the spine of a book; on an upright page one line below the card. The language never moves or resizes anything (`scripts/qa/steady.mjs`). Every catalog entry has a title and a plain name in all eight languages (`src/locales/works`).
 - Choosing: four slots (material, theme, effect, print) and one filmstrip. Browsing never changes the card, choosing does, and nothing is stored before both faces have rendered.
 - No requests to other servers, no additional WebGL context, no animation of layout properties, and every control works by keyboard, touch and with reduced motion.
 

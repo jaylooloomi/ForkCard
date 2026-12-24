@@ -32,12 +32,6 @@ function weld(root:THREE.Object3D){
  walk(root,root)
  for(const {home,mat,cast,list} of sets.values()){if(list.length<2)continue;const inv=home.matrixWorld.clone().invert(),g=mergeGeometries(list.map(m=>(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld))));for(const m of list)m.removeFromParent();const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;home.add(m)}
 }
-/** Superellipsoid: n=2 is an ellipsoid, higher n squarer. */
-function shell(w:World,a:number,b:number,c:number,n:number,mat:THREE.Material,pos:V3,parent:THREE.Object3D,seg=40){
- const g=new THREE.SphereGeometry(1,w.seg(seg),w.seg(Math.round(seg*.62))),p=g.getAttribute('position'),q=g.getAttribute('normal'),v=new THREE.Vector3()
- for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=(Math.abs(x)**n+Math.abs(y)**n+Math.abs(z)**n)**(-1/n),f=(t:number,s:number)=>Math.sign(t)*Math.abs(t*k)**(n-1)/s;p.setXYZ(i,x*k*a,y*k*b,z*k*c);v.set(f(x,a),f(y,b),f(z,c)).normalize();q.setXYZ(i,v.x,v.y,v.z)}
- return w.add(g,mat,pos,parent)
-}
 function palette(w:World){return{
  yellow:w.mat(0xffbe1a,{roughness:.34,clearcoat:.8,clearcoatRoughness:.14}),dark:w.mat(0x272c33,{roughness:.45,clearcoat:.35}),grey:w.mat(0x9aa6ad,{roughness:.5,metalness:.3}),white:w.mat(0xf4f5f2,{roughness:.45,clearcoat:.4}),steel:w.mat(0xdfe4e7,{metalness:1,roughness:.22}),
  blue:w.mat(0x1f69c4,{roughness:.4,clearcoat:.5}),teal:w.mat(0x18a6a8,{roughness:.26,metalness:.35,clearcoat:1,clearcoatRoughness:.06}),coral:w.mat(0xf05a3c,{roughness:.3,clearcoat:.9}),rubber:w.mat(0x33393f,{roughness:.85}),rib:w.mat(0xe8ecec,{roughness:.6}),

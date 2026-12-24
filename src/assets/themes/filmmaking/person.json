@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 323-555-0129",
+ "email": "bartek@plastermoon.example",
+ "localized": {
+  "zh-TW": {
+   "name": "蘇伯澤",
+   "alternateName": "Bartek Sowa",
+   "title": "電影攝影指導",
+   "company": "石膏月亮影業",
+   "headline": "電影攝影與燈光",
+   "tagline": "在夜戲裡留住一張臉的光",
+   "expertise": [
+    "夜戲打光與軌道運鏡",
+    "35 毫米膠卷拍攝",
+    "後製調光監督"
+   ],
+   "address": "波蘭羅茲 場記板街 29 號"
+  },
+  "en": {
+   "name": "Bartek Sowa",
+   "alternateName": "蘇伯澤",
+   "title": "Director of Photography",
+   "company": "Plaster Moon Pictures",
+   "headline": "Cinematography",
+   "tagline": "Night scenes lit around one face",
+   "expertise": [
+    "Night lighting & dolly moves",
+    "Shooting on 35 mm film",
+    "Color grading supervision"
+   ],
+   "address": "ul. Klapsowa 29, Łódź, Poland"
+  },
+  "ja": {
+   "name": "バルテク・ソヴァ",
+   "alternateName": "Bartek Sowa",
+   "title": "撮影監督",
+   "company": "石膏の月ピクチャーズ",
+   "headline": "映画の撮影と照明",
+   "tagline": "夜の場面で、ひとつの顔に光を残す",
+   "expertise": [
+    "ナイトシーンの照明と移動撮影",
+    "35ミリフィルムでの撮影",
+    "カラーグレーディング監修"
+   ],
+   "address": "ポーランド ウッチ カチンコ街 29番地"
+  },
+  "ko": {
+   "name": "바르테크 소바",
+   "alternateName": "Bartek Sowa",
+   "title": "촬영감독",
+   "company": "석고달 픽처스",
+   "headline": "영화 촬영과 조명",
+   "tagline": "밤 장면에서 한 얼굴의 빛을 붙잡다",
+   "expertise": [
+    "야간 조명과 달리 촬영",
+    "35mm 필름 촬영",
+    "후반 색보정 감독"
+   ],
+   "address": "폴란드 우치 슬레이트길 29"
+  },
+  "de": {
+   "name": "Bartek Sowa",
+   "alternateName": "蘇伯澤",
+   "title": "Bildgestaltender Kameramann",
+   "company": "Gipsmond Film",
+   "headline": "Kamera und Licht",
+   "tagline": "Nachts baue ich Licht um ein Gesicht",
+   "expertise": [
+    "Lichtsetzung und Dollyfahrten",
+    "Drehen auf 35-mm-Film",
+    "Begleitung des Color Gradings"
+   ],
+   "address": "ul. Klapsowa 29, Łódź, Polen"
+  },
+  "fr": {
+   "name": "Bartek Sowa",
+   "alternateName": "蘇伯澤",
+   "title": "Directeur de la photographie",
+   "company": "Lune de Plâtre Films",
+   "headline": "Image et lumière",
+   "tagline": "La nuit, éclairée autour d’un visage",
+   "expertise": [
+    "Lumière de nuit et travellings",
+    "Tournage en 35 mm",
+    "Suivi de l’étalonnage"
+   ],
+   "address": "ul. Klapsowa 29, Łódź, Pologne"
+  },
+  "es": {
+   "name": "Bartek Sowa",
+   "alternateName": "蘇伯澤",
+   "title": "Director de fotografía",
+   "company": "Plaster Moon Pictures",
+   "headline": "Fotografía de cine",
+   "tagline": "Ilumino la noche para un solo rostro",
+   "expertise": [
+    "Luz nocturna y travellings",
+    "Rodaje en película de 35 mm",
+    "Supervisión del etalonaje"
+   ],
+   "address": "ul. Klapsowa 29, Łódź, Polonia"
+  },
+  "pt": {
+   "name": "Bartek Sowa",
+   "alternateName": "蘇伯澤",
+   "title": "Diretor de fotografia",
+   "company": "Plaster Moon Pictures",
+   "headline": "Fotografia de cinema",
+   "tagline": "Ilumino a noite à volta de um rosto",
+   "expertise": [
+    "Luz noturna e travellings",
+    "Filmagem em película de 35 mm",
+    "Supervisão da correção de cor"
+   ],
+   "address": "ul. Klapsowa 29, Łódź, Polónia"
+  }
+ }
+}

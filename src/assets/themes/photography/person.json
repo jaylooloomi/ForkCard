@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 907-555-0118",
+ "email": "aurora@lakefog.example",
+ "localized": {
+  "zh-TW": {
+   "name": "呂見晴",
+   "alternateName": "Aurora Lu",
+   "title": "風景攝影師",
+   "company": "湖霧暗房",
+   "headline": "底片風景攝影",
+   "tagline": "天亮前到湖邊，等一格光",
+   "expertise": [
+    "山岳與湖景委託拍攝",
+    "黑白銀鹽手工放相",
+    "暗房小班課"
+   ],
+   "address": "南投縣魚池鄉 白鷺路 6 號"
+  },
+  "en": {
+   "name": "Aurora Lu",
+   "alternateName": "呂見晴",
+   "title": "Landscape Photographer",
+   "company": "Lakefog Darkroom",
+   "headline": "Landscapes on Film",
+   "tagline": "Up before the light, for one frame",
+   "expertise": [
+    "Mountain & lake commissions",
+    "Handmade silver gelatin prints",
+    "Small darkroom classes"
+   ],
+   "address": "6 Bailu Rd., Yuchi, Nantou"
+  },
+  "ja": {
+   "name": "オーロラ・ルー",
+   "alternateName": "Aurora Lu · 呂見晴",
+   "title": "風景写真家",
+   "company": "霧の湖暗室",
+   "headline": "フィルムの風景写真",
+   "tagline": "夜明け前の湖畔で、一枚の光を待つ",
+   "expertise": [
+    "山岳・湖沼の受託撮影",
+    "銀塩モノクロの手焼きプリント",
+    "少人数の暗室教室"
+   ],
+   "address": "南投県魚池郷 白鷺路 6番地"
+  },
+  "ko": {
+   "name": "오로라 루",
+   "alternateName": "Aurora Lu · 呂見晴",
+   "title": "풍경 사진가",
+   "company": "호수안개 암실",
+   "headline": "필름 풍경 사진",
+   "tagline": "동트기 전 호숫가에서 빛 한 컷을",
+   "expertise": [
+    "산악·호수 의뢰 촬영",
+    "흑백 은염 수작업 인화",
+    "소규모 암실 수업"
+   ],
+   "address": "난터우현 위츠향 바이루로 6"
+  },
+  "de": {
+   "name": "Aurora Lu",
+   "alternateName": "呂見晴",
+   "title": "Landschaftsfotografin",
+   "company": "Dunkelkammer Seenebel",
+   "headline": "Landschaft auf Film",
+   "tagline": "Vor dem Licht am See, für ein Bild",
+   "expertise": [
+    "Auftragsfotos von Berg und See",
+    "Silbergelatineabzüge von Hand",
+    "Kleine Kurse in der Dunkelkammer"
+   ],
+   "address": "Bailu-Str. 6, Yuchi, Nantou"
+  },
+  "fr": {
+   "name": "Aurora Lu",
+   "alternateName": "呂見晴",
+   "title": "Photographe de paysage",
+   "company": "Chambre noire du Lac brumeux",
+   "headline": "Paysages argentiques",
+   "tagline": "Au lac avant l’aube, pour une image",
+   "expertise": [
+    "Commandes : montagnes et lacs",
+    "Tirages gélatino-argentiques",
+    "Stages de tirage en petit groupe"
+   ],
+   "address": "6, rue Bailu, Yuchi, Nantou"
+  },
+  "es": {
+   "name": "Aurora Lu",
+   "alternateName": "呂見晴",
+   "title": "Fotógrafa de paisaje",
+   "company": "Lakefog Darkroom",
+   "headline": "Fotografía analógica",
+   "tagline": "En pie antes del alba, por una toma",
+   "expertise": [
+    "Encargos de montaña y de lagos",
+    "Copias en gelatina de plata",
+    "Talleres de revelado para pocos"
+   ],
+   "address": "C/ Bailu 6, Yuchi, Nantou"
+  },
+  "pt": {
+   "name": "Aurora Lu",
+   "alternateName": "呂見晴",
+   "title": "Fotógrafa de paisagem",
+   "company": "Lakefog Darkroom",
+   "headline": "Fotografia analógica",
+   "tagline": "De pé antes da luz, por um fotograma",
+   "expertise": [
+    "Encomendas de montanha e lago",
+    "Provas manuais em gelatina e prata",
+    "Oficinas de revelação para poucos"
+   ],
+   "address": "Rua Bailu 6, Yuchi, Nantou"
+  }
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 305-555-0119",
+ "email": "lucia@coralstair.example",
+ "localized": {
+  "zh-TW": {
+   "name": "費露霞",
+   "alternateName": "Lucía Ferrándiz",
+   "title": "主持建築師",
+   "company": "珊瑚階建築師事務所",
+   "headline": "住宅與公共建築",
+   "tagline": "順著日光安排海邊的家",
+   "expertise": [
+    "臨海庭院住宅",
+    "實體模型與施工圖",
+    "工地監造與材料選樣"
+   ],
+   "address": "西班牙阿爾特亞 石灰街 14 號"
+  },
+  "en": {
+   "name": "Lucía Ferrándiz",
+   "alternateName": "費露霞",
+   "title": "Principal Architect",
+   "company": "Coral Stair Architects",
+   "headline": "Houses & Civic Works",
+   "tagline": "Homes by the sea, planned by light",
+   "expertise": [
+    "Seaside courtyard houses",
+    "Scale models & working drawings",
+    "Site supervision & materials"
+   ],
+   "address": "Calle de la Cal 14, Altea, Spain"
+  },
+  "ja": {
+   "name": "L・フェランディス",
+   "alternateName": "Lucía Ferrándiz",
+   "title": "主宰・建築家",
+   "company": "珊瑚の階段建築事務所",
+   "headline": "住宅と公共建築",
+   "tagline": "光の向きから設計する、海辺の家",
+   "expertise": [
+    "海に面した中庭のある住宅",
+    "縮尺模型と実施設計図",
+    "現場監理、素材の選定"
+   ],
+   "address": "スペイン アルテア カル通り 14番地"
+  },
+  "ko": {
+   "name": "루시아 페란디스",
+   "alternateName": "Lucía Ferrándiz",
+   "title": "대표 건축사",
+   "company": "산호계단 건축사사무소",
+   "headline": "주택과 공공건축",
+   "tagline": "햇빛의 방향을 따라 짓는 바닷가 집",
+   "expertise": [
+    "바다를 마주한 중정 주택",
+    "축척 모형과 실시설계 도면",
+    "현장 감리 및 자재 선정"
+   ],
+   "address": "스페인 알테아 석회길 14"
+  },
+  "de": {
+   "name": "Lucía Ferrándiz",
+   "alternateName": "費露霞",
+   "title": "Leitende Architektin",
+   "company": "Architekturbüro Korallentreppe",
+   "headline": "Wohn- und Kulturbauten",
+   "tagline": "Häuser am Meer, nach dem Licht geplant",
+   "expertise": [
+    "Hofhäuser an der Küste",
+    "Architekturmodelle und Werkpläne",
+    "Bauleitung und Materialauswahl"
+   ],
+   "address": "Calle de la Cal 14, Altea, Spanien"
+  },
+  "fr": {
+   "name": "Lucía Ferrándiz",
+   "alternateName": "費露霞",
+   "title": "Architecte fondatrice",
+   "company": "Agence L’Escalier de corail",
+   "headline": "Habitat et lieux publics",
+   "tagline": "Maisons de mer, tracées par la lumière",
+   "expertise": [
+    "Maisons à patio en bord de mer",
+    "Maquettes et plans d’exécution",
+    "Suivi de chantier et matériaux"
+   ],
+   "address": "Calle de la Cal 14, Altea, Espagne"
+  },
+  "es": {
+   "name": "Lucía Ferrándiz",
+   "alternateName": "費露霞",
+   "title": "Arquitecta directora",
+   "company": "Escalera de Coral Arquitectura",
+   "headline": "Vivienda y obra pública",
+   "tagline": "Casas junto al mar, trazadas por la luz",
+   "expertise": [
+    "Casas con patio en la costa",
+    "Maquetas y planos de obra",
+    "Dirección de obra y materiales"
+   ],
+   "address": "Calle de la Cal 14, Altea, España"
+  },
+  "pt": {
+   "name": "Lucía Ferrándiz",
+   "alternateName": "費露霞",
+   "title": "Arquiteta principal",
+   "company": "Escalera de Coral Arquitectura",
+   "headline": "Habitação e obra pública",
+   "tagline": "Casas à beira-mar, traçadas pela luz",
+   "expertise": [
+    "Casas-pátio na costa",
+    "Maquetas e projeto de execução",
+    "Acompanhamento de obra e materiais"
+   ],
+   "address": "Calle de la Cal 14, Altea, Espanha"
+  }
+ }
+}

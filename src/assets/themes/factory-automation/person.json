@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 734-555-0136",
+ "email": "seoyun@stitchspark.example",
+ "localized": {
+  "zh-TW": {
+   "name": "白書允",
+   "alternateName": "Seoyun Baek",
+   "title": "機器人整合工程師",
+   "company": "火花針自動化",
+   "headline": "焊接產線自動化",
+   "tagline": "教鐵臂縫出平整的車身",
+   "expertise": [
+    "點焊機器人路徑規劃",
+    "產線節拍與離線模擬",
+    "安全圍籬與互鎖設計"
+   ],
+   "address": "韓國蔚山 鐵花路 22 號"
+  },
+  "en": {
+   "name": "Seoyun Baek",
+   "alternateName": "白書允",
+   "title": "Robotics Integration Engineer",
+   "company": "Stitch & Spark Automation",
+   "headline": "Robotic Welding Lines",
+   "tagline": "Teaching robots to stitch car bodies",
+   "expertise": [
+    "Spot-welding path programming",
+    "Cycle time & offline simulation",
+    "Safety fencing & interlocks"
+   ],
+   "address": "22 Soekkot-ro, Ulsan, South Korea"
+  },
+  "ja": {
+   "name": "ペク・ソユン",
+   "alternateName": "Seoyun Baek · 白書允",
+   "title": "ロボットSIエンジニア",
+   "company": "スティッチ＆スパークFA",
+   "headline": "溶接ラインの自動化",
+   "tagline": "ロボットに、車体の縫い方を教える",
+   "expertise": [
+    "スポット溶接のティーチング",
+    "タクト短縮のオフライン検証",
+    "安全柵とインターロックの設計"
+   ],
+   "address": "韓国 蔚山市 鉄花路 22番地"
+  },
+  "ko": {
+   "name": "백서윤",
+   "alternateName": "Seoyun Baek · 白書允",
+   "title": "로봇 SI 엔지니어",
+   "company": "스티치앤스파크 오토메이션",
+   "headline": "용접 라인 자동화",
+   "tagline": "로봇에게 차체 꿰매는 법을 가르치다",
+   "expertise": [
+    "스폿용접 로봇 경로 티칭",
+    "사이클타임·오프라인 시뮬레이션",
+    "안전 펜스와 인터로크 설계"
+   ],
+   "address": "울산광역시 쇠꽃로 22"
+  },
+  "de": {
+   "name": "Seoyun Baek",
+   "alternateName": "白書允",
+   "title": "Ingenieurin für Roboterintegration",
+   "company": "Stitch & Spark Automation",
+   "headline": "Roboterschweißanlagen",
+   "tagline": "Roboter lernen, Karosserien zu nähen",
+   "expertise": [
+    "Bahnplanung fürs Punktschweißen",
+    "Taktzeit und Offline-Simulation",
+    "Schutzzäune mit Verriegelung"
+   ],
+   "address": "Soekkot-ro 22, Ulsan, Südkorea"
+  },
+  "fr": {
+   "name": "Seoyun Baek",
+   "alternateName": "白書允",
+   "title": "Ingénieure en intégration robotique",
+   "company": "Stitch & Spark Automation",
+   "headline": "Soudage robotisé",
+   "tagline": "J’apprends aux robots à coudre la tôle",
+   "expertise": [
+    "Trajectoires de soudage par points",
+    "Simulation et temps de cycle",
+    "Protecteurs et interverrouillages"
+   ],
+   "address": "22 Soekkot-ro, Ulsan, Corée du Sud"
+  },
+  "es": {
+   "name": "Seoyun Baek",
+   "alternateName": "白書允",
+   "title": "Ingeniera de integración robótica",
+   "company": "Stitch & Spark Automation",
+   "headline": "Soldadura robotizada",
+   "tagline": "Enseño a robots a coser carrocerías",
+   "expertise": [
+    "Programación de puntos de soldadura",
+    "Tiempo de ciclo y simulación offline",
+    "Vallas y enclavamientos de seguridad"
+   ],
+   "address": "Soekkot-ro 22, Ulsan, Corea del Sur"
+  },
+  "pt": {
+   "name": "Seoyun Baek",
+   "alternateName": "白書允",
+   "title": "Engenheira de integração robótica",
+   "company": "Stitch & Spark Automation",
+   "headline": "Soldadura robotizada",
+   "tagline": "Ensino robôs a coser carroçarias",
+   "expertise": [
+    "Programação de soldadura por pontos",
+    "Tempo de ciclo e simulação offline",
+    "Segurança: vedações e encravamentos"
+   ],
+   "address": "Soekkot-ro 22, Ulsan, Coreia do Sul"
+  }
+ }
+}

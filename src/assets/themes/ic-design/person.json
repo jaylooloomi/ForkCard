@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 512-555-0148",
+ "email": "jonah@gridtown.example",
+ "localized": {
+  "zh-TW": {
+   "name": "彭聿誠",
+   "alternateName": "Jonah Peng",
+   "title": "數位 IC 設計工程師",
+   "company": "格城微電子",
+   "headline": "晶片前後端設計",
+   "tagline": "從規格書一路做到下線",
+   "expertise": [
+    "RTL 設計與功能驗證",
+    "全晶片靜態時序分析",
+    "佈局繞線與下線檢查"
+   ],
+   "address": "竹北市 方塘路 37 號"
+  },
+  "en": {
+   "name": "Jonah Peng",
+   "alternateName": "彭聿誠",
+   "title": "Digital IC Design Engineer",
+   "company": "Gridtown Microelectronics",
+   "headline": "From RTL to GDSII",
+   "tagline": "Your spec, taken through to tape-out",
+   "expertise": [
+    "RTL design & verification",
+    "Full-chip static timing analysis",
+    "Place & route, tape-out checks"
+   ],
+   "address": "37 Fangtang Rd., Zhubei, Hsinchu"
+  },
+  "ja": {
+   "name": "ジョナ・ポン",
+   "alternateName": "Jonah Peng · 彭聿誠",
+   "title": "デジタルIC設計エンジニア",
+   "company": "グリッドタウン半導体",
+   "headline": "RTLからGDSIIまで",
+   "tagline": "仕様書を、テープアウトまで届ける",
+   "expertise": [
+    "RTL設計と機能検証",
+    "フルチップの静的タイミング解析",
+    "配置配線、テープアウト前検証"
+   ],
+   "address": "新竹県竹北市 方塘路 37番地"
+  },
+  "ko": {
+   "name": "조나 펑",
+   "alternateName": "Jonah Peng · 彭聿誠",
+   "title": "디지털 IC 설계 엔지니어",
+   "company": "그리드타운 반도체",
+   "headline": "RTL에서 GDSII까지",
+   "tagline": "사양서 한 부를 테이프아웃까지",
+   "expertise": [
+    "RTL 설계 및 기능 검증",
+    "풀칩 정적 타이밍 분석(STA)",
+    "배치배선과 테이프아웃 검증"
+   ],
+   "address": "신주현 주베이 팡탕로 37"
+  },
+  "de": {
+   "name": "Jonah Peng",
+   "alternateName": "彭聿誠",
+   "title": "Ingenieur für digitales IC-Design",
+   "company": "Gridtown Mikroelektronik",
+   "headline": "Von RTL bis GDSII",
+   "tagline": "Aus Ihrem Lastenheft wird Silizium",
+   "expertise": [
+    "RTL-Design und Verifikation",
+    "Full-Chip-Timinganalyse (STA)",
+    "Place-and-Route, Tape-out-Checks"
+   ],
+   "address": "Fangtang-Str. 37, Zhubei, Hsinchu"
+  },
+  "fr": {
+   "name": "Jonah Peng",
+   "alternateName": "彭聿誠",
+   "title": "Concepteur de circuits numériques",
+   "company": "Gridtown Microélectronique",
+   "headline": "Du RTL au GDSII",
+   "tagline": "Je mène votre puce jusqu’au tape-out",
+   "expertise": [
+    "Conception RTL et vérification",
+    "Analyse temporelle statique (STA)",
+    "Placement-routage et signoff"
+   ],
+   "address": "37, rue Fangtang, Zhubei, Hsinchu"
+  },
+  "es": {
+   "name": "Jonah Peng",
+   "alternateName": "彭聿誠",
+   "title": "Ingeniero de circuitos digitales",
+   "company": "Gridtown Microelectronics",
+   "headline": "Del RTL al GDSII",
+   "tagline": "Llevamos su especificación al silicio",
+   "expertise": [
+    "Diseño RTL y verificación",
+    "Análisis estático de tiempos (STA)",
+    "Place & route hasta el tape-out"
+   ],
+   "address": "C/ Fangtang 37, Zhubei, Hsinchu"
+  },
+  "pt": {
+   "name": "Jonah Peng",
+   "alternateName": "彭聿誠",
+   "title": "Engenheiro de circuitos digitais",
+   "company": "Gridtown Microelectronics",
+   "headline": "Do RTL ao GDSII",
+   "tagline": "Levamos a especificação ao silício",
+   "expertise": [
+    "Projeto RTL e verificação",
+    "Análise temporal estática (STA)",
+    "Place & route até ao tape-out"
+   ],
+   "address": "Rua Fangtang 37, Zhubei, Hsinchu"
+  }
+ }
+}

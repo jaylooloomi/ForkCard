@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 619-555-0120",
+ "email": "morgan@slowcurrent.example",
+ "localized": {
+  "zh-TW": {
+   "name": "徐安瀾",
+   "alternateName": "Morgan Hsu",
+   "title": "海洋工程師",
+   "company": "緩流海洋工程",
+   "headline": "海事與礁區工程",
+   "tagline": "蓋港口，也替海龜留條路",
+   "expertise": [
+    "生態錨碇與浮標設計",
+    "海流與波浪調查",
+    "珊瑚復育基座施作"
+   ],
+   "address": "屏東縣琉球鄉 礁岸路 20 號"
+  },
+  "en": {
+   "name": "Morgan Hsu",
+   "alternateName": "徐安瀾",
+   "title": "Ocean Engineer",
+   "company": "Slow Current Marine Works",
+   "headline": "Harbor & Reef Works",
+   "tagline": "Harbors built with room for turtles",
+   "expertise": [
+    "Reef-friendly moorings & buoys",
+    "Current & wave surveys",
+    "Coral restoration structures"
+   ],
+   "address": "20 Jiao’an Rd., Liuqiu, Pingtung"
+  },
+  "ja": {
+   "name": "モーガン・シュー",
+   "alternateName": "Morgan Hsu · 徐安瀾",
+   "title": "海洋エンジニア",
+   "company": "スローカレント海洋技術",
+   "headline": "港とサンゴ礁の海洋工事",
+   "tagline": "港をつくり、海亀の通り道も残す",
+   "expertise": [
+    "サンゴを傷めない係留・ブイ設計",
+    "海流・波浪の調査",
+    "サンゴ再生の基盤づくり"
+   ],
+   "address": "屏東県琉球郷 礁岸路 20番地"
+  },
+  "ko": {
+   "name": "모건 쉬",
+   "alternateName": "Morgan Hsu · 徐安瀾",
+   "title": "해양공학 엔지니어",
+   "company": "느린해류 해양기술",
+   "headline": "항만·산호초 해양공사",
+   "tagline": "항구를 짓고 바다거북 길도 남깁니다",
+   "expertise": [
+    "산호초 보호형 계류·부표 설계",
+    "해류·파랑 조사",
+    "산호 복원 구조물 시공"
+   ],
+   "address": "핑둥현 류추향 자오안로 20"
+  },
+  "de": {
+   "name": "Morgan Hsu",
+   "alternateName": "徐安瀾",
+   "title": "Ingenieur für Meerestechnik",
+   "company": "Stille Strömung Meerestechnik",
+   "headline": "Hafen- und Riffbau",
+   "tagline": "Häfen mit Platz für Schildkröten",
+   "expertise": [
+    "Riffschonende Moorings und Bojen",
+    "Strömungs- und Wellenmessung",
+    "Riffstrukturen für neue Korallen"
+   ],
+   "address": "Jiao’an-Str. 20, Liuqiu, Pingtung"
+  },
+  "fr": {
+   "name": "Morgan Hsu",
+   "alternateName": "徐安瀾",
+   "title": "Ingénieur en génie maritime",
+   "company": "Courant Lent Travaux maritimes",
+   "headline": "Ports et récifs",
+   "tagline": "Des ports qui font place aux tortues",
+   "expertise": [
+    "Mouillages écologiques et bouées",
+    "Mesures de houle et de courant",
+    "Structures pour bouturer le corail"
+   ],
+   "address": "20, rue Jiao’an, Liuqiu, Pingtung"
+  },
+  "es": {
+   "name": "Morgan Hsu",
+   "alternateName": "徐安瀾",
+   "title": "Ingeniero oceánico",
+   "company": "Slow Current Marine Works",
+   "headline": "Puertos y arrecifes",
+   "tagline": "Puertos con paso para las tortugas",
+   "expertise": [
+    "Fondeos ecológicos y boyas",
+    "Estudios de corrientes y oleaje",
+    "Estructuras para restaurar corales"
+   ],
+   "address": "C/ Jiao’an 20, Liuqiu, Pingtung"
+  },
+  "pt": {
+   "name": "Morgan Hsu",
+   "alternateName": "徐安瀾",
+   "title": "Engenheiro oceânico",
+   "company": "Slow Current Marine Works",
+   "headline": "Portos e recifes",
+   "tagline": "Portos com passagem para tartarugas",
+   "expertise": [
+    "Amarrações ecológicas e boias",
+    "Estudos de correntes e de ondas",
+    "Estruturas para restaurar corais"
+   ],
+   "address": "Rua Jiao’an 20, Liuqiu, Pingtung"
+  }
+ }
+}

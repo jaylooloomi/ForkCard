@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 212-555-0167",
+ "email": "gian@alpenglow.example",
+ "localized": {
+  "zh-TW": {
+   "name": "高嘉言",
+   "alternateName": "Gian Cadosch",
+   "title": "資金部經理",
+   "company": "山曦儲蓄銀行",
+   "headline": "資金調度與保管",
+   "tagline": "清晨開庫，每一筆都有著落",
+   "expertise": [
+    "每日資金部位調度",
+    "貴金屬保管與盤點",
+    "利率與匯率避險"
+   ],
+   "address": "瑞士庫爾 騾馬巷 9 號"
+  },
+  "en": {
+   "name": "Gian Cadosch",
+   "alternateName": "高嘉言",
+   "title": "Treasury Manager",
+   "company": "Alpenglow Savings Bank",
+   "headline": "Treasury & Custody",
+   "tagline": "At dawn, every coin accounted for",
+   "expertise": [
+    "Daily cash & liquidity planning",
+    "Bullion custody & vault audits",
+    "Interest rate & currency hedging"
+   ],
+   "address": "Säumergasse 9, Chur, Switzerland"
+  },
+  "ja": {
+   "name": "ジャン・カドシュ",
+   "alternateName": "Gian Cadosch",
+   "title": "資金部マネージャー",
+   "company": "アルペングロー貯蓄銀行",
+   "headline": "資金管理と貴金属保管",
+   "tagline": "夜明けに、最後の一枚まで確かめる",
+   "expertise": [
+    "日々の資金繰りと流動性管理",
+    "貴金属の保管と金庫の実査",
+    "金利・為替リスクのヘッジ"
+   ],
+   "address": "スイス クール ゾイマー小路 9番地"
+  },
+  "ko": {
+   "name": "지안 카도슈",
+   "alternateName": "Gian Cadosch",
+   "title": "자금부장",
+   "company": "알펜글로 저축은행",
+   "headline": "자금 관리와 귀금속 보관",
+   "tagline": "동틀 녘, 마지막 한 닢까지 확인합니다",
+   "expertise": [
+    "일일 자금·유동성 관리",
+    "귀금속 보관 및 금고 실사",
+    "금리·환율 위험 헤지"
+   ],
+   "address": "스위스 쿠어 조이머가세 9"
+  },
+  "de": {
+   "name": "Gian Cadosch",
+   "alternateName": "高嘉言",
+   "title": "Leiter Treasury",
+   "company": "Sparkasse Alpenglühen",
+   "headline": "Liquidität und Tresor",
+   "tagline": "Bei Tagesanbruch stimmt jede Münze",
+   "expertise": [
+    "Tägliche Cash-Disposition",
+    "Edelmetallverwahrung und Inventur",
+    "Zins- und Währungsabsicherung"
+   ],
+   "address": "Säumergasse 9, Chur, Schweiz"
+  },
+  "fr": {
+   "name": "Gian Cadosch",
+   "alternateName": "高嘉言",
+   "title": "Responsable de la trésorerie",
+   "company": "Banque d’épargne Alpenglow",
+   "headline": "Liquidités et coffres",
+   "tagline": "Dès l’aube, chaque pièce à sa place",
+   "expertise": [
+    "Position de trésorerie du jour",
+    "Métaux précieux : garde, inventaire",
+    "Couverture de taux et de change"
+   ],
+   "address": "Säumergasse 9, Coire, Suisse"
+  },
+  "es": {
+   "name": "Gian Cadosch",
+   "alternateName": "高嘉言",
+   "title": "Responsable de tesorería",
+   "company": "Caja de Ahorros Alpenglow",
+   "headline": "Tesorería y custodia",
+   "tagline": "Al alba, cada moneda en su sitio",
+   "expertise": [
+    "Planificación diaria de liquidez",
+    "Custodia e inventario de lingotes",
+    "Cobertura de tipos y de divisas"
+   ],
+   "address": "Säumergasse 9, Chur, Suiza"
+  },
+  "pt": {
+   "name": "Gian Cadosch",
+   "alternateName": "高嘉言",
+   "title": "Gestor de tesouraria",
+   "company": "Caixa Económica Alpenglow",
+   "headline": "Tesouraria e custódia",
+   "tagline": "Ao amanhecer, cada moeda no lugar",
+   "expertise": [
+    "Gestão diária de liquidez",
+    "Custódia e inventário de lingotes",
+    "Cobertura de juros e câmbio"
+   ],
+   "address": "Säumergasse 9, Chur, Suíça"
+  }
+ }
+}

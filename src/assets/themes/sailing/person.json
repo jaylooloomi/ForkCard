@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 207-555-0103",
+ "email": "isla@weatherrail.example",
+ "localized": {
+  "zh-TW": {
+   "name": "石亦藍",
+   "alternateName": "Isla Strachan",
+   "title": "帆船船長暨教練",
+   "company": "上風舷帆船學校",
+   "headline": "帆船教學與出航",
+   "tagline": "教你讀風，然後把舵交給你",
+   "expertise": [
+    "基礎操帆與船藝課程",
+    "沿岸巡航與夜航",
+    "賽隊起航戰術訓練"
+   ],
+   "address": "蘇格蘭奧本 三趾鷗碼頭 2 號"
+  },
+  "en": {
+   "name": "Isla Strachan",
+   "alternateName": "石亦藍",
+   "title": "Skipper & Sailing Instructor",
+   "company": "Weather Rail Sailing School",
+   "headline": "Sail Training",
+   "tagline": "Learn the wind, then take the helm",
+   "expertise": [
+    "Seamanship & sail handling",
+    "Coastal passages & night sailing",
+    "Starting tactics for race crews"
+   ],
+   "address": "2 Kittiwake Pier, Oban, Scotland"
+  },
+  "ja": {
+   "name": "アイラ・ストラカン",
+   "alternateName": "Isla Strachan",
+   "title": "スキッパー・セーリングコーチ",
+   "company": "風上舷セーリングスクール",
+   "headline": "帆走の訓練と航海",
+   "tagline": "風を読めたら、舵はあなたに",
+   "expertise": [
+    "操帆とシーマンシップの基礎",
+    "沿岸クルージング、夜間航海",
+    "レースチームのスタート戦術"
+   ],
+   "address": "英国 オーバン かもめ桟橋 2番地"
+  },
+  "ko": {
+   "name": "아일라 스트라칸",
+   "alternateName": "Isla Strachan",
+   "title": "요트 선장 · 세일링 강사",
+   "company": "바람맞이 세일링 스쿨",
+   "headline": "세일링 교육과 항해",
+   "tagline": "바람을 읽게 되면 키를 넘겨 드립니다",
+   "expertise": [
+    "돛 다루기와 시맨십 기초",
+    "연안 크루징·야간 항해",
+    "레이스팀 스타트 전술"
+   ],
+   "address": "스코틀랜드 오번 갈매기부두 2"
+  },
+  "de": {
+   "name": "Isla Strachan",
+   "alternateName": "石亦藍",
+   "title": "Skipperin und Segellehrerin",
+   "company": "Segelschule Luvseite",
+   "headline": "Segelausbildung",
+   "tagline": "Wer den Wind liest, darf ans Ruder",
+   "expertise": [
+    "Seemannschaft und Segelführung",
+    "Küstentörns, auch bei Nacht",
+    "Starttaktik für Regattacrews"
+   ],
+   "address": "2 Kittiwake Pier, Oban, Schottland"
+  },
+  "fr": {
+   "name": "Isla Strachan",
+   "alternateName": "石亦藍",
+   "title": "Skipper et monitrice de voile",
+   "company": "École de voile Bord au vent",
+   "headline": "Apprendre la voile",
+   "tagline": "Lire le vent, puis prendre la barre",
+   "expertise": [
+    "Sens marin et manœuvre des voiles",
+    "Cabotage et navigation de nuit",
+    "Tactique de départ en régate"
+   ],
+   "address": "2 Kittiwake Pier, Oban, Écosse"
+  },
+  "es": {
+   "name": "Isla Strachan",
+   "alternateName": "石亦藍",
+   "title": "Capitana e instructora de vela",
+   "company": "Escuela de Vela Weather Rail",
+   "headline": "Formación en vela",
+   "tagline": "Le enseño el viento y le cedo el timón",
+   "expertise": [
+    "Marinería y manejo de velas",
+    "Travesías costeras y nocturnas",
+    "Táctica de salida para regatas"
+   ],
+   "address": "2 Kittiwake Pier, Oban, Escocia"
+  },
+  "pt": {
+   "name": "Isla Strachan",
+   "alternateName": "石亦藍",
+   "title": "Skipper e instrutora de vela",
+   "company": "Escola de Vela Weather Rail",
+   "headline": "Formação em vela",
+   "tagline": "Ensino-lhe o vento e passo-lhe o leme",
+   "expertise": [
+    "Marinharia e manobra de velas",
+    "Navegação costeira e noturna",
+    "Tática de largada para regatas"
+   ],
+   "address": "2 Kittiwake Pier, Oban, Escócia"
+  }
+ }
+}

@@ -74,23 +74,10 @@ function fuse(root:THREE.Object3D,keep:readonly THREE.Object3D[]=[]){
   for(const m of list){const M=inv.clone().multiply(m.matrixWorld),g=m.geometry as THREE.BufferGeometry,P=g.getAttribute('position'),R=g.getAttribute('normal'),U=g.getAttribute('uv'),C=g.getAttribute('color'),ix=g.index,n=ix?ix.count:P.count,flip=M.determinant()<0;N.getNormalMatrix(M);for(let i=0;i<n;i++){const j=flip?i-i%3+[0,2,1][i%3]!:i,k=ix?ix.getX(j):j;v.fromBufferAttribute(P,k).applyMatrix4(M);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(R,k).applyMatrix3(N).normalize();nor.push(v.x,v.y,v.z);uv.push(U?U.getX(k):0,U?U.getY(k):0);if(C)col.push(C.getX(k),C.getY(k),C.getZ(k))}m.removeFromParent();g.dispose()}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(col.length===pos.length)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;root.add(o)}
 }
-/** Clear glass as the eye reads it: almost nothing face-on, bright at the rim, with soft-box streaks. */
-const clear=(color=0xffffff,k=1,body=.05)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{c:{value:new THREE.Color(color)},k:{value:k},b:{value:body}},vertexShader:'varying vec3 n,e;void main(){vec4 v=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-v.xyz);gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec3 n,e;uniform vec3 c;uniform float k,b;void main(){vec3 m=normalize(n);m*=sign(dot(m,e));vec3 r=reflect(-e,m);float f=pow(1.-abs(dot(m,e)),2.6),s=smoothstep(.10,.03,abs(r.x+.52))*smoothstep(-.1,.2,r.y)*smoothstep(.95,.6,r.y),q=smoothstep(.05,.0,abs(r.x-.66))*smoothstep(-.4,.1,r.y)*.5;gl_FragColor=vec4(c*(.55*f+2.2*s+1.2*q+b)*k,clamp(b+.55*f+.8*s+.4*q,0.,1.));}'})
 /** Tapered limb of unit length along +Y; `aim` stretches it between two joints so poses stay connected. */
 function limbGeometry(w:World,r0:number,r1:number,bulge=1.12,round=18){const p=new THREE.SplineCurve(([[.001,-r0*.9],[r0*.72,-r0*.62],[r0,0],[r0*bulge,.28],[(r0+r1)*.52,.62],[r1,1],[r1*.72,1+r1*.62],[.001,1+r1*.9]] as const).map(([x,y])=>new THREE.Vector2(x,y))).getPoints(w.seg(round)).map(v=>v.set(Math.max(0,v.x),v.y));return new THREE.LatheGeometry(p,w.seg(r0<.02?6:round))}
-function limb(w:World,r0:number,r1:number,mat:THREE.Material,parent:THREE.Object3D,bulge=1.12){const g=w.group(parent);w.add(limbGeometry(w,r0,r1,bulge),mat,[0,0,0],g);return g}
 const UP=new THREE.Vector3(0,1,0),D1=new THREE.Vector3(),D2=new THREE.Vector3()
 function aim(g:THREE.Object3D,a:V3,b:V3){D1.set(...a);D2.set(...b).sub(D1);const l=D2.length();g.position.copy(D1);g.quaternion.setFromUnitVectors(UP,D2.divideScalar(l||1));g.scale.set(1,l,1)}
-/** Middle joint of a two-bone chain; `bend` picks the side it folds to. */
-function joint(a:V3,b:V3,l0:number,l1:number,bend:V3):V3{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=Math.min(d.length(),(l0+l1)*.999);d.normalize();const x=(l0*l0-l1*l1+L*L)/(2*L),h=Math.sqrt(Math.max(0,l0*l0-x*x)),n=new THREE.Vector3(...bend);n.addScaledVector(d,-n.dot(d)).normalize();return[a[0]+d.x*x+n.x*h,a[1]+d.y*x+n.y*h,a[2]+d.z*x+n.z*h]}
-/** A company of articulated figures drawn as instanced body parts, posed every frame from joint positions. */
-function cast(w:World,parent:THREE.Object3D,n:number){
- const made:THREE.InstancedMesh[]=[],m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),e=new THREE.Euler(),d=new THREE.Vector3(),up=new THREE.Vector3(0,1,0)
- const part=(geo:THREE.BufferGeometry,mat:THREE.Material,count=1,tint?:(figure:number)=>number)=>{const mesh=w.scatter(n*count,geo,mat,(_,i)=>tint?.(Math.floor(i/count)),parent);made.push(mesh);return{mesh,
-  bone(i:number,a:V3,b:V3,k=1){d.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const l=d.length()||1e-4;q.setFromUnitVectors(up,d.divideScalar(l));mesh.setMatrixAt(i,m.compose(p.set(...a),q,s.set(k,l,k)))},
-  put(i:number,a:V3,r:V3=[0,0,0],k:number|V3=1){q.setFromEuler(e.set(r[0],r[1],r[2],'YXZ'));if(typeof k==='number')s.setScalar(k);else s.set(...k);mesh.setMatrixAt(i,m.compose(p.set(...a),q,s))}}}
- return{part,flush(){for(const x of made)x.instanceMatrix.needsUpdate=true}}
-}
 const dirt=(w:World)=>w.mat(0x5b3f2a,{roughness:1,grain:'soil',grainScale:3,grainDepth:1.4})
 const leafy=(w:World)=>w.mat(0xffffff,{vertexColors:true,roughness:.55,side:THREE.DoubleSide})
 /** Simple pointed leaf, root at origin, along +Y. */

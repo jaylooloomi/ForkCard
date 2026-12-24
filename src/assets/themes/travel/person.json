@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 520-555-0111",
+ "email": "emre@earlyballoon.example",
+ "localized": {
+  "zh-TW": {
+   "name": "柯恩睿",
+   "alternateName": "Emre Karagöl",
+   "title": "旅程設計師",
+   "company": "早班氣球旅行社",
+   "headline": "鐵道慢旅行",
+   "tagline": "行李交給我，你只管看窗外",
+   "expertise": [
+    "石拱橋鐵道與夜車路線",
+    "熱氣球清晨行程",
+    "小團領隊與在地食宿"
+   ],
+   "address": "土耳其格雷梅 驛站街 11 號"
+  },
+  "en": {
+   "name": "Emre Karagöl",
+   "alternateName": "柯恩睿",
+   "title": "Travel Designer",
+   "company": "Early Balloon Travel",
+   "headline": "Slow Travel by Rail",
+   "tagline": "Leave me the bags, take the window",
+   "expertise": [
+    "Scenic rail & night trains",
+    "Hot-air balloon mornings",
+    "Small groups & local lodgings"
+   ],
+   "address": "Kervan Sk. 11, Göreme, Türkiye"
+  },
+  "ja": {
+   "name": "エムレ・カラギョル",
+   "alternateName": "Emre Karagöl",
+   "title": "トラベルデザイナー",
+   "company": "始発気球トラベル",
+   "headline": "鉄道のゆっくり旅",
+   "tagline": "荷物は私に、窓の景色はあなたに",
+   "expertise": [
+    "高架橋の絶景路線と夜行列車",
+    "早朝の熱気球フライト",
+    "少人数ツアーの引率と宿の手配"
+   ],
+   "address": "トルコ ギョレメ 隊商通り 11番地"
+  },
+  "ko": {
+   "name": "엠레 카라괼",
+   "alternateName": "Emre Karagöl",
+   "title": "여행 디자이너",
+   "company": "열기구 첫차 여행사",
+   "headline": "느린 기차 여행",
+   "tagline": "짐은 제게, 당신은 창밖만 보세요",
+   "expertise": [
+    "고가철교 노선과 야간열차",
+    "새벽 열기구 비행",
+    "소그룹 인솔, 현지 숙소 예약"
+   ],
+   "address": "튀르키예 괴레메 카라반길 11"
+  },
+  "de": {
+   "name": "Emre Karagöl",
+   "alternateName": "柯恩睿",
+   "title": "Reisedesigner",
+   "company": "Reisebüro Morgenballon",
+   "headline": "Bahnreisen mit Muße",
+   "tagline": "Mir das Gepäck, Ihnen das Fenster",
+   "expertise": [
+    "Panoramabahnen und Nachtzüge",
+    "Ballonfahrten am Morgen",
+    "Kleine Gruppen, Quartiere vor Ort"
+   ],
+   "address": "Kervan Sk. 11, Göreme, Türkei"
+  },
+  "fr": {
+   "name": "Emre Karagöl",
+   "alternateName": "柯恩睿",
+   "title": "Concepteur de voyages",
+   "company": "Ballon du Matin Voyages",
+   "headline": "Le train, sans hâte",
+   "tagline": "À moi les bagages, à vous la fenêtre",
+   "expertise": [
+    "Trains panoramiques et de nuit",
+    "Matins en montgolfière",
+    "Petits groupes, auberges locales"
+   ],
+   "address": "Kervan Sk. 11, Göreme, Turquie"
+  },
+  "es": {
+   "name": "Emre Karagöl",
+   "alternateName": "柯恩睿",
+   "title": "Diseñador de viajes",
+   "company": "Early Balloon Travel",
+   "headline": "Viajes lentos en tren",
+   "tagline": "Deme las maletas; suya, la ventanilla",
+   "expertise": [
+    "Trenes panorámicos y nocturnos",
+    "Amaneceres en globo",
+    "Grupos pequeños y posadas locales"
+   ],
+   "address": "Kervan Sk. 11, Göreme, Turquía"
+  },
+  "pt": {
+   "name": "Emre Karagöl",
+   "alternateName": "柯恩睿",
+   "title": "Designer de viagens",
+   "company": "Early Balloon Travel",
+   "headline": "Viagens lentas de comboio",
+   "tagline": "As malas comigo, a janela consigo",
+   "expertise": [
+    "Comboios panorâmicos e noturnos",
+    "Amanheceres de balão",
+    "Pequenos grupos e pousadas locais"
+   ],
+   "address": "Kervan Sk. 11, Göreme, Turquia"
+  }
+ }
+}

@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { fbm, mix, mixRGB, rgb, smooth, TAU } from '../../kit/noise.ts'
+import { mixRGB, rgb, smooth, TAU } from '../../kit/noise.ts'
 
 const strongroom:Look={
  sky:{top:0xc6d6ea,horizon:0x43597a,ground:0x121a28,power:.95},fog:{color:0x1c2a40,near:11,far:26},

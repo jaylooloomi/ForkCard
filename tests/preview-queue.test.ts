@@ -101,7 +101,7 @@ test('UI changes requested state without writing storage or changing QR until su
  const settings=readFileSync(new URL('../src/settings.ts',import.meta.url),'utf8')
  assert.match(main,/cardQrTarget\(location.href,applied,p,locale,textFinish\)/)
  assert.match(main,/s=>\{selected=s;requestPreview\(\)\}/)
- assert.match(main,/applied=\{\.\.\.job.selection\};settings.commit\(applied\)/)
+ assert.match(main,/applied=\{\.\.\.job.selection\};shown=candidate\.card;settings.commit\(applied\)/)
  const choose=settings.slice(settings.indexOf('function choose'),settings.indexOf('function fly'))
  assert.doesNotMatch(choose,/localStorage|cleanPreviewUrl|\.commit\(/)
  const commit=settings.slice(settings.indexOf('function commit'),settings.indexOf('function close'))

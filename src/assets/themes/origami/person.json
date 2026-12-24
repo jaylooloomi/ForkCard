@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 608-555-0194",
+ "email": "wesley@twofolds.example",
+ "localized": {
+  "zh-TW": {
+   "name": "潘建羽",
+   "alternateName": "Wesley Pan",
+   "title": "紙藝結構設計師",
+   "company": "山摺谷摺工作室",
+   "headline": "摺紙與可動結構",
+   "tagline": "一張紙，不剪不黏也能飛",
+   "expertise": [
+    "櫥窗與舞台紙裝置",
+    "可收摺產品結構",
+    "摺痕圖繪製與課程"
+   ],
+   "address": "南投縣埔里鎮 楮樹街 94 號"
+  },
+  "en": {
+   "name": "Wesley Pan",
+   "alternateName": "潘建羽",
+   "title": "Paper Engineer",
+   "company": "Mountain & Valley Folds",
+   "headline": "Folded Structures",
+   "tagline": "One sheet, no cuts, and it flies",
+   "expertise": [
+    "Window & stage installations",
+    "Deployable product structures",
+    "Crease patterns & workshops"
+   ],
+   "address": "94 Chushu St., Puli, Nantou"
+  },
+  "ja": {
+   "name": "ウェズリー・パン",
+   "alternateName": "Wesley Pan · 潘建羽",
+   "title": "ペーパーエンジニア",
+   "company": "山折り谷折り工房",
+   "headline": "折り紙と可動構造",
+   "tagline": "一枚の紙を、切らずに折って飛ばす",
+   "expertise": [
+    "ショーウィンドウと舞台の紙装置",
+    "折りたためる製品の構造設計",
+    "展開図の作成、折り紙教室"
+   ],
+   "address": "南投県埔里鎮 楮樹街 94番地"
+  },
+  "ko": {
+   "name": "웨슬리 판",
+   "alternateName": "Wesley Pan · 潘建羽",
+   "title": "페이퍼 엔지니어",
+   "company": "산접기 골접기 공방",
+   "headline": "종이접기와 가동 구조",
+   "tagline": "종이 한 장, 자르지 않고도 납니다",
+   "expertise": [
+    "쇼윈도·무대 종이 설치물",
+    "접고 펴는 제품 구조 설계",
+    "전개도 작도와 워크숍"
+   ],
+   "address": "난터우현 푸리진 추수가 94"
+  },
+  "de": {
+   "name": "Wesley Pan",
+   "alternateName": "潘建羽",
+   "title": "Papieringenieur",
+   "company": "Berg & Tal Faltwerk",
+   "headline": "Gefaltete Strukturen",
+   "tagline": "Ein Blatt, kein Schnitt, und es fliegt",
+   "expertise": [
+    "Papier für Schaufenster und Bühne",
+    "Entfaltbare Produktstrukturen",
+    "Workshops zu eigenen Faltmustern"
+   ],
+   "address": "Chushu-Str. 94, Puli, Nantou"
+  },
+  "fr": {
+   "name": "Wesley Pan",
+   "alternateName": "潘建羽",
+   "title": "Ingénieur papier",
+   "company": "Pli Montagne, Pli Vallée",
+   "headline": "Structures pliées",
+   "tagline": "Une feuille, sans coupe, et elle vole",
+   "expertise": [
+    "Décors de vitrine et de scène",
+    "Produits à structure déployable",
+    "Patrons de plis et ateliers"
+   ],
+   "address": "94, rue Chushu, Puli, Nantou"
+  },
+  "es": {
+   "name": "Wesley Pan",
+   "alternateName": "潘建羽",
+   "title": "Ingeniero de papel",
+   "company": "Mountain & Valley Folds",
+   "headline": "Estructuras plegadas",
+   "tagline": "Una hoja, sin cortes, y vuela",
+   "expertise": [
+    "Escaparates y decorados de papel",
+    "Diseño de productos desplegables",
+    "Patrones de pliegues y talleres"
+   ],
+   "address": "C/ Chushu 94, Puli, Nantou"
+  },
+  "pt": {
+   "name": "Wesley Pan",
+   "alternateName": "潘建羽",
+   "title": "Engenheiro de papel",
+   "company": "Mountain & Valley Folds",
+   "headline": "Estruturas dobradas",
+   "tagline": "Uma folha, sem cortes, e voa",
+   "expertise": [
+    "Montras e cenografia em papel",
+    "Conceção de produtos desdobráveis",
+    "Padrões de vincos e oficinas"
+   ],
+   "address": "Rua Chushu 94, Puli, Nantou"
+  }
+ }
+}

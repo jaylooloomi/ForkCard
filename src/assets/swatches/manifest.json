@@ -815,7 +815,7 @@
  },
  "themes": {
   "atlas": "themes.webp",
-  "atlasSha256": "ec199bef7f95ea4a9cee90443253b3a578b602d7ec52ff04af8b2cc2eb8dd6a9",
+  "atlasSha256": "3aa9c87b0246a9982aaa8286fc231c22b7707403e860a755414f7a5e80b4348f",
   "tileSize": [
    216,
    168
@@ -832,6 +832,9 @@
     "render": {
      "t": "ai-robots",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -847,6 +850,9 @@
     "render": {
      "t": "pets",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -862,6 +868,9 @@
     "render": {
      "t": "accounting",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.347,
@@ -877,6 +886,9 @@
     "render": {
      "t": "science-lab",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.347,
@@ -892,6 +904,9 @@
     "render": {
      "t": "software",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -907,6 +922,9 @@
     "render": {
      "t": "ic-design",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.477,
@@ -922,6 +940,9 @@
     "render": {
      "t": "industrial-pc",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -937,6 +958,9 @@
     "render": {
      "t": "architecture",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.247,
@@ -952,6 +976,9 @@
     "render": {
      "t": "mechanical-cad",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.397,
@@ -967,6 +994,9 @@
     "render": {
      "t": "factory-automation",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.427,
@@ -982,6 +1012,9 @@
     "render": {
      "t": "medicine",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -997,6 +1030,9 @@
     "render": {
      "t": "dentistry",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.287,
@@ -1012,6 +1048,9 @@
     "render": {
      "t": "pharmacy",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.447,
@@ -1027,6 +1066,9 @@
     "render": {
      "t": "law",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.147,
@@ -1042,6 +1084,9 @@
     "render": {
      "t": "finance",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1057,6 +1102,9 @@
     "render": {
      "t": "investment",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.247,
@@ -1072,6 +1120,9 @@
     "render": {
      "t": "education",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.217,
@@ -1087,6 +1138,9 @@
     "render": {
      "t": "consulting",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.447,
@@ -1102,6 +1156,9 @@
     "render": {
      "t": "real-estate",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1117,6 +1174,9 @@
     "render": {
      "t": "insurance",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.297,
@@ -1132,6 +1192,9 @@
     "render": {
      "t": "photography",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1147,6 +1210,9 @@
     "render": {
      "t": "filmmaking",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1162,6 +1228,9 @@
     "render": {
      "t": "music",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.467,
@@ -1177,6 +1246,9 @@
     "render": {
      "t": "illustration",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.147,
@@ -1192,6 +1264,9 @@
     "render": {
      "t": "graphic-design",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1207,6 +1282,9 @@
     "render": {
      "t": "fashion",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1222,6 +1300,9 @@
     "render": {
      "t": "interior-design",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.417,
@@ -1237,6 +1318,9 @@
     "render": {
      "t": "ceramics",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1252,6 +1336,9 @@
     "render": {
      "t": "craft",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1267,6 +1354,9 @@
     "render": {
      "t": "game-development",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.267,
@@ -1282,6 +1372,9 @@
     "render": {
      "t": "coffee",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.267,
@@ -1297,6 +1390,9 @@
     "render": {
      "t": "bakery",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.527,
@@ -1312,6 +1408,9 @@
     "render": {
      "t": "chef",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1327,6 +1426,9 @@
     "render": {
      "t": "florist",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1342,6 +1444,9 @@
     "render": {
      "t": "gardening",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1357,6 +1462,9 @@
     "render": {
      "t": "travel",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.127,
@@ -1372,6 +1480,9 @@
     "render": {
      "t": "aviation",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1387,6 +1498,9 @@
     "render": {
      "t": "sailing",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.447,
@@ -1402,6 +1516,9 @@
     "render": {
      "t": "climbing",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.347,
@@ -1417,6 +1534,9 @@
     "render": {
      "t": "cycling",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.397,
@@ -1432,6 +1552,9 @@
     "render": {
      "t": "astronomy",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1447,6 +1570,9 @@
     "render": {
      "t": "ocean",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.207,
@@ -1462,6 +1588,9 @@
     "render": {
      "t": "forest",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.267,
@@ -1477,6 +1606,9 @@
     "render": {
      "t": "dinosaurs",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.197,
@@ -1492,6 +1624,9 @@
     "render": {
      "t": "space-station",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.197,
@@ -1507,6 +1642,9 @@
     "render": {
      "t": "cyberpunk",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.467,
@@ -1522,6 +1660,9 @@
     "render": {
      "t": "retro-arcade",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.317,
@@ -1537,6 +1678,9 @@
     "render": {
      "t": "japanese-zen",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.457,
@@ -1552,6 +1696,9 @@
     "render": {
      "t": "art-deco",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.147,
@@ -1567,6 +1714,9 @@
     "render": {
      "t": "origami",
      "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
      "crop": [
       0.712,
       0.207,
@@ -1579,7 +1729,7 @@
  },
  "effects": {
   "atlas": "effects.webp",
-  "atlasSha256": "a2a878b4740e5fc2243dbff2a7d8d4be2f2be5674f439b3be419062db8f1e434",
+  "atlasSha256": "9a39ea18e962e1660a518a9e1b1c0a87955bceaa10c033d7bd7e4c6334021c5a",
   "tileSize": [
    216,
    168

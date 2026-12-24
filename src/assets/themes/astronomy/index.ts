@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, fbm, hash, mixRGB, noise, ridge, rgb, smooth, TAU } from '../../kit/noise.ts'
+import { clamp, fbm, hash, noise, smooth, TAU } from '../../kit/noise.ts'
 
 const look:Look={
  sky:{top:0x141c44,horizon:0x2c4a66,ground:0x0c1220,power:.95},fog:{color:0x1c2c4c,near:11,far:46},
@@ -47,7 +47,6 @@ function bake(root:THREE.Object3D){
   const merged=mergeGeometries(parts);for(const p of parts)p.dispose();const mesh=new THREE.Mesh(merged,mat);mesh.castShadow=list.some(o=>o.castShadow);mesh.receiveShadow=true;mesh.renderOrder=list[0]!.renderOrder;for(const o of list){o.removeFromParent();o.geometry.dispose()}root.add(mesh)}
  return root
 }
-const joint=<T extends THREE.Object3D>(o:T)=>{o.userData.joint=true;return o}
 type Limb={a:THREE.Vector3;b:THREE.Vector3;ra:number;rb:number;ca?:number;cb?:number}
 /** Thousands of tapered twigs in one mesh: trees, coral, vines. */
 function limbs(list:readonly Limb[],sides:number,mat:THREE.Material,w:World,parent?:THREE.Object3D){
@@ -117,7 +116,8 @@ function summit(w:World){
  sea(-22,-1.5,40,5.2,.96,2);sea(-12,-1.3,26,3.6,.92,7);sea(-5.5,-1.0,16,2.6,.80,12)
  // Crag
  const rockMat=w.mat(0xffffff,{vertexColors:true,roughness:.92,grain:'stone',grainScale:2,grainDepth:1.2}),crag=rockGeometry(w,12,.09,44,18),cp=crag.getAttribute('position'),cn=crag.getAttribute('normal'),cc=new Float32Array(cp.count*3);for(let i=0;i<cp.count;i++)hue(0x3b3f4c,0x7c7f8a,.45+.8*fbm(cp.getX(i)*3,cp.getY(i)*4+cp.getZ(i)*2,4,3)).lerp(new THREE.Color(0xdfe9ff),smooth(.55,.85,cn.getY(i)+.3*noise(cp.getX(i)*5,cp.getZ(i)*5))*.85).toArray(cc,i*3);crag.setAttribute('color',new THREE.BufferAttribute(cc,3))
- ink(w.scatter(7,crag,rockMat,(o,i)=>{const r=[[.22,-.72,-1.9,2.7,2.15,2.5],[-1.9,-1.3,.6,1.5,1.55,1.4],[2.1,-1.5,.9,1.6,1.7,1.3],[-1.15,-1.05,2.3,1.35,1.25,.95],[1.0,-1.35,2.6,1.3,1.2,.9],[.1,-1.5,1.7,1.6,1.6,1.2],[-2.6,-1.2,-2.4,1.6,1.9,1.4]][i]!;o.position.set(r[0]!,r[1]!,r[2]!);o.scale.set(r[3]!,r[4]!,r[5]!);o.rotation.y=i*1.7}),/* fades toward the trim as seen from the camera: height over its lowest ray, then the sides */'smoothstep(-.05,.62,W.y-1.+.1575*(11.-W.z)+.14*inkN(W.xy*1.3+W.z))*(1.-smoothstep(1.55,2.15,abs(W.x*11./(11.-W.z)-.06)+.12*inkN(W.xy*1.7)))')
+ // The summit is whole: its sides are rock against the stock, only its foot sinks into the mist.
+ ink(w.scatter(8,crag,rockMat,(o,i)=>{const r=[[.10,-.72,-1.9,2.46,2.15,2.5],[-1.02,-1.3,.6,1.15,1.45,1.2],[.96,-1.45,.7,.94,1.55,1.2],[-.86,-1.05,2.3,.98,1.25,.95],[.70,-1.42,2.5,.92,1.2,.9],[.1,-1.5,1.7,1.4,1.6,1.2],[-1.62,-1.15,-2.2,1.05,1.75,1.3],[1.34,-1.25,-.7,.82,1.35,1.0]][i]!;o.position.set(r[0]!,r[1]!,r[2]!);o.scale.set(r[3]!,r[4]!,r[5]!);o.rotation.y=i*1.7}),/* measured on the print, not on each rock: one mist line for all, height over the lowest ray */'smoothstep(.02,.58,(W.y-1.)*11./(11.-W.z)+1.7325+.16*inkN(W.xy*14./(11.-W.z)))')
  // Observatory drum
  const O=w.group(w.scene,.22,.86,-1.9),wall=w.mat(0xd8dade,{roughness:.85,grain:'plaster',grainScale:3,grainDepth:.3}),stone=w.mat(0x6b6e78,{roughness:.9,grain:'stone',grainScale:3}),steel=w.mat(0x9aa3ad,{metalness:1,roughness:.35}),warm=w.mat(0xffb45e,{glow:3.6}),wood=w.mat(0x6b4028,{roughness:.6,grain:'wood'}),R=1.40
  w.cyl(R*1.0,R*1.03,1.30,wall,[0,.85,0],O,64);w.cyl(R*1.10,R*1.16,.32,stone,[0,.16,0],O,64);w.cyl(R*1.045,R*1.045,.10,w.mat(0x3d4a63,{roughness:.5,metalness:.4}),[0,1.50,0],O,64)
@@ -132,7 +132,7 @@ function summit(w:World){
  const man=observer(w,0x2f6f7a);man.g.scale.setScalar(.66);man.g.position.set(-.72,.10,2.1);man.g.rotation.y=-.35
  const tri=w.group(w.scene,-.12,.08,2.0),brass=w.mat(0xe0a850,{metalness:1,roughness:.22}),ivory=w.mat(0xeee8da,{roughness:.3,clearcoat:.7});const legs:Limb[]=[];for(let i=0;i<3;i++){const a=i*TAU/3+.4;legs.push({a:V(0,.62,0),b:V(Math.cos(a)*.24,0,Math.sin(a)*.24),ra:.022,rb:.014});legs.push({a:V(Math.cos(a)*.12,.30,Math.sin(a)*.12),b:V(Math.cos(a+TAU/3)*.12,.30,Math.sin(a+TAU/3)*.12),ra:.008,rb:.008})}limbs(legs,8,wood,w,tri);const ota=w.group(tri,0,.68,0);w.ball(.045,brass,[0,-.03,0],ota,14);ota.rotation.z=-.72
  w.cyl(.055,.055,.66,ivory,[0,.12,0],ota,24);w.cyl(.072,.066,.13,brass,[0,.47,0],ota,24);w.cyl(.060,.060,.03,brass,[0,-.20,0],ota,20);w.cyl(.028,.034,.12,brass,[0,-.28,0],ota,16);w.cyl(.020,.024,.08,w.mat(0x17191d,{roughness:.4}),[0,-.37,0],ota,14);w.cyl(.014,.014,.22,brass,[.075,.0,0],ota,10);bake(ota)
- w.contact(-.70,2.1,.36,.26,.5,.14);const lantern=w.group(w.scene,-.98,.12,2.35);w.cyl(.05,.06,.03,brass,[0,.015,0],lantern,14);w.cyl(.038,.038,.10,w.mat(0xff6a3a,{glow:5}),[0,.08,0],lantern,14);w.cyl(.02,.055,.04,brass,[0,.15,0],lantern,14);bake(lantern);w.lamp(0xff7a45,1.5,[-.85,.5,2.6],2.2);w.lamp(0x9db8ff,7,[2.5,1.2,1.7],4)
+ w.contact(-.70,2.1,.36,.26,.5,.14);const lantern=w.group(w.scene,-.98,.12,2.35);w.cyl(.05,.06,.03,brass,[0,.015,0],lantern,14);w.cyl(.038,.038,.10,w.mat(0xff6a3a,{glow:5}),[0,.08,0],lantern,14);w.cyl(.02,.055,.04,brass,[0,.15,0],lantern,14);bake(lantern);w.lamp(0xff7a45,1.5,[-.85,.5,2.6],2.2);w.lamp(0x9db8ff,13,[2.6,.75,2.1],6)
  w.motes(40,{box:[5,4,5],center:[0,1.6,1.5],size:.022,color:0xbfd2ff,power:1.2,flow:[.06,.02,.01],opacity:.5})
  return(t:number)=>{const y=.42+.10*Math.sin(t*.09),el=.52+.05*Math.sin(t*.12);D.rotation.y=y;scope.rotation.x=el;beamPivot.rotation.x=el;(laser.material as THREE.ShaderMaterial).uniforms.t!.value=t;tube.rotation.y=.02*Math.sin(t*.2);man.g.position.y=.10+.004*Math.sin(t*1.4);man.head.rotation.z=.50+.10*Math.sin(t*.35);man.head.rotation.y=.2*Math.sin(t*.22);for(const m of mets)m(t)}
 }
@@ -165,5 +165,5 @@ function array(w:World){
 }
 export default {
  kind:'theme',id:'astronomy',title:'Astronomy',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,{...look,print:{...look.print,air:night(ctx,.36)}},summit):createWorld(ctx,{...look,sky:{top:0x18224c,horizon:0x5a4668,ground:0x1a1820,power:.95},fog:{color:0x3a3854,near:14,far:62},sun:{dir:[-1.0,.8,.9],color:0xb4c6ff,power:2.6,area:9},camera:{pos:[0,1.35,14],target:[0,1.72,0],fov:17,drift:.34},print:{air:night(ctx,.36),keep:[1.7,2.5],patch:[.5,.42,.60,.66]}},array)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,{...look,print:{patch:[.60,.44,.62,.76],air:night(ctx,.36)}},summit):createWorld(ctx,{...look,sky:{top:0x18224c,horizon:0x5a4668,ground:0x1a1820,power:.95},fog:{color:0x3a3854,near:14,far:62},sun:{dir:[-1.0,.8,.9],color:0xb4c6ff,power:2.6,area:9},camera:{pos:[0,1.35,14],target:[0,1.72,0],fov:17,drift:.34},print:{air:night(ctx,.36),keep:[1.7,2.5],patch:[.5,.42,.60,.66]}},array)
 } satisfies ThemeAsset

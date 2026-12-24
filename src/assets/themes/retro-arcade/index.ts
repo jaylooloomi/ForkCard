@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
+import { hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
  sky:{top:0x3a1f33,horizon:0x6a3a3a,ground:0x24141f,power:.7},fog:{color:0x2a1420,near:10,far:26},

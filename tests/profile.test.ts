@@ -2,11 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import {canonicalAssetId} from '../src/assets/catalog.ts'
-import {contactRows,contactIcons,drawContactBlock,CONTACT_LAYOUT} from '../src/contact-card.ts'
+import {contactRows,contactIcons} from '../src/contact-card.ts'
 import {githubUsername,isLocale,locales,profileForLocale,safeHttpsUrl,type Profile} from '../src/config.ts'
 import {cardDownloadUrl,cardQrTarget,readExportOptions} from '../src/export-route.ts'
 import {normalizeSelection} from '../src/settings-state.ts'
 import {isTextFinish} from '../src/text-finish.ts'
+import {steadyCard} from './fixtures/steady-card.ts'
 const read=(name:string)=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8')) as Profile
 const text=['name','alternateName','title','company','headline','tagline','telephone','email','address'] as const
 /** What has to hold for the card of any owner. Nothing here knows who that is:
@@ -26,23 +27,15 @@ function holds(profile:Profile){
   for(const key of text)assert.ok(info[key]===undefined||typeof info[key]==='string',`${locale} ${key}: must be text`)
   assert.ok(info.expertise===undefined||Array.isArray(info.expertise)&&info.expertise.every(area=>typeof area==='string'),locale+' expertise: must be a list of texts')
   assert.ok(info.name,locale+' name')
-  // Every contact detail that is filled in is printed whole, and none that is not.
+  // Every contact detail that is filled in is printed, and none that is not.
   const rows=contactRows(info,locale),given=(['telephone','email','address'] as const).filter(key=>info[key]?.trim())
   assert.deepEqual(rows.map(row=>row.id),given,locale);assert.ok(rows.every(row=>row.label&&row.value&&contactIcons[row.id]))
-  assert.equal(printed(info,locale),rows.map(row=>row.value).join('').replace(/\s/g,''),locale)
   // The QR code leads to this fork, or to the address its owner chose, and back to the same card.
   assert.equal(cardQrTarget(page,selection,profile,locale),profile.qrUrl?.trim()?safeHttpsUrl(profile.qrUrl):cardDownloadUrl(page,selection,profile,locale))
   assert.deepEqual(readExportOptions(profile,new URL(cardDownloadUrl(page,selection,profile,locale)!).searchParams),{selection,locale})
  }
-}
-function printed(info:ReturnType<typeof profileForLocale>,locale:typeof locales[number]){
- const global=globalThis as any,old=global.Path2D;let out=''
- global.Path2D=class{}
- try{
-  const ctx:any={save(){},restore(){},translate(){},scale(){},stroke(){},measureText:(s:string)=>({width:Array.from(s).length*30}),fillText(s:string){out+=s}}
-  drawContactBlock(ctx,info,locale,128,455,CONTACT_LAYOUT.maxWidth,'#33291d','#a77a49','sans-serif')
- }finally{global.Path2D=old}
- return out.replace(/\s/g,'')
+ // Its lines keep their places in every language, whole and inside their column.
+ steadyCard(profile)
 }
 test('profile.json is a card that can be printed, whoever it belongs to',()=>holds(read('../profile.json')))
 test('so are the bundled demo and the profiles a fork may start from',()=>{

@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 917-555-0155",
+ "email": "idrissa@thirdfitting.example",
+ "localized": {
+  "zh-TW": {
+   "name": "杜翊綸",
+   "alternateName": "Idrissa Ndoye",
+   "title": "高級訂製服設計師",
+   "company": "第三次試衣工坊",
+   "headline": "禮服量身訂製",
+   "tagline": "衣服遷就人，人不遷就衣服",
+   "expertise": [
+    "立體剪裁與打版",
+    "手工珠繡",
+    "每件禮服試身三次"
+   ],
+   "address": "塞內加爾達卡 頂針街 33 號"
+  },
+  "en": {
+   "name": "Idrissa Ndoye",
+   "alternateName": "杜翊綸",
+   "title": "Couture Dressmaker",
+   "company": "Third Fitting Atelier",
+   "headline": "Gowns Made to Measure",
+   "tagline": "The gown adjusts, never the wearer",
+   "expertise": [
+    "Draping & pattern cutting",
+    "Hand beadwork",
+    "Three fittings for every gown"
+   ],
+   "address": "33 rue du Dé, Dakar, Senegal"
+  },
+  "ja": {
+   "name": "イドリッサ・ンドイ",
+   "alternateName": "Idrissa Ndoye",
+   "title": "クチュリエ",
+   "company": "アトリエ 三度目の仮縫い",
+   "headline": "ドレスの注文仕立て",
+   "tagline": "服が人に合わせる、逆ではなく",
+   "expertise": [
+    "立体裁断とパターンメイキング",
+    "手刺しのビーズ刺繍",
+    "一着につき三度の仮縫い"
+   ],
+   "address": "セネガル ダカール 指ぬき通り 33番地"
+  },
+  "ko": {
+   "name": "이드리사 은도예",
+   "alternateName": "Idrissa Ndoye",
+   "title": "오트쿠튀르 디자이너",
+   "company": "세 번째 피팅 아틀리에",
+   "headline": "맞춤 드레스 제작",
+   "tagline": "사람이 아니라 옷이 맞춰 갑니다",
+   "expertise": [
+    "입체재단과 패턴 제작",
+    "손바느질 비즈 자수",
+    "드레스 한 벌에 피팅 세 번"
+   ],
+   "address": "세네갈 다카르 골무길 33"
+  },
+  "de": {
+   "name": "Idrissa Ndoye",
+   "alternateName": "杜翊綸",
+   "title": "Couturier",
+   "company": "Atelier Dritte Anprobe",
+   "headline": "Roben nach Maß",
+   "tagline": "Das Kleid passt sich an, nicht Sie",
+   "expertise": [
+    "Drapieren und Schnittkonstruktion",
+    "Perlenstickerei von Hand",
+    "Drei Anproben für jede Robe"
+   ],
+   "address": "33, rue du Dé, Dakar, Senegal"
+  },
+  "fr": {
+   "name": "Idrissa Ndoye",
+   "alternateName": "杜翊綸",
+   "title": "Couturier",
+   "company": "Atelier Troisième Essayage",
+   "headline": "Robes sur mesure",
+   "tagline": "C’est la robe qui s’adapte, pas vous",
+   "expertise": [
+    "Moulage et patronage",
+    "Broderie de perles à la main",
+    "Trois essayages pour chaque robe"
+   ],
+   "address": "33, rue du Dé, Dakar, Sénégal"
+  },
+  "es": {
+   "name": "Idrissa Ndoye",
+   "alternateName": "杜翊綸",
+   "title": "Modisto de alta costura",
+   "company": "Atelier Tercera Prueba",
+   "headline": "Vestidos a medida",
+   "tagline": "Se ajusta el vestido, no la persona",
+   "expertise": [
+    "Drapeado y patronaje",
+    "Bordado de pedrería a mano",
+    "Tres pruebas para cada vestido"
+   ],
+   "address": "33, rue du Dé, Dakar, Senegal"
+  },
+  "pt": {
+   "name": "Idrissa Ndoye",
+   "alternateName": "杜翊綸",
+   "title": "Costureiro de alta-costura",
+   "company": "Atelier Terceira Prova",
+   "headline": "Vestidos por medida",
+   "tagline": "Ajusta-se o vestido, nunca a pessoa",
+   "expertise": [
+    "Moulage e corte de moldes",
+    "Bordados à mão com missangas",
+    "Três provas para cada vestido"
+   ],
+   "address": "33, rue du Dé, Dakar, Senegal"
+  }
+ }
+}

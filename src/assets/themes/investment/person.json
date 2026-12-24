@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 415-555-0183",
+ "email": "sylvia@tenyear.example",
+ "localized": {
+  "zh-TW": {
+   "name": "曹培芸",
+   "alternateName": "Sylvia Tsao",
+   "title": "投資組合經理人",
+   "company": "十年果園投資顧問",
+   "headline": "長期資產配置",
+   "tagline": "先談風險，再談果實",
+   "expertise": [
+    "資產配置與再平衡",
+    "公司基本面研究",
+    "用白話寫的風險報告"
+   ],
+   "address": "台北市內湖區 橘園路 10 號"
+  },
+  "en": {
+   "name": "Sylvia Tsao",
+   "alternateName": "曹培芸",
+   "title": "Portfolio Manager",
+   "company": "Ten-Year Orchard Advisors",
+   "headline": "Long-Term Investing",
+   "tagline": "Risk first, and only then the fruit",
+   "expertise": [
+    "Asset allocation & rebalancing",
+    "Fundamental company research",
+    "Risk reports in plain language"
+   ],
+   "address": "10 Juyuan Rd., Neihu, Taipei"
+  },
+  "ja": {
+   "name": "シルヴィア・ツァオ",
+   "alternateName": "Sylvia Tsao · 曹培芸",
+   "title": "ポートフォリオマネージャー",
+   "company": "十年果樹園投資顧問",
+   "headline": "長期の資産運用",
+   "tagline": "まずリスク、果実の話はそのあとで",
+   "expertise": [
+    "資産配分とリバランス",
+    "企業のファンダメンタル分析",
+    "やさしい言葉のリスク報告書"
+   ],
+   "address": "台北市内湖区 橘園路 10番地"
+  },
+  "ko": {
+   "name": "실비아 차오",
+   "alternateName": "Sylvia Tsao · 曹培芸",
+   "title": "포트폴리오 매니저",
+   "company": "십년과수원 투자자문",
+   "headline": "장기 자산운용",
+   "tagline": "위험부터, 열매 이야기는 그다음에",
+   "expertise": [
+    "자산배분과 리밸런싱",
+    "기업 펀더멘털 리서치",
+    "쉬운 말로 쓴 위험 보고서"
+   ],
+   "address": "타이베이 네이후구 쥐위안로 10"
+  },
+  "de": {
+   "name": "Sylvia Tsao",
+   "alternateName": "曹培芸",
+   "title": "Portfoliomanagerin",
+   "company": "Ten-Year Orchard Advisors",
+   "headline": "Langfristig anlegen",
+   "tagline": "Erst das Risiko, dann die Früchte",
+   "expertise": [
+    "Asset-Allocation und Rebalancing",
+    "Fundamentale Unternehmensanalyse",
+    "Risikoberichte in klarer Sprache"
+   ],
+   "address": "Juyuan-Str. 10, Neihu, Taipeh"
+  },
+  "fr": {
+   "name": "Sylvia Tsao",
+   "alternateName": "曹培芸",
+   "title": "Gérante de portefeuille",
+   "company": "Ten-Year Orchard Advisors",
+   "headline": "Placements à long terme",
+   "tagline": "Le risque d’abord, les fruits après",
+   "expertise": [
+    "Allocation d’actifs, rééquilibrage",
+    "Analyse fondamentale d’entreprises",
+    "Rapports de risque sans jargon"
+   ],
+   "address": "10, rue Juyuan, Neihu, Taipei"
+  },
+  "es": {
+   "name": "Sylvia Tsao",
+   "alternateName": "曹培芸",
+   "title": "Gestora de carteras de inversión",
+   "company": "Ten-Year Orchard Advisors",
+   "headline": "Inversión a largo plazo",
+   "tagline": "Primero el riesgo, después el fruto",
+   "expertise": [
+    "Asignación y rebalanceo de activos",
+    "Análisis fundamental de empresas",
+    "Informes de riesgo sin jerga"
+   ],
+   "address": "C/ Juyuan 10, Neihu, Taipéi"
+  },
+  "pt": {
+   "name": "Sylvia Tsao",
+   "alternateName": "曹培芸",
+   "title": "Gestora de investimentos",
+   "company": "Ten-Year Orchard Advisors",
+   "headline": "Investir a longo prazo",
+   "tagline": "Primeiro o risco, só depois o fruto",
+   "expertise": [
+    "Alocação e reequilíbrio de ativos",
+    "Análise fundamental de empresas",
+    "Relatórios de risco sem jargão"
+   ],
+   "address": "Rua Juyuan 10, Neihu, Taipé"
+  }
+ }
+}

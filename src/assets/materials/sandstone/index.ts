@@ -1,6 +1,6 @@
 import type { MaterialAsset } from '../../contract'
 import { surface } from '../../kit/surface.ts'
-import { clamp, fbm, mix, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
+import { clamp, fbm, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
 
 const strata=['#843b28','#ad664c','#cc997c','#e0c29f','#efe2cc'].map(rgb)
 /** Dune sets, youngest first. Each erosion surface (y at x=0, slope) cuts whatever lies beneath it, so beds end in wedges.

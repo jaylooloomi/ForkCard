@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { cells, clamp, fbm, noise, ridge, smooth, mix, mixRGB, ramp, rgb, TAU, type RGB } from '../../kit/noise.ts'
+import { cells, clamp, fbm, noise, ridge, smooth, mix, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const morning:Look={
  sky:{top:0xbfd9ee,horizon:0xffe3cc,ground:0xd9b79c,power:.82},fog:{color:0xffe2cc,near:14,far:44},
