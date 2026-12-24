@@ -19,6 +19,7 @@ async function open({url='',phone=false,gpu=false,block=[],ready=true}={}){
  await c('Page.navigate',{url:base+url});if(ready)await booted()
  const mouse=(type,x,y)=>c('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1}),centre=`(()=>{const r=document.querySelector('#card').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`
  return {ev,until,errors,unblock:()=>c('Network.setBlockedURLs',{urls:[]}),press:async selector=>{await ev(`document.querySelector('${selector}').click()`);await sleep(700)},focus:selector=>ev(`document.querySelector('${selector}').focus()`),write:async(field,text)=>{await ev(`(()=>{const at=document.querySelector('#write-${field}');at.focus();at.select()})()`);if(text)await c('Input.insertText',{text});else await c('Input.dispatchKeyEvent',{type:'keyDown',key:'Delete',code:'Delete',windowsVirtualKeyCode:46});await sleep(500)},
+  mouse,
   key:async key=>{for(const type of ['keyDown','keyUp'])await c('Input.dispatchKeyEvent',{type,key,code:key,windowsVirtualKeyCode:vk[key]});await sleep(500)},
   tapCard:async()=>{const [x,y]=await ev(centre);if(phone){await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}else{await mouse('mousePressed',x,y);await mouse('mouseReleased',x,y)}await sleep(1100)},
   resize:(width,height)=>c('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false}),
@@ -87,10 +88,24 @@ const checks={
  }},
  showroom:{url:'?view=showcase&t=42&l=zh-TW',ready:false,async run(p){
   const still=`!!document.querySelector('.picture.done[aria-busy=false]')`,picture=()=>p.ev(`document.querySelector('.picture img').src`);await p.until(still)
+  const archive=`document.querySelector('.page-acts a[download][href]')`
+  await p.until(archive+`?.download.endsWith('zh-TW.zip')`)
+  const [x,y]=await p.ev(`(()=>{const b=document.querySelector('.look-strip').getBoundingClientRect();return [b.left+b.width*.6,b.top+30]})()`)
+  const offset=()=>p.ev("document.querySelector('.look-strip').scrollLeft")
+  const before=await offset(),original=await picture()
+  const drag=async dx=>{
+   await p.mouse('mousePressed',x,y)
+   for(let i=1;i<=8;i++)await p.mouse('mouseMoved',x+dx*i/8,y)
+   await p.mouse('mouseReleased',x+dx,y);await sleep(250)
+  }
+  await drag(-120);const left=await offset()
+  await drag(120);const right=await offset()
+  check('dragging the strip in either direction keeps the selected card',left>before+90&&right<left-90&&await picture()===original,[before,left,right])
   const first=await picture();await p.press('.tongues [data-locale=ja]');await p.until(`document.documentElement.lang==='ja'&&${still}`);await p.until(`document.querySelector('.picture img').src!==${JSON.stringify(first)}`)
   check('another language prints the photographed card again',true);check('the address says which',(await p.ev('location.search')).includes('l=ja'),await p.ev('location.search'))
   const second=await picture();await p.press('#looks-all');await p.press('.look:nth-child(6)');await p.until(`document.querySelector('.picture img').src!==${JSON.stringify(second)}`);await p.until(still)
   check('another look is photographed in the same language',await p.ev('document.documentElement.lang')==='ja'&&!(await p.ev('location.search')).includes('t=42'),await p.ev('location.search'))
+  await p.until(archive+`?.download.endsWith('ja.zip')`)
  }},
  async lost(){
   for(const [url,block] of [['?view=download&l=fr',['*src/download*','*/download-*']],['?view=showcase&l=fr',['*src/showcase.ts*','*/showcase-*']]]){

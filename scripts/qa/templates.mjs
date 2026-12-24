@@ -9,6 +9,7 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {catalog} from '../../src/assets/catalog.ts'
+import {showroomLook} from '../../src/site/look-groups.ts'
 import {finishLabels,TEXT_FINISHES} from '../../src/text-finish.ts'
 export const SITE='https://jaylooloomi.github.io/fork-card/'
 const root=new URL('../../',import.meta.url),read=path=>readFileSync(new URL(path,root),'utf8')
@@ -54,7 +55,7 @@ async function render(only,{jobs,cpu,host,keep}){
    try{
     await send('Page.navigate',{url:host+'/scripts/qa/templates.html'})
     for(let k=0;k<200&&!(await run('document.documentElement.dataset.ready||""').catch(()=>''));k++)await new Promise(done=>setTimeout(done,150))
-    const data=Buffer.from((await run(keep?`thumb(${JSON.stringify(look)})`:`draw(${JSON.stringify(SITE)},${JSON.stringify(look)},1000,.86)`)).split(',')[1],'base64')
+    const data=Buffer.from((await run(keep?`thumb(${JSON.stringify(showroomLook(look))})`:`draw(${JSON.stringify(SITE)},${JSON.stringify(look)},1000,.86)`)).split(',')[1],'base64')
     writeFileSync(keep?thumbFile(keep,look):new URL('templates/'+look.file,root),data);console.log(`${i+1}/${templates.length} ${look.file} ${Math.round(data.length/1024)} KB`)
    }catch(error){failed++;console.log(`${i+1} ${look.file} FAILED ${error.message}`)}
   }

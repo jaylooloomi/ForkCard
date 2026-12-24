@@ -6,6 +6,7 @@ import handheldUrl from './assets/showcase/handheld.webp'
 import marbleUrl from './assets/showcase/marble.webp'
 const photoUrl={floating:floatingUrl,stacked:stackedUrl,handheld:handheldUrl,marble:marbleUrl} as const
 import { showcaseCopy } from './showcase-copy'
+import { showcaseArchive } from './showcase-archive'
 import { siteCopy } from './site-copy'
 import { installLooks } from './site/looks'
 import { openPage } from './site/page'
@@ -13,7 +14,7 @@ import { icons } from './site/shell'
 import { announce } from './site/announce'
 import { renderShowcase, showcasePresets, SHOWCASE_WIDTH, SHOWCASE_HEIGHT, type ShowcasePreset } from './showcase-render'
 /** Prints of one card: a look in one language. */
-type Batch={faces:Faces;prints:Map<ShowcasePreset,Promise<string>>;urls:string[]}
+type Batch={faces:Faces;prints:Map<ShowcasePreset,Promise<Blob>>;urls:Map<ShowcasePreset|'zip',string>}
 type Options={locale:Locale;look:Look;lead:(look:Look,locale:Locale)=>{back:string;save:string;showcase:string};keep:(locale:Locale)=>void;faces:(look:Look,locale:Locale,step:(done:number)=>void)=>Promise<Faces>}
 /** The showroom: any of the ready-made looks, in any language, photographed in one of four places. */
 export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,faces}:Options){
@@ -24,7 +25,13 @@ export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,fac
  }})
  const failed=(error:unknown)=>{page.say(lang=>siteCopy[lang].failed,true);console.error(error)}
  const image=document.createElement('img');image.width=SHOWCASE_WIDTH;image.height=SHOWCASE_HEIGHT;image.draggable=false
- const download=page.link(lang=>siteCopy[lang].download,'',icons.save,true)
+ const download=page.link(lang=>siteCopy[lang].bundle,'',icons.save,true)
+ const label=download.querySelector<HTMLElement>('.words')!
+ function pending(){
+  download.removeAttribute('href');download.setAttribute('aria-disabled','true')
+  page.put(label,lang=>siteCopy[lang].packing)
+ }
+ pending();page.acts.append(download)
  let batch:Batch|undefined,version=0,selected:ShowcasePreset='floating',setting=false
  const buttons=new Map<ShowcasePreset,HTMLButtonElement>(),frames=new Map<ShowcasePreset,HTMLCanvasElement>(),photos=new Map<ShowcasePreset,Promise<HTMLImageElement>>()
  page.scenes.setAttribute('role','group');page.name(page.scenes,lang=>siteCopy[lang].showcase);page.scenes.removeAttribute('title');page.scenes.hidden=false
@@ -55,11 +62,42 @@ export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,fac
    const photo=await scenery(preset),c=renderShowcase(of.faces.front,of.faces.rear,preset,undefined,photo)
    const blob=await new Promise<Blob>((resolve,reject)=>c.toBlob(v=>v?resolve(v):reject(Error('PNG conversion failed')),'image/png'))
    if(of===batch)await small(preset,c).catch(()=>{})
-   const url=URL.createObjectURL(blob);of.urls.push(url);return url
+   return blob
   })()
   prints.set(preset,next);next.catch(()=>prints.delete(preset))
   return next
  }
+ function release(of?:Batch){
+  if(!of)return
+  for(const url of of.urls.values())URL.revokeObjectURL(url)
+  of.urls.clear()
+ }
+ async function pack(of:Batch){
+  try{
+   const zip=await showcaseArchive(showcaseCopy[locale].presets,async preset=>{
+    if(of!==batch)throw Error('Card changed')
+    return print(preset,of)
+   })
+   if(of!==batch)return
+   const url=URL.createObjectURL(zip);of.urls.set('zip',url)
+   download.download=`forkcard-showcase-${locale}.zip`;download.href=url
+   page.put(label,lang=>siteCopy[lang].bundle)
+   download.removeAttribute('aria-disabled');announce(locale,'ready')
+  }catch(error){
+   if(of!==batch)return
+   console.error(error)
+   page.note(lang=>siteCopy[lang].failed)
+   download.hidden=true;retry.hidden=false
+  }
+ }
+ const retry=page.button(lang=>siteCopy[lang].bundle,icons.save)
+ retry.hidden=true;retry.classList.add('solid');page.acts.append(retry)
+ retry.addEventListener('click',()=>{
+  if(!batch||setting)return
+  retry.hidden=true;download.hidden=false
+  page.note(batch.faces.fallback?lang=>showcaseCopy[lang].fallback:undefined)
+  void pack(batch)
+ })
  async function choose(preset:ShowcasePreset){
   selected=preset
   for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===selected))
@@ -71,31 +109,31 @@ export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,fac
   await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
   if(token!==version)return
   try{
-   const url=await print(preset,of)
+   const blob=await print(preset,of)
    if(token!==version)return
+   const url=of.urls.get(preset)??URL.createObjectURL(blob);of.urls.set(preset,url)
    image.src=url;image.alt=showcaseCopy[locale].presets[preset];await image.decode().catch(()=>{})
    if(token!==version)return
-   download.href=url;download.download='forkcard-showcase-'+preset+'.png';if(!download.parentNode)page.acts.append(download)
-   page.progress(1);page.show(image);announce(locale,'ready')
+   page.progress(1);page.show(image)
   }catch(error){if(token===version)failed(error)}
  }
  /** Takes new pictures. In another language the art stays and only the words are printed again. */
  async function shoot(anew:boolean){
   const token=++version;setting=true
+  pending();download.hidden=false;retry.hidden=true
+  release(batch);batch=undefined
   page.wait(anew);if(anew){page.progress(0);page.say(lang=>siteCopy[lang].shooting)}
   try{
    const next=await faces(look,locale,done=>{if(token===version&&anew)page.progress(done)})
    if(token!==version)return
-   const former=batch,of:Batch={faces:next,prints:new Map(),urls:[]};batch=of;setting=false
+   const of:Batch={faces:next,prints:new Map(),urls:new Map()};batch=of;setting=false
    page.note(next.fallback?lang=>showcaseCopy[lang].fallback:undefined);looks.own(next.bare)
    for(const b of buttons.values())b.disabled=false
    await choose(selected)
-   if(of!==batch)return
-   for(const url of former?.urls??[])URL.revokeObjectURL(url)
-   for(const preset of showcasePresets){await new Promise(resolve=>setTimeout(resolve,60));if(of!==batch||setting)return;await print(preset,of).catch(()=>{})}
+   if(of===batch)void pack(of)
   }catch(error){if(token===version){setting=false;failed(error)}}
  }
- window.addEventListener('pagehide',event=>{if(!(event as PageTransitionEvent).persisted)for(const url of batch?.urls??[])URL.revokeObjectURL(url)},{once:true})
+ window.addEventListener('pagehide',event=>{if(!event.persisted){release(batch);batch=undefined}})
  document.title=siteCopy[locale].showcase+' | ForkCard'
  await shoot(true)
 }

@@ -11,7 +11,7 @@
   {"file": "10-astronomy-carbon-fiber.webp", "theme": "astronomy", "material": "carbon-fiber", "effect": "orbital-rings", "textFinish": "ink", "locale": "zh-TW"},
   {"file": "11-ocean-kevlar-weave.webp", "theme": "ocean", "material": "kevlar-weave", "effect": "comet-trails", "textFinish": "ink", "locale": "en"},
   {"file": "12-cyberpunk-holographic-foil.webp", "theme": "cyberpunk", "material": "holographic-foil", "effect": "data-streams", "textFinish": "ink", "locale": "fr"},
-  {"file": "13-insurance-granite.webp", "theme": "insurance", "material": "granite", "effect": "rainbow-prism", "textFinish": "ink", "locale": "ko"},
+  {"file": "13-insurance-granite.webp", "theme": "insurance", "material": "granite", "effect": "rainbow-prism", "textFinish": "ink", "locale": "ko", "showroom": {"material": "midnight-glass", "effect": "none"}},
   {"file": "14-sailing-porcelain.webp", "theme": "sailing", "material": "porcelain", "effect": "floating-lanterns", "textFinish": "ink", "locale": "fr"},
   {"file": "15-music-anodized-aluminum.webp", "theme": "music", "material": "anodized-aluminum", "effect": "neon-trails", "textFinish": "ink", "locale": "zh-TW"},
   {"file": "16-music-paper-studio.webp", "theme": "music", "material": "paper-studio", "effect": "none", "textFinish": "ink", "locale": "en"},

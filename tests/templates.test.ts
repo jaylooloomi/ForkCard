@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs'
 import {catalog} from '../src/assets/catalog.ts'
-import {groups,inGroup} from '../src/site/look-groups.ts'
+import {groups,inGroup,showroomLook} from '../src/site/look-groups.ts'
 import {isLocale} from '../src/config.ts'
 import {TEXT_FINISHES,type TextFinish} from '../src/text-finish.ts'
 // @ts-expect-error a plain script without types
@@ -12,6 +12,14 @@ const looks=templates as Look[],root=new URL('../',import.meta.url)
 test('seventy-two different looks use the whole catalogue and every print finish',()=>{
  assert.equal(groups[0],'all')
  for(const look of looks){
+  const displayed=showroomLook(look)
+  assert.ok(catalog.materials.some(item=>item.id===displayed.material))
+  assert.ok(catalog.effects.some(item=>item.id===displayed.effect))
+  if(look.theme==='insurance'){
+   assert.equal(look.effect,'rainbow-prism')
+   assert.equal(displayed.material,'midnight-glass')
+   assert.equal(displayed.effect,'none')
+  }
   const visible=groups.filter(group=>inGroup(group,look.theme,look.series==='tech'))
   assert.equal(visible.length,2,look.file+' should appear in All and one category')
   if(look.series==='tech')assert.ok(visible.includes('tech'))

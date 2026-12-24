@@ -9,7 +9,7 @@ const shots={
  card:{url:'?preview=1&material=paper-studio&theme=ai-robots&effect=none&l=zh-TW',ready:card,rest:3000},
  customize:{url:'?preview=1&material=graphite&theme=flagship-chip&effect=signal-waves&strength=60&finish=silver-foil&l=en',ready:card,press:['#appearance-toggle','#slot-effects'],rest:4000},
  edit:{url:'?preview=1&material=smooth-white&theme=semiconductor-fab&effect=fine-grid&strength=60&l=zh-TW',ready:card,press:['#write-toggle'],focus:'#write-title',rest:3500},
- photograph:{url:'?view=showcase&m=54&t=51&e=51&s=80&f=3&l=zh-TW',ready:picture,press:['.scene:nth-child(3)'],again:picture,rest:1500},
+ photograph:{url:'?view=showcase&m=54&t=51&e=51&s=80&f=3&l=zh-TW',ready:picture,press:['.scene:nth-child(3)'],again:picture+" && !!document.querySelector('.page-acts a[download][href]')",rest:1500},
  save:{url:'?view=download&m=58&t=53&e=59&s=70&f=3&l=en',ready:picture,rest:1500}
 }
 const profile=mkdtempSync(join(tmpdir(),'fcshot-')),chrome=spawn(process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--hide-scrollbars',...(cpu?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]),'about:blank'],{stdio:['ignore','ignore','pipe']})

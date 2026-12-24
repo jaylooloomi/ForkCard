@@ -7,6 +7,8 @@ import {PHOTO_WIDTH,PHOTO_HEIGHT} from '../src/showcase-layouts.ts'
 import {showcaseCopy} from '../src/showcase-copy.ts'
 import {siteCopy} from '../src/site-copy.ts'
 import {locales} from '../src/config.ts'
+import {unzipSync} from 'fflate'
+import {showcaseArchive} from '../src/showcase-archive.ts'
 const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b)
 const make=(width:number,height:number,color:readonly number[]):Pixels=>{
  const data=new Uint8ClampedArray(width*height*4)
@@ -70,7 +72,8 @@ test('browser wrapper retains final format 1800x1200 and uses same native compos
  assert.match(ui,/photo\.src=photoUrl\[preset\];await photo\.decode\(\)/)
  // Every scene is photographed once and shown in its own frame; the file you save is that picture.
  assert.match(ui,/before=prints\.get\(preset\);if\(before\)return before/)
- assert.match(ui,/download\.href=url;download\.download='forkcard-showcase-'\+preset\+'\.png'/)
+ assert.match(ui,/download\.download=`forkcard-showcase-\$\{locale\}\.zip`/)
+ assert.match(ui,/download\.removeAttribute\('href'\)/)
  assert.match(ui,/if\(token!==version\)return/)
  assert.match(ui,/URL\.revokeObjectURL/)
  for(const name of showcasePresets){
@@ -78,6 +81,20 @@ test('browser wrapper retains final format 1800x1200 and uses same native compos
   assert.equal(webp.subarray(0,4).toString(),'RIFF');assert.equal(webp.subarray(8,12).toString(),'WEBP')
   assert.ok(webp.length<320000)
  }
+})
+test('the ZIP contains all four original images with localized names and never returns a partial download',async()=>{
+ for(const locale of locales){
+  const names=showcaseCopy[locale].presets
+  const bundle=await showcaseArchive(names,async scene=>new Blob([scene]))
+  assert.equal(bundle.type,'application/zip')
+  const contents=unzipSync(new Uint8Array(await bundle.arrayBuffer()))
+  assert.equal(Object.keys(contents).length,4)
+  showcasePresets.forEach((scene,i)=>assert.equal(new TextDecoder().decode(contents[`0${i+1}-${names[scene]}.png`]),scene))
+ }
+ await assert.rejects(showcaseArchive(showcaseCopy.en.presets,async scene=>{
+  if(scene==='marble')throw Error('missing scene')
+  return new Blob([scene])
+ }),/missing scene/)
 })
 test('eight localized controls and one shared plain PNG face renderer preserve explicit finish',()=>{
  assert.equal(Object.keys(showcaseCopy).length,8);for(const words of Object.values(showcaseCopy)){assert.equal(Object.keys(words.presets).length,4);assert.ok(words.fallback)}

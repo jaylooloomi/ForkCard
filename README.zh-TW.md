@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%20with%20credit%20%C2%B7%20commercial%3A%20contact%20first-blue" alt="授權：免費使用需註明出處，商用請先聯絡開發者"></a>
   <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
   <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-315%20passing-brightgreen" alt="315 tests passing"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/tests-316%20passing-brightgreen" alt="316 tests passing"></a>
   <a href="#素材圖鑑"><img src="https://img.shields.io/badge/works-60%20%C3%97%2060%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
   <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
   <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
@@ -90,7 +90,7 @@
 
 <p align="center"><img src="docs/site-photograph.webp" width="900" alt="展示大廳的四個拍攝場景、語言選單與搭配分類"><br><sub>展示大廳預設顯示全部搭配，也可以選擇科技企業、商務專業、藝術設計、日常生活或探索世界。</sub></p>
 
-把名片放進漂浮攝影棚、疊放、手持或大理石場景，下載成圖片（1800 × 1200）。切換語言時，照片裡的文字會一起換。使用範例名片時，每個主題都有對應的示範人物。編輯後再切換主題，會保留你寫的內容。名片是依透視放進照片的，不會有 AI 重畫你的名字。
+選好搭配與語言後，按「**打包下載**」即可一次取得懸浮、疊放、手持、大理石四張 PNG（每張 1800 × 1200）。ZIP 在瀏覽器內產生。點選場景只會切換預覽，下載時仍包含四張。每個主題都有對應的示範人物，編輯後再切換主題會保留你寫的內容。
 
 <p align="center"><img src="docs/site-save.webp" width="900" alt="儲存頁：正面在上、背面在下的一張圖"><br><sub>儲存名片：正反面在同一張 PNG，語言可以自己選。</sub></p>
 
