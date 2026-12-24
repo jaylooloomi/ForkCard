@@ -41,13 +41,22 @@
 
 ## 智能搭配
 
-在[名片](https://jaylooloomi.github.io/fork-card/)下方選「**智能搭配**」，窄螢幕請找星光圖示。可以試著輸入「半導體產品經理，常拜訪客戶，希望沉穩低調。職稱：產品經理，專長：技術溝通、產品規劃」。
+開啟[智能搭配 → Claude](https://jaylooloomi.github.io/fork-card/#claude)，或[直接預覽三款科技名片](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=zh-TW&strength=22&title=%E6%99%B6%E7%89%87%E7%94%A2%E5%93%81%E7%B6%93%E7%90%86)。ForkCard 是純前端網站，免架後端、安裝模型、填寫 API 金鑰或匯入檔案。
 
-- **本機推薦**依工作與風格從 72 組搭配選出三款，並用你提供的文字組合草稿。可以鎖住現有主題、材質，或限制特效濃淡。靜態示意只供參考，支援 3D 時會再繪製實際正反面。
-- **AI 助手**可改寫及翻譯職稱、標題、介紹與三項專長。在「連接本機 Ollama」選擇已安裝的文字模型，再按「產生建議」。這需要本機服務允許網站連線，瀏覽器也可能詢問本機網路權限。若裝置有可用的瀏覽器內建模型，會另外顯示按鈕。也能展開「使用其他 AI 助手」，複製提示詞，再貼回完整回覆，免匯入 JSON。
-- **核對再套用**。逐欄選擇要保留的文字，也可以只換外觀或只改文案。套用後，在同一頁再次開啟智能搭配即可復原上次套用，重新整理或繼續編輯後不再保留這次復原。
+1. 描述工作與風格，勾選要帶入的專業資料，複製提示詞給 Claude。點開它回傳的連結，或貼回智能搭配。若已授權 Claude 操作瀏覽器，也可以讓它直接把連結填入 `#claude-response`，按下 `#claude-preview`。
+2. 比較最多三款設計，翻面檢查並逐欄勾選要保留的文案。按下「套用搭配」才會儲存。繼續編輯或重新整理前，可再次開啟智能搭配復原。也可以選「本機推薦」，直接用網站內建的規則配對。
+3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。網站開啟預覽時會清除網址中的預覽片段。「複製外觀連結」只分享外觀與語言。
 
-本機推薦不會連接模型。只有按下連接時才會向本機 Ollama 查詢模型，產生建議時才送出需求和選取的專業欄位。系統不會自動把姓名、公司、電話、信箱、地址、QR Code 或連結加入提示詞。請自行核對輸入的文字與示範資料。**複製外觀連結**只分享設計和語言，文字草稿保留在目前的瀏覽器。
+Claude 可查閱[靜態目錄](https://jaylooloomi.github.io/fork-card/claude.json)，取得 72 款搭配、所有素材代號、語言及可改寫的欄位。在名片首頁網址後加上 `#match?looks=61,62&strength=22` 即可指定款式，也可用 `#match?theme=coffee&material=graphite&effect=none&finish=gold-foil` 自行組合。請將每個文字欄位的值做 URL 編碼。名片載入後，也能呼叫頁面內的 JavaScript API。
+
+```js
+const catalog = await window.ForkCard.catalog()
+const spec = { looks: [61, 62, 64], lang: 'zh-TW', strength: 22, title: '晶片產品經理' }
+const url = await window.ForkCard.link(spec)
+await window.ForkCard.preview(spec)
+```
+
+修改搭配目錄後，請執行 `node --experimental-strip-types scripts/claude-catalogue.mjs` 更新靜態檔案。
 
 ## 編輯自己的名片
 

@@ -3,7 +3,8 @@ import test from 'node:test'
 import {catalogue,change,draftFor,fields,rank,sourceFor,strengthFor} from '../src/smart/match.ts'
 import {labels,names} from '../src/smart/labels.ts'
 import {promptFor,readReply} from '../src/smart/assistant.ts'
-import {decode,instruction,localNames} from '../src/smart/ollama.ts'
+import {catalogueData,matchLink,parseLink,parseMatch} from '../src/smart/route.ts'
+import {readFileSync} from 'node:fs'
 import {locales,type Profile} from '../src/config.ts'
 import {withEdits,wordsOn,write,readEdits} from '../src/card-edits.ts'
 import {cardPageUrl} from '../src/export-route.ts'
@@ -49,30 +50,51 @@ test('an accepted change is language-specific, keeps contact fields, and survive
 test('the model gets only selected professional copy, links carry only a valid look',()=>{
  const source=sourceFor(profile,'en')
  assert.ok(Object.keys(source).every(k=>fields.includes(k as typeof fields[number])))
- const prompt=promptFor('both','Minimal',source,'en',35,[61,62,63])
- const content=JSON.stringify(instruction({mode:'both',brief:'Minimal',source,language:'en',limit:35,ids:[61,62,63]}))
- for(const value of [profile.name,profile.email,profile.telephone,profile.qrUrl,'secret.test'])if(value)assert.ok(!prompt.includes(value)&&!content.includes(value))
+ const prompt=promptFor('both','Minimal',source,'en',35,[61,62,63],'https://example.test/?private=value#secret')
+ assert.match(prompt,/https:\/\/example.test\/#match\?lang=en/)
+ assert.ok(!prompt.includes('private=value')&&!prompt.includes('#secret'))
+ for(const value of [profile.name,profile.email,profile.telephone,profile.qrUrl,'secret.test'])if(value)assert.ok(!prompt.includes(value))
  for(const {look} of catalogue){
   const url=new URL(cardPageUrl('https://example.test/?private=value#secret',look.selection,'ja',look.finish,37))
   assert.deepEqual(initialSelection(profile,url.searchParams),look.selection)
   assert.ok(!url.hash&&!url.search.includes('private')&&!url.search.includes('secret'))
  }
 })
-test('pasted suggestions and Ollama responses cannot navigate or alter unapproved fields',()=>{
+test('pasted suggestions cannot navigate or alter unapproved fields',()=>{
  const valid='LOOK=61|一\nLOOK=62|二\nLOOK=63|三'
  assert.equal(readReply(valid+'\nheadline=新標題','both')?.ideas[2].id,63)
  assert.equal(readReply('title=工程師','copy')?.draft.title,'工程師')
  for(const line of ['email=me@example.com','name=other','qrUrl=https://example.test','title=<img>','headline='+'字'.repeat(121),'constructor=x','title=a\ntitle=b'])assert.equal(readReply(line,'copy'),null)
  assert.equal(readReply(valid.replace('61','62'),'style'),null)
  assert.equal(readReply(valid.replace('61','73'),'style'),null)
- const task={mode:'style',brief:'',language:'zh-TW',limit:40,source:{},ids:[61,62,63]} as const
- const ideas=[61,62,63].map(id=>({id,reason:'fit'}))
- assert.equal(decode(JSON.stringify({ideas}),{...task,ids:[...task.ids]})?.ideas.length,3)
- ideas[0].id=50
- assert.equal(decode(JSON.stringify({ideas}),{...task,ids:[...task.ids]}),null)
 })
-test('the local model chooser skips remote and embedding entries, and every UI label has eight translations',()=>{
- const tags=['qwen3:4b','sample:cloud','embed-text','remote'].map(name=>({name,size:500000000,remote_host:name==='remote'?'https://remote.example':undefined}))
- assert.deepEqual(localNames(tags),['qwen3:4b'])
+test('every UI label has eight translations',()=>{
  for(const l of locales){assert.ok(names[l]);for(const label of Object.values(labels(l)))assert.ok(label?.trim(),l)}
+})
+const home='https://example.test/fork-card/'
+test('Claude links round trip one to three looks and optional copy without leaking page parameters',()=>{
+ const spec={looks:[61,62,64],lang:'zh-TW',title:'晶片 & AI + UX',area1:'R&D',strength:0,why1:'低調'} as const
+ const url=matchLink(home+'?private=value#secret',{...spec,looks:[...spec.looks]})
+ assert.equal(new URL(url).search,'')
+ const data=parseLink(url,home)
+ assert.deepEqual(data?.spec,spec)
+ assert.equal(data?.mode,'both')
+ assert.deepEqual(data?.proposal.draft,{title:spec.title,area1:'R&D'})
+ assert.equal(data?.proposal.ideas[0].reason,spec.why1)
+ assert.equal(parseLink('#match?looks=1',home)?.mode,'style')
+ assert.equal(parseMatch('#match?title=Writer')?.mode,'copy')
+ assert.equal(parseMatch('#match?theme=coffee&material=graphite&effect=none&finish=gold-foil&strength=100')?.mode,'style')
+})
+test('invalid and cross-site links cannot partially change the design or personal data',()=>{
+ for(const value of ['looks=1,1','looks=0','looks=73','looks=1,2,3,4','looks=2&looks=3','why1=test','looks=1&why2=bad','theme=bad','effect=bad','material=bad','finish=bad','strength=101','strength=3.5','strength=-1','lang=xx','lang=en','title=%ZZ','title=%00','title=%EF%BF%BD','title=<html>','title=foo%40example.test','title=https://example.org','title='+'a'.repeat(121),'looks=1&email=x','looks=1&name=A','looks=1&__proto__=x','looks=1&constructor=x','looks=1&qrUrl=x']){
+  assert.equal(parseMatch('#match?'+value),null,value)
+ }
+ for(const prefix of ['https://bad.example/','https://example.test/','https://a@example.test/fork-card/',home+'?redirect=1','javascript:'])assert.equal(parseLink(prefix+'#match?looks=1',home),null)
+ assert.throws(()=>matchLink(home,{looks:[99]}))
+})
+test('the published catalogue and frontend stay in sync and all 72 combinations are usable',()=>{
+ const data=catalogueData()
+ assert.deepEqual(JSON.parse(readFileSync(new URL('../public/claude.json',import.meta.url),'utf8')),data)
+ assert.equal(data.looks.length,72)
+ for(const {id,...look} of data.looks)assert.ok(parseLink(matchLink(home,{looks:[id],...look}),home))
 })

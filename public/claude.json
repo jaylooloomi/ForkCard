@@ -1,0 +1,808 @@
+{
+  "route": "#match?",
+  "example": "#match?looks=61,62,64&lang=zh-TW&strength=22",
+  "instructions": [
+    "Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.",
+    "looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.",
+    "Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.",
+    "With browser access, open #claude or the Smart match dialog. Enter a preview URL in #claude-response and click #claude-preview. Ask the user to review before applying.",
+    "Opening a preview never commits it. Anyone who receives a link can read the included text."
+  ],
+  "languageKey": "lang",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja",
+    "ko",
+    "de",
+    "fr",
+    "es",
+    "pt"
+  ],
+  "fields": [
+    "title",
+    "headline",
+    "tagline",
+    "area1",
+    "area2",
+    "area3"
+  ],
+  "strength": [
+    0,
+    100
+  ],
+  "finishes": [
+    "ink",
+    "gold-foil",
+    "silver-foil",
+    "copper-foil",
+    "rose-gold",
+    "emboss",
+    "deboss",
+    "spot-uv"
+  ],
+  "themes": [
+    "ai-robots",
+    "pets",
+    "accounting",
+    "science-lab",
+    "software",
+    "ic-design",
+    "industrial-pc",
+    "architecture",
+    "mechanical-cad",
+    "factory-automation",
+    "medicine",
+    "dentistry",
+    "pharmacy",
+    "law",
+    "finance",
+    "investment",
+    "education",
+    "consulting",
+    "real-estate",
+    "insurance",
+    "photography",
+    "filmmaking",
+    "music",
+    "illustration",
+    "graphic-design",
+    "fashion",
+    "interior-design",
+    "ceramics",
+    "craft",
+    "game-development",
+    "coffee",
+    "bakery",
+    "chef",
+    "florist",
+    "gardening",
+    "travel",
+    "aviation",
+    "sailing",
+    "climbing",
+    "cycling",
+    "astronomy",
+    "ocean",
+    "forest",
+    "dinosaurs",
+    "space-station",
+    "cyberpunk",
+    "retro-arcade",
+    "japanese-zen",
+    "art-deco",
+    "origami",
+    "flagship-chip",
+    "semiconductor-fab",
+    "data-center",
+    "cloud-platform",
+    "wireless-network",
+    "precision-assembly",
+    "electric-mobility",
+    "quantum-computer",
+    "headquarters",
+    "kinetic-sculpture"
+  ],
+  "materials": [
+    "brushed-titanium",
+    "paper-studio",
+    "smoky-teal-glass",
+    "mirror-chrome",
+    "anodized-aluminum",
+    "hammered-copper",
+    "brass",
+    "brushed-gold",
+    "blackened-steel",
+    "rose-gold",
+    "frosted-glass",
+    "clear-acrylic",
+    "opal-glass",
+    "iridescent-glass",
+    "amber-resin",
+    "jade-resin",
+    "mother-of-pearl",
+    "obsidian",
+    "marble",
+    "granite",
+    "walnut",
+    "bamboo",
+    "oak",
+    "cork",
+    "rattan",
+    "natural-leather",
+    "suede",
+    "canvas",
+    "denim",
+    "linen",
+    "kraft-paper",
+    "recycled-paper",
+    "washi-paper",
+    "embossed-paper",
+    "soft-touch-black",
+    "velvet",
+    "silk",
+    "porcelain",
+    "glazed-ceramic",
+    "terracotta",
+    "carbon-fiber",
+    "kevlar-weave",
+    "rubber",
+    "silicone",
+    "matte-plastic",
+    "holographic-foil",
+    "glitter-lacquer",
+    "concrete",
+    "sandstone",
+    "ice-crystal",
+    "smooth-white",
+    "cool-grey-board",
+    "bead-blasted-aluminum",
+    "graphite",
+    "white-zirconia",
+    "silicon-wafer",
+    "circuit-board",
+    "midnight-glass",
+    "machined-fins",
+    "light-guide"
+  ],
+  "effects": [
+    "none",
+    "flame",
+    "embers",
+    "rain",
+    "snow",
+    "sakura",
+    "maple-leaves",
+    "floating-particles",
+    "fireflies",
+    "falling-stars",
+    "underwater-bubbles",
+    "mist",
+    "cloud-drift",
+    "smoke",
+    "ocean-ripples",
+    "water-droplets",
+    "waterfall-mist",
+    "lightning-glow",
+    "aurora",
+    "rainbow-prism",
+    "golden-dust",
+    "silver-shimmer",
+    "confetti",
+    "glitter",
+    "holographic-sparks",
+    "magic-motes",
+    "neon-trails",
+    "laser-sweep",
+    "digital-rain",
+    "pixel-particles",
+    "butterflies",
+    "floating-feathers",
+    "dandelion-seeds",
+    "pollen",
+    "autumn-leaves",
+    "lotus-petals",
+    "rose-petals",
+    "floating-lanterns",
+    "tiny-snow-crystals",
+    "volcanic-eruption",
+    "orbital-rings",
+    "comet-trails",
+    "galaxy-dust",
+    "floating-cubes",
+    "circuit-pulses",
+    "data-streams",
+    "scanlines",
+    "ink-swirls",
+    "soft-bokeh",
+    "light-rays",
+    "soft-sheen",
+    "breathing-glow",
+    "fine-grid",
+    "signal-waves",
+    "node-network",
+    "edge-light",
+    "dot-matrix",
+    "gradient-flow",
+    "spectrum-lines",
+    "wave-lines"
+  ],
+  "looks": [
+    {
+      "id": 1,
+      "material": "paper-studio",
+      "theme": "ai-robots",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 2,
+      "material": "walnut",
+      "theme": "coffee",
+      "effect": "none",
+      "finish": "copper-foil",
+      "strength": 100
+    },
+    {
+      "id": 3,
+      "material": "mother-of-pearl",
+      "theme": "ocean",
+      "effect": "underwater-bubbles",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 4,
+      "material": "velvet",
+      "theme": "art-deco",
+      "effect": "none",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 5,
+      "material": "hammered-copper",
+      "theme": "japanese-zen",
+      "effect": "sakura",
+      "finish": "deboss",
+      "strength": 100
+    },
+    {
+      "id": 6,
+      "material": "velvet",
+      "theme": "astronomy",
+      "effect": "fireflies",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 7,
+      "material": "obsidian",
+      "theme": "cyberpunk",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 8,
+      "material": "walnut",
+      "theme": "forest",
+      "effect": "fireflies",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 9,
+      "material": "kraft-paper",
+      "theme": "coffee",
+      "effect": "butterflies",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 10,
+      "material": "carbon-fiber",
+      "theme": "astronomy",
+      "effect": "orbital-rings",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 11,
+      "material": "kevlar-weave",
+      "theme": "ocean",
+      "effect": "comet-trails",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 12,
+      "material": "holographic-foil",
+      "theme": "cyberpunk",
+      "effect": "data-streams",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 13,
+      "material": "midnight-glass",
+      "theme": "insurance",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 14,
+      "material": "porcelain",
+      "theme": "sailing",
+      "effect": "floating-lanterns",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 15,
+      "material": "anodized-aluminum",
+      "theme": "music",
+      "effect": "neon-trails",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 16,
+      "material": "paper-studio",
+      "theme": "music",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 17,
+      "material": "blackened-steel",
+      "theme": "education",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 18,
+      "material": "mirror-chrome",
+      "theme": "ai-robots",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 19,
+      "material": "marble",
+      "theme": "law",
+      "effect": "none",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 20,
+      "material": "silk",
+      "theme": "fashion",
+      "effect": "none",
+      "finish": "rose-gold",
+      "strength": 100
+    },
+    {
+      "id": 21,
+      "material": "oak",
+      "theme": "cycling",
+      "effect": "autumn-leaves",
+      "finish": "deboss",
+      "strength": 100
+    },
+    {
+      "id": 22,
+      "material": "brushed-titanium",
+      "theme": "travel",
+      "effect": "rain",
+      "finish": "emboss",
+      "strength": 100
+    },
+    {
+      "id": 23,
+      "material": "blackened-steel",
+      "theme": "music",
+      "effect": "confetti",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 24,
+      "material": "marble",
+      "theme": "japanese-zen",
+      "effect": "mist",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 25,
+      "material": "linen",
+      "theme": "pets",
+      "effect": "floating-feathers",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 26,
+      "material": "natural-leather",
+      "theme": "accounting",
+      "effect": "golden-dust",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 27,
+      "material": "clear-acrylic",
+      "theme": "science-lab",
+      "effect": "water-droplets",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 28,
+      "material": "soft-touch-black",
+      "theme": "software",
+      "effect": "digital-rain",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 29,
+      "material": "smoky-teal-glass",
+      "theme": "ic-design",
+      "effect": "circuit-pulses",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 30,
+      "material": "matte-plastic",
+      "theme": "industrial-pc",
+      "effect": "scanlines",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 31,
+      "material": "concrete",
+      "theme": "architecture",
+      "effect": "light-rays",
+      "finish": "deboss",
+      "strength": 100
+    },
+    {
+      "id": 32,
+      "material": "anodized-aluminum",
+      "theme": "mechanical-cad",
+      "effect": "laser-sweep",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 33,
+      "material": "brass",
+      "theme": "factory-automation",
+      "effect": "embers",
+      "finish": "deboss",
+      "strength": 100
+    },
+    {
+      "id": 34,
+      "material": "frosted-glass",
+      "theme": "medicine",
+      "effect": "floating-particles",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 35,
+      "material": "silicone",
+      "theme": "dentistry",
+      "effect": "tiny-snow-crystals",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 36,
+      "material": "recycled-paper",
+      "theme": "pharmacy",
+      "effect": "magic-motes",
+      "finish": "copper-foil",
+      "strength": 100
+    },
+    {
+      "id": 37,
+      "material": "brushed-gold",
+      "theme": "finance",
+      "effect": "glitter",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 38,
+      "material": "jade-resin",
+      "theme": "investment",
+      "effect": "silver-shimmer",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 39,
+      "material": "cork",
+      "theme": "education",
+      "effect": "dandelion-seeds",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 40,
+      "material": "obsidian",
+      "theme": "consulting",
+      "effect": "lightning-glow",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 41,
+      "material": "sandstone",
+      "theme": "real-estate",
+      "effect": "snow",
+      "finish": "emboss",
+      "strength": 100
+    },
+    {
+      "id": 42,
+      "material": "rubber",
+      "theme": "photography",
+      "effect": "aurora",
+      "finish": "rose-gold",
+      "strength": 100
+    },
+    {
+      "id": 43,
+      "material": "suede",
+      "theme": "filmmaking",
+      "effect": "smoke",
+      "finish": "gold-foil",
+      "strength": 100
+    },
+    {
+      "id": 44,
+      "material": "canvas",
+      "theme": "illustration",
+      "effect": "ink-swirls",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 45,
+      "material": "iridescent-glass",
+      "theme": "graphic-design",
+      "effect": "holographic-sparks",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 46,
+      "material": "rattan",
+      "theme": "interior-design",
+      "effect": "magic-motes",
+      "finish": "deboss",
+      "strength": 100
+    },
+    {
+      "id": 47,
+      "material": "glazed-ceramic",
+      "theme": "ceramics",
+      "effect": "ocean-ripples",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 48,
+      "material": "denim",
+      "theme": "craft",
+      "effect": "maple-leaves",
+      "finish": "copper-foil",
+      "strength": 100
+    },
+    {
+      "id": 49,
+      "material": "holographic-foil",
+      "theme": "game-development",
+      "effect": "pixel-particles",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 50,
+      "material": "amber-resin",
+      "theme": "bakery",
+      "effect": "soft-bokeh",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 51,
+      "material": "bamboo",
+      "theme": "chef",
+      "effect": "flame",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 52,
+      "material": "rose-gold",
+      "theme": "florist",
+      "effect": "rose-petals",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 53,
+      "material": "embossed-paper",
+      "theme": "gardening",
+      "effect": "pollen",
+      "finish": "emboss",
+      "strength": 100
+    },
+    {
+      "id": 54,
+      "material": "opal-glass",
+      "theme": "aviation",
+      "effect": "cloud-drift",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 55,
+      "material": "ice-crystal",
+      "theme": "climbing",
+      "effect": "waterfall-mist",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 56,
+      "material": "terracotta",
+      "theme": "dinosaurs",
+      "effect": "volcanic-eruption",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 57,
+      "material": "carbon-fiber",
+      "theme": "space-station",
+      "effect": "galaxy-dust",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 58,
+      "material": "glitter-lacquer",
+      "theme": "retro-arcade",
+      "effect": "floating-cubes",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 59,
+      "material": "washi-paper",
+      "theme": "origami",
+      "effect": "lotus-petals",
+      "finish": "rose-gold",
+      "strength": 100
+    },
+    {
+      "id": 60,
+      "material": "blackened-steel",
+      "theme": "forest",
+      "effect": "falling-stars",
+      "finish": "silver-foil",
+      "strength": 100
+    },
+    {
+      "id": 61,
+      "material": "graphite",
+      "theme": "flagship-chip",
+      "effect": "soft-sheen",
+      "finish": "silver-foil",
+      "strength": 80
+    },
+    {
+      "id": 62,
+      "material": "smooth-white",
+      "theme": "semiconductor-fab",
+      "effect": "fine-grid",
+      "finish": "ink",
+      "strength": 60
+    },
+    {
+      "id": 63,
+      "material": "midnight-glass",
+      "theme": "data-center",
+      "effect": "spectrum-lines",
+      "finish": "silver-foil",
+      "strength": 70
+    },
+    {
+      "id": 64,
+      "material": "white-zirconia",
+      "theme": "cloud-platform",
+      "effect": "gradient-flow",
+      "finish": "ink",
+      "strength": 60
+    },
+    {
+      "id": 65,
+      "material": "cool-grey-board",
+      "theme": "wireless-network",
+      "effect": "signal-waves",
+      "finish": "spot-uv",
+      "strength": 70
+    },
+    {
+      "id": 66,
+      "material": "bead-blasted-aluminum",
+      "theme": "precision-assembly",
+      "effect": "edge-light",
+      "finish": "deboss",
+      "strength": 100
+    },
+    {
+      "id": 67,
+      "material": "machined-fins",
+      "theme": "electric-mobility",
+      "effect": "wave-lines",
+      "finish": "silver-foil",
+      "strength": 70
+    },
+    {
+      "id": 68,
+      "material": "silicon-wafer",
+      "theme": "quantum-computer",
+      "effect": "dot-matrix",
+      "finish": "copper-foil",
+      "strength": 50
+    },
+    {
+      "id": 69,
+      "material": "smooth-white",
+      "theme": "headquarters",
+      "effect": "none",
+      "finish": "ink",
+      "strength": 100
+    },
+    {
+      "id": 70,
+      "material": "light-guide",
+      "theme": "kinetic-sculpture",
+      "effect": "breathing-glow",
+      "finish": "emboss",
+      "strength": 70
+    },
+    {
+      "id": 71,
+      "material": "circuit-board",
+      "theme": "ic-design",
+      "effect": "node-network",
+      "finish": "gold-foil",
+      "strength": 70
+    },
+    {
+      "id": 72,
+      "material": "midnight-glass",
+      "theme": "headquarters",
+      "effect": "soft-sheen",
+      "finish": "rose-gold",
+      "strength": 60
+    }
+  ]
+}

@@ -30,6 +30,7 @@ import {keepEdits,publishedProfile,readEdits,withEdits,write,type EditField,type
 import {installEditor} from './editor'
 import {names as matchNames} from './smart/labels'
 import type {MatchState} from './smart/picker'
+import type {MatchSpec} from './smart/route'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { repositoryLink, githubRepoLabels } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
@@ -163,6 +164,7 @@ function setView(next:View){
   if(view===next)return
   letGo()
   view=next;root.dataset.view=next
+  if(view==='viewer')queueMicrotask(followMatch)
   root.dataset.cardOrientation=isRotated()?'rotated':'normal'
   frameCard();besideKeys();lean.to(...rest[view])
   card.setAttribute('aria-label',isRotated()?copy[locale].swipeRotated:copy[locale].swipe)
@@ -240,6 +242,7 @@ function showPreviewPhase(phase:PreviewPhase){
    loadingTimer=undefined;previewShown=false
  }
  settings.setRenderer(phase,scenes.length===2)
+ if(!bootUnrevealed&&phase!=='loading')queueMicrotask(followMatch)
  syncPreviewText()
  frameCard() // on a phone a remark that stays takes its place from the card
 }
@@ -716,16 +719,46 @@ async function applyMatch(next:MatchState,undo=false){
  pressFinish();syncText();lightWorld()
  previous=undo?undefined:{before,after:JSON.stringify(snapshot())}
 }
-matchButton.addEventListener('click',async()=>{
- if(view!=='viewer'||bootUnrevealed||previewPhase==='loading')return
+let receiveMatch:((hash:string)=>void)|undefined
+async function launchMatch(hash?:string){
+ if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)return
+ if(document.querySelector('dialog.smart[open]')){
+  if(hash)receiveMatch?.(hash)
+  return
+ }
  matchButton.disabled=true
  try{
-  const {openPicker}=await import('./smart/picker')
+  const [{openPicker}]=await Promise.all([import('./smart/picker'),names])
   if(view!=='viewer'||root.dataset.previewStatus==='loading')return
   const now=snapshot(),undo=previous?.after===JSON.stringify(now)?previous.before:undefined
-  openPicker(now,scenes.length===2,applyMatch,undo)
- }finally{matchButton.disabled=false}
-})
+  const picker=openPicker(now,scenes.length===2,applyMatch,undo,hash)
+  receiveMatch=picker.open
+  picker.box.addEventListener('close',()=>{if(receiveMatch===picker.open)receiveMatch=undefined},{once:true})
+ }finally{matchButton.disabled=false;queueMicrotask(followMatch)}
+}
+function followMatch(){
+ const hash=location.hash
+ if(hash!=='#claude'&&!hash.startsWith('#match?'))return
+ if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)return
+ const url=new URL(location.href);url.hash=''
+ history.replaceState(history.state,'',url)
+ void launchMatch(hash)
+}
+matchButton.addEventListener('click',()=>void launchMatch())
+window.addEventListener('hashchange',followMatch)
+async function link(spec:MatchSpec){
+ const {matchLink}=await import('./smart/route')
+ return matchLink(location.href,spec)
+}
+Object.assign(window,{ForkCard:Object.freeze({
+ async catalog(){return (await import('./smart/route')).catalogueData()},
+ link,
+ async preview(spec:MatchSpec){
+  const hash=new URL(await link(spec)).hash
+  if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)throw Error('Card viewer is not ready')
+  await launchMatch(hash)
+ }
+})})
 id('boot-retry').addEventListener('click',requestPreview)
 
 requestPreview()
