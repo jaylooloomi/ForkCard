@@ -8,7 +8,7 @@ import {locales,type Profile} from '../src/config.ts'
 import {withEdits,wordsOn,write,readEdits} from '../src/card-edits.ts'
 import {cardPageUrl} from '../src/export-route.ts'
 import {initialSelection} from '../src/settings-state.ts'
-import sample from '../profile.json' with {type:'json'}
+import sample from './fixtures/demo-profile.json' with {type:'json'}
 
 const profile:Profile={...sample as Profile,telephone:'+88612345678',email:'private@example.test',qrUrl:'https://private.example.test/',links:[{label:'More',url:'https://secret.test/'}]}
 test('smart match ranks the job above the sample persona and keeps related alternatives',()=>{
