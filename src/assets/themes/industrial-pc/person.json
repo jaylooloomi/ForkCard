@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 414-555-0162",
+ "email": "serena@steadywave.example",
+ "localized": {
+  "zh-TW": {
+   "name": "賴予恬",
+   "alternateName": "Serena Lai",
+   "title": "工控系統工程師",
+   "company": "如常工業電腦",
+   "headline": "工業電腦與監控",
+   "tagline": "讓夜班不必盯著警示燈",
+   "expertise": [
+    "控制盤設計與配線",
+    "無風扇工業電腦選用",
+    "HMI 與 SCADA 畫面規劃"
+   ],
+   "address": "新北市汐止區 靜水街 48 號"
+  },
+  "en": {
+   "name": "Serena Lai",
+   "alternateName": "賴予恬",
+   "title": "Industrial Controls Engineer",
+   "company": "Steadywave Industrial Systems",
+   "headline": "Industrial Computing",
+   "tagline": "No surprises for the night shift",
+   "expertise": [
+    "Control cabinet design & wiring",
+    "Fanless industrial PC selection",
+    "HMI & SCADA screen design"
+   ],
+   "address": "48 Jingshui St., Xizhi, New Taipei"
+  },
+  "ja": {
+   "name": "セリーナ・ライ",
+   "alternateName": "Serena Lai · 賴予恬",
+   "title": "産業用制御システムエンジニア",
+   "company": "ステディウェーブ産業システム",
+   "headline": "産業用PCと監視制御",
+   "tagline": "何事もなく明ける夜勤のために",
+   "expertise": [
+    "制御盤の設計・配線",
+    "ファンレス産業用PCの選定",
+    "HMI・SCADAの画面設計"
+   ],
+   "address": "新北市汐止区 静水街 48番地"
+  },
+  "ko": {
+   "name": "세레나 라이",
+   "alternateName": "Serena Lai · 賴予恬",
+   "title": "산업제어 시스템 엔지니어",
+   "company": "스테디웨이브 산업시스템",
+   "headline": "산업용 PC와 감시제어",
+   "tagline": "별일 없는 야간 근무를 위하여",
+   "expertise": [
+    "제어반 설계 및 배선",
+    "팬리스 산업용 PC 선정",
+    "HMI·SCADA 화면 설계"
+   ],
+   "address": "신베이 시즈구 징수이가 48"
+  },
+  "de": {
+   "name": "Serena Lai",
+   "alternateName": "賴予恬",
+   "title": "Ingenieurin für Steuerungstechnik",
+   "company": "Steadywave Industriesysteme",
+   "headline": "Industrie-PC und SCADA",
+   "tagline": "Damit die Nachtschicht ruhig bleibt",
+   "expertise": [
+    "Schaltschrankbau und Verdrahtung",
+    "Auswahl lüfterloser Industrie-PCs",
+    "HMI- und SCADA-Oberflächen"
+   ],
+   "address": "Jingshui-Str. 48, Xizhi, Neu-Taipeh"
+  },
+  "fr": {
+   "name": "Serena Lai",
+   "alternateName": "賴予恬",
+   "title": "Ingénieure en contrôle-commande",
+   "company": "Steadywave Systèmes industriels",
+   "headline": "PC industriels et SCADA",
+   "tagline": "Des postes de nuit sans surprise",
+   "expertise": [
+    "Conception et câblage d’armoires",
+    "PC industriels sans ventilateur",
+    "Écrans IHM et supervision SCADA"
+   ],
+   "address": "48, rue Jingshui, Xizhi, New Taipei"
+  },
+  "es": {
+   "name": "Serena Lai",
+   "alternateName": "賴予恬",
+   "title": "Ingeniera de control industrial",
+   "company": "Steadywave Industrial Systems",
+   "headline": "Informática industrial",
+   "tagline": "Turnos de noche sin sobresaltos",
+   "expertise": [
+    "Armarios de control y cableado",
+    "Selección de PC sin ventilador",
+    "Pantallas HMI y SCADA"
+   ],
+   "address": "C/ Jingshui 48, Xizhi, Nueva Taipéi"
+  },
+  "pt": {
+   "name": "Serena Lai",
+   "alternateName": "賴予恬",
+   "title": "Engenheira de controlo industrial",
+   "company": "Steadywave Industrial Systems",
+   "headline": "Informática industrial",
+   "tagline": "Turnos da noite sem sobressaltos",
+   "expertise": [
+    "Quadros elétricos e cablagem",
+    "Seleção de PC sem ventoinha",
+    "Ecrãs HMI e SCADA"
+   ],
+   "address": "Rua Jingshui 48, Xizhi, Nova Taipé"
+  }
+ }
+}

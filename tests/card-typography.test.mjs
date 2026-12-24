@@ -63,7 +63,7 @@ test('all eight real print styles are distinct in Canvas, and the saved picture 
  }
  assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/forced-colors:active/)
  const dl=fs.readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(dl,/paintFinishedText/)
+ assert.match(dl,/drawCard\(ctx,side/);assert.match(fs.readFileSync(new URL('../src/card-print.ts',import.meta.url),'utf8'),/paintFinishedText/)
  assert.match(dl,/await prepareCardFonts/)
 })
 const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4

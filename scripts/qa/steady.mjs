@@ -1,11 +1,13 @@
 // Usage: node scripts/qa/steady.mjs [WIDTHxHEIGHT…] [--url http://127.0.0.1:5173/] [--only front,back,…] [--all]
+//        [--look "material=walnut&theme=coffee&effect=none"]
 // (start scripts/qa/serve.mjs first)
 // Changing the language may change words and nothing else. This switches every view of the page through all eight
 // languages, in one window and without a reload, and says which boxes moved or changed their size, which lines of the
-// card do not begin at the same place, and which words do not fit the room they have.
+// card do not begin at the same place, and which words do not fit the room they have. With --look the card wears
+// another look, whose names are longer or shorter; the save and showcase pages name none and are left out.
 import {spawn} from 'node:child_process';import {mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os'
 const args=process.argv.slice(2),take=flag=>{const at=args.indexOf(flag);return at<0?undefined:args.splice(at,2)[1]}
-const base=take('--url')||'http://127.0.0.1:5173/',only=take('--only')?.split(','),all=args.includes('--all')
+const base=take('--url')||'http://127.0.0.1:5173/',only=take('--only')?.split(','),dress=take('--look')||'',all=args.includes('--all')
 const windows=args.filter(x=>/^\d+x\d+$/.test(x)).map(x=>x.split('x').map(Number))
 if(!windows.length)windows.push([1440,900],[2560,1440],[1024,768],[1180,560],[768,1024],[844,390],[568,320],[390,844],[360,640],[320,568])
 const locales=['zh-TW','en','ja','ko','de','fr','es','pt'],sleep=ms=>new Promise(r=>setTimeout(r,ms)),near=1
@@ -66,7 +68,7 @@ const views={
  wall:[press('#appearance-toggle'),press('#film-spread')],
  languages:[press('#locale-toggle')],
 }
-const pages={save:'?view=download',showcase:'?view=showcase'}
+const pages=dress?{}:{save:'?view=download',showcase:'?view=showcase'}
 let moved=0,checked=0
 function judge(where,seen){
  const lines=[],paths=new Set(seen.flatMap(x=>Object.keys(x.boxes)))
@@ -94,13 +96,15 @@ async function check([width,height]){
  try{
   for(const [view,steps] of Object.entries(views)){
    if(only&&!only.includes(view))continue
-   await p.go('','document.documentElement.dataset.boot==="ready"')
+   await p.go(dress&&'?preview=1&'+dress,'document.documentElement.dataset.boot==="ready"')
    for(const step of steps){await p.ev(step+';0');await sleep(900)}
    const seen=[]
    for(const locale of [...locales,locales[0]]){
     await p.ev(press(`.locale-menu [data-locale="${locale}"]`)+';0');await p.until(`document.documentElement.lang==='${locale}'`);await sleep(120)
     if(view==='languages')await p.ev(press('#locale-toggle')+';0')
     await p.ev('document.fonts.ready.then(()=>true)');await sleep(view==='languages'?1300:650);await p.ev('document.activeElement?.blur()')
+    // On a slow machine a title may still be fading in; only a page at rest says where things are.
+    await p.ev('Promise.allSettled(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished)).then(()=>true)')
     seen.push(await p.ev(`(${look})()`))
    }
    judge(`${name} ${view}`,seen)

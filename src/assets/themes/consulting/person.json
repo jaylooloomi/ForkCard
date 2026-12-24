@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 646-555-0164",
+ "email": "miles@threemoves.example",
+ "localized": {
+  "zh-TW": {
+   "name": "張惟中",
+   "alternateName": "Miles Chang",
+   "title": "策略顧問",
+   "company": "三步管理顧問",
+   "headline": "市場進入策略",
+   "tagline": "替你的棋局多看三步",
+   "expertise": [
+    "競爭對手與定價分析",
+    "組織調整與流程改善",
+    "經營團隊策略工作坊"
+   ],
+   "address": "台北市大安區 方格街 64 號"
+  },
+  "en": {
+   "name": "Miles Chang",
+   "alternateName": "張惟中",
+   "title": "Strategy Consultant",
+   "company": "Three Moves Consulting",
+   "headline": "Market Entry Strategy",
+   "tagline": "Three moves ahead, at your side",
+   "expertise": [
+    "Competitor & pricing analysis",
+    "Organization & process redesign",
+    "Strategy workshops for leaders"
+   ],
+   "address": "64 Fangge St., Da’an, Taipei"
+  },
+  "ja": {
+   "name": "マイルズ・チャン",
+   "alternateName": "Miles Chang · 張惟中",
+   "title": "戦略コンサルタント",
+   "company": "三手先コンサルティング",
+   "headline": "市場参入戦略",
+   "tagline": "あなたの盤面を、三手先まで読む",
+   "expertise": [
+    "競合・価格の分析",
+    "組織と業務プロセスの再設計",
+    "経営層向け戦略ワークショップ"
+   ],
+   "address": "台北市大安区 方格街 64番地"
+  },
+  "ko": {
+   "name": "마일스 창",
+   "alternateName": "Miles Chang · 張惟中",
+   "title": "전략 컨설턴트",
+   "company": "세 수 앞 컨설팅",
+   "headline": "시장 진입 전략",
+   "tagline": "당신의 판을 세 수 앞까지 읽습니다",
+   "expertise": [
+    "경쟁사·가격 분석",
+    "조직 및 업무 프로세스 재설계",
+    "경영진 전략 워크숍"
+   ],
+   "address": "타이베이 다안구 팡거가 64"
+  },
+  "de": {
+   "name": "Miles Chang",
+   "alternateName": "張惟中",
+   "title": "Strategieberater",
+   "company": "Three Moves Consulting",
+   "headline": "Markteintrittsstrategie",
+   "tagline": "Drei Züge voraus, an Ihrer Seite",
+   "expertise": [
+    "Wettbewerbs- und Preisanalysen",
+    "Organisations- und Prozessdesign",
+    "Strategieworkshops für Vorstände"
+   ],
+   "address": "Fangge-Str. 64, Da’an, Taipeh"
+  },
+  "fr": {
+   "name": "Miles Chang",
+   "alternateName": "張惟中",
+   "title": "Consultant en stratégie",
+   "company": "Three Moves Consulting",
+   "headline": "Entrée sur les marchés",
+   "tagline": "Trois coups d’avance, à vos côtés",
+   "expertise": [
+    "Étude des concurrents et des prix",
+    "Réorganisation et processus",
+    "Ateliers stratégie pour dirigeants"
+   ],
+   "address": "64, rue Fangge, Da’an, Taipei"
+  },
+  "es": {
+   "name": "Miles Chang",
+   "alternateName": "張惟中",
+   "title": "Consultor de estrategia",
+   "company": "Three Moves Consulting",
+   "headline": "Abrir nuevos mercados",
+   "tagline": "Tres jugadas por delante, a su lado",
+   "expertise": [
+    "Análisis de competencia y precios",
+    "Rediseño de organización y procesos",
+    "Talleres de estrategia directiva"
+   ],
+   "address": "C/ Fangge 64, Da’an, Taipéi"
+  },
+  "pt": {
+   "name": "Miles Chang",
+   "alternateName": "張惟中",
+   "title": "Consultor de estratégia",
+   "company": "Three Moves Consulting",
+   "headline": "Abrir novos mercados",
+   "tagline": "Três jogadas à frente, ao seu lado",
+   "expertise": [
+    "Análise de concorrência e preços",
+    "Organização e melhoria de processos",
+    "Workshops para equipas de direção"
+   ],
+   "address": "Rua Fangge 64, Da’an, Taipé"
+  }
+ }
+}

@@ -20,4 +20,6 @@ The public Appearance panel previews assets locally. To publish a permanent sele
 
 For a print-finish edit, set optional profile.json `textFinish` to one of: ink (default), gold-foil, silver-foil, copper-foil, rose-gold, emboss, deboss, spot-uv. Confirm legibility on the chosen material and preview both the live card and its downloaded images before publishing.
 
+While profile.json is still the sample (name `Linden Wren` and `demoContact: true`), every theme shows its own invented person from `src/assets/themes/<theme>/person.json`. The owner's name ends that; those files need no edit.
+
 The bundled Small Wonder Studio / 見微工作室 profile and all associated contact information are fictional; the phone uses a reserved 555-01xx number and the email uses the reserved .example domain. The print design intentionally omits a demo badge. Never publish those values for a real user; clear demoContact and replace or remove every sample contact after the user verifies it.

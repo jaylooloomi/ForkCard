@@ -1,6 +1,6 @@
 import type { MaterialAsset } from '../../contract'
 import { surface } from '../../kit/surface.ts'
-import { TAU, clamp, fbm, noise, random, smooth } from '../../kit/noise.ts'
+import { TAU, clamp, noise, random, smooth } from '../../kit/noise.ts'
 
 type Flower={x:number;y:number;r:number;n:number;a:number}
 const flowers:Flower[]=[{x:.75,y:.55,r:1.75,n:13,a:.2},{x:3.55,y:-.05,r:1.15,n:11,a:.6},{x:9.35,y:5.75,r:1.75,n:13,a:.5},{x:6.55,y:6.35,r:1.10,n:11,a:.1},{x:5.75,y:.05,r:.72,n:9,a:.3}]

@@ -13,7 +13,7 @@ test('changing the look can be left by its own button, by Escape and by the lang
  assert.match(settings,/if\(search\.value\)\{search\.value='';sift\(\)\}else if\(seek\)setSeek\(false\);else if\(spread\)setSpread\(false\);else close\(\)/)
  assert.match(settings,/e\.key==='Escape'\)\{e\.preventDefault\(\);back\(\)\}/);assert.match(settings,/return \{commit,close,back,/);assert.match(main,/settings\.back\(\)/)
  for(const locale of locales){const words=siteCopy[locale];assert.ok(words.done&&words.reset&&words.customise);assert.notEqual(words.done,words.reset)}
- assert.match(settings,/done\.textContent=t\.done/);assert.match(settings,/reset\.setAttribute\('aria-label',t\.reset\)/)
+ assert.match(settings,/\[done,'done'\]/);assert.match(settings,/reset\.setAttribute\('aria-label',t\.reset\)/)
  // The two buttons are there only while the tools are.
  assert.match(css,/#appearance-reset,#appearance-close\{display:none\}\s*\[data-view=customise\] :is\(#appearance-reset,#appearance-close\)\{display:inline-flex\}/)
 })

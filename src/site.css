@@ -13,20 +13,14 @@
  --tile:clamp(96px,17.4vh,200px);--film-foot:clamp(14px,3vh,32px);--film:calc(var(--tile)*.98 + 12px);
  --card-left:0px;--card-top:0px;--card-w:1px;--card-h:1px;
  --settle:cubic-bezier(.2,.75,.15,1);
- --t-title:'Title Latin','Title Han','Songti TC','PMingLiU',serif;
- --t-ui:'ForkCard Grotesk','PingFang TC','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans TC',system-ui,sans-serif;
  color-scheme:dark;
 }
 /* The height you can see: a phone's 100vh also counts what lies under its address bar. */
 @supports(height:100dvh){:root{--vh:100dvh}}
-:root:lang(ja){--t-title:'Title Latin','Title Kana','Hiragino Mincho ProN','Yu Mincho',serif;--t-ui:'ForkCard Grotesk','Hiragino Sans','Yu Gothic','Yu Gothic UI','Noto Sans JP',system-ui,sans-serif}
-:root:lang(ko){--t-title:'Title Latin','Title Hangul','AppleMyungjo','Batang',serif;--t-ui:'ForkCard Grotesk','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif}
-/* An ideograph stands higher on the line than small Latin letters do: on a button it comes down to the middle. */
-:root:is(:lang(zh),:lang(ja),:lang(ko)) .btn>span{translate:0 2px}:root:is(:lang(zh),:lang(ja),:lang(ko)) .btn:not(:has(>span)){padding-top:4px}
-/* Lines end between words in Korean, between phrases in Japanese and at the punctuation in Chinese. */
-:root:lang(ko) :is(.customise,.page,.preview-stage-status){word-break:keep-all}
-:root:lang(ja) :is(.customise,.page,.preview-stage-status){word-break:auto-phrase}
-:root:lang(zh) :is(.page-text,.page-note,.page-status,.preview-stage-status,#appearance-status){word-break:keep-all;overflow-wrap:anywhere}
+/* The faces of each language, which stand on one page. */
+[lang]{--t-title:'Title Latin','Title Han','Songti TC','PMingLiU',serif;--t-ui:'ForkCard Grotesk','PingFang TC','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans TC',system-ui,sans-serif}
+[lang=ja]{--t-title:'Title Latin','Title Kana','Hiragino Mincho ProN','Yu Mincho',serif;--t-ui:'ForkCard Grotesk','Hiragino Sans','Yu Gothic','Yu Gothic UI','Noto Sans JP',system-ui,sans-serif}
+[lang=ko]{--t-title:'Title Latin','Title Hangul','AppleMyungjo','Batang',serif;--t-ui:'ForkCard Grotesk','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%;background:var(--shade);-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100%;color:var(--ink);font:400 16px/1.45 var(--t-ui);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -37,6 +31,19 @@ p,h1,h2,dl,dd{margin:0}
 [hidden]{display:none!important}
 :focus-visible{outline:2.5px solid var(--lamp);outline-offset:4px;border-radius:5px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- words: changing the language changes nothing else */
+/* What the page says: all eight translations lie on one another and one is seen,
+   so its place is as large as the longest of them (src/site/words.ts). */
+.words{display:grid;grid-template-columns:minmax(0,1fr)}
+.words>*{grid-area:1/1;font-family:var(--t-ui)}
+.words>:not(.on){visibility:hidden}
+/* Lines end between words in Korean, between phrases in Japanese and at the punctuation in Chinese. */
+.words>[lang=ko]{word-break:keep-all}.words>[lang=ja]{word-break:auto-phrase}.words>[lang=zh-TW]{word-break:keep-all;overflow-wrap:anywhere}
+/* Names of works and whatever else is data: the place has a fixed size, its type is the largest
+   there is, and the text is set as large as it fits (src/site/title.ts). */
+.place{white-space:nowrap}
+.place>span{display:block;inline-size:100%;block-size:100%}
 
 /* ---------- the room */
 .world{position:fixed;inset:0;overflow:hidden;z-index:-1;background:var(--shade)}
@@ -60,18 +67,23 @@ p,h1,h2,dl,dd{margin:0}
 .seal{display:block;width:100%;height:100%}
 .brand-seal{width:29px;height:29px;flex:none;transition:opacity .3s,transform .42s var(--settle)}
 .bar-end{display:flex;align-items:center;gap:6px;margin-right:-16px}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;min-width:46px;padding:0 16px;border-radius:5px;font-weight:700;font-size:15.5px;line-height:1.15;white-space:nowrap}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;min-width:46px;padding:0 16px;border-radius:5px;font-weight:700;font-size:15.5px;line-height:1.15;text-align:start;white-space:nowrap}
+/* An ideograph stands higher on the line than small Latin letters do: on a button it comes down to the middle. */
+.btn>.words>*{padding:2px 0}.btn>.words>:is([lang=zh-TW],[lang=ja],[lang=ko]){padding:4px 0 0}
+/* At the right end of a row a button is mirrored: the icon stands at the edge, the words end before it. */
+.btn.end{flex-direction:row-reverse;text-align:end}
 .btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .16s linear}
 @media(hover:hover){.btn:hover::before{opacity:.13}}
 .btn:active::before{opacity:.22}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.solid{background:var(--lamp);color:var(--shade);padding:0 21px}
+.btn.solid{background:var(--lamp);color:var(--shade);padding:0 21px;text-align:center}.btn.solid>.words{flex:1}
 .icon{display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #appearance-reset,#appearance-close{display:none}
 [data-view=customise] :is(#appearance-reset,#appearance-close){display:inline-flex}
 [data-view=customise] :is(#appearance-toggle,#locale-toggle,#github-repository-link){display:none}
 #github-repository-link svg{display:block;width:23px;height:23px}
-.bar-back{order:1;margin-left:-10px;margin-right:-16px}.bar-back~.bar-end{margin:0 0 0 auto}
+.locale-mark{display:none}
+.bar-back{order:1;margin-left:-10px;margin-right:-16px}.bar-back .icon{display:none}.bar-back~.bar-end{margin:0 0 0 auto}
 [data-view=customise] .bar-end{margin-right:0}
 
 /* ---------- the card */
@@ -86,33 +98,25 @@ p,h1,h2,dl,dd{margin:0}
 @keyframes arrive{from{opacity:0}}
 
 /* ---------- the inscription: title, credits, seal */
-.caption{--cap:calc(var(--card-left) - var(--m) - var(--gap));position:absolute;left:var(--m);top:var(--card-top);width:var(--cap);height:var(--card-h);transition:opacity .3s linear}
-.title{position:relative;font:400 var(--fs,40px)/1 var(--t-title);color:var(--lamp)}
-.title>span{display:block;transition:opacity .34s linear}
+/* Every part has its place: the title a column beside the card and as high as the card, the credits
+   five narrow ones that end above the seal. What is written there is made to fit. */
+.caption{--cap:calc(var(--card-left) - var(--m) - var(--gap));--big:clamp(19px,1.45vw,25px);--small:clamp(14.5px,1.04vw,17.5px);--stamp:clamp(46px,6.6vh,64px);
+ position:absolute;left:var(--m);top:var(--card-top);width:var(--cap);height:var(--card-h);display:flex;flex-direction:row-reverse;gap:20px;transition:opacity .3s linear}
+.title{position:relative;flex:1;min-width:0;height:100%;font-family:var(--t-title);font-weight:400;line-height:1.06;color:var(--lamp);writing-mode:vertical-rl}
+.caption .title{--spread:.42;font-size:min(calc(var(--cap)*.42),calc(var(--card-h)*.25))}
+.title>span{transition:opacity .34s linear}
 .title>.soft{position:absolute;inset:0;color:transparent;text-shadow:0 0 .16em var(--lamp);opacity:0;pointer-events:none}
 .title.out>.sharp{opacity:0;transition-duration:.12s}
 .title.out>.soft{opacity:.75;transition-duration:.12s}
-[data-title=down] .caption{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:20px}
-[data-title=down] .caption .title{--fs:min(calc(var(--card-h)/(var(--n)*1.06)),calc(var(--cap)*.42),calc(var(--card-h)*.25));writing-mode:vertical-rl;height:100%;flex:none;white-space:nowrap;letter-spacing:min(calc((var(--card-h) - var(--n)*var(--fs))/var(--gaps)),.42em);margin-top:-.02em}
-[data-title=down] .caption .title .flat{margin-inline:-.2em}[data-title=down] .caption .title .flat.lead{margin-inline:-.32em -.24em}
-[data-title=across] .caption{display:flex;flex-direction:column;justify-content:space-between}
-[data-title=across] .caption .title{--fs:min(calc(var(--cap)/var(--w)),calc(var(--card-h)*.62/var(--lines)/1.03),calc(var(--card-h)*.21));line-height:1.03;letter-spacing:-.012em;margin-top:-.1em}
-:root:lang(ko) .caption .title{margin-top:0}
-[data-title=across] .caption .title>span>span{display:block;white-space:nowrap}
-.colophon{display:flex;gap:18px}
-#credits div{display:block}
+.title .flat{margin-inline:-.2em}.title .flat.lead{margin-inline:-.32em -.24em}
+.colophon{flex:none;width:calc(var(--big)*2.5 + var(--small)*4.05 + 32px);display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+#credits{flex:1;min-height:0;display:flex;flex-direction:row-reverse;gap:14px}
+#credits dd{height:100%;display:flex;flex-direction:row-reverse;gap:2px}
 #credits dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#credits b{font:400 clamp(19px,1.45vw,25px)/1.2 var(--t-title);color:var(--ink)}
-#credits dd>span{font-size:clamp(14.5px,1.04vw,17.5px)}
-[data-title=down] .colophon{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:20px}
-[data-title=down] #credits{writing-mode:vertical-rl;letter-spacing:.09em}
-[data-title=down] #credits div{margin-left:9px}
-[data-title=down] #credits div:last-child{margin-left:0}
-[data-title=down] #credits b{margin-bottom:9px}
-[data-title=across] .colophon{align-items:flex-end;justify-content:space-between}
-[data-title=across] #credits{display:grid;gap:7px;line-height:1.3}
-[data-title=across] #credits b{display:block}
-.stamp{position:relative;display:block;width:clamp(46px,6.6vh,64px);aspect-ratio:1;flex:none}
+#credits .place{--spread:.09;height:100%;writing-mode:vertical-rl;text-align:end}
+#credits b{width:1.25em;font:400 var(--big)/1.25 var(--t-title)}
+#credits dd>span{width:1.35em;font-size:var(--small);line-height:1.35}
+.stamp{position:relative;display:block;width:var(--stamp);aspect-ratio:1;flex:none}
 .stamp>.seal{transition:opacity .2s linear}
 .press{position:absolute;inset:0;color:var(--ink);opacity:0}
 .press>svg,.press .seal{position:absolute;inset:0;width:100%;height:100%}
@@ -141,9 +145,11 @@ p,h1,h2,dl,dd{margin:0}
 /* The title waits for its own language instead of flashing another one. */
 :root[data-boot]:not([data-names]) :is(.title,#credits){visibility:hidden}
 .preview-stage-status{position:absolute;z-index:4;left:50%;top:calc(var(--safe-top) + var(--bar)/2);transform:translate(-50%,-50%);max-width:min(46vw,620px);font-size:14.5px;line-height:1.35;text-align:center;text-wrap:balance}
-.preview-stage-status[data-state=loading]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.preview-stage-status[data-state=loading]{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [data-view=customise] .preview-stage-status:not([data-state=loading]){visibility:hidden}
-:root:is([data-boot=loading],[data-boot=failed]) .preview-stage-status{width:auto;height:auto;overflow:visible;clip-path:none;transform:none;left:var(--card-left);top:calc(var(--card-top) + var(--card-h) + clamp(18px,3vh,32px));max-width:var(--card-w);display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;font-size:17px;font-weight:700;text-align:start}
+:root:is([data-boot=loading],[data-boot=failed]) .preview-stage-status{width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;transform:none;left:var(--card-left);top:calc(var(--card-top) + var(--card-h) + clamp(14px,2.6vh,28px));width:var(--card-w);max-width:none;display:flex;align-items:center;gap:12px 22px;min-height:46px;font-size:17px;font-weight:700;text-align:start}
+/* What can be done stands where the button is that turns the card, and what went wrong beside it. */
+#boot-retry{order:-1;flex:none}#preview-stage-message>*{align-content:center}
 
 /* ---------- changing the look */
 .customise{animation:into-focus .4s var(--settle)}
@@ -160,25 +166,26 @@ p,h1,h2,dl,dd{margin:0}
 /* No effect is a sign of its own, not a picture that failed to load. */
 [data-slot=effects] .slot-thumb.none{background:linear-gradient(-45deg,transparent calc(50% - 1px),var(--ink) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))!important;box-shadow:inset 0 0 0 2px var(--ink)}
 [data-slot=finish] .slot-thumb{width:70%;aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font-size:clamp(24px,3.6vh,34px)}
-.slot-title{align-self:end;font:400 clamp(17px,2.6vh,27px)/1.2 var(--t-title);overflow-wrap:anywhere}.slot-title>span{display:inline-block}
-.slot-plain{align-self:start;font-size:14.5px;line-height:1.35}
+.slot-title{align-self:end;height:1.2em;font:400 clamp(17px,2.6vh,27px)/1.2 var(--t-title)}
+.slot-plain{align-self:start;height:1.35em;font-size:14.5px;line-height:1.35}
 @media(hover:hover){.slot:hover .slot-thumb{transform:scale(.89)}}
 .slot[aria-selected=true]{min-height:clamp(74px,18.5vh,196px)}
 .slot[aria-selected=true] .slot-thumb{transform:none;margin-left:5px;box-shadow:0 0 0 3px var(--shade),0 0 0 5px var(--lamp)}
 .slot[aria-selected=true] .slot-thumb.none{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--shade),0 0 0 5px var(--lamp)}
-.slot[aria-selected=true] .slot-title{--room:calc(var(--words) - clamp(54px,9vh,140px) - 28px);font-size:min(clamp(23px,min(4.7vh,2.9vw),52px),calc(var(--room)/var(--w,1)));line-height:1.12;color:var(--lamp);text-wrap:balance}
-:root:not(:lang(zh)):not(:lang(ja)):not(:lang(ko)) .slot[aria-selected=true] .slot-title{font-size:min(clamp(21px,min(4vh,2.35vw),42px),calc(var(--room)/var(--w,1)))}
+/* One large line or two smaller ones, down at the plain name. */
+.slot[aria-selected=true] .slot-title{height:1.68em;font-size:clamp(25px,min(5.3vh,3.2vw),58px);line-height:1.12;color:var(--lamp)}.slot-title>span{align-content:end}
 .slot[aria-selected=true] .slot-plain{font-size:16px;margin-top:5px}
 .busy .slot-thumb{animation:waiting .9s ease-in-out infinite alternate}
 @keyframes waiting{to{opacity:.4}}
-.slot-now{display:none}
-#appearance-status{position:absolute;left:var(--m);width:var(--words);bottom:calc(var(--film) + var(--film-foot) + clamp(96px,13vh,122px));font-size:14px;line-height:1.35}
+.slot-now{display:none}.slot-now .title{width:100%;height:1.15em;font-size:21px;line-height:1.15;writing-mode:horizontal-tb}.slot-now .title>span{align-content:end}
+.slot-now-plain{display:flex;gap:0 .8em;line-height:1.3;font-variant-numeric:tabular-nums}.slot-now-count{flex:none}.slot-now-word{flex:1;min-width:0;height:1.3em}
+#appearance-status{position:absolute;left:var(--m);width:var(--words);bottom:calc(var(--film) + var(--film-foot) + clamp(96px,13vh,122px));font-size:14px;line-height:1.35}#appearance-status>*{align-content:end}
 .tools{position:absolute;left:var(--m);width:var(--words);bottom:calc(var(--film) + var(--film-foot) + var(--safe-bottom) + clamp(38px,5.4vh,58px));display:flex;align-items:center;gap:10px}
 .find{display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:46px;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 62%,transparent)}
 .find:focus-within{border-color:var(--lamp);box-shadow:0 1.5px 0 var(--lamp)}
 .find input{flex:1;min-width:0;height:100%;outline:0;-webkit-appearance:none;appearance:none;font-size:16px}
 .find input::placeholder{color:var(--ink);opacity:.86}
-.find input:placeholder-shown{text-overflow:ellipsis}
+.find input:placeholder-shown{text-overflow:ellipsis}.find input:placeholder-shown::-webkit-search-cancel-button{display:none}
 .find input::-webkit-search-cancel-button{-webkit-appearance:none;width:15px;height:15px;cursor:pointer;background:linear-gradient(45deg,transparent 44%,var(--ink) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--ink) 44% 56%,transparent 56%)}
 .tools .btn{margin-right:-16px}
 [data-open=finish] .find,:root:not([data-spread]) [data-open=finish] .tools{visibility:hidden}
@@ -193,8 +200,8 @@ p,h1,h2,dl,dd{margin:0}
 .film-tag{position:absolute;z-index:110;left:0;bottom:calc(var(--tile)*.98 + 22px);white-space:nowrap;font-size:15.5px;line-height:1.3;pointer-events:none;font-variant-numeric:tabular-nums}
 .film-tag b{margin-right:.45em}
 .film-none{position:absolute;left:var(--m);bottom:calc(var(--film-foot) + var(--film)*.45);font-size:18px}
-.film[data-kind=finish] .tile{display:grid;place-items:center;font-size:calc(var(--tile)*.36)}
-.tile-name{position:absolute;left:0;bottom:calc(100% + 7px/var(--shrink,1));font-size:calc(14.5px/var(--shrink,1));line-height:1.25;white-space:nowrap;max-width:108%;overflow:hidden;text-overflow:ellipsis}
+.film[data-kind=finish] .tile{display:grid;place-items:center;font-size:calc(var(--tile)*.36)}.tile>.print{width:2em}
+.tile-name{position:absolute;left:0;bottom:calc(100% + 7px/var(--shrink,1));width:100%;font-size:calc(14.5px/var(--shrink,1));line-height:1.25;white-space:nowrap}.film:not(.rolls) .tile-name>*{align-content:end}
 .film:not(.named) .tile-name{display:none}
 .film[data-kind=finish] .film-tag{display:none}
 /* In a wall the chosen frame wears the ring of the slots. */
@@ -204,7 +211,10 @@ p,h1,h2,dl,dd{margin:0}
 .film.rolls{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y pinch-zoom;-webkit-mask:linear-gradient(transparent,#000 14px calc(100% - 14px),transparent);mask:linear-gradient(transparent,#000 14px calc(100% - 14px),transparent)}
 .film.rolls::before{content:"";display:block;height:var(--wall)}
 .film.rolls .tile{bottom:auto;top:calc(var(--tile)*-.7778)}
-.film.rolls .tile-name{bottom:auto;top:calc(100% + 6px/var(--shrink));font-size:calc(13.5px/var(--shrink));line-height:1.2;white-space:normal;max-width:100%;max-height:2.4em;hyphens:auto}
+.film.rolls .tile-name{bottom:auto;top:calc(100% + 6px/var(--shrink));height:2.4em;font-size:calc(13.5px/var(--shrink));line-height:1.2;white-space:normal;hyphens:auto}
+/* A long name of a print may reach into the space between two frames. */
+.film.named:not(.rolls) .tile-name{width:calc(100% + 8px/var(--shrink,1))}
+.film.rolls .tile-name.place{width:calc(100% + 6px/var(--shrink));white-space:nowrap}
 /* all of them at once: the card steps up, the wall takes the page */
 [data-spread]{--film:calc(var(--vh) - var(--bar) - var(--safe-top) - var(--safe-bottom) - var(--film-foot) - var(--upper));--upper:clamp(176px,28vh,330px)}
 [data-spread] .spot[data-for=customise]{right:auto;width:calc((var(--upper) - 3vh)/.6);bottom:auto;height:calc(var(--upper) - 3vh);top:calc(var(--bar) + var(--safe-top))}
@@ -212,11 +222,11 @@ p,h1,h2,dl,dd{margin:0}
 [data-spread] .slot{min-height:calc((var(--upper) - 3vh + 8px)/4)!important;grid-template-columns:clamp(40px,6vh,64px) minmax(0,1fr)}
 [data-spread] .slot-thumb{max-height:calc((var(--upper) - 3vh)/4 - 6px)}
 [data-spread] [data-slot=themes] .slot-thumb{width:auto;height:calc((var(--upper) - 3vh)/4)}
-[data-spread] .slot-title,[data-spread] .slot[aria-selected=true] .slot-title{font-size:clamp(17px,2.5vh,26px)!important}
+[data-spread] .slot-title,[data-spread] .slot[aria-selected=true] .slot-title{height:1.2em;font-size:clamp(17px,2.5vh,26px);line-height:1.2}
 [data-spread] .slot[aria-selected=true] .slot-plain{font-size:14.5px;margin:0}
 [data-spread] .tools{left:auto;right:var(--m);width:calc(100vw - 2*var(--m) - var(--words) - 2*var(--gap) - (var(--upper) - 3vh)/.6);max-width:440px;bottom:auto;top:calc(var(--bar) + var(--safe-top) + var(--upper) - 3vh - 46px)}
 .flying{position:fixed;z-index:9;left:0;top:0;bottom:auto;transform-origin:0 0;pointer-events:none}
-.print{font-family:var(--t-title);line-height:1;color:var(--on-stock,#1d1712)}
+.print{width:1em;text-align:center;font-family:var(--t-title);line-height:1;color:var(--on-stock,#1d1712)}
 .print:is([data-finish$=foil],[data-finish=rose-gold]){background-image:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgb(0 0 0/.35))}
 .print[data-finish=gold-foil]{--foil:linear-gradient(112deg,#8a5b12,#f9e08e 32%,#c08a26 50%,#fff3bd 66%,#96661a)}
 .print[data-finish=silver-foil]{--foil:linear-gradient(112deg,#6d747c,#f4f8fb 32%,#99a2ab 50%,#fff 66%,#7b838b)}
@@ -229,7 +239,6 @@ p,h1,h2,dl,dd{margin:0}
 /* ---------- languages: the inscription gives its place to eight names */
 .locale-menu{position:absolute;z-index:4;left:var(--m);top:var(--card-top);width:var(--words);height:var(--card-h);display:grid;grid-auto-rows:minmax(44px,1fr);justify-items:start;overflow-y:auto;overscroll-behavior:contain;padding:7px 7px 7px 22px;margin:-7px -7px -7px -22px;animation:into-focus .4s var(--settle)}
 .locale-menu button{position:relative;height:100%;min-height:44px;font:400 clamp(21px,3.7vh,36px)/1.1 var(--t-title);text-align:start;white-space:nowrap;padding:0 14px;margin-left:-14px;transition:transform .3s var(--settle)}
-.locale-menu button:is([lang=zh-TW],[lang=ko]){font-family:'Title Latin','Title Han','Title Hangul',serif}.locale-menu button[lang=ja]{font-family:'Title Latin','Title Kana',serif}
 @media(hover:hover){.locale-menu button:hover{color:var(--lamp)}}
 .locale-menu button:focus-visible{outline-offset:-3px}
 .locale-menu [aria-selected=true]{color:var(--lamp)}
@@ -239,22 +248,27 @@ p,h1,h2,dl,dd{margin:0}
 .page{--pic-h:calc(var(--vh) - var(--bar) - var(--safe-top) - var(--safe-bottom) - 1.2vh - clamp(20px,4.4vh,44px));--pic-w:min(calc(var(--pic-h)/1.2),calc(100vw - 2*var(--m) - var(--words) - var(--gap)));
  position:relative;min-height:var(--vh);padding:calc(var(--bar) + var(--safe-top) + 1.2vh) var(--m) calc(clamp(20px,4.4vh,44px) + var(--safe-bottom));display:grid;grid-template-columns:minmax(0,1fr) var(--pic-w);gap:var(--gap);align-items:center}
 [data-view=showcase] .page{--pic-w:min(calc(100vw - 2*var(--m) - var(--words) - var(--gap)),calc((var(--pic-h) - 44px)*1.239))}
-.page .caption{--card-h:calc(var(--pic-w)*1.2);--cap:calc(100vw - 2*var(--m) - var(--gap) - var(--pic-w));position:static;width:auto;height:var(--card-h);align-self:start}
+.page .caption{--card-h:calc(var(--pic-w)*1.2);--cap:calc(100vw - 2*var(--m) - var(--gap) - var(--pic-w));position:static;width:auto;align-self:start}
 [data-view=showcase] .page{align-items:start;align-content:center}
 [data-view=showcase] .page .caption{--card-h:calc(var(--pic-w)/1.5)}
 :root:is([data-view=save],[data-view=showcase]) .caption{opacity:1;visibility:visible}
-.page-words{display:flex;flex-direction:column;justify-content:flex-end;gap:18px;min-width:0;max-width:27em}
-.page-text{line-height:1.6;text-wrap:pretty}
+.page-words{flex:none;width:min(27em,65%);display:flex;flex-direction:column;justify-content:flex-end;gap:18px}
+/* The translations are of one length, so on nearly every page they take the same number of lines. */
+.page-text,.page-note,.page-status{text-wrap:balance}
+.page-text{line-height:1.6}.page-text>*{align-content:end}
 .page-note{padding:10px 14px;border-radius:5px;background:var(--shade);font-size:15px}
-.page-acts{display:flex;flex-wrap:wrap;gap:8px;min-height:46px}
+/* Whichever button comes first in a row, its icon stands at the left edge. */
+.page-acts{display:flex;flex-wrap:wrap;gap:8px 24px;min-height:46px}.page-acts .btn:not(.solid){margin-left:-16px}
 .picture{position:relative;margin:0;width:var(--pic-w);aspect-ratio:5/6}
 [data-view=showcase] .picture{aspect-ratio:3/2}
 .picture img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:3px;box-shadow:0 0 0 1px rgb(0 0 0/.3),0 1.4vw 3vw -.5vw rgb(0 0 0/.66),0 4vw 8vw rgb(0 0 0/.42);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;animation:arrive .5s linear}
 .picture[aria-busy=true] img{opacity:.55}.picture img{transition:opacity .2s linear}
 .picture-wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;border-radius:3px;background:color-mix(in srgb,var(--shade) 62%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 26%,transparent)}
 .picture-wait .press{position:relative;inset:auto;width:clamp(64px,10vh,96px);aspect-ratio:1;opacity:1}
-.page-status{font-weight:700;text-align:center;padding:0 24px;max-width:26em}
+.page-status{font-weight:700;text-align:center;padding:0 24px;max-width:26em}.page-status>*{align-content:center}
 .picture.wrong .press{display:none}
+/* What was waited for lies over it now. */
+.picture[aria-busy=false] .picture-wait{visibility:hidden;transition:visibility 0s .6s}
 .scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:var(--pic-w);gap:clamp(10px,1.4vw,22px);margin-top:22px}
 .scene{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;hyphens:auto;text-align:start;font-size:14.5px;line-height:1.25}
 .scene-picture{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.34);transition:transform .25s var(--settle)}
@@ -267,46 +281,51 @@ p,h1,h2,dl,dd{margin:0}
 .download-render-work canvas{display:block;width:1000px;height:600px}
 
 /* ---------- little room beside the card: the two quiet actions keep their icons */
-@media(max-width:1000px),(max-height:520px){
+@media(max-width:1080px),(max-height:520px){
  :is(#motion,#showcase-link){width:46px;padding:0}
- :is(#motion,#showcase-link)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :is(#motion,#showcase-link)>.words{display:none}
  #showcase-link{margin-right:-13px}
 }
 /* ---------- short and wide: a phone on its side */
 @media(min-width:501px) and (max-height:520px) and (min-aspect-ratio:1001/1000){
  :root{--bar:48px;--foot:64px;--words:clamp(220px,31vw,340px);--side:clamp(256px,31vw,340px);--mini:clamp(150px,28vw,250px);--gap:20px;--tile:clamp(62px,24vh,110px);--film-foot:6px}
- .stamp{width:40px}#credits b{font-size:16px}#credits dd>span{font-size:14px}
+ .caption{--stamp:40px;--big:16px;--small:14px;gap:12px}
  .hand{top:calc(var(--card-top) + var(--card-h) + 8px)}#turn,#save-link{padding:0 14px}
+ /* A remark stands in the bar, between the name of the page and its buttons. */
+ .preview-stage-status{left:calc(var(--m) + 112px);width:clamp(204px,36vw,340px);max-width:none;transform:translateY(-50%);font-size:13px;line-height:1.25}
+ :root:is([data-boot=loading],[data-boot=failed]) .preview-stage-status{font-size:15px;column-gap:14px}
  .spot{top:calc(var(--bar) + 4px)}
  .spot[data-for=customise]{left:calc(var(--m) + var(--side) + var(--gap));bottom:calc(var(--film) + var(--film-foot) + 12px)}
- #appearance-reset{padding:0}#appearance-reset>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #appearance-reset{padding:0}#appearance-reset>.words{display:none}
  /* two and two, by their words; what is open is named below */
  .slots,[data-spread] .slots{top:var(--bar);width:var(--side);grid-template-columns:1fr 1fr}
  .slot,.slot[aria-selected=true],[data-spread] .slot{min-height:46px!important;grid-template-columns:42px minmax(0,1fr);column-gap:7px}
- .slot :is(.slot-title,.slot-plain){display:none}.slot-word{display:block;font-weight:700;font-size:14px;line-height:1.2}.slot[aria-selected=true] .slot-word{color:var(--lamp)}
+ .slot :is(.slot-title,.slot-plain){display:none}.slot-word{display:grid;font-weight:700;font-size:14px;line-height:1.2}.slot[aria-selected=true] .slot-word{color:var(--lamp)}
  .slot-thumb{grid-row:auto;max-height:34px;justify-self:center;transform-origin:50% 50%}.slot[aria-selected=true] .slot-thumb{margin:0}[data-slot=themes] .slot-thumb,[data-slot=themes] .slot-thumb.print{width:auto;height:34px}[data-slot=finish] .slot-thumb{width:32px;font-size:20px}[data-slot=effects] .slot-thumb{width:32px}
  .slot-now{display:block;position:absolute;left:var(--m);top:calc(var(--bar) + 95px);width:var(--side);pointer-events:none}
- .slot-now .title{--fs:min(21px,calc(var(--side)/var(--wide)));line-height:1.15;white-space:nowrap}
- .slot-now-plain{font-size:14px;line-height:1.3;white-space:pre;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+ .slot-now-plain{font-size:14px}
  .tools{width:var(--side);bottom:calc(var(--film) + var(--film-foot) + 2px)}.tools .btn{padding:0 11px;margin-right:-11px}
- #appearance-status{width:var(--side);bottom:auto;top:calc(var(--bar) + 95px);z-index:130;padding:6px 10px;border-radius:5px;background:var(--shade);font-size:13px;line-height:1.3}
+ #appearance-status{width:var(--side);bottom:auto;top:calc(var(--bar) + 95px);z-index:130;padding:6px 10px;border-radius:5px;background:var(--shade);font-size:13px;line-height:1.3}#appearance-status>*{align-content:center}
  .film-tag{display:none}
  /* The wall: the card small on the left with its name, the search up in the bar, the frames scroll beside them. */
  [data-spread] .slots,[data-spread] .toolbar .wordmark{display:none}
  [data-spread] .spot[data-for=customise]{left:var(--m);width:var(--mini);height:calc(var(--mini)*.6);top:calc(var(--bar) + 8px)}
  [data-spread] .slot-now{top:calc(var(--bar) + var(--mini)*.6 + 18px);width:var(--mini)}
- [data-spread] .slot-now .title{--fs:min(21px,calc(var(--mini)/var(--wide)*1.9));white-space:normal}[data-spread] .slot-now-plain{white-space:pre-wrap}
+ [data-spread] .slot-now .title{height:2.3em}[data-spread] .slot-now-count{display:none}[data-spread] .slot-now-word{height:2.6em}
  [data-spread] .tools{z-index:7;left:calc(var(--m) + 44px);right:calc(var(--m) + 170px);width:auto;max-width:none;top:1px}
  [data-spread] .film{left:calc(var(--m) + var(--mini) + var(--gap));top:var(--bar);bottom:0;height:auto}
+ [data-spread] .film-none{left:calc(var(--m) + var(--mini) + var(--gap));top:calc(var(--bar) + 20px);bottom:auto}
+ [data-spread] #appearance-status{width:var(--mini);top:auto;bottom:6px}
  [data-view=showcase] .page{--pic-w:min(calc(100vw - 2*var(--m) - var(--words) - var(--gap)),calc((var(--pic-h) - 40px)*1.239));row-gap:0}
  .scenes{grid-template-columns:repeat(4,minmax(92px,1fr));width:calc(var(--pic-w) + 12px);gap:12px;margin:6px -6px 0;padding:6px;overflow-x:auto;scrollbar-width:none}.scene{gap:5px;font-size:13px;line-height:1.2}
  .page-text{font-size:15px;line-height:1.5}.page-words{gap:12px}
- [data-title=across] .page .caption .title{--fs:min(calc(var(--cap)/var(--w)),calc(var(--card-h)*.17))}
  .locale-menu{grid-template-columns:auto auto;justify-content:start;column-gap:clamp(6px,2.4vw,22px);width:auto;right:calc(100vw - var(--card-left) + 12px);height:auto;max-height:calc(var(--card-h) + 14px)}.locale-menu button{font-size:20px;padding:0 8px;margin-left:-8px}.locale-menu [aria-selected=true]::after{left:8px;right:8px}
- .tile-name{font-size:calc(12px/var(--shrink));line-height:1.2;white-space:normal;max-width:126%;max-height:2.4em;hyphens:auto}
+ .tile-name{height:2.4em;font-size:calc(13px/var(--shrink));line-height:1.2;white-space:normal;hyphens:auto}
 }
 
-@media(min-width:501px) and (max-width:700px) and (max-height:520px) and (min-aspect-ratio:1001/1000){:is(#turn,#save-link)>.icon{display:none}.hand{left:auto;right:calc(100vw - var(--card-left) - var(--card-w));width:max-content;min-width:var(--card-w)}}
+@media(min-width:501px) and (max-width:700px) and (max-height:520px) and (min-aspect-ratio:1001/1000){:is(#turn,#save-link)>.icon{display:none}.hand{left:auto;right:calc(100vw - var(--card-left) - var(--card-w));width:max-content;min-width:var(--card-w)}.page-acts .solid{padding:0 14px}.page-acts .solid>.icon{display:none}}
+/* The lowest cards leave the credits half a column: only the plain names, on two lines. */
+@media(min-width:501px) and (max-width:680px) and (max-height:520px) and (min-aspect-ratio:1001/1000){.colophon{width:calc(var(--small)*8.1 + 16px)}#credits{gap:8px}#credits b{display:none}#credits dd>span{width:2.7em}}
 /* ---------- a very large screen: small words grow with the page */
 @media(min-width:2000px) and (min-height:1050px){
  body{font-size:19px}.btn{font-size:18.5px;min-height:54px;padding:0 20px;gap:11px}.btn.solid{padding:0 26px}.icon{width:23px;height:23px}
@@ -323,52 +342,47 @@ p,h1,h2,dl,dd{margin:0}
   --level:max(112px,min(calc(100vw - 32px),620px,calc(var(--vh)*.38/.6),calc((var(--vh) - 402px)/.6)));--under:calc(var(--bar) + var(--safe-top) + var(--level)*.6);
   --mini:min(38vw,240px);--open:min(56vw,330px);--tile:min(var(--open),calc((100cqh - 24px)/.918))}
  .wordmark{font-size:22px}.brand{gap:9px}.toolbar .brand-seal{width:26px;height:26px;opacity:1;transform:none}
- .bar-back{order:0;width:46px;padding:0!important;margin:0 -8px 0 -13px}.bar-back>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .bar-back{order:0;width:46px;padding:0!important;margin:0 -8px 0 -13px}.bar-back>.words{display:none}.bar-back .icon{display:block}
  .bar-end{gap:0;margin-right:-10px}.bar-back~.bar-end{margin-right:-10px}.btn{padding:0 11px}.btn.solid{padding:0 18px}
  #locale-toggle .icon{display:none}
  .fall{background:linear-gradient(0deg,color-mix(in srgb,var(--shade) 84%,transparent),color-mix(in srgb,var(--shade) 40%,transparent) 34%,transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--shade) 60%,transparent),transparent 20%)}
  :root:not([data-view=viewer]) .fall{background:linear-gradient(0deg,color-mix(in srgb,var(--shade) 86%,transparent),color-mix(in srgb,var(--shade) 60%,transparent) 60%,color-mix(in srgb,var(--shade) 30%,transparent))}
- .spot{left:14px;right:14px;top:calc(var(--bar) + var(--safe-top) + 4px);bottom:calc(172px + var(--safe-bottom))}
- :root:is([data-preview-status=fallback],[data-preview-status=failed]) .spot[data-for=viewer]{top:calc(var(--bar) + var(--safe-top) + 76px)}
+ .spot{left:14px;right:14px;top:calc(var(--bar) + var(--safe-top) + 4px);bottom:calc(190px + var(--safe-bottom))}
+ :root[data-boot=ready]:is([data-preview-status=fallback],[data-preview-status=failed]) .spot[data-for=viewer]{top:calc(var(--bar) + var(--safe-top) + 76px)}
  .spot:not([data-for=viewer]){left:calc((100vw - var(--level))/2);right:auto;width:var(--level);height:calc(var(--level)*.6);bottom:auto;top:calc(var(--bar) + var(--safe-top))}
 
- .caption,[data-title] .caption{display:block;left:var(--m);width:auto;right:var(--m);height:auto;top:calc(var(--card-top) + var(--card-h) + clamp(12px,2vh,26px))}
- [data-title] .caption .title,.title{--fs:min(clamp(30px,8vw,68px),calc((100vw - 2*var(--m) - 60px)/var(--wide)));writing-mode:horizontal-tb;height:auto;line-height:1.2;letter-spacing:0;white-space:nowrap;margin:0}
- [data-title=down] .caption .title{letter-spacing:.04em}[data-title=down] .caption .title .flat.flat{margin:0}
- [data-title] .caption .title>span>span{display:inline}
- /* The dot stands before each part; at the start of a line it falls outside. */
- [data-title] #credits{max-width:calc(100% - 96px);writing-mode:horizontal-tb;display:flex;flex-wrap:wrap;letter-spacing:0;gap:0 1.15em;overflow:hidden}
- [data-title] #credits div{margin:0}[data-title] #credits b{display:none}
- #credits dd>span{font-size:15px}
- [data-title] #credits div{position:relative;display:block}#credits dd{display:inline}
- #credits div::before{content:"·";position:absolute;left:-.72em;font-size:15px}
- .stamp{position:absolute;right:0;top:2px;width:50px}
+ .caption{--small:15px;--stamp:50px;display:block;width:auto;right:var(--m);height:auto;top:calc(var(--card-top) + var(--card-h) + clamp(12px,2vh,26px))}
+ .title{height:1.2em;line-height:1.2;writing-mode:horizontal-tb}.caption .title{--spread:.04;width:calc(100% - 60px);font-size:clamp(30px,8vw,68px)}
+ /* The credits stand below the title, each on its own line, always with room for three. */
+ .colophon{display:block;width:auto}#credits{display:block;width:calc(100% - 96px);height:calc(var(--small)*4.05)}#credits dd{height:auto}#credits b{display:none}
+ #credits .place{--spread:0;width:100%;height:1.35em;writing-mode:horizontal-tb;text-align:start}
+ .stamp{position:absolute;right:0;top:2px}
  :root[data-boot=ready] .stamp{display:none}
  .preview-stage-status{top:calc(var(--safe-top) + var(--bar) + 34px);max-width:calc(100vw - 40px);width:max-content}
- :root:is([data-boot=loading],[data-boot=failed]) .preview-stage-status{left:var(--m);right:var(--m);max-width:none;top:auto;bottom:calc(20px + var(--safe-bottom));min-height:50px;padding:0;background:none;font-size:16px}
+ :root:is([data-boot=loading],[data-boot=failed]) .preview-stage-status{left:var(--m);right:var(--m);width:auto;top:auto;bottom:calc(20px + var(--safe-bottom));min-height:50px;padding:0;background:none;font-size:16px}
  .hand{left:var(--m);right:var(--m);width:auto;top:auto;bottom:calc(18px + var(--safe-bottom));gap:10px}
- #turn,#save-link{flex:1 1 0;min-width:0;min-height:50px;margin:0;padding:0 10px}
- #save-link{box-shadow:inset 0 0 0 1.5px var(--ink)}
+ #turn,#save-link{flex:1 1 0;min-width:0;min-height:50px;margin:0;padding:0 8px;gap:7px}
+ #save-link{flex-direction:row;text-align:center;box-shadow:inset 0 0 0 1.5px var(--ink)}#save-link>.words{flex:1}
  #motion,#showcase-link{position:absolute;bottom:calc(100% + 18px);right:-12px;margin:0;padding:0;width:46px}
  #motion{right:34px}
- :is(#motion,#showcase-link)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :is(#motion,#showcase-link)>.words{display:none}
 
- #appearance-reset{padding:0}#appearance-reset>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #appearance-reset{padding:0}#appearance-reset>.words{display:none}
  [data-view=customise] .bar-end{gap:8px}
  /* Under the card everything has a row of its own: slots, name, film, search. The film
     takes what is left, so it can never reach the name, however low the page is. */
  .customise{position:absolute;inset:var(--under) 0 0;padding:14px var(--m) calc(8px + var(--safe-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(6px,.7fr) auto minmax(92px,calc(var(--open)*.918 + 24px)) minmax(0,1fr) auto}
- .customise>:not(.sr-only){position:relative;inset:auto;width:auto}
+ .customise>:not(.sr-only){position:relative;inset:auto;width:auto;grid-column:1}
  .slots{grid-row:1;display:flex;gap:8px}
  .slot,.slot[aria-selected=true]{display:grid;grid-template-columns:none;grid-template-rows:62px auto;row-gap:3px;place-items:center;flex:1 1 0;min-width:0;min-height:66px;text-align:center}
  .slot :is(.slot-title,.slot-plain){display:none}
- .slot-word{display:block;font-size:13.5px;line-height:1.35;white-space:nowrap}.slot[aria-selected=true] .slot-word{color:var(--lamp);font-weight:700}
+ .slot-word{display:grid;font-size:13.5px;line-height:1.35;white-space:nowrap}.slot[aria-selected=true] .slot-word{color:var(--lamp);font-weight:700}
  .slot-thumb{grid-row:auto;justify-self:center;transform-origin:50% 50%}.slot[aria-selected=true] .slot-thumb{margin:0}
  [data-slot=materials] .slot-thumb{width:60px}[data-slot=themes] .slot-thumb{width:28px}[data-slot=themes] .slot-thumb.print{width:41px}[data-slot=effects] .slot-thumb{width:44px}[data-slot=finish] .slot-thumb{width:44px;font-size:24px}
  .slot-now{grid-row:3;display:block;pointer-events:none;padding-bottom:2px}
- .slot-now .title{--fs:min(30px,calc((100vw - 2*var(--m))/var(--wide)))}
- .slot-now-plain{font-size:15px;white-space:pre-wrap;font-variant-numeric:tabular-nums}
- #appearance-status{grid-row:4;align-self:start;z-index:130;margin-top:8px;padding:8px 12px;border-radius:5px;background:var(--shade)}
+ .slot-now .title{font-size:30px;height:1.2em;line-height:1.2}.slot-now-plain{font-size:15px}
+ /* A remark stands under the film; where there is no room it covers the foot of the frames, never their name. */
+ #appearance-status{grid-row:4/6;align-self:end;position:relative;inset:auto;width:auto;z-index:130;margin-bottom:8px;padding:8px 12px;border-radius:5px;background:var(--shade)}#appearance-status>*{align-content:center}
  .film{grid-row:4;height:auto;margin:0 calc(-1*var(--m));padding:0 var(--m);container-type:size}
  .film-none{grid-row:4;align-self:center}
  .tools{grid-row:6;margin-right:-11px}.tools .btn{margin:0}
@@ -379,7 +393,8 @@ p,h1,h2,dl,dd{margin:0}
  [data-spread] .customise{top:calc(var(--bar) + var(--safe-top));padding-top:0;grid-template-columns:var(--mini) minmax(0,1fr);column-gap:16px;grid-template-rows:calc(var(--mini)*.6) auto minmax(92px,1fr) auto}
  [data-spread] .customise>:not(.slot-now){grid-column:1/-1}
  [data-spread] .slot-now{grid-area:1/2;align-self:center}
- [data-spread] .slot-now .title{--fs:min(25px,calc((100vw - 2*var(--m) - var(--mini) - 16px)/var(--wide)*1.85));line-height:1.12;white-space:normal;text-wrap:balance}
+ [data-spread] .slot-now .title{font-size:min(25px,6.4vw);height:2.24em;line-height:1.12}
+ [data-spread] .slot-now-count{display:none}[data-spread] .slot-now-plain{font-size:13.5px;line-height:1.2}[data-spread] .slot-now-word{height:2.4em}
  [data-spread] .slots{grid-row:2;padding-top:4px}[data-spread] .slot{grid-template:none;min-height:44px!important}[data-spread] .slot-thumb{display:none}[data-spread] .slot-word{font-size:14px}
  [data-spread] :is(.film,.film-none,#appearance-status){grid-row:3}[data-spread] .tools{grid-row:4;margin-top:6px;max-width:none}
  /* Looking for a name: the field moves up, away from the keyboard, with what it finds right below. */
@@ -393,14 +408,14 @@ p,h1,h2,dl,dd{margin:0}
 
  .page{--pic-w:min(calc(100vw - 2*var(--m)),calc((var(--vh) - var(--bar) - 320px)/1.2))!important;display:flex;flex-direction:column;align-items:stretch;gap:18px;padding-top:calc(var(--bar) + var(--safe-top) + 10px)}
  [data-view=showcase] .page{--pic-w:min(calc(100vw - 2*var(--m)),calc((var(--vh) - var(--bar) - 354px)*1.5))!important;align-items:stretch}
- .page .caption,[data-title] .page .caption{display:contents}
- .page .title{order:0;text-shadow:none}.page-picture{order:1}.page-words{order:2;max-width:none;gap:14px}
- .page [class=title],[data-title] .page .caption .title{--fs:min(clamp(28px,5.4vw,52px),calc((100vw - 2*var(--m))/var(--wide)))}
- .page-acts{gap:10px}.page-acts .btn{flex:1 1 0;min-height:50px}.page-acts .btn.solid{flex-basis:100%}.page-acts .btn:not(.solid){box-shadow:inset 0 0 0 1.5px var(--ink)}
+ .page .caption{display:contents}
+ .page .caption .title{order:0;flex:none;width:100%;font-size:clamp(28px,5.4vw,52px)}.page-picture{order:1}.page-words{order:2;width:auto;gap:14px}.page-text>*{align-content:start}
+ .page-acts{gap:10px;min-height:50px}.page-acts .btn{flex:1 1 0;min-height:50px}.page-acts .btn.solid{flex-basis:100%}.page-acts .btn:not(.solid){margin:0;text-align:center;box-shadow:inset 0 0 0 1.5px var(--ink)}.page-acts .words{flex:1}
  .picture{margin:0 auto}
  /* The scenes run off the side of a narrow page, and the picture can be taken home without scrolling. */
  .scenes{grid-template-columns:repeat(4,minmax(104px,1fr));width:auto;margin:12px calc(-1*var(--m)) 0;padding:6px var(--m);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 var(--m)}.scene{font-size:13.5px}
- [data-view=showcase] .page-acts{order:-1}
+ /* The text comes last: what is below a shorter one is the end of the page. */
+ .page-acts{order:-1}
  :root:is([data-view=save],[data-view=showcase]) .bar-end .icon{display:none}
 }
 /* Zoomed in to 300% and more a page is lower than its parts: they keep their size, follow each other and scroll. */
@@ -416,31 +431,29 @@ p,h1,h2,dl,dd{margin:0}
 }
 /* a narrow header: languages by their short names, which the button still says in full */
 @media(max-width:600px){
- #locale-toggle .locale-current{display:none}#locale-toggle::after{content:"EN"}
- :root:lang(zh) #locale-toggle::after{content:"繁中"}:root:lang(ja) #locale-toggle::after{content:"日"}:root:lang(ko) #locale-toggle::after{content:"한"}:root:lang(de) #locale-toggle::after{content:"DE"}
- :root:lang(fr) #locale-toggle::after{content:"FR"}:root:lang(es) #locale-toggle::after{content:"ES"}:root:lang(pt) #locale-toggle::after{content:"PT"}
+ .locale-current{display:none}.locale-mark{display:grid}
 }
 @media(max-width:389px){.toolbar .brand-seal{display:none}}
 @media(max-width:374px){.toolbar{gap:8px}.btn{padding:0 9px;font-size:15px}}
 @media(max-width:339px){
  .wordmark{font-size:20px}.bar-end .btn:not(.solid){padding:0 6px;font-size:14px}#locale-toggle,#github-repository-link{min-width:44px;padding:0!important}
- :is(#turn,#save-link)>.icon{display:none}.bar-back~.bar-end{margin-right:-6px}
+ :is(#turn,#save-link)>.icon{display:none}.bar-back~.bar-end{margin-right:-6px}.slots{gap:3px}.slot-word,[data-spread] .slot-word{font-size:13px;letter-spacing:-.02em}
 }
 /* the same on a page with room: larger, on one middle line */
 @media(min-width:700px) and (max-aspect-ratio:1/1){
  :root{--m:max(44px,calc((100vw - 880px)/2));--bar:76px;--level:min(calc(100vw - 2*var(--m)),calc(var(--vh)*.6));
   /* card, inscription and actions stand together in the middle of the page */
-  --front:min(calc(100vw - 2*var(--m)),calc((var(--vh) - var(--bar) - 310px)/.6));--sky:calc((var(--vh) - var(--bar) - var(--front)*.6 - 236px)*.44)}
+  --front:min(calc(100vw - 2*var(--m)),calc((var(--vh) - var(--bar) - 320px)/.6));--sky:calc((var(--vh) - var(--bar) - var(--front)*.6 - 246px)*.44)}
  .wordmark{font-size:26px}.toolbar .brand-seal{width:30px;height:30px}
  .spot[data-for=viewer]{left:calc((100vw - var(--front))/2);right:auto;width:var(--front);top:calc(var(--bar) + var(--safe-top) + var(--sky));bottom:auto;height:calc(var(--front)*.6)}
- .hand{top:calc(var(--card-top) + var(--card-h) + min(2vh,26px) + 154px);bottom:auto}
+ .hand{top:calc(var(--card-top) + var(--card-h) + min(2vh,26px) + 164px);bottom:auto}
+ :root:is([data-boot=loading],[data-boot=failed]) .preview-stage-status{top:calc(var(--card-top) + var(--card-h) + min(2vh,26px) + 164px);bottom:auto}
  #turn,#save-link{flex:0 1 260px}#motion,#showcase-link{position:relative;order:1;bottom:auto;right:auto;min-height:50px}#motion{margin-left:auto}#showcase-link{margin-right:-13px}
- #credits dd>span,#credits div::before{font-size:17px}
+ .caption{--small:17px}
  .customise{padding-top:22px;padding-bottom:calc(20px + var(--safe-bottom))}
  .slots{justify-self:center;width:min(100%,620px)!important}:root:not([data-spread]) .slot{grid-template-rows:88px auto;row-gap:6px}.slot-word{font-size:16px}
  [data-slot=materials] .slot-thumb{width:92px}[data-slot=themes] .slot-thumb{width:41px}[data-slot=effects] .slot-thumb{width:66px}[data-slot=finish] .slot-thumb{width:66px;font-size:36px}
- .slot-now{text-align:center}.slot-now .title{--fs:min(42px,calc((100vw - 2*var(--m))/var(--wide)))}.slot-now-plain{font-size:17px}
- [data-spread] .slot-now{text-align:start}[data-spread] .slot-now .title{--fs:min(38px,calc((100vw - 2*var(--m) - var(--mini) - 16px)/var(--wide)))}
+ :root:not([data-spread]) .slot-now{justify-self:center;width:var(--level)!important}.slot-now .title{font-size:42px}.slot-now-plain,[data-spread] .slot-now-plain{font-size:17px}[data-spread] .slot-now .title{font-size:38px}
  [data-view=showcase] .page{justify-content:center}
  .locale-menu{grid-auto-rows:minmax(48px,1fr);bottom:calc(6vh + var(--safe-bottom));column-gap:40px}.locale-menu button{font-size:38px}
 }

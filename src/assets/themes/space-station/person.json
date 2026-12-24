@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 321-555-0107",
+ "email": "revati@mooredorbit.example",
+ "localized": {
+  "zh-TW": {
+   "name": "戴芮庭",
+   "alternateName": "Revati Deshpande",
+   "title": "軌道系統工程師",
+   "company": "泊軌太空系統",
+   "headline": "太空站對接與維運",
+   "tagline": "接每一艘遠來的船靠岸",
+   "expertise": [
+    "交會對接程序設計",
+    "太陽能板與配電系統",
+    "艙外活動支援"
+   ],
+   "address": "印度班加羅爾 畢宿街 77 號"
+  },
+  "en": {
+   "name": "Revati Deshpande",
+   "alternateName": "戴芮庭",
+   "title": "Orbital Systems Engineer",
+   "company": "Moored Orbit Systems",
+   "headline": "Docking & Station Ops",
+   "tagline": "Gentle dockings, ship after ship",
+   "expertise": [
+    "Rendezvous & docking procedures",
+    "Solar arrays & power systems",
+    "Spacewalk support"
+   ],
+   "address": "77 Rohini Cross, Bengaluru, India"
+  },
+  "ja": {
+   "name": "R・デシュパンデ",
+   "alternateName": "Revati Deshpande",
+   "title": "軌道システムエンジニア",
+   "company": "軌道泊地システムズ",
+   "headline": "宇宙ステーション運用",
+   "tagline": "遠くから来る船を、そっと迎える",
+   "expertise": [
+    "ランデブー・ドッキング手順設計",
+    "太陽電池パドルと電力系",
+    "船外活動の支援"
+   ],
+   "address": "インド ベンガルール ロヒニ街 77番地"
+  },
+  "ko": {
+   "name": "레바티 데슈판데",
+   "alternateName": "Revati Deshpande",
+   "title": "궤도 시스템 엔지니어",
+   "company": "정박궤도 시스템즈",
+   "headline": "도킹과 정거장 운용",
+   "tagline": "먼 데서 온 배를 살며시 맞이합니다",
+   "expertise": [
+    "랑데부·도킹 절차 설계",
+    "태양전지판과 전력 계통",
+    "선외활동(EVA) 지원"
+   ],
+   "address": "인도 벵갈루루 로히니길 77"
+  },
+  "de": {
+   "name": "Revati Deshpande",
+   "alternateName": "戴芮庭",
+   "title": "Ingenieurin für Orbitalsysteme",
+   "company": "Moored Orbit Systems",
+   "headline": "Docking und Betrieb",
+   "tagline": "Sanft angedockt, Schiff um Schiff",
+   "expertise": [
+    "Rendezvous- und Docking-Verfahren",
+    "Solarpaneele und Stromversorgung",
+    "Betreuung von Außenbordeinsätzen"
+   ],
+   "address": "77 Rohini Cross, Bengaluru, Indien"
+  },
+  "fr": {
+   "name": "Revati Deshpande",
+   "alternateName": "戴芮庭",
+   "title": "Ingénieure en systèmes orbitaux",
+   "company": "Moored Orbit Systems",
+   "headline": "Amarrage en orbite",
+   "tagline": "En douceur, vaisseau après vaisseau",
+   "expertise": [
+    "Procédures de rendez-vous spatial",
+    "Panneaux solaires et énergie",
+    "Appui aux sorties extravéhiculaires"
+   ],
+   "address": "77 Rohini Cross, Bengaluru, Inde"
+  },
+  "es": {
+   "name": "Revati Deshpande",
+   "alternateName": "戴芮庭",
+   "title": "Ingeniera de sistemas orbitales",
+   "company": "Moored Orbit Systems",
+   "headline": "Acoplamiento en órbita",
+   "tagline": "Atraques suaves, nave tras nave",
+   "expertise": [
+    "Maniobras de encuentro y acople",
+    "Paneles solares y energía",
+    "Apoyo a caminatas espaciales"
+   ],
+   "address": "77 Rohini Cross, Bangalore, India"
+  },
+  "pt": {
+   "name": "Revati Deshpande",
+   "alternateName": "戴芮庭",
+   "title": "Engenheira de sistemas orbitais",
+   "company": "Moored Orbit Systems",
+   "headline": "Acoplagem em órbita",
+   "tagline": "Cada nave encosta sem um solavanco",
+   "expertise": [
+    "Manobras de encontro e acoplagem",
+    "Painéis solares e energia",
+    "Apoio a passeios espaciais"
+   ],
+   "address": "77 Rohini Cross, Bangalore, Índia"
+  }
+ }
+}

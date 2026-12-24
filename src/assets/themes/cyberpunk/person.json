@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 213-555-0199",
+ "email": "ida@rainalley.example",
+ "localized": {
+  "zh-TW": {
+   "name": "霍詠欣",
+   "alternateName": "Ida Fok",
+   "title": "夜城聲音藝術家",
+   "company": "雨巷聲音工作室",
+   "headline": "城市聲景創作",
+   "tagline": "把雨聲與霓虹錄成一條街",
+   "expertise": [
+    "夜間田野錄音",
+    "遊戲與影像聲音設計",
+    "多聲道空間裝置"
+   ],
+   "address": "香港深水埗 霓影街 91 號"
+  },
+  "en": {
+   "name": "Ida Fok",
+   "alternateName": "霍詠欣",
+   "title": "Night-City Sound Artist",
+   "company": "Rain Alley Sound",
+   "headline": "Urban Soundscapes",
+   "tagline": "Rain and neon, recorded as a street",
+   "expertise": [
+    "Nighttime field recording",
+    "Sound design for games & film",
+    "Multichannel installations"
+   ],
+   "address": "91 Ngai Ying St., Sham Shui Po, HK"
+  },
+  "ja": {
+   "name": "アイダ・フォク",
+   "alternateName": "Ida Fok · 霍詠欣",
+   "title": "夜の都市のサウンドアーティスト",
+   "company": "雨小路サウンド",
+   "headline": "都市のサウンドスケープ",
+   "tagline": "雨音とネオンの通りを、まるごと録る",
+   "expertise": [
+    "夜間のフィールド録音",
+    "ゲームと映像のサウンドデザイン",
+    "多チャンネル・インスタレーション"
+   ],
+   "address": "香港 深水埗 霓影街 91番地"
+  },
+  "ko": {
+   "name": "아이다 폭",
+   "alternateName": "Ida Fok · 霍詠欣",
+   "title": "밤의 도시 사운드 아티스트",
+   "company": "비 내리는 골목 사운드",
+   "headline": "도시 사운드스케이프",
+   "tagline": "빗소리와 네온을 거리 하나로 녹음하다",
+   "expertise": [
+    "야간 필드 리코딩",
+    "게임·영상 사운드 디자인",
+    "멀티채널 공간 설치 작업"
+   ],
+   "address": "홍콩 삼수이포 응아이잉가 91"
+  },
+  "de": {
+   "name": "Ida Fok",
+   "alternateName": "霍詠欣",
+   "title": "Klangkünstlerin der Nachtstadt",
+   "company": "Rain Alley Sound",
+   "headline": "Urbane Klanglandschaften",
+   "tagline": "Regen und Neon, eine Straße zum Hören",
+   "expertise": [
+    "Field Recording bei Nacht",
+    "Sounddesign für Games und Film",
+    "Mehrkanalige Klanginstallationen"
+   ],
+   "address": "91 Ngai Ying St., Hongkong"
+  },
+  "fr": {
+   "name": "Ida Fok",
+   "alternateName": "霍詠欣",
+   "title": "Artiste sonore de la nuit",
+   "company": "Rain Alley Sound",
+   "headline": "Paysages sonores urbains",
+   "tagline": "Une rue de pluie et de néon, à écouter",
+   "expertise": [
+    "Prises de son nocturnes",
+    "Son pour le jeu vidéo et le cinéma",
+    "Installations multicanales"
+   ],
+   "address": "91 Ngai Ying St., Hong Kong"
+  },
+  "es": {
+   "name": "Ida Fok",
+   "alternateName": "霍詠欣",
+   "title": "Artista sonora nocturna",
+   "company": "Rain Alley Sound",
+   "headline": "Paisajes sonoros urbanos",
+   "tagline": "Grabo una calle de lluvia y neón",
+   "expertise": [
+    "Grabación de campo nocturna",
+    "Sonido para videojuegos y cine",
+    "Instalaciones multicanal"
+   ],
+   "address": "91 Ngai Ying St., Sham Shui Po, HK"
+  },
+  "pt": {
+   "name": "Ida Fok",
+   "alternateName": "霍詠欣",
+   "title": "Artista sonora noturna",
+   "company": "Rain Alley Sound",
+   "headline": "Paisagens sonoras urbanas",
+   "tagline": "Gravo uma rua feita de chuva e néon",
+   "expertise": [
+    "Gravação de campo noturna",
+    "Som para videojogos e cinema",
+    "Instalações multicanal"
+   ],
+   "address": "91 Ngai Ying St., Sham Shui Po, HK"
+  }
+ }
+}

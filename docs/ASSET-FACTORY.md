@@ -18,6 +18,7 @@ src/assets/
   kit/fx.ts                  whole-card effects that adapt to pale and dark stock
   materials/<slug>/index.ts  MaterialAsset
   themes/<slug>/index.ts     ThemeAsset
+  themes/<slug>/person.json  whose card it is while the profile is still the sample
   effects/<slug>/index.ts    EffectAsset
   …/<slug>/README.md         concept, technique, motion, cost, provenance
   swatches/                  appearance-menu thumbnails, rendered from the assets
@@ -31,6 +32,7 @@ Old selectors still work: `fire` → `embers`, `particles` → `golden-dust`.
 - Front and back are created separately and own their objects. The host disposes geometry, materials and textures once.
 - A material supplies the surface, edge, `ink`, `accent` and `background`. `background` is the average colour really rendered, because it also fills the QR quiet area.
 - A theme is printed on the bare stock, right of the text on the front and below it on the back, each with its own staging. It has no frame, and its ink ends before the text begins.
+- A theme brings the person who would choose it: a profession that meets the picture, in eight languages, every field one line long. People, firms and addresses are invented; telephone numbers are `+1 NNN-555-01NN` and mail ends in `.example`. After a change run `scripts/prepare-card-fonts.py --people-only`, so that East Asian names keep their typeface. `tests/sample-person.test.ts` checks all of it.
 - An effect spans the whole card. The host dims it behind the printed text and removes it behind the QR code.
 
 ## Checks

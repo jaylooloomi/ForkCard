@@ -1,6 +1,6 @@
 import type { MaterialAsset } from '../../contract'
 import { surface } from '../../kit/surface.ts'
-import { cells, clamp, fbm, hash, mix, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
+import { cells, clamp, fbm, hash, noise, ramp, rgb, smooth } from '../../kit/noise.ts'
 
 const tones=['#2a1b14','#40291d','#56392a','#694836','#7d5943'].map(rgb)
 /** Flat-sawn black walnut: a plane cut through tapering growth cones, so the centre opens into cathedral

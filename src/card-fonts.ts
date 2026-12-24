@@ -3,7 +3,7 @@ import { profileForLocale } from './config.ts'
 
 const primaryLetter='"ForkCard Letter"'
 const primaryBody='"ForkCard Grotesk"'
-export const isCjkCard=(locale:Locale)=>locale==='zh-TW'||locale==='ja'||locale==='ko'
+const isCjkCard=(locale:Locale)=>locale==='zh-TW'||locale==='ja'||locale==='ko'
 export function cardTypography(locale:Locale){
  const region=locale==='ja'?'JP':locale==='ko'?'KR':'TC'
  const regional=region==='JP'?{serif:'"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP"',sans:'"Hiragino Sans","Yu Gothic","Noto Sans CJK JP"'}:region==='KR'?{serif:'"Batang","Noto Serif CJK KR"',sans:'"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR"'}:{serif:'"Songti TC","PMingLiU","Noto Serif CJK TC"',sans:'"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC"'}

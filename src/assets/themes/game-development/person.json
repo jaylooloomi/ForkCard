@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 425-555-0152",
+ "email": "van@halfbuiltsky.example",
+ "localized": {
+  "zh-TW": {
+   "name": "武寶雲",
+   "alternateName": "Bao Van Vo",
+   "title": "獨立遊戲開發者",
+   "company": "半空方塊遊戲",
+   "headline": "遊戲關卡與世界",
+   "tagline": "搭一格，玩一次，再搭下一格",
+   "expertise": [
+    "關卡設計與試玩調整",
+    "方塊世界美術與動畫",
+    "手把操作手感調校"
+   ],
+   "address": "越南峴港 雲階街 52 號"
+  },
+  "en": {
+   "name": "Bao Van Vo",
+   "alternateName": "武寶雲",
+   "title": "Independent Game Developer",
+   "company": "Half-Built Sky Games",
+   "headline": "Levels & Worlds",
+   "tagline": "Build a block, play it, build again",
+   "expertise": [
+    "Level design & playtesting",
+    "Voxel art & animation",
+    "Controller feel & tuning"
+   ],
+   "address": "52 Bac May St., Da Nang, Vietnam"
+  },
+  "ja": {
+   "name": "ヴォ・バオ・ヴァン",
+   "alternateName": "Bao Van Vo",
+   "title": "インディーゲーム開発者",
+   "company": "つくりかけの空ゲームズ",
+   "headline": "ステージと世界づくり",
+   "tagline": "一段積んで、遊んで、また積む",
+   "expertise": [
+    "レベルデザインとテストプレイ",
+    "ボクセルアートとアニメーション",
+    "コントローラーの操作感の調整"
+   ],
+   "address": "ベトナム ダナン 雲階通り 52番地"
+  },
+  "ko": {
+   "name": "보 바오 번",
+   "alternateName": "Bao Van Vo",
+   "title": "인디 게임 개발자",
+   "company": "반쯤 지은 하늘 게임즈",
+   "headline": "레벨과 세계 만들기",
+   "tagline": "한 칸 쌓고, 놀아 보고, 다시 한 칸",
+   "expertise": [
+    "레벨 디자인과 플레이테스트",
+    "복셀 아트·애니메이션",
+    "컨트롤러 조작감 튜닝"
+   ],
+   "address": "베트남 다낭 구름계단길 52"
+  },
+  "de": {
+   "name": "Bao Van Vo",
+   "alternateName": "武寶雲",
+   "title": "Indie-Spieleentwicklerin",
+   "company": "Half-Built Sky Games",
+   "headline": "Level und Welten",
+   "tagline": "Block setzen, spielen, weiterbauen",
+   "expertise": [
+    "Leveldesign und Playtests",
+    "Voxel-Art und Animation",
+    "Steuerung und Spielgefühl"
+   ],
+   "address": "Bac-May-Str. 52, Da Nang, Vietnam"
+  },
+  "fr": {
+   "name": "Bao Van Vo",
+   "alternateName": "武寶雲",
+   "title": "Créatrice de jeux indépendante",
+   "company": "Half-Built Sky Games",
+   "headline": "Niveaux et mondes",
+   "tagline": "Poser un bloc, jouer, recommencer",
+   "expertise": [
+    "Level design et playtests",
+    "Voxel art et animation",
+    "Sensations à la manette"
+   ],
+   "address": "52, rue Bac May, Da Nang, Vietnam"
+  },
+  "es": {
+   "name": "Bao Van Vo",
+   "alternateName": "武寶雲",
+   "title": "Desarrolladora indie de videojuegos",
+   "company": "Half-Built Sky Games",
+   "headline": "Niveles y mundos",
+   "tagline": "Un bloque, una partida, otro bloque",
+   "expertise": [
+    "Diseño y prueba de niveles",
+    "Arte vóxel y animación",
+    "Respuesta de los controles"
+   ],
+   "address": "52 Bac May, Da Nang, Vietnam"
+  },
+  "pt": {
+   "name": "Bao Van Vo",
+   "alternateName": "武寶雲",
+   "title": "Criadora independente de videojogos",
+   "company": "Half-Built Sky Games",
+   "headline": "Níveis e mundos",
+   "tagline": "Um bloco, uma partida, outro bloco",
+   "expertise": [
+    "Desenho e teste de níveis",
+    "Arte voxel e animação",
+    "Afinação da resposta do comando"
+   ],
+   "address": "52 Bac May, Da Nang, Vietname"
+  }
+ }
+}

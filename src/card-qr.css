@@ -1,5 +1,12 @@
-/* The printed QR is integrated into the stock, not a separate sticker.
-   Reserve 27% of card width with the full four-module quiet zone. */
-#qr-link{width:27%;max-width:232px;right:4.5%;top:6.5%;padding:0;gap:.18cqw;
- background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--asset-ink,#392b1f)}
-#qr-caption{color:inherit}
+/* The printed QR is integrated into the stock, not a separate sticker: a fixed
+   27% of the card's width with the full four-module quiet zone, and one line
+   under it, sized to the square (QR in card-layout.ts). */
+.qr-link{position:absolute;left:68.5%;top:6.5%;width:27%;height:calc(426*var(--pt));
+ background:transparent;border:0;color:var(--asset-ink,#392b1f);text-decoration:none}
+.qr-link[hidden],.qr-missing[hidden]{display:none}
+/* qrcode writes a fixed inline width/height; constrain its display, not its bitmap. */
+#qr-code{width:100%!important;height:auto!important;aspect-ratio:1;display:block;image-rendering:pixelated}
+#qr-caption{position:absolute;inset:calc(399*var(--pt)) 0 0;text-align:center;white-space:pre;
+ font:400 calc(var(--size)*var(--pt))/calc(27*var(--pt)) var(--card-sans);letter-spacing:.055em}
+.qr-missing{position:absolute;left:68.5%;top:6.5%;width:27%;height:calc(405*var(--pt));margin:0;
+ display:grid;place-items:center;text-align:center;text-wrap:balance;font:400 calc(27*var(--pt))/1.3 var(--card-sans)}

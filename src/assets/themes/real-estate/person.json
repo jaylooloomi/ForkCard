@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 703-555-0121",
+ "email": "daphne@blossomdoor.example",
+ "localized": {
+  "zh-TW": {
+   "name": "林宜樺",
+   "alternateName": "Daphne Lin",
+   "title": "不動產經紀人",
+   "company": "見花不動產",
+   "headline": "老屋與街屋買賣",
+   "tagline": "連巷口那棵樹也介紹給你",
+   "expertise": [
+    "屋況與產權調查",
+    "街區實價行情分析",
+    "點交與搬家安排"
+   ],
+   "address": "台北市北投區 櫻坡路 21 號"
+  },
+  "en": {
+   "name": "Daphne Lin",
+   "alternateName": "林宜樺",
+   "title": "Real Estate Broker",
+   "company": "Blossom Door Realty",
+   "headline": "Homes & Townhouses",
+   "tagline": "Every tour includes the street trees",
+   "expertise": [
+    "Property condition & title checks",
+    "Street-by-street price research",
+    "Handover & moving day"
+   ],
+   "address": "21 Yingpo Rd., Beitou, Taipei"
+  },
+  "ja": {
+   "name": "ダフネ・リン",
+   "alternateName": "Daphne Lin · 林宜樺",
+   "title": "宅地建物取引士",
+   "company": "花の戸口不動産",
+   "headline": "古民家と町家の売買",
+   "tagline": "街角の木まで、一緒にご案内します",
+   "expertise": [
+    "物件の状態と権利関係の調査",
+    "通りごとの実勢価格の分析",
+    "引き渡しと引っ越しの手配"
+   ],
+   "address": "台北市北投区 桜坡路 21番地"
+  },
+  "ko": {
+   "name": "다프네 린",
+   "alternateName": "Daphne Lin · 林宜樺",
+   "title": "공인중개사",
+   "company": "꽃핀문 부동산",
+   "headline": "구옥과 단독주택 매매",
+   "tagline": "골목 어귀 나무까지 소개해 드립니다",
+   "expertise": [
+    "건물 상태와 권리관계 조사",
+    "골목별 실거래가 분석",
+    "잔금·인도부터 이삿날까지"
+   ],
+   "address": "타이베이 베이터우구 잉포로 21"
+  },
+  "de": {
+   "name": "Daphne Lin",
+   "alternateName": "林宜樺",
+   "title": "Immobilienmaklerin",
+   "company": "Blütentür Immobilien",
+   "headline": "Altbau und Stadthaus",
+   "tagline": "Ich zeige auch den Baum an der Ecke",
+   "expertise": [
+    "Bauzustand und Grundbuchprüfung",
+    "Preisanalyse Straße für Straße",
+    "Übergabe und Umzugstag"
+   ],
+   "address": "Yingpo-Str. 21, Beitou, Taipeh"
+  },
+  "fr": {
+   "name": "Daphne Lin",
+   "alternateName": "林宜樺",
+   "title": "Agente immobilière",
+   "company": "Seuil en Fleurs Immobilier",
+   "headline": "Maisons de ville",
+   "tagline": "Je présente aussi l’arbre du coin",
+   "expertise": [
+    "État du bien et titres de propriété",
+    "Prix du marché, rue par rue",
+    "Remise des clés et déménagement"
+   ],
+   "address": "21, rue Yingpo, Beitou, Taipei"
+  },
+  "es": {
+   "name": "Daphne Lin",
+   "alternateName": "林宜樺",
+   "title": "Agente inmobiliaria",
+   "company": "Inmobiliaria Puerta en Flor",
+   "headline": "Compraventa de casas",
+   "tagline": "La visita incluye el árbol de la esquina",
+   "expertise": [
+    "Revisión técnica y de escrituras",
+    "Precios reales, calle por calle",
+    "Entrega de llaves y mudanza"
+   ],
+   "address": "C/ Yingpo 21, Beitou, Taipéi"
+  },
+  "pt": {
+   "name": "Daphne Lin",
+   "alternateName": "林宜樺",
+   "title": "Mediadora imobiliária",
+   "company": "Imobiliária Porta em Flor",
+   "headline": "Compra e venda de casas",
+   "tagline": "A visita inclui a árvore da esquina",
+   "expertise": [
+    "Vistoria e verificação de registos",
+    "Preços reais, rua a rua",
+    "Entrega das chaves e mudança"
+   ],
+   "address": "Rua Yingpo 21, Beitou, Taipé"
+  }
+ }
+}

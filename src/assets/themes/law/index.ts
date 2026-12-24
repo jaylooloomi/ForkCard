@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { ThemeAsset } from '../../contract'
+import type { ArtworkContext, ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
 import { clamp, fbm, mix, mixRGB, ridge, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
@@ -9,7 +9,7 @@ const hall:Look={
  sky:{top:0xbcc6da,horizon:0x8f93a8,ground:0x3a3440,power:.8},fog:{color:0x7d849c,near:12,far:34},
  sun:{dir:[1.45,1.35,1.05],color:0xffd9a0,power:5.2,area:4.8},ambient:.55,
  camera:{pos:[-.1,1.55,9.8],target:[0,2.08,0],fov:33,drift:.34},
- exposure:.98,bloom:.5,tilt:.2,focusY:.62,shadowTint:0x707a98,lightTint:0x90846c,print:{keep:[9,11],air:.4,patch:[.66,.5,.62,.84]}
+ exposure:.98,bloom:.5,tilt:.2,focusY:.62,shadowTint:0x707a98,lightTint:0x90846c,print:{keep:[9,11],air:0,patch:[.66,.5,.62,.84]}
 }
 const autumn:Look={
  sky:{top:0x1f78dc,horizon:0x8cc6f4,ground:0xb0a080,power:1.0},fog:{color:0xcfe0ee,near:16,far:60},
@@ -90,15 +90,15 @@ function justice(w:World,p:P,fine:boolean,skin:THREE.Material){
 }
 /** Bound volume lying flat, spine toward the viewer. */
 function book(w:World,p:P,b:number,h:number,d:number,cover:THREE.Material,pos:V3,turn:number){const g=w.group(w.scene,...pos);g.rotation.y=turn;w.box(b*.95,h*.80,d*.95,p.paper,[0,h/2,-.012],g,.01);w.box(b,h*.10,d,cover,[0,h*.05,0],g,.012);w.box(b,h*.10,d,cover,[0,h*.95,0],g,.012);const sp=w.add(new THREE.CylinderGeometry(h*.5,h*.5,b,w.seg(18),1,false,-Math.PI/2,Math.PI),cover,[0,h*.5,d/2-.01],g,[0,0,Math.PI/2]);sp.scale.set(1,1,.42);for(const x of [-.36,-.12,.12,.36])w.box(.018,h*.86,.05,p.gold,[x*b,h*.5,d/2+h*.17],g,.006);w.box(.16*b,h*.40,.02,p.oxblood,[0,h*.5,d/2+h*.205],g,.004);return g}
+/** Daylight in a hall is a wash on pale stock and a smear on dark: 1 … 0 by the stock's own lightness. */
+const pale=(ctx:ArtworkContext)=>{const c=new THREE.Color(ctx.backdrop??'#f4e5d0');return smooth(.10,.45,.21*c.r+.72*c.g+.07*c.b)}
 /** Hero: Justice in the last sun of the day. */
-function hero(w:World){
+function hero(w:World,day:number){
  const p=palette(w),grey=w.mat(0xffffff,{map:marble(w,0xc9ccd8,0xaeb3c4,0x868ca4),roughness:.4,clearcoat:.3})
  // Polished floor
  const at:V3=[.1,0,-.2],r:V3=[2.5,9,2.9];w.box(16,.3,8.4,soak(w.mat(0x2c2a35,{roughness:.2}),at,r),[0,-.19,-1.8]);w.scatter(17*12,new RoundedBoxGeometry(.89,.05,.89,1,.012),soak(w.mat(0xffffff,{roughness:.12,clearcoat:1,clearcoatRoughness:.05}),at,r),(o,i)=>{const a=i%17,b=Math.floor(i/17);o.position.set((a-8)*.9,-.025,1.9-b*.9);const k=.86+.2*w.rand();return(a+b)%2?new THREE.Color(0xe6e0d8).multiplyScalar(k):new THREE.Color(0x59303a).multiplyScalar(k)})
- // Apse: engaged columns either side of a tall window
- const wx=.0,wz=-6.2;for(const o of [w.box(4.2,12,.6,grey,[-3.75,4,wz]),w.box(4.2,12,.6,grey,[3.75,4,wz]),w.box(3.6,1.5,.6,grey,[0,.75,wz]),w.box(3.7,.12,.9,p.stone,[0,1.52,wz+.1],undefined,.04)])w.air(o)
- const pane=w.paint(96,192,(u,v)=>{const c=mixRGB(rgb(0xffd08a),rgb(0x5f93d6),smooth(.0,.62,v)),k=.86+.20*fbm(u*3,v*5,4,3);return[c[0]*k,c[1]*k,c[2]*k]}),light=w.add(new THREE.PlaneGeometry(3.4,8),new THREE.MeshBasicMaterial({map:pane,color:new THREE.Color(1.15,1.15,1.2),fog:false}),[wx,5.4,wz-.1]);w.air(light).castShadow=false
- for(let i=0;i<5;i++)w.air(w.box(.055,8,.08,p.bronze,[-1.36+i*.68,5.4,wz+.0]));for(let i=0;i<9;i++)w.air(w.box(3.4,.05,.08,p.bronze,[0,1.9+i*.80,wz+.0]));for(const s of [-1,1])w.air(w.box(.30,9,.42,p.stone,[s*1.86,5.9,wz+.32],undefined,.04))
+ // No back wall: between the columns the hall is only evening light, gone before it meets anything
+ if(day>.02){const pane=w.paint(48,96,(u,v)=>{const c=mixRGB(rgb(0xffcf8a),rgb(0xffe6c4),smooth(.2,.8,v)),k=.94+.08*fbm(u*3,v*5,4,3);return[c[0]*k,c[1]*k,c[2]*k]});w.add(new THREE.PlaneGeometry(4.4,8.4),soak(new THREE.MeshBasicMaterial({map:pane,color:new THREE.Color(1.15,1.15,1.2),fog:false}),[0,3.9,-6.3],[1.75,3.6,9],.0,.5*day),[0,4.0,-6.3]).castShadow=false}
  const cx=1.62,marbleUp=soak(p.stone,[0,1.6,-2.4],[9,3.9,9],.45),col=shaft(w,.44,6.4);w.scatter(4,col,marbleUp,(o,i)=>{o.position.set(i%2?cx:-cx,.42,i<2?-1.9:-4.2)});w.scatter(4,new RoundedBoxGeometry(1.2,.24,1.2,2,.04),soak(p.stone,[0,0,-2.4],[2.2,9,9],.74),(o,i)=>{o.position.set(i%2?cx:-cx,.12,i<2?-1.9:-4.2)});w.scatter(8,new THREE.TorusGeometry(.46,.085,w.seg(12),w.seg(40)),p.stone,(o,i)=>{o.position.set(i%2?cx:-cx,i<4?.30:.45,(i>>1)%2?-1.9:-4.2);o.rotation.x=Math.PI/2;if(i>3)o.scale.setScalar(.9)})
  // Banners in oxblood silk
  const cloth=new THREE.PlaneGeometry(.80,2.9,w.seg(16),w.seg(26)),banners=[-1,1].map(s=>{const m=w.add(cloth.clone(),w.mat(0xa02630,{roughness:.6,side:THREE.DoubleSide,grain:'fabric',grainScale:5,grainDepth:.5,sheen:.8,sheenColor:0xff9a80}),[s*cx,3.6,-1.34]);const q=m.geometry.getAttribute('position');for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i);q.setZ(i,.05*Math.sin(x*13+y*.8)*(.4+.6*smooth(1.4,-1.4,y)));if(y<-1.1)q.setY(i,y+.30*Math.abs(x)/.40-.15)}m.geometry.computeVertexNormals();w.cyl(.026,.026,.98,p.gold,[s*cx,5.06,-1.34]).rotation.z=Math.PI/2;return m});cloth.dispose()
@@ -159,5 +159,5 @@ function court(w:World){
 }
 export default {
  kind:'theme',id:'law',title:'Law',
- create:ctx=>ctx.mode==='front'?createWorld(ctx,hall,hero):createWorld(ctx,autumn,court)
+ create:ctx=>ctx.mode==='front'?createWorld(ctx,hall,w=>hero(w,pale(ctx))):createWorld(ctx,autumn,court)
 } satisfies ThemeAsset

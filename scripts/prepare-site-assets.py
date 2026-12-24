@@ -60,12 +60,14 @@ def prints(tall):
         a = f[..., 3:]
         s = lin(f[..., :3]) * a
         glow = s * (1 + 5 * np.clip((s.max(2, keepdims=True) - .5) / .5, 0, 1) ** 2)
-        soft = lens(np.dstack([glow, a]).astype(np.float32), 17)
+        soft = np.clip(lens(np.dstack([glow, a]).astype(np.float32), 17), 0, None)
         soft[..., :3] /= np.maximum(1, soft[..., :3].max(2, keepdims=True) ** .6) * np.maximum(soft[..., 3:], 1e-3)
         soft = np.dstack([enc(np.clip(soft[..., :3], 0, 1)), soft[..., 3:].clip(0, 1)])
         for name, picture, quality in ((i, f, 60), (i + '-soft', cv2.resize(soft, (140, 188), interpolation=cv2.INTER_AREA), 55)):
+            # The last breath of ink costs much and shows as rings, so it ends a little earlier here and in fine steps.
+            picture = np.dstack([picture[..., :3], np.clip((picture[..., 3:] - .04) / .96, 0, 1)])
             rgba = (picture * 255).round().astype(np.uint8)[..., [2, 1, 0, 3]]
-            Image.fromarray(rgba, 'RGBA').save(f'{OUT}/prints/{name}.webp', quality=quality, alpha_quality=45, method=6)
+            Image.fromarray(rgba, 'RGBA').save(f'{OUT}/prints/{name}.webp', quality=quality, alpha_quality=75, method=6)
     report('prints')
 
 

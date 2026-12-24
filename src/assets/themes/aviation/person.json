@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 253-555-0173",
+ "email": "f.lo@eveningsea.example",
+ "localized": {
+  "zh-TW": {
+   "name": "羅雅翎",
+   "alternateName": "Faye Lo",
+   "title": "民航機長",
+   "company": "暮海航空",
+   "headline": "長程客機飛行",
+   "tagline": "平穩落地，就是最好的廣播",
+   "expertise": [
+    "廣體客機越洋航線",
+    "組員資源管理訓練",
+    "航路天氣與簽派協調"
+   ],
+   "address": "桃園市大園區 晚霞路 73 號"
+  },
+  "en": {
+   "name": "Faye Lo",
+   "alternateName": "羅雅翎",
+   "title": "Airline Captain",
+   "company": "Evening Sea Airways",
+   "headline": "Long-Haul Flying",
+   "tagline": "Soft landings need no announcement",
+   "expertise": [
+    "Wide-body ocean crossings",
+    "Crew resource management",
+    "Route weather & dispatch"
+   ],
+   "address": "73 Wanxia Rd., Dayuan, Taoyuan"
+  },
+  "ja": {
+   "name": "フェイ・ロー",
+   "alternateName": "Faye Lo · 羅雅翎",
+   "title": "機長（国際線）",
+   "company": "夕凪航空",
+   "headline": "長距離国際線の運航",
+   "tagline": "静かな着陸に、アナウンスは要らない",
+   "expertise": [
+    "ワイドボディ機の洋上飛行",
+    "CRM（乗員連携）訓練",
+    "運航管理者との気象ブリーフィング"
+   ],
+   "address": "桃園市大園区 晩霞路 73番地"
+  },
+  "ko": {
+   "name": "페이 로",
+   "alternateName": "Faye Lo · 羅雅翎",
+   "title": "여객기 기장",
+   "company": "저녁바다 항공",
+   "headline": "장거리 국제선 운항",
+   "tagline": "부드러운 착륙엔 방송이 필요 없습니다",
+   "expertise": [
+    "광동체기 대양 횡단 노선",
+    "승무원 자원관리(CRM) 교육",
+    "항로 기상과 운항관리 협의"
+   ],
+   "address": "타오위안 다위안구 완샤로 73"
+  },
+  "de": {
+   "name": "Faye Lo",
+   "alternateName": "羅雅翎",
+   "title": "Flugkapitänin",
+   "company": "Evening Sea Airways",
+   "headline": "Langstrecke",
+   "tagline": "Eine sanfte Landung spricht für sich",
+   "expertise": [
+    "Ozeanflüge mit Großraumjets",
+    "Crew Resource Management",
+    "Streckenwetter und Dispatch"
+   ],
+   "address": "Wanxia-Str. 73, Dayuan, Taoyuan"
+  },
+  "fr": {
+   "name": "Faye Lo",
+   "alternateName": "羅雅翎",
+   "title": "Commandante de bord",
+   "company": "Evening Sea Airways",
+   "headline": "Vols long-courriers",
+   "tagline": "Un bel atterrissage se passe d’annonce",
+   "expertise": [
+    "Traversées en gros-porteur",
+    "Formation CRM des équipages",
+    "Météo en route et dispatch"
+   ],
+   "address": "73, rue Wanxia, Dayuan, Taoyuan"
+  },
+  "es": {
+   "name": "Faye Lo",
+   "alternateName": "羅雅翎",
+   "title": "Comandante de línea aérea",
+   "company": "Evening Sea Airways",
+   "headline": "Vuelos de larga distancia",
+   "tagline": "Un aterrizaje suave no se anuncia",
+   "expertise": [
+    "Cruces oceánicos en fuselaje ancho",
+    "Gestión de recursos de tripulación",
+    "Meteorología de ruta y despacho"
+   ],
+   "address": "C/ Wanxia 73, Dayuan, Taoyuan"
+  },
+  "pt": {
+   "name": "Faye Lo",
+   "alternateName": "羅雅翎",
+   "title": "Comandante de linha aérea",
+   "company": "Evening Sea Airways",
+   "headline": "Voos de longo curso",
+   "tagline": "Uma aterragem suave não se anuncia",
+   "expertise": [
+    "Travessias oceânicas em widebody",
+    "Gestão de recursos da tripulação",
+    "Meteorologia de rota e despacho"
+   ],
+   "address": "Rua Wanxia 73, Dayuan, Taoyuan"
+  }
+ }
+}

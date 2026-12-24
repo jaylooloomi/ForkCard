@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 716-555-0130",
+ "email": "ngaire@spire.example",
+ "localized": {
+  "zh-TW": {
+   "name": "何乃瑜",
+   "alternateName": "Ngaire Holloway",
+   "title": "古蹟修復建築師",
+   "company": "尖頂旭光建築師事務所",
+   "headline": "裝飾藝術建築修復",
+   "tagline": "修好老尖頂，夕陽又有地方停",
+   "expertise": [
+    "立面金屬飾件修復",
+    "鑲嵌玻璃與老燈具復原",
+    "耐震補強與文資申請"
+   ],
+   "address": "紐西蘭內皮爾 旭光道 30 號"
+  },
+  "en": {
+   "name": "Ngaire Holloway",
+   "alternateName": "何乃瑜",
+   "title": "Heritage Architect",
+   "company": "Spire & Sunburst Heritage",
+   "headline": "Art Deco Restoration",
+   "tagline": "Old spires mended for evening light",
+   "expertise": [
+    "Façade metalwork repair",
+    "Leaded glass & period lighting",
+    "Seismic strengthening & consents"
+   ],
+   "address": "30 Sunburst Parade, Napier, NZ"
+  },
+  "ja": {
+   "name": "ナイリ・ホロウェイ",
+   "alternateName": "Ngaire Holloway",
+   "title": "歴史的建造物の修復建築家",
+   "company": "尖塔と旭光建築事務所",
+   "headline": "アール・デコ建築の修復",
+   "tagline": "直した尖塔に、夕陽がまた留まる",
+   "expertise": [
+    "外壁の金属装飾の修復",
+    "ステンドグラスと古い照明の復元",
+    "耐震補強、文化財の許可申請"
+   ],
+   "address": "NZ ネイピア 旭光通り 30番地"
+  },
+  "ko": {
+   "name": "나이리 홀로웨이",
+   "alternateName": "Ngaire Holloway",
+   "title": "문화유산 복원 건축가",
+   "company": "첨탑과 햇살 건축사사무소",
+   "headline": "아르데코 건축 복원",
+   "tagline": "고친 첨탑에 저녁 해가 다시 머뭅니다",
+   "expertise": [
+    "외벽 금속 장식 수리",
+    "스테인드글라스·옛 조명 재현",
+    "내진 보강과 문화유산 허가"
+   ],
+   "address": "뉴질랜드 네이피어 선버스트길 30"
+  },
+  "de": {
+   "name": "Ngaire Holloway",
+   "alternateName": "何乃瑜",
+   "title": "Architektin für Denkmalpflege",
+   "company": "Spire & Sunburst Heritage",
+   "headline": "Art-déco-Restaurierung",
+   "tagline": "Alte Turmspitzen für neues Abendrot",
+   "expertise": [
+    "Instandsetzung von Fassadenmetall",
+    "Bleiverglasung und alte Leuchten",
+    "Erdbebenertüchtigung und Anträge"
+   ],
+   "address": "30 Sunburst Parade, Napier, NZ"
+  },
+  "fr": {
+   "name": "Ngaire Holloway",
+   "alternateName": "何乃瑜",
+   "title": "Architecte du patrimoine",
+   "company": "Flèche & Rayons Patrimoine",
+   "headline": "Restauration Art déco",
+   "tagline": "Rendre les vieilles flèches au couchant",
+   "expertise": [
+    "Ferronneries de façade",
+    "Vitraux et luminaires d’époque",
+    "Renfort parasismique, autorisations"
+   ],
+   "address": "30 Sunburst Parade, Napier, N.-Z."
+  },
+  "es": {
+   "name": "Ngaire Holloway",
+   "alternateName": "何乃瑜",
+   "title": "Arquitecta de patrimonio",
+   "company": "Spire & Sunburst Heritage",
+   "headline": "Restauración art déco",
+   "tagline": "Reparo la aguja donde se posa el sol",
+   "expertise": [
+    "Metalistería de fachada",
+    "Vidrieras y lámparas de época",
+    "Refuerzo sísmico y permisos"
+   ],
+   "address": "30 Sunburst Parade, Napier, NZ"
+  },
+  "pt": {
+   "name": "Ngaire Holloway",
+   "alternateName": "何乃瑜",
+   "title": "Arquiteta de património",
+   "company": "Spire & Sunburst Heritage",
+   "headline": "Restauro art déco",
+   "tagline": "Reparo o pináculo onde o sol pousa",
+   "expertise": [
+    "Reparação de metais de fachada",
+    "Vitrais e candeeiros de época",
+    "Reforço sísmico e licenciamento"
+   ],
+   "address": "30 Sunburst Parade, Napier, NZ"
+  }
+ }
+}

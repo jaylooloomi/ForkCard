@@ -66,7 +66,8 @@ export function paintFinishedText(ctx:CanvasRenderingContext2D,text:string,x:num
    ctx.fillStyle=raised?lo:hi;ctx.fillText(text,x+n,y+n,maxWidth)
    ctx.fillStyle=reliefFill(palette);ctx.fillText(text,x,y,maxWidth)
   }else{
-   const g=gradient(ctx,finish,palette,x,y,width,size)
+   // The light runs down over the letters, which stand on y.
+   const g=gradient(ctx,finish,palette,x,y-size*.8,width,size)
    if(g){
     ctx.fillStyle=g;ctx.strokeStyle=finishOutline(palette);ctx.lineWidth=Math.max(.45,size*.022)
     ctx.strokeText(text,x,y,maxWidth);ctx.fillText(text,x,y,maxWidth)

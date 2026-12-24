@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 303-555-0147",
+ "email": "theo@onemorebend.example",
+ "localized": {
+  "zh-TW": {
+   "name": "連崇岳",
+   "alternateName": "Theo Lien",
+   "title": "公路車教練",
+   "company": "再一彎單車教室",
+   "headline": "爬坡與長途訓練",
+   "tagline": "陪你騎過最後那個彎",
+   "expertise": [
+    "功率訓練與週期課表",
+    "下坡過彎與跟車技巧",
+    "武嶺挑戰陪騎"
+   ],
+   "address": "南投縣仁愛鄉 雲杉路 40 號"
+  },
+  "en": {
+   "name": "Theo Lien",
+   "alternateName": "連崇岳",
+   "title": "Road Cycling Coach",
+   "company": "One More Bend Cycling",
+   "headline": "Climbing & Endurance",
+   "tagline": "With you through the last hairpin",
+   "expertise": [
+    "Power-based training plans",
+    "Descending & group riding skills",
+    "Guided climbs to Wuling Pass"
+   ],
+   "address": "40 Yunshan Rd., Ren’ai, Nantou"
+  },
+  "ja": {
+   "name": "セオ・リエン",
+   "alternateName": "Theo Lien · 連崇岳",
+   "title": "ロードバイクコーチ",
+   "company": "もうひと曲がりサイクリング",
+   "headline": "ヒルクライムと長距離",
+   "tagline": "最後のつづら折りまで、隣を走る",
+   "expertise": [
+    "パワー計測に基づく練習計画",
+    "ダウンヒルと集団走行の技術",
+    "武嶺ヒルクライムの伴走"
+   ],
+   "address": "南投県仁愛郷 雲杉路 40番地"
+  },
+  "ko": {
+   "name": "테오 리엔",
+   "alternateName": "Theo Lien · 連崇岳",
+   "title": "로드 사이클 코치",
+   "company": "한 굽이 더 사이클링",
+   "headline": "업힐과 장거리 훈련",
+   "tagline": "마지막 굽이까지 곁에서 달립니다",
+   "expertise": [
+    "파워 기반 훈련 계획",
+    "다운힐과 그룹 라이딩 기술",
+    "우링 고개 동반 라이딩"
+   ],
+   "address": "난터우현 런아이향 윈산로 40"
+  },
+  "de": {
+   "name": "Theo Lien",
+   "alternateName": "連崇岳",
+   "title": "Rennradtrainer",
+   "company": "Radschule Noch eine Kehre",
+   "headline": "Berge und Ausdauer",
+   "tagline": "Ich fahre mit, bis es oben flach wird",
+   "expertise": [
+    "Wattbasierte Trainingspläne",
+    "Fahrtechnik für Abfahrt und Gruppe",
+    "Begleitet hinauf zum Wuling-Pass"
+   ],
+   "address": "Yunshan-Str. 40, Ren’ai, Nantou"
+  },
+  "fr": {
+   "name": "Theo Lien",
+   "alternateName": "連崇岳",
+   "title": "Entraîneur de cyclisme sur route",
+   "company": "Encore un Lacet Cyclisme",
+   "headline": "Grimpe et endurance",
+   "tagline": "Dans votre roue jusqu’au sommet",
+   "expertise": [
+    "Plans d’entraînement à la puissance",
+    "Descente et conduite en groupe",
+    "Montées guidées au col de Wuling"
+   ],
+   "address": "40, rue Yunshan, Ren’ai, Nantou"
+  },
+  "es": {
+   "name": "Theo Lien",
+   "alternateName": "連崇岳",
+   "title": "Entrenador de ciclismo en ruta",
+   "company": "One More Bend Cycling",
+   "headline": "Subida y resistencia",
+   "tagline": "Con usted hasta la última curva",
+   "expertise": [
+    "Entrenamiento por potencia",
+    "Técnica de descenso y de pelotón",
+    "Ascensos guiados al puerto de Wuling"
+   ],
+   "address": "C/ Yunshan 40, Ren’ai, Nantou"
+  },
+  "pt": {
+   "name": "Theo Lien",
+   "alternateName": "連崇岳",
+   "title": "Treinador de ciclismo de estrada",
+   "company": "One More Bend Cycling",
+   "headline": "Subida e resistência",
+   "tagline": "Pedalo consigo até à última curva",
+   "expertise": [
+    "Planos de treino por potência",
+    "Técnica de descida e em pelotão",
+    "Subidas guiadas ao passo de Wuling"
+   ],
+   "address": "Rua Yunshan 40, Ren’ai, Nantou"
+  }
+ }
+}

@@ -11,8 +11,6 @@ const look:Look={
  exposure:.92,bloom:.28,bloomThreshold:1.6,tilt:.24,focusY:.5,shadowTint:0x86788c,lightTint:0x8a8478,saturation:1.1,
  print:{keep:[9,11],air:0,patch:[.6,.5,.9,.9]}
 }
-/** Animated groups are joints; everything rigid between two joints is welded into one draw per material. */
-const joint=(w:World,parent:THREE.Object3D,x=0,y=0,z=0)=>{const g=w.group(parent,x,y,z);g.userData.joint=true;return g}
 const live=<T extends THREE.Object3D>(o:T)=>{o.userData.live=true;return o}
 /** Light that brightens what is printed but lays no ink of its own. */
 const inkless=<T extends THREE.Mesh>(m:T)=>{const k=m.material as THREE.Material;if(k.blending===THREE.AdditiveBlending){k.blending=THREE.CustomBlending;k.blendSrc=THREE.SrcAlphaFactor;k.blendDst=THREE.OneFactor}k.blendSrcAlpha=THREE.ZeroFactor;k.blendDstAlpha=THREE.OneFactor;return m}

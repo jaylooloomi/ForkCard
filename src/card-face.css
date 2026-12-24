@@ -20,18 +20,8 @@
 :root[data-renderer="three"] .real-scene{opacity:1}
 :root[data-renderer="three"] .fallback-art{visibility:hidden}
 :root[data-renderer="three"][data-renderer] .face{background:none}
-.card :is(h1,h2,p){margin:0}
-.foil-divider{border-radius:3px}
-.qr-link{display:flex;flex-direction:column;align-items:center;text-decoration:none;position:absolute}
-.qr-link[hidden]{display:none}
-/* qrcode writes a fixed inline width/height; constrain its display, not its bitmap. */
-#qr-code{width:100%!important;height:auto!important;max-width:100%;min-width:0;aspect-ratio:1;display:block;image-rendering:pixelated}
-#qr-caption{max-width:100%;overflow-wrap:anywhere}
-.qr-missing{position:absolute}
-#profile-links{display:flex;flex-wrap:wrap;gap:1cqw;position:absolute}
-#profile-links a{color:#62472d;text-decoration:none;padding-bottom:.2cqw}
 :root[data-custom-material=true] .face{background:var(--asset-background,#303b43)}
-:root[data-custom-material=true] #profile-links a,:root[data-custom-material=true] .qr-missing{color:var(--asset-ink,#fff);border-color:var(--asset-accent,#cda766)}
+:root[data-custom-material=true] :is(#profile-links a,.qr-missing){color:var(--asset-ink,#fff)}
 /* Candidate WebGL canvases occupy identical layout bounds but are not
    revealed until both front and back are complete and validated. */
 .real-scene.preview-candidate{opacity:0!important;visibility:hidden!important;pointer-events:none}

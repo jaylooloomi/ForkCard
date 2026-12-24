@@ -25,7 +25,9 @@ export default {
   vec4 fx(vec2 p){
    float t=uTime+40.;vec2 l=uLook*.06;
    float n=.5+gf(rot(.5)*vec2(p.x*.25-t*.02,p.y*.4));vec4 c=mix(body(vec3(.36,.64,.93),smoothstep(3.4,-2.2,p.y)*(.34+.6*n)*.78),body(vec3(.09,.15,.30),smoothstep(3.6,-2.6,p.y)*(.3+.6*n)*.75),uDark);
-   float calm=.30*smoothstep(2.4,.2,p.x)*smoothstep(-.9,1.,p.y)+.13*smoothstep(1.5,2.4,p.x)+${fx.face==='back'?'.03':'0.'};
+   /* The clouds part in front of the picture. */
+   vec2 open=(p-vec2(2.55,.25))*vec2(.62,.72);
+   float calm=.30*smoothstep(2.4,.2,p.x)*smoothstep(-.9,1.,p.y)+.13*smoothstep(1.5,2.4,p.x)+${fx.face==='back'?'.03':'.80*exp(-dot(open,open))'};
    c=deck(c,(p+l)*1.75+vec2(-t*.075,1.),2.,.0+calm,.62,.55);c=deck(c,(p+l*2.)*1.12+vec2(-t*.095,2.),8.,-.06+calm,.90,.18);
    c=deck(c,(p+l*4.)*.66+vec2(-t*.11,0.),21.,-.05+calm,.96,0.);return c*${fx.face==='back'?'.72':'1.'};}`)
  },6)

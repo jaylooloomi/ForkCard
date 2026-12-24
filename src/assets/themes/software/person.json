@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 408-555-0131",
+ "email": "kamau@nightlamp.example",
+ "localized": {
+  "zh-TW": {
+   "name": "康慕德",
+   "alternateName": "Kamau Nderitu",
+   "title": "資深後端工程師",
+   "company": "未眠軟體",
+   "headline": "後端系統與資料庫",
+   "tagline": "半夜三點，服務依然醒著",
+   "expertise": [
+    "API 設計與效能調校",
+    "資料庫不停機遷移",
+    "監控警報與輪值待命"
+   ],
+   "address": "肯亞奈洛比 翠鳥街 16 號"
+  },
+  "en": {
+   "name": "Kamau Nderitu",
+   "alternateName": "康慕德",
+   "title": "Senior Backend Engineer",
+   "company": "Nightlamp Software",
+   "headline": "Backend & Databases",
+   "tagline": "At 3 a.m. the service is still up",
+   "expertise": [
+    "API design & performance tuning",
+    "Zero-downtime database migration",
+    "Monitoring, alerts & on-call"
+   ],
+   "address": "16 Kingfisher Row, Nairobi, Kenya"
+  },
+  "ja": {
+   "name": "カマウ・ンデリトゥ",
+   "alternateName": "Kamau Nderitu",
+   "title": "シニアバックエンドエンジニア",
+   "company": "ナイトランプ・ソフトウェア",
+   "headline": "サーバーとデータベース",
+   "tagline": "午前三時も、サービスは起きている",
+   "expertise": [
+    "API設計と性能チューニング",
+    "無停止でのデータベース移行",
+    "監視・アラート・オンコール対応"
+   ],
+   "address": "ケニア ナイロビ カワセミ通り 16番地"
+  },
+  "ko": {
+   "name": "카마우 은데리투",
+   "alternateName": "Kamau Nderitu",
+   "title": "시니어 백엔드 엔지니어",
+   "company": "나이트램프 소프트웨어",
+   "headline": "백엔드·데이터베이스",
+   "tagline": "새벽 세 시에도 서비스는 깨어 있다",
+   "expertise": [
+    "API 설계와 성능 튜닝",
+    "무중단 DB 마이그레이션",
+    "모니터링·알림·온콜 대응"
+   ],
+   "address": "케냐 나이로비 물총새길 16"
+  },
+  "de": {
+   "name": "Kamau Nderitu",
+   "alternateName": "康慕德",
+   "title": "Senior-Backend-Entwickler",
+   "company": "Nightlamp Software",
+   "headline": "Backend und Datenbanken",
+   "tagline": "Auch nachts um drei läuft Ihr System",
+   "expertise": [
+    "API-Design und Performance-Tuning",
+    "Datenbankmigration ohne Ausfall",
+    "Monitoring und Rufbereitschaft"
+   ],
+   "address": "16 Kingfisher Row, Nairobi, Kenia"
+  },
+  "fr": {
+   "name": "Kamau Nderitu",
+   "alternateName": "康慕德",
+   "title": "Développeur backend senior",
+   "company": "Nightlamp Software",
+   "headline": "Backend et données",
+   "tagline": "À 3 h du matin, le service veille",
+   "expertise": [
+    "Conception et optimisation d’API",
+    "Migration de bases sans coupure",
+    "Supervision, alertes, astreinte"
+   ],
+   "address": "16 Kingfisher Row, Nairobi, Kenya"
+  },
+  "es": {
+   "name": "Kamau Nderitu",
+   "alternateName": "康慕德",
+   "title": "Ingeniero de backend sénior",
+   "company": "Nightlamp Software",
+   "headline": "Backend y bases de datos",
+   "tagline": "A las 3 a. m., el servicio sigue en pie",
+   "expertise": [
+    "Diseño de API y rendimiento",
+    "Migraciones de datos sin cortes",
+    "Monitorización, alertas y guardias"
+   ],
+   "address": "16 Kingfisher Row, Nairobi, Kenia"
+  },
+  "pt": {
+   "name": "Kamau Nderitu",
+   "alternateName": "康慕德",
+   "title": "Engenheiro de backend sénior",
+   "company": "Nightlamp Software",
+   "headline": "Backend e bases de dados",
+   "tagline": "Às três da manhã, o serviço está de pé",
+   "expertise": [
+    "Conceção e otimização de API",
+    "Migração de dados sem paragens",
+    "Monitorização, alertas e piquete"
+   ],
+   "address": "16 Kingfisher Row, Nairobi, Quénia"
+  }
+ }
+}

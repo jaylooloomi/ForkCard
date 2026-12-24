@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 831-555-0109",
+ "email": "eleni@seaward.example",
+ "localized": {
+  "zh-TW": {
+   "name": "沙藹琳",
+   "alternateName": "Eleni Psarrou",
+   "title": "陶藝家",
+   "company": "面海陶坊",
+   "headline": "手拉坯與燒窯",
+   "tagline": "海風吹乾，再交給窯火",
+   "expertise": [
+    "日用食器與花器訂製",
+    "自製釉藥與試片",
+    "一日拉坯課"
+   ],
+   "address": "希臘錫夫諾斯島 陶土巷 7 號"
+  },
+  "en": {
+   "name": "Eleni Psarrou",
+   "alternateName": "沙藹琳",
+   "title": "Ceramic Artist",
+   "company": "Seaward Wheel Pottery",
+   "headline": "Wheel-Thrown Ware",
+   "tagline": "Dried by sea wind, finished by fire",
+   "expertise": [
+    "Tableware & vases to order",
+    "Glazes mixed & tested in-house",
+    "One-day throwing classes"
+   ],
+   "address": "Odos Pilou 7, Sifnos, Greece"
+  },
+  "ja": {
+   "name": "エレニ・プサルー",
+   "alternateName": "Eleni Psarrou",
+   "title": "陶芸家",
+   "company": "海向きのろくろ工房",
+   "headline": "ろくろ成形のうつわ",
+   "tagline": "潮風が乾かし、窯の火が仕上げる",
+   "expertise": [
+    "食器・花器の受注制作",
+    "釉薬の調合とテストピース",
+    "一日ろくろ体験"
+   ],
+   "address": "ギリシャ シフノス島 陶土小路 7番地"
+  },
+  "ko": {
+   "name": "엘레니 프사루",
+   "alternateName": "Eleni Psarrou",
+   "title": "도예가",
+   "company": "바다 앞 물레공방",
+   "headline": "물레로 빚은 그릇",
+   "tagline": "바닷바람에 말리고 가마불로 마칩니다",
+   "expertise": [
+    "식기·화병 주문 제작",
+    "유약 조합과 시편 테스트",
+    "물레 원데이 클래스"
+   ],
+   "address": "그리스 시프노스섬 찰흙길 7"
+  },
+  "de": {
+   "name": "Eleni Psarrou",
+   "alternateName": "沙藹琳",
+   "title": "Keramikerin",
+   "company": "Töpferei Seeseite",
+   "headline": "Auf der Scheibe gedreht",
+   "tagline": "Seewind trocknet, Feuer vollendet",
+   "expertise": [
+    "Geschirr und Vasen auf Bestellung",
+    "Eigene Glasuren auf Probekacheln",
+    "Tageskurse an der Drehscheibe"
+   ],
+   "address": "Odos Pilou 7, Sifnos, Griechenland"
+  },
+  "fr": {
+   "name": "Eleni Psarrou",
+   "alternateName": "沙藹琳",
+   "title": "Céramiste",
+   "company": "Poterie Face à la mer",
+   "headline": "Pièces tournées",
+   "tagline": "Séchées au vent de mer, finies au feu",
+   "expertise": [
+    "Vaisselle et vases sur commande",
+    "Émaux maison, essais sur tessons",
+    "Stages de tournage d’une journée"
+   ],
+   "address": "Odos Pilou 7, Sifnos, Grèce"
+  },
+  "es": {
+   "name": "Eleni Psarrou",
+   "alternateName": "沙藹琳",
+   "title": "Ceramista",
+   "company": "Alfarería Cara al Mar",
+   "headline": "Cerámica de torno",
+   "tagline": "Secada al viento, acabada al fuego",
+   "expertise": [
+    "Vajillas y jarrones por encargo",
+    "Esmaltes formulados en el taller",
+    "Cursos de torno de un día"
+   ],
+   "address": "Odos Pilou 7, Sifnos, Grecia"
+  },
+  "pt": {
+   "name": "Eleni Psarrou",
+   "alternateName": "沙藹琳",
+   "title": "Ceramista",
+   "company": "Olaria Virada ao Mar",
+   "headline": "Cerâmica de roda",
+   "tagline": "Seca ao vento do mar, feita no fogo",
+   "expertise": [
+    "Loiça e jarras por encomenda",
+    "Vidrados preparados na oficina",
+    "Cursos de roda de um dia"
+   ],
+   "address": "Odos Pilou 7, Sifnos, Grécia"
+  }
+ }
+}

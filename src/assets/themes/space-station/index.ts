@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { cells, clamp, fbm, hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
+import { cells, fbm, hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
 
 const look:Look={
  sky:{top:0x0a0f1c,horizon:0x16283f,ground:0x4f93c9,power:.8},
@@ -11,15 +11,6 @@ const look:Look={
  exposure:.92,bloom:.6,tilt:0,saturation:1.08,contrast:1.06,shadowTint:0x66788c,lightTint:0x8c867c,
  print:{keep:[3.3,4.4],patch:[.62,.50,.47,.80]}
 }
-/** Ink coverage 0..1 of everything under `root` from its world position W: ground thins to bare stock around what stands on it, instead of ending at the mask. */
-function ink<T extends THREE.Object3D>(root:T,cover:string):T{root.traverse(m=>{if(!(m instanceof THREE.Mesh)||m.material instanceof THREE.ShaderMaterial)return
- const from=m.material as THREE.Material,to=from.clone(),before=from.onBeforeCompile,key=from.customProgramCacheKey();to.customProgramCacheKey=()=>'ink:'+cover+key
- to.onBeforeCompile=(s,r)=>{before.call(from,s,r);s.vertexShader='varying vec3 vInk;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 a=vec4(transformed,1.);\n#ifdef USE_INSTANCING\na=instanceMatrix*a;\n#endif\nvInk=(modelMatrix*a).xyz;}')
-  s.fragmentShader='varying vec3 vInk;float inkN(vec2 p){return sin(p.x*1.9+1.6*sin(p.y*2.3))*sin(p.y*1.7+1.4*sin(p.x*2.9+1.));}\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 W=vInk;gl_FragColor.a*=clamp(${cover},0.,1.);}`)}
- m.material=to});return root
-}
-/** Elliptical pool of ground around [x,z]; full ink inside `soft` of its radii. */
-const pool=(x:number,z:number,rx:number,rz:number,soft=.45)=>`1.-smoothstep(${soft.toFixed(3)},1.,length((W.xz-vec2(${x.toFixed(3)},${z.toFixed(3)}))/vec2(${rx.toFixed(3)},${rz.toFixed(3)}))+.09*inkN(W.xz*.9)+.04*inkN(W.zx*3.1))`
 /** Night air: dark ink soaks into dark stock, but on pale stock only a breath of it may remain. */
 const night=(ctx:{backdrop?:string},pale:number,dark=.85)=>{const n=parseInt((ctx.backdrop??'#f4e5d0').slice(1),16);return dark+(pale-dark)*smooth(.15,.6,((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255)}
 type S5=readonly [number,number,number,number,number]
@@ -47,7 +38,6 @@ function bake(root:THREE.Object3D){
   const merged=mergeGeometries(parts);for(const p of parts)p.dispose();const mesh=new THREE.Mesh(merged,mat);mesh.castShadow=list.some(o=>o.castShadow);mesh.receiveShadow=true;mesh.renderOrder=list[0]!.renderOrder;for(const o of list){o.removeFromParent();o.geometry.dispose()}root.add(mesh)}
  return root
 }
-const joint=<T extends THREE.Object3D>(o:T)=>{o.userData.joint=true;return o}
 type Limb={a:THREE.Vector3;b:THREE.Vector3;ra:number;rb:number;ca?:number;cb?:number}
 /** Thousands of tapered twigs in one mesh: trees, coral, vines. */
 function limbs(list:readonly Limb[],sides:number,mat:THREE.Material,w:World,parent?:THREE.Object3D){

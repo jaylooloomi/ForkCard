@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 510-555-0116",
+ "email": "tiago@cockcrow.example",
+ "localized": {
+  "zh-TW": {
+   "name": "莫廷高",
+   "alternateName": "Tiago Moleiro",
+   "title": "麵包主廚",
+   "company": "雞鳴前麵包坊",
+   "headline": "天然酵母麵包",
+   "tagline": "整條街還睡著，麵包先醒了",
+   "expertise": [
+    "長時間發酵歐式麵包",
+    "可頌與千層酥皮",
+    "咖啡館與餐廳晨送"
+   ],
+   "address": "葡萄牙波多 酵母街 41 號"
+  },
+  "en": {
+   "name": "Tiago Moleiro",
+   "alternateName": "莫廷高",
+   "title": "Head Baker",
+   "company": "Before Cockcrow Bakery",
+   "headline": "Sourdough & Pastry",
+   "tagline": "The loaves are up before the street",
+   "expertise": [
+    "Long-fermented hearth loaves",
+    "Croissants & laminated dough",
+    "Dawn delivery to cafes"
+   ],
+   "address": "Rua do Fermento 41, Porto"
+  },
+  "ja": {
+   "name": "ティアゴ・モレイロ",
+   "alternateName": "Tiago Moleiro",
+   "title": "ベーカリーシェフ",
+   "company": "一番鶏より早いパン屋",
+   "headline": "天然酵母のパン",
+   "tagline": "通りが目を覚ます前に、焼き上がる",
+   "expertise": [
+    "長時間発酵のハード系パン",
+    "クロワッサンと折り込み生地",
+    "カフェ・飲食店への早朝配達"
+   ],
+   "address": "ポルトガル ポルト 酵母通り 41番地"
+  },
+  "ko": {
+   "name": "티아구 몰레이루",
+   "alternateName": "Tiago Moleiro",
+   "title": "수석 제빵사",
+   "company": "첫닭보다 먼저 베이커리",
+   "headline": "천연발효종 빵",
+   "tagline": "거리가 깨기 전에 빵이 먼저 깹니다",
+   "expertise": [
+    "장시간 발효한 유럽식 빵",
+    "크루아상과 겹겹의 페이스트리",
+    "카페·식당 새벽 배송"
+   ],
+   "address": "포르투갈 포르투 효모길 41"
+  },
+  "de": {
+   "name": "Tiago Moleiro",
+   "alternateName": "莫廷高",
+   "title": "Backstubenleiter",
+   "company": "Bäckerei Vorm Hahnenschrei",
+   "headline": "Sauerteig und Gebäck",
+   "tagline": "Die Straße schläft, das Brot geht auf",
+   "expertise": [
+    "Brote mit langer Teigführung",
+    "Croissants und tourierte Teige",
+    "Lieferung an Cafés im Morgengrauen"
+   ],
+   "address": "Rua do Fermento 41, Porto"
+  },
+  "fr": {
+   "name": "Tiago Moleiro",
+   "alternateName": "莫廷高",
+   "title": "Chef boulanger",
+   "company": "Boulangerie Avant le coq",
+   "headline": "Levain et viennoiseries",
+   "tagline": "Le pain se lève avant la rue",
+   "expertise": [
+    "Pains à fermentation longue",
+    "Croissants et pâtes feuilletées",
+    "Livraison des cafés à l’aube"
+   ],
+   "address": "Rua do Fermento 41, Porto"
+  },
+  "es": {
+   "name": "Tiago Moleiro",
+   "alternateName": "莫廷高",
+   "title": "Maestro panadero",
+   "company": "Padaria Antes do Galo",
+   "headline": "Masa madre y hojaldre",
+   "tagline": "El pan madruga más que la calle",
+   "expertise": [
+    "Hogazas de larga fermentación",
+    "Cruasanes y masas laminadas",
+    "Reparto al alba a cafeterías"
+   ],
+   "address": "Rua do Fermento 41, Oporto"
+  },
+  "pt": {
+   "name": "Tiago Moleiro",
+   "alternateName": "莫廷高",
+   "title": "Mestre padeiro",
+   "company": "Padaria Antes do Galo",
+   "headline": "Massa-mãe e folhados",
+   "tagline": "O pão acorda antes da rua",
+   "expertise": [
+    "Pães de longa fermentação",
+    "Croissants e massa laminada",
+    "Entrega de madrugada aos cafés"
+   ],
+   "address": "Rua do Fermento 41, Porto"
+  }
+ }
+}

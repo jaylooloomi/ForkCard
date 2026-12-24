@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 541-555-0124",
+ "email": "florian@jugful.example",
+ "localized": {
+  "zh-TW": {
+   "name": "胡春盛",
+   "alternateName": "Florian Hu",
+   "title": "花藝師",
+   "company": "滿壺花舍",
+   "headline": "當季花束與花禮",
+   "tagline": "早市挑花，午前送到你手上",
+   "expertise": [
+    "婚禮與空間花藝",
+    "每週鮮花訂閱",
+    "花束課與養護指導"
+   ],
+   "address": "彰化縣田尾鄉 露水巷 15 號"
+  },
+  "en": {
+   "name": "Florian Hu",
+   "alternateName": "胡春盛",
+   "title": "Floral Designer",
+   "company": "Jugful Flowers",
+   "headline": "Flowers in Season",
+   "tagline": "Early market flowers, yours by noon",
+   "expertise": [
+    "Wedding & venue flowers",
+    "Weekly flower subscriptions",
+    "Bouquet classes & care tips"
+   ],
+   "address": "15 Lushui Ln., Tianwei, Changhua"
+  },
+  "ja": {
+   "name": "フロリアン・フー",
+   "alternateName": "Florian Hu · 胡春盛",
+   "title": "フラワーデザイナー",
+   "company": "水差しいっぱいの花",
+   "headline": "季節の花束",
+   "tagline": "朝市の花を、お昼前にお届け",
+   "expertise": [
+    "婚礼や会場の装花",
+    "毎週届く花の定期便",
+    "花束教室と手入れの相談"
+   ],
+   "address": "彰化県田尾郷 露水巷 15番地"
+  },
+  "ko": {
+   "name": "플로리안 후",
+   "alternateName": "Florian Hu · 胡春盛",
+   "title": "플로리스트",
+   "company": "화병 가득 꽃집",
+   "headline": "제철 꽃다발",
+   "tagline": "새벽시장 꽃을 정오 전에 드립니다",
+   "expertise": [
+    "웨딩·공간 꽃장식",
+    "매주 받는 꽃 정기구독",
+    "꽃다발 수업과 관리법 안내"
+   ],
+   "address": "장화현 톈웨이향 루수이길 15"
+  },
+  "de": {
+   "name": "Florian Hu",
+   "alternateName": "胡春盛",
+   "title": "Florist",
+   "company": "Ein Krug voll Blumen",
+   "headline": "Blumen der Saison",
+   "tagline": "Früh vom Markt, mittags bei Ihnen",
+   "expertise": [
+    "Hochzeits- und Raumfloristik",
+    "Blumenabo, jede Woche frisch",
+    "Straußkurse mit Pflegetipps"
+   ],
+   "address": "Lushui-Gasse 15, Tianwei, Changhua"
+  },
+  "fr": {
+   "name": "Florian Hu",
+   "alternateName": "胡春盛",
+   "title": "Artisan fleuriste",
+   "company": "À plein pichet",
+   "headline": "Fleurs de saison",
+   "tagline": "Au marché à l’aube, chez vous à midi",
+   "expertise": [
+    "Fleurs de mariage et de réception",
+    "Abonnement floral chaque semaine",
+    "Cours de bouquets et entretien"
+   ],
+   "address": "15, ruelle Lushui, Tianwei, Changhua"
+  },
+  "es": {
+   "name": "Florian Hu",
+   "alternateName": "胡春盛",
+   "title": "Diseñador floral",
+   "company": "Floristería Jarra Llena",
+   "headline": "Flores de temporada",
+   "tagline": "Compradas al alba, suyas a mediodía",
+   "expertise": [
+    "Flores para bodas y espacios",
+    "Suscripción semanal de flores",
+    "Clases de ramos y cuidados"
+   ],
+   "address": "Callejón Lushui 15, Tianwei, Changhua"
+  },
+  "pt": {
+   "name": "Florian Hu",
+   "alternateName": "胡春盛",
+   "title": "Designer floral",
+   "company": "Florista Jarro Cheio",
+   "headline": "Flores da época",
+   "tagline": "Compradas cedo, suas ao meio-dia",
+   "expertise": [
+    "Flores para casamentos e espaços",
+    "Assinatura semanal de flores",
+    "Aulas de ramos e cuidados"
+   ],
+   "address": "Travessa Lushui 15, Tianwei, Changhua"
+  }
+ }
+}

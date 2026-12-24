@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { cells, clamp, fbm, hash, noise, smooth, mix, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
+import { cells, clamp, fbm, hash, noise, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const noon:Look={
  sky:{top:0xcfe0dc,horizon:0xfdf0d8,ground:0xb59a78,power:.74},fog:{color:0xe6e4d0,near:14,far:44},
@@ -36,7 +36,6 @@ function monstera(w:World,parent:THREE.Object3D,n:number,H:number,size:number){
 function palette(w:World){return{
  oak:w.mat(0xd3a06a,{roughness:.45,clearcoat:.3,grain:'wood',grainScale:1.5}),walnut:w.mat(0x7a4a30,{roughness:.36,clearcoat:.5,clearcoatRoughness:.3,grain:'wood',grainScale:1.3}),terra:w.mat(0xd06a3c,{roughness:.85,sheen:1,sheenRoughness:.5,sheenColor:new THREE.Color(0xffc9a8),grain:'fabric',grainScale:4,grainDepth:.55}),cream:w.mat(0xf6ead6,{roughness:.9,grain:'fabric',grainScale:4,grainDepth:.5}),ochre:w.mat(0xe2a53a,{roughness:.85,grain:'fabric',grainScale:3,grainDepth:.5}),sage:w.mat(0x8fa68c,{roughness:.95,grain:'plaster',grainScale:3,grainDepth:.22}),
  brass:w.mat(0xe0b060,{metalness:1,roughness:.24}),black:w.mat(0x242526,{roughness:.35,clearcoat:.5}),white:w.mat(0xfffaf0,{roughness:.4}),stone:w.mat(0xe9e2d6,{roughness:.55,grain:'stone',grainScale:1.4,grainDepth:.4}),clay:w.mat(0xc9805a,{roughness:.85,grain:'plaster',grainScale:1.5,grainDepth:.6}),glow:w.mat(0xffd9a0,{glow:2.4}),teal:w.mat(0x2f6f70,{roughness:.85,sheen:1,sheenColor:new THREE.Color(0xa8e0d8),grain:'fabric',grainScale:4,grainDepth:.5})}}
-type P=ReturnType<typeof palette>
 const book=(w:World,parent:THREE.Object3D,x:number,y:number,z:number,n:number,W=.6)=>{const cols=[0xd06a3c,0xf3e6d0,0x2f6f70,0xe2a53a,0x3a3c40,0x8fa68c,0xe9b9a0];return w.scatter(n,new THREE.BoxGeometry(1,1,1),w.mat(0xffffff,{roughness:.7}),(o,i)=>{const h=.20+.08*hash(i,n,2);o.position.set(x+(i+.5)/n*W,y+h/2,z);o.scale.set(W/n*.86,h,.16);return cols[Math.floor(hash(i,n,7)*7)]!},parent)}
 
 /** Hero: a reading corner composed around one good chair, late-morning sun crossing the floor. */

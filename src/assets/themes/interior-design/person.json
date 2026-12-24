@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 612-555-0178",
+ "email": "signe@afternoon.example",
+ "localized": {
+  "zh-TW": {
+   "name": "洪馨寧",
+   "alternateName": "Signe Holmgaard",
+   "title": "室內設計師",
+   "company": "午後留座室內設計",
+   "headline": "住宅空間設計",
+   "tagline": "從一張曬得到光的椅子開始",
+   "expertise": [
+    "平面配置與動線規劃",
+    "燈光與家具選配",
+    "老屋翻新全程監工"
+   ],
+   "address": "丹麥奧胡斯 日光巷 12 號"
+  },
+  "en": {
+   "name": "Signe Holmgaard",
+   "alternateName": "洪馨寧",
+   "title": "Interior Designer",
+   "company": "Afternoon Chair Interiors",
+   "headline": "Residential Interiors",
+   "tagline": "We start with one chair in the sun",
+   "expertise": [
+    "Floor plans & circulation",
+    "Lighting & furniture selection",
+    "Renovation site management"
+   ],
+   "address": "Solstræde 12, Aarhus, Denmark"
+  },
+  "ja": {
+   "name": "シグネ・ホルムゴー",
+   "alternateName": "Signe Holmgaard",
+   "title": "インテリアデザイナー",
+   "company": "午後の椅子インテリア",
+   "headline": "住まいの空間設計",
+   "tagline": "陽のあたる椅子ひとつから始めます",
+   "expertise": [
+    "間取りと動線の計画",
+    "照明・家具の選定",
+    "改修工事の現場監理"
+   ],
+   "address": "デンマーク オーフス 太陽小路 12番地"
+  },
+  "ko": {
+   "name": "시그네 홀름고르",
+   "alternateName": "Signe Holmgaard",
+   "title": "인테리어 디자이너",
+   "company": "오후의 의자 인테리어",
+   "headline": "주거 공간 디자인",
+   "tagline": "볕 드는 의자 하나에서 시작합니다",
+   "expertise": [
+    "평면 배치와 동선 계획",
+    "조명·가구 선정",
+    "리모델링 현장 감리"
+   ],
+   "address": "덴마크 오르후스 햇살길 12"
+  },
+  "de": {
+   "name": "Signe Holmgaard",
+   "alternateName": "洪馨寧",
+   "title": "Innenarchitektin",
+   "company": "Afternoon Chair Interiors",
+   "headline": "Wohnraumgestaltung",
+   "tagline": "Am Anfang steht ein Sessel im Licht",
+   "expertise": [
+    "Grundrisse und Wegeführung",
+    "Auswahl von Licht und Möbeln",
+    "Bauleitung bei Altbausanierungen"
+   ],
+   "address": "Solstræde 12, Aarhus, Dänemark"
+  },
+  "fr": {
+   "name": "Signe Holmgaard",
+   "alternateName": "洪馨寧",
+   "title": "Architecte d’intérieur",
+   "company": "Afternoon Chair Interiors",
+   "headline": "Intérieurs d’habitation",
+   "tagline": "Tout part d’un fauteuil au soleil",
+   "expertise": [
+    "Plans et circulations",
+    "Choix des luminaires et du mobilier",
+    "Suivi de chantier en rénovation"
+   ],
+   "address": "Solstræde 12, Aarhus, Danemark"
+  },
+  "es": {
+   "name": "Signe Holmgaard",
+   "alternateName": "洪馨寧",
+   "title": "Diseñadora de interiores",
+   "company": "Afternoon Chair Interiors",
+   "headline": "Interiores de vivienda",
+   "tagline": "Empezamos por una silla al sol",
+   "expertise": [
+    "Distribución y circulaciones",
+    "Elección de luces y muebles",
+    "Dirección de obras de reforma"
+   ],
+   "address": "Solstræde 12, Aarhus, Dinamarca"
+  },
+  "pt": {
+   "name": "Signe Holmgaard",
+   "alternateName": "洪馨寧",
+   "title": "Designer de interiores",
+   "company": "Afternoon Chair Interiors",
+   "headline": "Interiores de habitação",
+   "tagline": "Começamos por uma cadeira ao sol",
+   "expertise": [
+    "Organização da planta e circulação",
+    "Escolha de luz e mobiliário",
+    "Acompanhamento de remodelações"
+   ],
+   "address": "Solstræde 12, Aarhus, Dinamarca"
+  }
+ }
+}

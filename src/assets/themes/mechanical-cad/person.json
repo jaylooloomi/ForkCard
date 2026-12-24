@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 313-555-0174",
+ "email": "axel@ringandsun.example",
+ "localized": {
+  "zh-TW": {
+   "name": "卓承翰",
+   "alternateName": "Axel Cho",
+   "title": "機構設計工程師",
+   "company": "環日傳動設計",
+   "headline": "減速機與傳動設計",
+   "tagline": "每個齒輪都有自己的軌道",
+   "expertise": [
+    "行星減速機 3D 建模",
+    "公差分析與工程圖",
+    "五軸加工與試作驗證"
+   ],
+   "address": "台中市大里區 鐵杉街 45 號"
+  },
+  "en": {
+   "name": "Axel Cho",
+   "alternateName": "卓承翰",
+   "title": "Mechanical Design Engineer",
+   "company": "Ring & Sun Drive Design",
+   "headline": "Gearbox Design",
+   "tagline": "Every gear in its own orbit",
+   "expertise": [
+    "3D modeling of planetary gears",
+    "Tolerance analysis & drawings",
+    "5-axis machining & prototypes"
+   ],
+   "address": "45 Tieshan St., Dali, Taichung"
+  },
+  "ja": {
+   "name": "アクセル・チョウ",
+   "alternateName": "Axel Cho · 卓承翰",
+   "title": "機構設計エンジニア",
+   "company": "リング＆サン駆動設計",
+   "headline": "減速機と駆動系の設計",
+   "tagline": "どの歯車にも、それぞれの軌道を",
+   "expertise": [
+    "遊星減速機の3Dモデリング",
+    "公差解析と製作図",
+    "5軸加工による試作検証"
+   ],
+   "address": "台中市大里区 鉄杉街 45番地"
+  },
+  "ko": {
+   "name": "악셀 초",
+   "alternateName": "Axel Cho · 卓承翰",
+   "title": "기구설계 엔지니어",
+   "company": "링앤선 구동설계",
+   "headline": "감속기·구동계 설계",
+   "tagline": "톱니바퀴마다 제 궤도를 찾아 줍니다",
+   "expertise": [
+    "유성감속기 3D 모델링",
+    "공차 해석과 제작 도면",
+    "5축 가공 시제품 검증"
+   ],
+   "address": "타이중 다리구 톄산가 45"
+  },
+  "de": {
+   "name": "Axel Cho",
+   "alternateName": "卓承翰",
+   "title": "Konstruktionsingenieur",
+   "company": "Hohlrad & Sonne Antriebstechnik",
+   "headline": "Getriebekonstruktion",
+   "tagline": "Jedem Zahnrad seine Umlaufbahn",
+   "expertise": [
+    "3D-Modelle von Planetengetrieben",
+    "Toleranzanalyse und Zeichnungen",
+    "5-Achs-Fräsen und Prototypen"
+   ],
+   "address": "Tieshan-Str. 45, Dali, Taichung"
+  },
+  "fr": {
+   "name": "Axel Cho",
+   "alternateName": "卓承翰",
+   "title": "Ingénieur en conception mécanique",
+   "company": "Couronne & Soleil Transmissions",
+   "headline": "Conception de réducteurs",
+   "tagline": "À chaque pignon son orbite",
+   "expertise": [
+    "Trains épicycloïdaux en 3D",
+    "Chaînes de cotes et plans",
+    "Usinage 5 axes et prototypes"
+   ],
+   "address": "45, rue Tieshan, Dali, Taichung"
+  },
+  "es": {
+   "name": "Axel Cho",
+   "alternateName": "卓承翰",
+   "title": "Ingeniero de diseño mecánico",
+   "company": "Ring & Sun Drive Design",
+   "headline": "Diseño de reductores",
+   "tagline": "Cada engranaje, en su propia órbita",
+   "expertise": [
+    "Modelos 3D de trenes planetarios",
+    "Análisis de tolerancias y planos",
+    "Mecanizado en 5 ejes y prototipos"
+   ],
+   "address": "C/ Tieshan 45, Dali, Taichung"
+  },
+  "pt": {
+   "name": "Axel Cho",
+   "alternateName": "卓承翰",
+   "title": "Engenheiro de projeto mecânico",
+   "company": "Ring & Sun Drive Design",
+   "headline": "Projeto de redutores",
+   "tagline": "Cada engrenagem na sua órbita",
+   "expertise": [
+    "Modelação 3D de trens epicicloidais",
+    "Análise de tolerâncias e desenhos",
+    "Maquinagem em 5 eixos e protótipos"
+   ],
+   "address": "Rua Tieshan 45, Dali, Taichung"
+  }
+ }
+}

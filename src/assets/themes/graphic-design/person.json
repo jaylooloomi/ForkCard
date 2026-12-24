@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 718-555-0142",
+ "email": "anouk@anchorhandle.example",
+ "localized": {
+  "zh-TW": {
+   "name": "左若珂",
+   "alternateName": "Anouk Zwart",
+   "title": "平面設計師",
+   "company": "錨點與把手設計室",
+   "headline": "識別與書籍設計",
+   "tagline": "一筆之內，話就說清楚了",
+   "expertise": [
+    "品牌識別與標準字",
+    "從書衣到版權頁的裝幀",
+    "打樣校色與看印"
+   ],
+   "address": "荷蘭哈倫 排字街 38 號"
+  },
+  "en": {
+   "name": "Anouk Zwart",
+   "alternateName": "左若珂",
+   "title": "Graphic Designer",
+   "company": "Anchor & Handle",
+   "headline": "Identity & Print",
+   "tagline": "One stroke, and the point is made",
+   "expertise": [
+    "Brand identity & lettering",
+    "Books, from jacket to colophon",
+    "Proofs, color & press checks"
+   ],
+   "address": "Zetterstraat 38, Haarlem, NL"
+  },
+  "ja": {
+   "name": "アヌーク・ズワルト",
+   "alternateName": "Anouk Zwart",
+   "title": "グラフィックデザイナー",
+   "company": "アンカー＆ハンドル",
+   "headline": "ロゴと書籍のデザイン",
+   "tagline": "ひと筆で、言いたいことは伝わる",
+   "expertise": [
+    "ブランドロゴのレタリング",
+    "カバーから奥付までの装丁",
+    "色校正と印刷立ち会い"
+   ],
+   "address": "オランダ ハールレム 植字街 38番地"
+  },
+  "ko": {
+   "name": "아누크 즈바르트",
+   "alternateName": "Anouk Zwart",
+   "title": "그래픽 디자이너",
+   "company": "앵커앤핸들",
+   "headline": "로고와 북디자인",
+   "tagline": "한 획 안에 할 말을 다 담습니다",
+   "expertise": [
+    "브랜드 로고와 레터링",
+    "표지에서 판권면까지, 책 한 권",
+    "교정쇄 색 확인과 인쇄 감리"
+   ],
+   "address": "네덜란드 하를럼 식자공길 38"
+  },
+  "de": {
+   "name": "Anouk Zwart",
+   "alternateName": "左若珂",
+   "title": "Grafikdesignerin",
+   "company": "Anchor & Handle",
+   "headline": "Marke und Buch",
+   "tagline": "Ein Strich, und alles ist gesagt",
+   "expertise": [
+    "Corporate Design und Lettering",
+    "Bücher, vom Umschlag zum Impressum",
+    "Proofs, Farbe, Druckabnahme"
+   ],
+   "address": "Zetterstraat 38, Haarlem, NL"
+  },
+  "fr": {
+   "name": "Anouk Zwart",
+   "alternateName": "左若珂",
+   "title": "Graphiste",
+   "company": "Anchor & Handle",
+   "headline": "Identité et édition",
+   "tagline": "Un seul trait, et tout est dit",
+   "expertise": [
+    "Identités visuelles et lettrages",
+    "Livres, de la jaquette au colophon",
+    "Épreuves, couleur, bon à tirer"
+   ],
+   "address": "Zetterstraat 38, Haarlem, Pays-Bas"
+  },
+  "es": {
+   "name": "Anouk Zwart",
+   "alternateName": "左若珂",
+   "title": "Diseñadora gráfica",
+   "company": "Anchor & Handle",
+   "headline": "Identidad y libros",
+   "tagline": "Un trazo, y queda dicho",
+   "expertise": [
+    "Identidad de marca y rotulación",
+    "Libros, de la cubierta al colofón",
+    "Pruebas de color y pie de máquina"
+   ],
+   "address": "Zetterstraat 38, Haarlem, Países Bajos"
+  },
+  "pt": {
+   "name": "Anouk Zwart",
+   "alternateName": "左若珂",
+   "title": "Designer gráfica",
+   "company": "Anchor & Handle",
+   "headline": "Identidade e livros",
+   "tagline": "Um traço, e fica dito",
+   "expertise": [
+    "Identidade de marca e lettering",
+    "Livros, da sobrecapa ao colofão",
+    "Provas de cor e apoio à impressão"
+   ],
+   "address": "Zetterstraat 38, Haarlem, Países Baixos"
+  }
+ }
+}

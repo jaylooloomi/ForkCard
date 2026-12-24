@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 702-555-0170",
+ "email": "bridget@tossedpan.example",
+ "localized": {
+  "zh-TW": {
+   "name": "譚炘儀",
+   "alternateName": "Bridget Tham",
+   "title": "行政主廚",
+   "company": "拋鍋餐室",
+   "headline": "明火與海鮮料理",
+   "tagline": "鍋離火三秒，味道就不同",
+   "expertise": [
+    "當令海鮮菜單",
+    "廚房動線與出菜節奏",
+    "私宴與主廚餐桌"
+   ],
+   "address": "檳城喬治市 灶火巷 28 號"
+  },
+  "en": {
+   "name": "Bridget Tham",
+   "alternateName": "譚炘儀",
+   "title": "Executive Chef",
+   "company": "The Tossed Pan",
+   "headline": "Open-Flame Seafood",
+   "tagline": "Three seconds decide the dish",
+   "expertise": [
+    "Seasonal seafood menus",
+    "Kitchen flow & service timing",
+    "Private dinners & chef’s table"
+   ],
+   "address": "28 Lorong Dapur, Penang, Malaysia"
+  },
+  "ja": {
+   "name": "ブリジット・タム",
+   "alternateName": "Bridget Tham · 譚炘儀",
+   "title": "総料理長",
+   "company": "鍋ひとふり食堂",
+   "headline": "直火の海鮮料理",
+   "tagline": "火から離す三秒で、味が決まる",
+   "expertise": [
+    "旬の魚介の献立づくり",
+    "厨房の動線と提供のタイミング",
+    "貸切の食事会、シェフズテーブル"
+   ],
+   "address": "マレーシア ペナン かまど小路 28番地"
+  },
+  "ko": {
+   "name": "브리짓 탐",
+   "alternateName": "Bridget Tham · 譚炘儀",
+   "title": "총괄셰프",
+   "company": "팬 흔드는 집",
+   "headline": "직화 해산물 요리",
+   "tagline": "맛은 불에서 뗀 삼 초에 갈립니다",
+   "expertise": [
+    "제철 해산물 메뉴 구성",
+    "주방 동선과 서빙 타이밍",
+    "프라이빗 디너·셰프스 테이블"
+   ],
+   "address": "말레이시아 페낭 부뚜막길 28"
+  },
+  "de": {
+   "name": "Bridget Tham",
+   "alternateName": "譚炘儀",
+   "title": "Küchenchefin",
+   "company": "The Tossed Pan",
+   "headline": "Meeresküche vom Feuer",
+   "tagline": "Auf drei Sekunden kommt es an",
+   "expertise": [
+    "Saisonkarten mit Fang des Tages",
+    "Küchenabläufe im Takt des Service",
+    "Private Dinner und Chef’s Table"
+   ],
+   "address": "28 Lorong Dapur, Penang, Malaysia"
+  },
+  "fr": {
+   "name": "Bridget Tham",
+   "alternateName": "譚炘儀",
+   "title": "Cheffe de cuisine",
+   "company": "The Tossed Pan",
+   "headline": "La mer à feu vif",
+   "tagline": "Tout se joue en trois secondes",
+   "expertise": [
+    "Cartes de la mer au fil des saisons",
+    "Organisation et rythme du service",
+    "Dîners privés et table du chef"
+   ],
+   "address": "28 Lorong Dapur, Penang, Malaisie"
+  },
+  "es": {
+   "name": "Bridget Tham",
+   "alternateName": "譚炘儀",
+   "title": "Chef ejecutiva",
+   "company": "The Tossed Pan",
+   "headline": "Cocina de mar y fuego",
+   "tagline": "Tres segundos deciden el plato",
+   "expertise": [
+    "Cartas de pescado de temporada",
+    "Ritmo de cocina y de servicio",
+    "Cenas privadas y mesa del chef"
+   ],
+   "address": "28 Lorong Dapur, Penang, Malasia"
+  },
+  "pt": {
+   "name": "Bridget Tham",
+   "alternateName": "譚炘儀",
+   "title": "Chef executiva",
+   "company": "The Tossed Pan",
+   "headline": "Peixe e marisco ao lume",
+   "tagline": "Três segundos decidem o prato",
+   "expertise": [
+    "Ementas de peixe da época",
+    "Organização e ritmo da cozinha",
+    "Jantares privados e mesa do chef"
+   ],
+   "address": "28 Lorong Dapur, Penang, Malásia"
+  }
+ }
+}

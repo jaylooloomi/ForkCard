@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 202-555-0151",
+ "email": "warren@evenhand.example",
+ "localized": {
+  "zh-TW": {
+   "name": "蔡秉鈞",
+   "alternateName": "Warren Tsai",
+   "title": "執業律師",
+   "company": "持平法律事務所",
+   "headline": "民事與家事案件",
+   "tagline": "和解或訴訟，一起想清楚",
+   "expertise": [
+    "契約審閱與糾紛協商",
+    "繼承與家事調解",
+    "民事訴訟代理"
+   ],
+   "address": "雲林縣虎尾鎮 梧桐街 102 號"
+  },
+  "en": {
+   "name": "Warren Tsai",
+   "alternateName": "蔡秉鈞",
+   "title": "Attorney at Law",
+   "company": "Evenhand Law Office",
+   "headline": "Civil & Family Law",
+   "tagline": "Settle or sue: we think it through",
+   "expertise": [
+    "Contract review & negotiation",
+    "Inheritance & family mediation",
+    "Civil litigation"
+   ],
+   "address": "102 Wutong St., Huwei, Yunlin"
+  },
+  "ja": {
+   "name": "ウォーレン・ツァイ",
+   "alternateName": "Warren Tsai · 蔡秉鈞",
+   "title": "弁護士",
+   "company": "イーブンハンド法律事務所",
+   "headline": "民事・家事事件",
+   "tagline": "和解か訴訟か、一緒に考え抜く",
+   "expertise": [
+    "契約書の審査と交渉",
+    "相続・家事調停",
+    "民事訴訟の代理"
+   ],
+   "address": "雲林県虎尾鎮 梧桐街 102番地"
+  },
+  "ko": {
+   "name": "워런 차이",
+   "alternateName": "Warren Tsai · 蔡秉鈞",
+   "title": "변호사",
+   "company": "고른손 법률사무소",
+   "headline": "민사·가사 사건",
+   "tagline": "합의냐 소송이냐, 함께 따져 봅니다",
+   "expertise": [
+    "계약서 검토와 협상",
+    "상속·가사 조정",
+    "민사소송 대리"
+   ],
+   "address": "윈린현 후웨이진 우퉁가 102"
+  },
+  "de": {
+   "name": "Warren Tsai",
+   "alternateName": "蔡秉鈞",
+   "title": "Rechtsanwalt",
+   "company": "Kanzlei im Lot",
+   "headline": "Zivil- und Familienrecht",
+   "tagline": "Vergleich oder Klage? Wir wägen ab",
+   "expertise": [
+    "Vertragsprüfung und Verhandlung",
+    "Erbrecht und Familienmediation",
+    "Vertretung im Zivilprozess"
+   ],
+   "address": "Wutong-Str. 102, Huwei, Yunlin"
+  },
+  "fr": {
+   "name": "Warren Tsai",
+   "alternateName": "蔡秉鈞",
+   "title": "Avocat à la Cour",
+   "company": "Cabinet Juste Mesure",
+   "headline": "Droit civil et famille",
+   "tagline": "Transiger ou plaider : on pèse tout",
+   "expertise": [
+    "Contrats : relecture, négociation",
+    "Successions et médiation familiale",
+    "Contentieux civil"
+   ],
+   "address": "102, rue Wutong, Huwei, Yunlin"
+  },
+  "es": {
+   "name": "Warren Tsai",
+   "alternateName": "蔡秉鈞",
+   "title": "Abogado",
+   "company": "El Fiel de la Balanza, Abogados",
+   "headline": "Derecho civil y familia",
+   "tagline": "Pactar o litigar: lo pensamos juntos",
+   "expertise": [
+    "Revisión y negociación de contratos",
+    "Herencias y mediación familiar",
+    "Litigios civiles"
+   ],
+   "address": "C/ Wutong 102, Huwei, Yunlin"
+  },
+  "pt": {
+   "name": "Warren Tsai",
+   "alternateName": "蔡秉鈞",
+   "title": "Advogado",
+   "company": "O Fiel da Balança, Advogados",
+   "headline": "Direito civil e família",
+   "tagline": "Acordo ou tribunal: pensamos juntos",
+   "expertise": [
+    "Revisão e negociação de contratos",
+    "Heranças e mediação familiar",
+    "Contencioso civil"
+   ],
+   "address": "Rua Wutong 102, Huwei, Yunlin"
+  }
+ }
+}

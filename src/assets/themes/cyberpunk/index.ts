@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, fbm, hash, mixRGB, noise, rgb, smooth, TAU, type RGB } from '../../kit/noise.ts'
+import { fbm, hash, mixRGB, noise, rgb, smooth, TAU } from '../../kit/noise.ts'
 
 const look:Look={
  sky:{top:0x0a1524,horizon:0x1d4a58,ground:0x0a0d14,power:.8},fog:{color:0x12343f,near:9,far:34},
@@ -79,7 +79,6 @@ function patch<M extends THREE.Material>(w:World,m:M,vert:string,frag='',late=''
 }
 /** Invented script: stroke clusters that read as signage without spelling anything. Returns ink 0..1. */
 function glyph(x:number,y:number,id:number){if(x<.12||x>.88||y<.1||y>.9)return 0;const a=(x-.12)/.76,b=(y-.1)/.8;let k=0;const bar=(p:number,q:number,lo:number,hi:number)=>{if(q>lo&&q<hi)k=Math.max(k,smooth(.085,.05,Math.abs(p)))};for(let i=0;i<3;i++){const h=hash(id,i,1),g=hash(id,i,2);if(h>.28)bar(b-(.12+i*.37),a,g*.35,.65+hash(id,i,3)*.35);if(hash(id,i,4)>.42)bar(a-(.10+i*.40),b,hash(id,i,5)*.4,.6+hash(id,i,6)*.4)}if(hash(id,9)>.55)bar(a-b*.7-.15,b,.05,.62);if(hash(id,10)>.6)bar(a+b*.7-.85,b,.1,.7);return k}
-const hue=(a:number,b:number,t:number)=>new THREE.Color(a).lerp(new THREE.Color(b),clamp(t))
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 const CORAL=0xff4a4f,TEAL=0x35e0d8,AMBER=0xffb04a,ICE=0x9fe8ff
 /** Tower skins: concrete bays, mullions, blinds and occupied rooms, tiled in world units. */

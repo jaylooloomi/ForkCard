@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, hash, noise, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
+import { hash, noise, smooth, mixRGB, rgb, TAU, type RGB } from '../../kit/noise.ts'
 
 const RED=0xf23a22,BLUE=0x1f3fd0,YELLOW=0xffc21f,INK=0x14151c,CREAM=0xfaf2e2,PINK=0xff9cb4
 const cobalt:Look={

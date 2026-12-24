@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 312-555-0157",
+ "email": "simon@pennycolumn.example",
+ "localized": {
+  "zh-TW": {
+   "name": "簡思齊",
+   "alternateName": "Simon Chien",
+   "title": "執業會計師",
+   "company": "分毫會計師事務所",
+   "headline": "財稅簽證與帳務",
+   "tagline": "替小公司把帳對到最後一分",
+   "expertise": [
+    "財務報表查核簽證",
+    "營利事業所得稅申報",
+    "帳務制度與內部控制"
+   ],
+   "address": "台北市大同區 穀倉街 57 號"
+  },
+  "en": {
+   "name": "Simon Chien",
+   "alternateName": "簡思齊",
+   "title": "Certified Public Accountant",
+   "company": "Penny & Column, CPAs",
+   "headline": "Audit, Tax & Books",
+   "tagline": "Small firms’ books, to the last cent",
+   "expertise": [
+    "Financial statement audits",
+    "Corporate tax returns",
+    "Bookkeeping & internal controls"
+   ],
+   "address": "57 Gucang St., Datong, Taipei"
+  },
+  "ja": {
+   "name": "サイモン・チエン",
+   "alternateName": "Simon Chien · 簡思齊",
+   "title": "公認会計士・税理士",
+   "company": "一銭公認会計士事務所",
+   "headline": "監査・税務・記帳",
+   "tagline": "小さな会社の帳簿を、最後の一銭まで",
+   "expertise": [
+    "財務諸表の監査証明",
+    "法人税の申告",
+    "記帳体制と内部統制の整備"
+   ],
+   "address": "台北市大同区 穀倉街 57番地"
+  },
+  "ko": {
+   "name": "사이먼 치엔",
+   "alternateName": "Simon Chien · 簡思齊",
+   "title": "공인회계사",
+   "company": "한푼 회계사무소",
+   "headline": "회계감사·세무·기장",
+   "tagline": "작은 회사의 장부를 마지막 한 푼까지",
+   "expertise": [
+    "재무제표 감사",
+    "법인세 신고 대리",
+    "기장 체계와 내부통제 구축"
+   ],
+   "address": "타이베이 다퉁구 구창가 57"
+  },
+  "de": {
+   "name": "Simon Chien",
+   "alternateName": "簡思齊",
+   "title": "Wirtschaftsprüfer",
+   "company": "Penny & Column Wirtschaftsprüfung",
+   "headline": "Prüfung und Steuern",
+   "tagline": "Ihre Bücher, auf Heller und Pfennig",
+   "expertise": [
+    "Prüfung von Jahresabschlüssen",
+    "Körperschaftsteuererklärungen",
+    "Buchhaltung und interne Kontrollen"
+   ],
+   "address": "Gucang-Str. 57, Datong, Taipeh"
+  },
+  "fr": {
+   "name": "Simon Chien",
+   "alternateName": "簡思齊",
+   "title": "Expert-comptable",
+   "company": "Cabinet Penny & Column",
+   "headline": "Audit et fiscalité",
+   "tagline": "Vos comptes justes, au centime près",
+   "expertise": [
+    "Audit des états financiers",
+    "Déclarations fiscales de sociétés",
+    "Comptabilité et contrôle interne"
+   ],
+   "address": "57, rue Gucang, Datong, Taipei"
+  },
+  "es": {
+   "name": "Simon Chien",
+   "alternateName": "簡思齊",
+   "title": "Auditor de cuentas",
+   "company": "Penny & Column Auditores",
+   "headline": "Auditoría e impuestos",
+   "tagline": "Las cuentas de su pyme, al céntimo",
+   "expertise": [
+    "Auditoría de estados financieros",
+    "Declaraciones fiscales de empresas",
+    "Contabilidad y control interno"
+   ],
+   "address": "C/ Gucang 57, Datong, Taipéi"
+  },
+  "pt": {
+   "name": "Simon Chien",
+   "alternateName": "簡思齊",
+   "title": "Revisor oficial de contas",
+   "company": "Penny & Column Auditores",
+   "headline": "Auditoria e fiscalidade",
+   "tagline": "As contas da sua PME, ao cêntimo",
+   "expertise": [
+    "Revisão legal de contas",
+    "Declarações fiscais de empresas",
+    "Contabilidade e controlo interno"
+   ],
+   "address": "Rua Gucang 57, Datong, Taipé"
+  }
+ }
+}

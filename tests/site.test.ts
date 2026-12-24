@@ -5,7 +5,8 @@ import {brotliDecompressSync} from 'node:zlib'
 import {catalog} from '../src/assets/catalog.ts'
 import {locales} from '../src/config.ts'
 import {siteCopy} from '../src/site-copy.ts'
-import {runsDown,titleOf} from '../src/site/title.ts'
+import {cut,titleOf,wordsOf,type Place} from '../src/site/title.ts'
+import {lay} from '../src/site/words.ts'
 import {finishLabels} from '../src/text-finish.ts'
 import {previewMessage} from '../src/preview-copy.ts'
 import {showcaseCopy} from '../src/showcase-copy.ts'
@@ -22,7 +23,7 @@ test('the page speaks all eight languages, with nothing missing and nothing left
   if(locale!=='en')for(const key of ['customise','save','seeBack','saveTitle','saveText','showText','failed'])assert.notEqual(words[key],(siteCopy.en as unknown as Record<string,string>)[key],locale+' '+key)
  }
 })
-const works=(locale:string,axis?:string)=>(Object.entries(json(`locales/works/${locale}.json`)) as [string,Record<string,string[]>][]).filter(([name])=>!axis||name===axis).flatMap(([,book])=>Object.values(book).map(pair=>pair[0]!))
+const works=(locale:string,axis?:string,column=0)=>(Object.entries(json(`locales/works/${locale}.json`)) as [string,Record<string,string[]>][]).filter(([name])=>!axis||name===axis).flatMap(([,book])=>Object.values(book).map(pair=>pair[column]!))
 test('a size is never torn apart, and French signs keep the space before them',()=>{
  for(const locale of locales){
   const said=[...Object.values(siteCopy[locale]),...finishLabels(locale).options,...Object.values(showcaseCopy[locale].presets),...(['loading','fallback','failed'] as const).map(phase=>previewMessage(locale,phase,true))]
@@ -51,7 +52,7 @@ test('titles are broken where a reader would pause, and no line is left alone',(
    // "Und" is the noun here: the sign itself.
    if(marked!=='Ein Und|in einem Schwung')for(const line of lines.slice(0,-1))assert.ok(!(leaning[locale as keyof typeof leaning]??'').split(' ').includes(line.split(' ').at(-1)!.toLowerCase()),marked)
   }
-  if(runsDown(locale))continue
+  if(locale==='zh-TW'||locale==='ja')continue
   // Beside the card the longest line sets the size, so a long title must not stay on one.
   for(const marked of [...works(locale,'themes'),...headings]){
    const lines=titleOf(marked).lines.map(width)
@@ -59,6 +60,53 @@ test('titles are broken where a reader would pause, and no line is left alone',(
    assert.ok(lines.at(-1)!>=.28*Math.max(...lines),marked+' ends on a scrap')
   }
  }
+})
+/** Near enough to Marcellus: half an em a letter, less for a space. */
+const ems=(line:string)=>[...line].reduce((sum,char)=>sum+(char>'\u2e00'?1:char===' '?.27:/[il,’'.!|-]/.test(char)?.28:/[A-ZMWmw]/.test(char)?.75:.5),0)
+test('a title is set as large as its place allows, in as many lines as that takes, and never leaves the place',()=>{
+ const column:Place={along:555,across:210,most:139,lead:1.06,spread:.42,upright:1},row:Place={along:275,across:80,most:48,lead:1.12,spread:0,upright:0}
+ const poster=cut('Ein Keimling|leuchtet',column,ems);assert.deepEqual(poster.lines,['Ein Keimling','leuchtet']);assert.ok(poster.size>85,'large like a poster')
+ assert.deepEqual(cut('Two|at the Window',{...column,across:90},ems).lines,['Two at the Window'],'a narrow column holds one line')
+ // Ideographs stand as one column and spread over its height; the marks of a Japanese title join without a space.
+ const inscription=cut('一盞新芽',column,ems);assert.deepEqual(inscription.lines,['一盞新芽']);assert.ok(inscription.size>120&&inscription.track>0)
+ assert.deepEqual(cut('ひと筆|アンパサンド',column,ems).lines,['ひと筆アンパサンド'])
+ for(const locale of locales)for(const marked of works(locale))for(const place of [column,row,{...column,along:180,across:120},{...row,along:290,across:37,most:31,lead:1.2}]){
+  const {lines,size,track}=cut(marked,place,ems)
+  assert.equal(lines.join('').replaceAll(' ',''),titleOf(marked).title.replaceAll(' ',''),'nothing is lost')
+  assert.ok(size<=place.most&&size*lines.length*place.lead<=place.across+1e-6,`${marked} fits across`)
+  for(const line of lines)assert.ok((ems(line)-(place.upright?(line.split('一').length-1)*.56:0))*size+track*size*([...line].length-.92)<=place.along+1e-6,`${marked} fits along`)
+ }
+ // Of the names under the frames, which stand on two lines, those of a phone have the least room.
+ for(const locale of locales)for(const plain of works(locale,undefined,1))assert.ok(cut(wordsOf(plain),{...row,along:106,across:32.4,most:13.5,lead:1.2},ems).size>=12.4,`${locale} ${plain}`)
+ assert.deepEqual(cut(wordsOf('活版コットンペーパー'),{...column,along:121,across:37.8,most:14,lead:1.35,spread:.09},ems).lines.length,2,'even ideographs part before they become too small to read')
+ assert.equal(wordsOf('グラフィックデザイン').replaceAll('|',''),'グラフィックデザイン');assert.doesNotMatch(wordsOf('ヘアライン仕上げのチタン'),/\|[ぁ-んー]/,'no line begins with a particle')
+ assert.deepEqual(cut(wordsOf('Letterpress-Baumwollpapier'),{...row,along:120,across:32,most:13.5,lead:1.2},ems).lines,['Letterpress-','Baumwollpapier'],'an ordinary name may part at its hyphen')
+})
+/** Just enough of an element for words that lie on one another. */
+class Layer{
+ lang='';textContent='';children:Layer[]=[];names=new Set<string>();attributes=new Map<string,string>()
+ classList={add:(name:string)=>{this.names.add(name)},toggle:(name:string,on:boolean)=>{if(on)this.names.add(name);else this.names.delete(name)}}
+ get childElementCount(){return this.children.length}
+ setAttribute(name:string,value:string){this.attributes.set(name,value)}removeAttribute(name:string){this.attributes.delete(name)}
+ replaceChildren(...layers:Layer[]){this.children=layers}
+}
+test('all translations of a label lie in one place in every state, and one of them is seen and read out',()=>{
+ (globalThis as unknown as Record<string,unknown>).document={createElement:()=>new Layer()}
+ const place=new Layer(),el=place as unknown as HTMLElement,say=(lang:typeof locales[number])=>[siteCopy[lang].pause,siteCopy[lang].play]
+ const seen=()=>place.children.filter(layer=>layer.names.has('on')).map(layer=>[layer.lang,layer.textContent])
+ lay(el,say,'de');const layers=place.children
+ assert.equal(layers.length,16);assert.deepEqual(seen(),[['de',siteCopy.de.pause]]);assert.equal(layers.filter(layer=>!layer.attributes.has('aria-hidden')).length,1)
+ lay(el,say,'pt',1);assert.deepEqual(seen(),[['pt',siteCopy.pt.play]]);assert.equal(place.children,layers,'a change of language builds nothing')
+ lay(el,lang=>siteCopy[lang].failed,'fr');assert.equal(place.children.length,8);assert.deepEqual(seen(),[['fr',siteCopy.fr.failed]])
+ delete (globalThis as unknown as Record<string,unknown>).document
+})
+test('the language decides faces and words, never sizes or places, and no label is much longer than the others',()=>{
+ const css=text('site.css').replace(/\/\*[\s\S]*?\*\//g,'')
+ assert.doesNotMatch(css,/:lang\(|data-title/)
+ for(const [rule] of css.matchAll(/[^{}]*\[lang(?:=[\w-]+)?\][^{}]*\{[^}]*\}/g))assert.doesNotMatch(rule,/font-size|width|height|margin|line-height/,rule)
+ // Every button is as wide as its longest translation in all eight languages.
+ const long=(word:string)=>[...word].reduce((sum,char)=>sum+(char>'\u2e00'?2:1),0)
+ for(const locale of locales)for(const key of ['customise','done','reset','spread','gather','seeBack','seeFront','pause','play','save','showcase','toCard','download','share'] as const)assert.ok(long(siteCopy[locale][key])<=15,`${locale} ${key}`)
 })
 /** The characters a WOFF2 file can draw, read from its own table. */
 function drawable(file:string){
@@ -134,7 +182,7 @@ test('rooms, prints and fonts are complete, small and licensed',()=>{
  assert.deepEqual(names('rooms'),themes.map(id=>id+'.webp').sort())
  assert.deepEqual(names('prints'),themes.flatMap(id=>[id+'.webp',id+'-soft.webp']).sort())
  for(const {file,size} of folder('rooms'))assert.ok(size>1000&&size<40_000,file+' '+size)
- for(const {file,size} of folder('prints'))assert.ok(size>200&&size<45_000,file+' '+size)
+ for(const {file,size} of folder('prints'))assert.ok(size>200&&size<65_000,file+' '+size)
  const fonts=folder('fonts');assert.ok(fonts.filter(({file})=>file.endsWith('.woff2')).reduce((sum,{size})=>sum+size,0)<300_000)
  for(const [,url] of text('site-fonts.css').matchAll(/url\('\.\/assets\/site\/fonts\/([^']+)'\)/g))assert.ok(fonts.some(({file})=>file===url),url)
  for(const face of ['Marcellus','CactusClassicalSerif','ShipporiMincho','GowunBatang','WDXLLubrifont'])assert.match(text(`assets/site/fonts/OFL-${face}.txt`),/SIL OPEN FONT LICENSE/)

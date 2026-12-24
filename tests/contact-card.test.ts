@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {contactRows,contactDemoLabel,contactIcons,CONTACT_LAYOUT,wrapContactText,drawContactBlock} from '../src/contact-card.ts'
+import {contactRows,contactDemoLabel,contactIcons} from '../src/contact-card.ts'
+import {cardLayout} from '../src/card-layout.ts'
+import {drawCard,drawQrCaption} from '../src/card-print.ts'
+import {copy} from '../src/locales/strings.ts'
 import {profileForLocale,locales,type Profile} from '../src/config.ts'
 const profile=JSON.parse(readFileSync(new URL('./fixtures/demo-profile.json',import.meta.url),'utf8')) as Profile
 test('all eight locales have intentionally fictional inert contact rows and localized brand/address',()=>{
@@ -25,65 +28,44 @@ test('optional missing contacts are absent, locale overrides and explicit blank 
  assert.equal(rows.length,1);assert.equal(rows[0].value,'public@example.com')
 })
 test('actual card renders safe text only and README and skill require replacing sample fields',()=>{
- const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8')
- assert.match(main,/value\.textContent=row\.value/);assert.match(main,/contact\.hidden=rows\.length===0/)
- assert.doesNotMatch(main,/tel:|mailto:/);assert.doesNotMatch(main,/className='contact-demo'/);assert.match(main,/aria-description',contactDemoLabel/)
+ const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),print=readFileSync(new URL('../src/card-print.ts',import.meta.url),'utf8')
+ assert.match(main,/fillCard\(shown,locale\)/);assert.match(print,/value\.textContent=own\[row\.id\]!\.text/);assert.match(print,/contact\.hidden=rows\.length===0/)
+ assert.doesNotMatch(main+print,/tel:|mailto:|innerHTML=.*(info|line|text)/);assert.match(print,/aria-description',contactDemoLabel/)
  for(const path of ['../README.md','../skills/edit-business-card/SKILL.md']){
   const text=readFileSync(new URL(path,import.meta.url),'utf8')
   assert.match(text,/demoContact/);assert.match(text,/localized addresses/)
  }
 })
 
-test('contact sizing gives a minimum 8pt print-equivalent and safe horizontal extent',()=>{
- const l=CONTACT_LAYOUT
- assert.ok(l.fontSize/1500*90/25.4*72>=8)
- assert.ok(128+l.maxWidth<1500*.61)
- const css=readFileSync(new URL('../src/contact-card.css',import.meta.url),'utf8')
- assert.match(css,/3\.15cqw\/1\.23/);assert.match(css,/max-width:88%/)
- assert.match(css,/2\.5cqw minmax\(0,1fr\)/)
- const exportSource=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(exportSource,/y\+CONTACT_LAYOUT.margin,CONTACT_LAYOUT.maxWidth/)
-})
-test('long mixed-script contact wraps without dropping letters or changing font size',()=>{
- const measure=(s:string)=>Array.from(s).length*26
- for(const text of ['a.very-long-unbroken-address@example.com','台北市信用區舟光路88號','台北市信義区舟光路88番地','C/ Zhouguang 88, Xinyi, Taipéi']){
-  const lines=wrapContactText(text,185,measure)
-  assert.equal(lines.join('').replace(/\s/g,''),text.replace(/\s/g,''))
-  assert.ok(lines.every(s=>measure(s)<=185))
- }
-})
-test('actual Canvas compositor retains every row at 47.25px with uniform icon gutter',()=>{
- const paints:{text:string,x:number,y:number,font:string}[]=[]
- const global=globalThis as any,old=global.Path2D
- global.Path2D=class{constructor(_path:string){}}
+/** Everything a canvas is asked to write, with the type it is set in. */
+function printed(draw:(ctx:CanvasRenderingContext2D)=>void){
+ const paints:{text:string,x:number,y:number,font:string,letterSpacing:string}[]=[],icons:string[]=[],moves:[number,number][]=[]
+ const global=globalThis as any,old=global.Path2D;global.Path2D=class{path:string;constructor(path:string){this.path=path}}
  try{
-  const ctx:any={font:'',letterSpacing:'',save(){},restore(){},translate(){},scale(){},stroke(){},
-   measureText(s:string){return {width:Array.from(s).reduce((n,c)=>n+(/[^\x00-\x7f]/.test(c)?47.25:23),0)}},
-   fillText(text:string,x:number,y:number){paints.push({text,x,y,font:ctx.font})}}
-  for(const locale of locales){
-   paints.length=0;const info=profileForLocale(profile,locale)
-   drawContactBlock(ctx,info,locale,128,455,CONTACT_LAYOUT.maxWidth,'#33291d','#a77a49','sans-serif')
-   assert.ok(!paints.some(p=>p.text===contactDemoLabel(locale)))
-   assert.ok(paints.every(p=>p.x===128+CONTACT_LAYOUT.gutter&&p.font.includes('47.25px')))
-   assert.ok(paints.at(-1)!.y+CONTACT_LAYOUT.fontSize*CONTACT_LAYOUT.lineHeight<900*.92)
-   assert.equal(paints.map(p=>p.text).join('').replace(/\s/g,''),contactRows(info,locale).map(r=>r.value).join('').replace(/\s/g,''))
-  }
+  draw({font:'',letterSpacing:'',save(){},restore(){},scale(){},fillRect(){},strokeText(){},createLinearGradient:()=>({addColorStop(){}}),
+   translate(x:number,y:number){moves.push([x,y])},stroke(sign:{path:string}){icons.push(sign.path)},measureText:(text:string)=>({width:text.length*20}),
+   fillText(text:string,x:number,y:number){paints.push({text,x,y,font:this.font,letterSpacing:this.letterSpacing})}} as unknown as CanvasRenderingContext2D)
  }finally{global.Path2D=old}
+ return {paints,icons,moves}
+}
+const palette={ink:'#33291d',accent:'#a77a49',background:'#f4e5d0'}
+test('the saved picture prints every line of the layout where the live card has it',()=>{
+ for(const side of ['front','back'] as const){
+  const places=new Set<string>()
+  for(const locale of locales){
+   const {paints,icons,moves}=printed(ctx=>drawCard(ctx,side,profile,locale,palette,'ink')),lines=cardLayout(profile).lines[locale]
+   const own=(side==='front'?['name','alternate','title','company','telephone','email','address'] as const:['headline','tagline','area1','area2','area3'] as const).map(field=>lines[field]!)
+   assert.deepEqual(paints.map(({text,x,y})=>[text,x,y]),own.flatMap(line=>line.text.split('\n').map((text,i)=>[text,line.left,line.baseline+i*line.pitch])),locale)
+   for(const line of own)assert.ok(paints.some(paint=>paint.font.startsWith(`${line.weight} ${line.size}px `)&&line.text.startsWith(paint.text)),locale)
+   if(side==='front'){assert.deepEqual(icons,contactRows(profileForLocale(profile,locale),locale).map(row=>contactIcons[row.id]));assert.ok(moves.every(([x])=>x===own[4].left-54))}
+   assert.ok(!paints.some(paint=>paint.text===contactDemoLabel(locale)))
+   places.add(JSON.stringify([own.map(line=>[line.left,line.baseline]),moves]))
+  }
+  assert.equal(places.size,1,side+' keeps its places in all eight languages')
+ }
+ for(const finish of ['gold-foil','emboss'])assert.ok(printed(ctx=>drawCard(ctx,'front',profile,'en',palette,finish)).paints.some(paint=>paint.text==='Linden Wren'))
 })
-
-test('front typography establishes print groups and matching Canvas rule',()=>{
- const css=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8'),exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(css,/\.front-copy #company\{order:4\}/);assert.match(css,/\.front-copy \.foil-divider\{order:5\}/)
- assert.match(css,/\.front-copy \.contact-card\{order:6\}/);assert.match(css,/width:17cqw;height:\.16cqw/)
- assert.match(exp,/paintFinishedRule\(ctx,x,y,255,2.4/)
- assert.ok(exp.indexOf('y+=6.75+fitLine(ctx,info.company')<exp.indexOf('y+=24;paintFinishedRule(ctx,x,y,255'))
-})
-
-test('back tagline and expertise are contact-sized, wrapped rather than shrunk',()=>{
- const css=readFileSync(new URL('../src/card-copy.css',import.meta.url),'utf8'),exp=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(css,/#tagline\[data-long=true\]\{font-size:3\.15cqw\}/)
- assert.match(css,/\.expertise p\{\s*font-family:var\(--card-sans\);font-size:3\.15cqw/)
- assert.match(exp,/ctx.font='400 '\+CONTACT_LAYOUT.fontSize/)
- assert.match(exp,/printBody\(ctx,info.tagline/)
- assert.match(exp,/printBody\(ctx,area/)
+test('the line under the QR code is one line in the middle of its square',()=>{
+ const spots=locales.map(locale=>{const {paints}=printed(ctx=>drawQrCaption(ctx,locale,'#33291d'));assert.deepEqual(paints.map(paint=>paint.text),[copy[locale].qr]);return [paints[0].x,paints[0].y].join()})
+ assert.equal(new Set(spots).size,1);assert.ok(spots[0].startsWith('1230,'))
 })

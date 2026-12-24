@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 406-555-0165",
+ "email": "owen@duskvalley.example",
+ "localized": {
+  "zh-TW": {
+   "name": "林德維",
+   "alternateName": "Owen Lindqvist",
+   "title": "古生物學家",
+   "company": "暮谷化石博物館",
+   "headline": "白堊紀化石研究",
+   "tagline": "用一把毛刷掃開六千六百萬年",
+   "expertise": [
+    "野外發掘與石膏包覆",
+    "獸腳類恐龍骨骼比對",
+    "化石清修與展示"
+   ],
+   "address": "加拿大德拉姆黑勒 石柱路 35 號"
+  },
+  "en": {
+   "name": "Owen Lindqvist",
+   "alternateName": "林德維",
+   "title": "Vertebrate Paleontologist",
+   "company": "Dusk Valley Fossil Museum",
+   "headline": "Cretaceous Fossils",
+   "tagline": "A soft brush for 66 million years",
+   "expertise": [
+    "Field digs & plaster jackets",
+    "Comparative theropod anatomy",
+    "Fossil preparation & display"
+   ],
+   "address": "35 Hoodoo Rd., Drumheller, Canada"
+  },
+  "ja": {
+   "name": "O・リンドクビスト",
+   "alternateName": "Owen Lindqvist",
+   "title": "古脊椎動物学者",
+   "company": "夕暮れ谷化石博物館",
+   "headline": "白亜紀の化石研究",
+   "tagline": "刷毛一本で、六千六百万年を払う",
+   "expertise": [
+    "野外発掘と石膏ジャケット",
+    "獣脚類の骨格比較",
+    "化石のクリーニングと展示"
+   ],
+   "address": "カナダ ドラムヘラー 奇岩通り 35番地"
+  },
+  "ko": {
+   "name": "오언 린드크비스트",
+   "alternateName": "Owen Lindqvist",
+   "title": "척추고생물학자",
+   "company": "황혼골짜기 화석박물관",
+   "headline": "백악기 화석 연구",
+   "tagline": "붓 하나로 6600만 년을 쓸어 냅니다",
+   "expertise": [
+    "야외 발굴과 석고 재킷",
+    "수각류 골격 비교",
+    "화석 보존처리 및 전시"
+   ],
+   "address": "캐나다 드럼헬러 돌기둥길 35"
+  },
+  "de": {
+   "name": "Owen Lindqvist",
+   "alternateName": "林德維",
+   "title": "Wirbeltierpaläontologe",
+   "company": "Fossilienmuseum Abendtal",
+   "headline": "Fossilien der Kreidezeit",
+   "tagline": "66 Millionen Jahre, freigepinselt",
+   "expertise": [
+    "Grabungen und Gipsmäntel",
+    "Vergleichende Theropodenanatomie",
+    "Präparation für die Ausstellung"
+   ],
+   "address": "35 Hoodoo Rd., Drumheller, Kanada"
+  },
+  "fr": {
+   "name": "Owen Lindqvist",
+   "alternateName": "林德維",
+   "title": "Paléontologue des vertébrés",
+   "company": "Musée des fossiles du Val-du-Soir",
+   "headline": "Fossiles du Crétacé",
+   "tagline": "66 millions d’années, au pinceau",
+   "expertise": [
+    "Fouilles et coques de plâtre",
+    "Anatomie comparée des théropodes",
+    "Préparation et exposition"
+   ],
+   "address": "35 Hoodoo Rd., Drumheller, Canada"
+  },
+  "es": {
+   "name": "Owen Lindqvist",
+   "alternateName": "林德維",
+   "title": "Paleontólogo de vertebrados",
+   "company": "Museo de Fósiles Dusk Valley",
+   "headline": "Fósiles del Cretácico",
+   "tagline": "Un pincel para 66 millones de años",
+   "expertise": [
+    "Excavación y chaquetas de yeso",
+    "Anatomía comparada de terópodos",
+    "Preparación y montaje de fósiles"
+   ],
+   "address": "35 Hoodoo Rd., Drumheller, Canadá"
+  },
+  "pt": {
+   "name": "Owen Lindqvist",
+   "alternateName": "林德維",
+   "title": "Paleontólogo de vertebrados",
+   "company": "Museu de Fósseis Dusk Valley",
+   "headline": "Fósseis do Cretácico",
+   "tagline": "Um pincel para 66 milhões de anos",
+   "expertise": [
+    "Escavação e jaquetas de gesso",
+    "Anatomia comparada de terópodes",
+    "Preparação e exposição de fósseis"
+   ],
+   "address": "35 Hoodoo Rd., Drumheller, Canadá"
+  }
+ }
+}

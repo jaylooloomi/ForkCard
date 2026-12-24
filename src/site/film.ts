@@ -19,7 +19,7 @@ export function createFilm(host:HTMLElement,options:{
  calm:()=>boolean
 }){
  host.setAttribute('role','listbox');host.tabIndex=0
- const tag=document.createElement('p');tag.className='film-tag';tag.setAttribute('aria-hidden','true')
+ const tag=document.createElement('p');tag.className='film-tag';tag.setAttribute('data-follows','');tag.setAttribute('aria-hidden','true')
  const pin=document.createElement('i');pin.className='film-pin'
  host.append(tag,pin)
  let tiles:Tile[]=[],seen:Tile[]=[],at=0,worn='',spread=false,seek=false,grid:Wall|null=null,reeling=false,loop=0,last=0

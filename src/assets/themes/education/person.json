@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 505-555-0112",
+ "email": "elias@barnowl.example",
+ "localized": {
+  "zh-TW": {
+   "name": "孟以理",
+   "alternateName": "Elias Montero",
+   "title": "自然科教師",
+   "company": "倉鴞實驗中學",
+   "headline": "理化與地球科學",
+   "tagline": "好問題會留在黑板上過夜",
+   "expertise": [
+    "天文選修課",
+    "動手實驗與野外觀察",
+    "學生專題研究指導"
+   ],
+   "address": "美國陶斯 白楊巷 5 號"
+  },
+  "en": {
+   "name": "Elias Montero",
+   "alternateName": "孟以理",
+   "title": "Science Teacher",
+   "company": "Barn Owl Community School",
+   "headline": "Physics & Earth Science",
+   "tagline": "We leave good questions on the board",
+   "expertise": [
+    "Astronomy electives",
+    "Hands-on labs & field walks",
+    "Student research projects"
+   ],
+   "address": "5 Cottonwood Ln., Taos, NM"
+  },
+  "ja": {
+   "name": "エリアス・モンテロ",
+   "alternateName": "Elias Montero",
+   "title": "理科教師",
+   "company": "メンフクロウ・コミュニティ学園",
+   "headline": "物理と地学",
+   "tagline": "いい問いは、ひと晩黒板に残す",
+   "expertise": [
+    "天文の選択授業",
+    "手を動かす実験と野外観察",
+    "生徒の課題研究の指導"
+   ],
+   "address": "米国 タオス コットンウッド通り 5番地"
+  },
+  "ko": {
+   "name": "엘리아스 몬테로",
+   "alternateName": "Elias Montero",
+   "title": "과학 교사",
+   "company": "헛간올빼미 마을학교",
+   "headline": "물리와 지구과학",
+   "tagline": "좋은 질문은 칠판에 그대로 둡니다",
+   "expertise": [
+    "천문학 선택 수업",
+    "손으로 하는 실험과 야외 관찰",
+    "학생 탐구 프로젝트 지도"
+   ],
+   "address": "미국 타오스 코튼우드길 5"
+  },
+  "de": {
+   "name": "Elias Montero",
+   "alternateName": "孟以理",
+   "title": "Lehrer für Naturwissenschaften",
+   "company": "Gemeinschaftsschule Schleiereule",
+   "headline": "Physik und Geologie",
+   "tagline": "Gute Fragen bleiben an der Tafel",
+   "expertise": [
+    "Wahlfach Astronomie",
+    "Experimente und Exkursionen",
+    "Betreuung von Schülerprojekten"
+   ],
+   "address": "5 Cottonwood Ln., Taos, NM, USA"
+  },
+  "fr": {
+   "name": "Elias Montero",
+   "alternateName": "孟以理",
+   "title": "Professeur de sciences",
+   "company": "Collège de l’Effraie",
+   "headline": "Physique et géologie",
+   "tagline": "Une bonne question reste au tableau",
+   "expertise": [
+    "Option astronomie",
+    "Expériences et sorties de terrain",
+    "Projets de recherche des élèves"
+   ],
+   "address": "5 Cottonwood Ln., Taos, États-Unis"
+  },
+  "es": {
+   "name": "Elías Montero",
+   "alternateName": "孟以理",
+   "title": "Profesor de ciencias",
+   "company": "Escuela Comunitaria La Lechuza",
+   "headline": "Física y Ciencias de la Tierra",
+   "tagline": "Las buenas preguntas no se borran",
+   "expertise": [
+    "Optativa de astronomía",
+    "Laboratorio y salidas de campo",
+    "Proyectos de investigación escolar"
+   ],
+   "address": "5 Cottonwood Ln., Taos, Nuevo México"
+  },
+  "pt": {
+   "name": "Elias Montero",
+   "alternateName": "孟以理",
+   "title": "Professor de ciências",
+   "company": "Escola Coruja-das-Torres",
+   "headline": "Física e Ciências da Terra",
+   "tagline": "As boas perguntas ficam no quadro",
+   "expertise": [
+    "Astronomia, disciplina opcional",
+    "Laboratório e saídas de campo",
+    "Projetos de investigação dos alunos"
+   ],
+   "address": "5 Cottonwood Ln., Taos, Novo México"
+  }
+ }
+}

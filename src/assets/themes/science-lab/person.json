@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 617-555-0126",
+ "email": "cora@refluxlab.example",
+ "localized": {
+  "zh-TW": {
+   "name": "黃映澄",
+   "alternateName": "Cora Huang",
+   "title": "天然物化學研究員",
+   "company": "迴流天然物研究室",
+   "headline": "植物成分研究",
+   "tagline": "從一葉一花蒸出分子的名字",
+   "expertise": [
+    "水蒸氣蒸餾與層析純化",
+    "核磁共振與質譜解析",
+    "植物精油成分分析"
+   ],
+   "address": "台中市南區 樟影巷 12 號"
+  },
+  "en": {
+   "name": "Cora Huang",
+   "alternateName": "黃映澄",
+   "title": "Natural Products Chemist",
+   "company": "Reflux Natural Products Lab",
+   "headline": "Plant Chemistry",
+   "tagline": "Finding the molecule in the petal",
+   "expertise": [
+    "Distillation & chromatography",
+    "NMR & mass spectrometry",
+    "Essential oil analysis"
+   ],
+   "address": "12 Zhangying Ln., Taichung"
+  },
+  "ja": {
+   "name": "コーラ・ホアン",
+   "alternateName": "Cora Huang · 黃映澄",
+   "title": "天然物化学研究員",
+   "company": "還流天然物研究室",
+   "headline": "植物成分の化学",
+   "tagline": "花びらの中から、分子の名を探す",
+   "expertise": [
+    "水蒸気蒸留とクロマト精製",
+    "NMR・質量分析による構造決定",
+    "精油の成分分析"
+   ],
+   "address": "台中市南区 樟影巷 12番地"
+  },
+  "ko": {
+   "name": "코라 황",
+   "alternateName": "Cora Huang · 黃映澄",
+   "title": "천연물화학 연구원",
+   "company": "환류 천연물연구실",
+   "headline": "식물 성분 화학",
+   "tagline": "꽃잎 속에서 분자의 이름을 찾다",
+   "expertise": [
+    "수증기 증류·크로마토그래피",
+    "NMR·질량분석 구조 규명",
+    "에센셜 오일 성분 분석"
+   ],
+   "address": "타이중 난구 장잉길 12"
+  },
+  "de": {
+   "name": "Cora Huang",
+   "alternateName": "黃映澄",
+   "title": "Naturstoffchemikerin",
+   "company": "Naturstofflabor Rückfluss",
+   "headline": "Pflanzenchemie",
+   "tagline": "Wir finden das Molekül in der Blüte",
+   "expertise": [
+    "Destillation und Chromatografie",
+    "NMR und Massenspektrometrie",
+    "Analyse ätherischer Öle"
+   ],
+   "address": "Zhangying-Gasse 12, Taichung"
+  },
+  "fr": {
+   "name": "Cora Huang",
+   "alternateName": "黃映澄",
+   "title": "Chimiste des substances naturelles",
+   "company": "Laboratoire Reflux",
+   "headline": "Chimie des plantes",
+   "tagline": "Trouver la molécule dans le pétale",
+   "expertise": [
+    "Distillation et chromatographie",
+    "RMN et spectrométrie de masse",
+    "Analyse d’huiles essentielles"
+   ],
+   "address": "12, ruelle Zhangying, Taichung"
+  },
+  "es": {
+   "name": "Cora Huang",
+   "alternateName": "黃映澄",
+   "title": "Química de productos naturales",
+   "company": "Laboratorio Reflux",
+   "headline": "Fitoquímica",
+   "tagline": "Del pétalo al nombre de la molécula",
+   "expertise": [
+    "Destilación y cromatografía",
+    "RMN y espectrometría de masas",
+    "Análisis de aceites esenciales"
+   ],
+   "address": "Callejón Zhangying 12, Taichung"
+  },
+  "pt": {
+   "name": "Cora Huang",
+   "alternateName": "黃映澄",
+   "title": "Química de produtos naturais",
+   "company": "Laboratório Reflux",
+   "headline": "Fitoquímica",
+   "tagline": "Da pétala ao nome da molécula",
+   "expertise": [
+    "Destilação e cromatografia",
+    "RMN e espectrometria de massa",
+    "Análise de óleos essenciais"
+   ],
+   "address": "Travessa Zhangying 12, Taichung"
+  }
+ }
+}

@@ -10,10 +10,12 @@ const lines:Record<Locale,{shows:string;ready:string}>={
  es:{shows:'La tarjeta muestra ahora',ready:'La imagen está lista para descargar.'},
  pt:{shows:'O cartão mostra agora',ready:'A imagem está pronta para descarregar.'}
 }
-let region:HTMLElement|undefined
+let region:HTMLElement|undefined,waiting=0
 export function announce(locale:Locale,what:keyof typeof lines.en,names:string[]=[]){
  if(!region){region=document.createElement('p');region.className='sr-only';region.setAttribute('role','status');document.body.append(region)}
  const text=lines[locale][what]+(names.length?': '+names.join(', '):''),at=region
  // A region has to stand on the page before its words change, or nothing is read out.
- window.setTimeout(()=>{at.textContent=text},80)
+ window.clearTimeout(waiting);waiting=window.setTimeout(()=>{at.textContent=text},80)
 }
+/** A sentence in the former language does not stay behind. */
+export function hush(){window.clearTimeout(waiting);if(region)region.textContent=''}

@@ -10,9 +10,9 @@ export function openLostPage(mount:HTMLElement,profile:Profile,href:string){
  const query=new URL(href).searchParams,{selection,locale}=readExportOptions(profile,query),words=siteCopy[locale]
  const kind=query.get('view')==='showcase'?'showcase':'save'
  document.title=words[kind]+' | ForkCard'
- const page=openPage(mount,{kind,locale,selection,title:kind==='save'?words.saveTitle:words.showTitle,text:kind==='save'?words.saveText:words.showText,back:cardPageUrl(href,selection,locale,readExportFinish(profile,query)),links:[]})
- page.say(words.failed,true)
- const again=solidLink(bootRetryLabel(locale),'');again.href=href
+ const page=openPage(mount,{kind,locale,selection,title:kind==='save'?words.saveTitle:words.showTitle,text:lang=>kind==='save'?siteCopy[lang].saveText:siteCopy[lang].showText,back:cardPageUrl(href,selection,locale,readExportFinish(profile,query)),links:[]})
+ page.say(lang=>siteCopy[lang].failed,true)
+ const again=solidLink(bootRetryLabel,locale);again.href=href
  // Following the link could bring the same old page out of the cache; a reload asks the server.
  again.addEventListener('click',event=>{event.preventDefault();location.reload()})
  page.acts.append(again)

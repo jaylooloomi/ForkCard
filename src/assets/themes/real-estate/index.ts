@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { ThemeAsset } from '../../contract'
 import { createWorld, type Look, type World, type V3 } from '../../kit/world.ts'
-import { clamp, fbm, hash, mix, mixRGB, rgb, smooth, TAU } from '../../kit/noise.ts'
+import { fbm, hash, mix, mixRGB, rgb, smooth, TAU } from '../../kit/noise.ts'
 
 const spring:Look={
  sky:{top:0x2f8fea,horizon:0xc4e6fa,ground:0x9ab07a,power:1.05},fog:{color:0xcfe6f2,near:14,far:50},

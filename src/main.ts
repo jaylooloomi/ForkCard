@@ -4,7 +4,7 @@ import './card-copy.css'
 import './card-qr.css'
 import './rigid-flip.css'
 import './contact-card.css'
-import {contactRows,contactDemoLabel,contactIcons} from './contact-card'
+import {fillCard} from './card-print'
 import {rigidPose,turnDuration,turnEase} from './rigid-flip'
 import {createLatestPreviewQueue, type PreviewRequest} from './preview-queue'
 import {prepareCardFonts} from './card-fonts'
@@ -13,13 +13,14 @@ import {previewMessage,bootFailureMessage,bootRetryLabel,type PreviewPhase} from
 import {siteCopy} from './site-copy'
 import {loadWorkNames,workName} from './work-names'
 import {installWorld,printImages} from './site/world'
-import {barBrand,languageNames,icons} from './site/shell'
+import {barBrand,languageMarks,languageNames,icons} from './site/shell'
 import {seal,sealPress} from './site/seal'
-import {runsDown,setTitle,watchTitleFonts} from './site/title'
+import {setTitle,stand,wordsOf} from './site/title'
+import {lay,said,type Say} from './site/words'
 import {cardTransform,createLean,fitCard} from './site/camera'
 import { cardSides } from './site/slab'
 import { openLostPage } from './site/lost'
-import { announce } from './site/announce'
+import { announce, hush } from './site/announce'
 import type { Selections } from './settings-state'
 import { compactPage, initialSelection, installSettings } from './settings'
 import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
@@ -33,7 +34,7 @@ import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Prof
 import { fallbackArt } from './fallback'
 import { swipeAxis, swipeDistance, type SwipeAxis } from './card-orientation'
 import { toggleLocaleMenu } from './menu-state'
-import { loadAssets } from './assets/loader'
+import { cardFor, loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
 declare const __GITHUB_OWNER__:string
 declare const __GITHUB_REPOSITORY__:string
@@ -44,6 +45,8 @@ const query=new URLSearchParams(location.search)
 if(query.get('view')==='download'||query.get('view')==='showcase'){
  void import('./download').then(({mountDownload})=>mountDownload(mount,p,location.href,{hostname:location.hostname,buildOwner:__GITHUB_OWNER__,localDemoOwner:'jaylooloomi'})).catch(error=>{console.error(error);openLostPage(mount,p,location.href)})
 }else{
+/** The card on screen: the owner's, or that of the person who suits the picture. */
+let shown=p
 let locale:Locale=isLocale(p.locale)?p.locale:'en'
 try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))locale=prev}catch{}
 const routeLocale=query.get('l')||'';if(query.get('preview')==='1'&&isLocale(routeLocale))locale=routeLocale
@@ -67,7 +70,7 @@ mount.innerHTML=`
   <header class="toolbar">
     ${barBrand()}
     <div class="bar-end">
-      <button class="btn" id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${icons.language}<span class="locale-current"></span></button>
+      <button class="btn end" id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${icons.language}<span class="locale-current"></span><span class="locale-mark"></span></button>
       <a class="btn" id="github-repository-link" target="_blank" rel="noopener noreferrer" hidden>${githubMark}</a>
     </div>
   </header>
@@ -104,10 +107,10 @@ mount.innerHTML=`
     <div class="hand" id="hand">
       <button class="btn solid" id="turn" type="button">${icons.turn}<span></span></button>
       <button class="btn" id="motion" type="button">${icons.pause}${icons.play}<span></span></button>
-      <a class="btn" id="save-link" hidden>${icons.save}<span></span></a>
-      <a class="btn" id="showcase-link" hidden>${icons.photo}<span></span></a>
+      <a class="btn end" id="save-link" hidden>${icons.save}<span></span></a>
+      <a class="btn end" id="showcase-link" hidden>${icons.photo}<span></span></a>
     </div>
-    <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span id="preview-stage-message"></span><button class="btn solid" id="boot-retry" type="button" hidden></button></p>
+    <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span id="preview-stage-message"></span><button class="btn solid" id="boot-retry" type="button" hidden><span></span></button></p>
   </main>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
@@ -170,9 +173,9 @@ function syncPreviewText(){
  const label=id('fallback-label')
  label.dataset.state=previewPhase
  label.hidden=previewPhase==='three'||(previewPhase==='loading'&&!previewShown)
- id('preview-stage-message').textContent=bootUnrevealed&&previewPhase==='failed'?bootFailureMessage(locale):bootUnrevealed?siteCopy[locale].opening:previewMessage(locale,previewPhase,scenes.length===2)
+ lay(id('preview-stage-message'),lang=>!bootUnrevealed?previewMessage(lang,previewPhase,scenes.length===2):previewPhase==='failed'?bootFailureMessage(lang):siteCopy[lang].opening,locale)
  const retry=id<HTMLButtonElement>('boot-retry')
- retry.textContent=bootRetryLabel(locale);retry.hidden=!(bootUnrevealed&&previewPhase==='failed')
+ lay(retry.querySelector('span')!,bootRetryLabel,locale);retry.hidden=!(bootUnrevealed&&previewPhase==='failed')
  card.inert=bootUnrevealed
  id<HTMLButtonElement>('turn').disabled=bootUnrevealed;id<HTMLButtonElement>('motion').disabled=bootUnrevealed
  card.setAttribute('aria-busy',String(previewPhase==='loading'))
@@ -204,67 +207,39 @@ function setTextFinish(finish:TextFinish,reset:boolean){
  const u=new URL(location.href);if(u.searchParams.get('preview')==='1'){u.searchParams.set('finish',finish);history.replaceState(history.state,'',u)}
  syncText()
 }
-const label=(key:string,text:string)=>{const el=id(key);el.querySelector('span')!.textContent=text;el.title=text}
+/** Writes a label; `name` is what a button is called where that says more than its label. */
+const label=(key:string,say:Say,state=0,name=said(say,locale,state))=>{const el=id(key);lay(el.querySelector('span')!,say,locale,state);el.title=name;el.setAttribute('aria-label',name)}
+const labelTurn=()=>label('turn',lang=>[siteCopy[lang].seeBack,siteCopy[lang].seeFront],face)
 /** Title and credits, set beside the card like the inscription on a painting. */
 function syncLook(){
   const look=bootUnrevealed?selected:applied,words=siteCopy[locale],theme=workName('themes',look.theme,locale)
-  setTitle(id('work-title'),theme.marked,locale,motions&&root.dataset.names==='ready')
+  setTitle(id('work-title'),theme.marked,motions&&root.dataset.names==='ready')
   const rows:[string,string,string][]=[[words.theme,'',theme.plain]]
   for(const [axis,key] of [['materials','material'],['effects','effect']] as const)if(look[key]!=='none'){const work=workName(axis,look[key],locale);rows.push([words[key],work.title,work.plain])}
   id('credits').replaceChildren(...rows.map(([term,title,plain])=>{
     const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
     dt.textContent=term
-    if(title&&title!==plain){const strong=document.createElement('b');strong.textContent=title;dd.append(strong,' ')}
-    const span=document.createElement('span');span.textContent=plain;dd.append(span)
+    if(title&&title!==plain){const strong=document.createElement('b');stand(strong,title);dd.append(strong,' ')}
+    const span=document.createElement('span');stand(span,wordsOf(plain));dd.append(span)
     row.append(dt,dd);return row
   }))
 }
 const syncText=()=>{
-  const t=copy[locale],words=siteCopy[locale];root.lang=locale;root.dataset.title=runsDown(locale)?'down':'across';settings.setLocale(locale);syncLook()
+  const t=copy[locale],words=siteCopy[locale];root.lang=locale;settings.setLocale(locale);syncLook()
   repoLink.setAttribute('aria-label',githubRepoLabels[locale]);repoLink.title=githubRepoLabels[locale]
-  const info=profileForLocale(p,locale)
-  id('name').textContent=id('name').dataset.text=info.name
-  id('alternate').textContent=info.alternateName
-  id('alternate').hidden=!id('alternate').textContent
-  id('title').textContent=info.title
-  id('company').textContent=info.company
-  const contact=id('contact-card'),rows=contactRows(info,locale)
-  contact.replaceChildren()
-  contact.hidden=rows.length===0
-  if(rows.length&&info.demoContact)contact.setAttribute('aria-description',contactDemoLabel(locale));else contact.removeAttribute('aria-description')
-  for(const row of rows){
-    const item=document.createElement('div');item.className='contact-row';item.setAttribute('aria-label',row.label+': '+row.value)
-    const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
-    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false')
-    path.setAttribute('d',contactIcons[row.id]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round')
-    icon.append(path)
-    const value=document.createElement('span');value.className='contact-value';value.textContent=row.value
-    item.append(icon,value);contact.append(item)
-  }
-
-  id('agents').textContent=id('agents').dataset.text=info.headline||t.profile
-  id('tagline').textContent=info.tagline||''
-  id('tagline').hidden=!info.tagline
-  const expertise=id('expertise')
-  expertise.replaceChildren()
-  for(const area of (info.expertise||[]).filter(value=>typeof value==='string'&&value.trim()).slice(0,3)){
-    const text=document.createElement('p');text.textContent=area;expertise.appendChild(text)
-  }
-  expertise.hidden=!expertise.childElementCount
-  for(const key of ['name','alternate','title','company','agents','tagline'])id(key).dataset.long=String((id(key).textContent?.length||0)>(key==='name'?16:key==='alternate'?12:key==='title'?12:key==='company'?16:key==='agents'?20:45))
+  const info=profileForLocale(shown,locale)
+  fillCard(shown,locale)
   syncQr()
-  id('qr-caption').textContent=t.qr
   id('qr-link').setAttribute('aria-label',t.visit)
   id('qr-missing').textContent=t.noQr
   card.setAttribute('aria-label',isRotated()?t.swipeRotated:t.swipe)
   syncPreviewText()
-  label('motion',motions?t.motion:t.resume)
-  label('turn',face===0?words.seeBack:words.seeFront)
-  label('save-link',words.save);label('showcase-link',words.showcase)
+  label('motion',lang=>[siteCopy[lang].pause,siteCopy[lang].play],motions?0:1,motions?t.motion:t.resume);labelTurn()
+  label('save-link',lang=>siteCopy[lang].save);label('showcase-link',lang=>siteCopy[lang].showcase)
   front.setAttribute('aria-label',t.front)
   back.setAttribute('aria-label',t.back)
   id('locale-toggle').setAttribute('aria-label',words.language+': '+languageNames[locale])
-  mount.querySelector('.locale-current')!.textContent=languageNames[locale]
+  lay(mount.querySelector('.locale-current')!,lang=>languageNames[lang],locale);lay(mount.querySelector('.locale-mark')!,lang=>languageMarks[lang],locale)
   menu.setAttribute('aria-label',t.settings)
   for(const el of menu.querySelectorAll<HTMLButtonElement>('button')){const checked=el.dataset.locale===locale;el.setAttribute('aria-selected',String(checked));el.tabIndex=checked?0:-1}
   document.title=[info.name,info.title].filter(Boolean).join(' · ')+' | ForkCard'
@@ -279,8 +254,9 @@ async function speak(next:Locale){
   locale=next;try{localStorage.setItem('vibe-locale',locale)}catch{}
   // A preview link names its language, and a reload would bring that one back.
   const u=new URL(location.href);if(u.searchParams.get('preview')==='1'){u.searchParams.set('l',locale);history.replaceState(history.state,'',u)}
-  await loadWorkNames(next).catch(()=>{})
-  if(locale===next)syncText()
+  // The words change once, in their own letters; a slow line does not hold them back for long.
+  await Promise.all([loadWorkNames(next).catch(()=>{}),Promise.race([prepareCardFonts(shown,next).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,900))])])
+  if(locale===next){hush();syncText()}
 }
 function closeMenu(){if(menu.hidden)return;menu.hidden=true;id('locale-toggle').setAttribute('aria-expanded','false');if(view==='language')setView('viewer')}
 function focusLanguageOption(option:HTMLButtonElement|undefined){
@@ -350,7 +326,7 @@ function commitFace(which:0|1) {
   keepFocus(which===0?back:front)
   face=which;card.dataset.face=String(face);angle=face*180;pose();front.inert=face!==0;back.inert=face!==1
   front.setAttribute('aria-hidden',String(face!==0));back.setAttribute('aria-hidden',String(face!==1))
-  label('turn',face===0?siteCopy[locale].seeBack:siteCopy[locale].seeFront)
+  labelTurn()
   for(const [i,scene] of scenes.entries())scene.setActive(i===face)
 }
 let turning:{from:0|1,to:0|1,dir:1|-1,p:number}|null=null
@@ -470,9 +446,8 @@ lean.set(...rest.viewer)
 const room=lightWorld(),pane=openGhost()
 frameCard(true)
 setMotion(motions)
-watchTitleFonts(()=>mount.querySelectorAll<HTMLElement>('.title'))
 // The title is hidden until it can be written in its own words, then comes into focus.
-const names=loadWorkNames(locale).catch(()=>{}).then(()=>{
+const names=Promise.all([loadWorkNames(locale).catch(()=>{}),cardFor(p,selected.theme).then(own=>{if(bootUnrevealed)shown=own})]).then(()=>{
  syncText();const title=id('work-title')
  title.classList.add('out');root.dataset.names='ready';void title.offsetWidth;title.classList.remove('out')
 })
@@ -498,7 +473,7 @@ function sign(){
 // A selection is a transaction: no active canvas or theme palette changes
 // while chunks download. Both candidate faces must render the requested IDs.
 type LoadedAssets=Awaited<ReturnType<typeof loadAssets>>
-type PreviewCandidate={canvases:HTMLCanvasElement[];scenes:PaperScene[];assets:LoadedAssets}
+type PreviewCandidate={canvases:HTMLCanvasElement[];scenes:PaperScene[];assets:LoadedAssets;card:Profile}
 function releaseCanvas(canvas:HTMLCanvasElement){
  // Explicitly lose only retired contexts, avoiding a browser context-limit
  // eviction during repeated appearance changes. Never touch active canvases.
@@ -512,21 +487,21 @@ function retirePreview(candidate:Pick<PreviewCandidate,'canvases'|'scenes'>){
 async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boolean):Promise<PreviewCandidate|null>{
  const requested=job.selection
  progress(.06)
- const [assets,sceneModule]=await Promise.all([loadAssets(requested),import('./scene')])
+ const [assets,sceneModule,own]=await Promise.all([loadAssets(requested),import('./scene'),cardFor(p,requested.theme)])
  progress(.24)
  if(bootUnrevealed){
    // Locale can change during loading. Wait for the latest actual glyph set.
    let fontLocale:Locale
-   do{fontLocale=locale;await prepareCardFonts(p,fontLocale);if(!isCurrent())return null}while(fontLocale!==locale)
+   do{fontLocale=locale;await prepareCardFonts(own,fontLocale);if(!isCurrent())return null}while(fontLocale!==locale)
    await opened()
    progress(.34)
- }
+ }else if(own!==shown)await prepareCardFonts(own,locale)
  if(!isCurrent())return null
  // loadAssets may return a safe fallback module after a failed dynamic import.
  // That fallback must never masquerade as a successfully selected asset.
  if(assets.materialId!==requested.material||assets.themeId!==requested.theme||assets.effectId!==requested.effect)
    throw Error('The requested appearance could not be loaded')
- const next:PreviewCandidate={assets,canvases:[],scenes:[]}
+ const next:PreviewCandidate={assets,card:own,canvases:[],scenes:[]}
  try{
    for(const side of ['front','back'] as const){
      await still()
@@ -585,7 +560,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  for(const s of oldScenes){try{s.dispose()}catch(error){console.warn('Failed to dispose previous scene.',error)}}
  oldCanvases.forEach((canvas,i)=>{if(oldScenes[i])releaseCanvas(canvas);else canvas.remove()})
 
- applied={...job.selection};settings.commit(applied)
+ applied={...job.selection};shown=candidate.card;settings.commit(applied)
  bootUnrevealed=false;root.dataset.boot='ready'
  showPreviewPhase('three');syncText();announce(locale,'shows',[...id('credits').querySelectorAll('dd>span')].map(el=>el.textContent!));lightWorld();sign();if(motions)lean.nudge(-60,120)
 }

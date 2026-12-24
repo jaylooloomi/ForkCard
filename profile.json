@@ -11,7 +11,7 @@
   "effect": "none",
   "locale": "en",
   "headline": "AI Agent Engineering",
-  "tagline": "Human–AI collaboration and intelligent automation",
+  "tagline": "Human–AI teamwork, smart automation",
   "localized": {
     "zh-TW": {
       "name": "葉知微",
@@ -33,7 +33,7 @@
       "title": "Chief Technology Officer",
       "company": "Small Wonder Studio",
       "headline": "AI Agent Engineering",
-      "tagline": "Human–AI collaboration and intelligent automation",
+      "tagline": "Human–AI teamwork, smart automation",
       "expertise": [
         "Multi-agent workflows",
         "Systems architecture & integration",
@@ -72,10 +72,10 @@
     "de": {
       "name": "Linden Wren",
       "alternateName": "葉知微",
-      "title": "Technischer Geschäftsführer (CTO)",
+      "title": "Technischer Direktor (CTO)",
       "company": "Small Wonder Studio",
       "headline": "KI-Agenten-Engineering",
-      "tagline": "Mensch-KI-Zusammenarbeit und intelligente Automatisierung",
+      "tagline": "Mensch und KI, klug automatisiert",
       "expertise": [
         "Multi-Agenten-Workflows",
         "Systemarchitektur und Integration",
@@ -89,7 +89,7 @@
       "title": "Directeur technique (CTO)",
       "company": "Small Wonder Studio",
       "headline": "Ingénierie des agents IA",
-      "tagline": "Collaboration humain–IA et automatisation intelligente",
+      "tagline": "Humain et IA, automatisation intelligente",
       "expertise": [
         "Flux multi-agents",
         "Architecture et intégration système",
@@ -102,8 +102,8 @@
       "alternateName": "葉知微",
       "title": "Director de tecnología (CTO)",
       "company": "Small Wonder Studio",
-      "headline": "Ingeniería de agentes de IA",
-      "tagline": "Colaboración entre personas e IA y automatización inteligente",
+      "headline": "Ingeniería de agentes IA",
+      "tagline": "Personas e IA, automatización inteligente",
       "expertise": [
         "Flujos multiagente",
         "Arquitectura e integración de sistemas",
@@ -116,8 +116,8 @@
       "alternateName": "葉知微",
       "title": "Diretor de tecnologia (CTO)",
       "company": "Small Wonder Studio",
-      "headline": "Engenharia de agentes de IA",
-      "tagline": "Colaboração humano–IA e automação inteligente",
+      "headline": "Engenharia de agentes IA",
+      "tagline": "Pessoas e IA, automação inteligente",
       "expertise": [
         "Fluxos multiagente",
         "Arquitetura e integração de sistemas",

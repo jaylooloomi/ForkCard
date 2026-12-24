@@ -54,6 +54,6 @@ test('stock-integrated QR on light and dark materials decodes from real composed
  const css=readFileSync(new URL('../src/card-qr.css',import.meta.url),'utf8')
  assert.match(css,/width:27%/);assert.match(css,/background:transparent;border:0/)
  const download=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(download,/drawCardQr\(bitmap,qr,405,palette\)/)
+ assert.match(download,/drawCardQr\(bitmap,qr,4\*QR\.size,palette\)/)
  assert.doesNotMatch(download,/drawQrTileFrame/)
 })
