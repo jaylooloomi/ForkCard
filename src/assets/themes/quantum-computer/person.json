@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 720-555-0125",
+ "email": "eero@millikelvin.example",
+ "localized": {
+  "zh-TW": {
+   "name": "何以霖",
+   "alternateName": "Eero Hallamaa",
+   "title": "量子研究科學家",
+   "company": "十毫克耳文實驗室",
+   "headline": "超導量子計算",
+   "tagline": "愈冷，答案愈清楚",
+   "expertise": [
+    "超導量子位元設計",
+    "稀釋製冷機低溫量測",
+    "量子錯誤更正實驗"
+   ],
+   "address": "芬蘭埃斯波 寒徑巷 25 號"
+  },
+  "en": {
+   "name": "Eero Hallamaa",
+   "alternateName": "何以霖",
+   "title": "Quantum Research Scientist",
+   "company": "Ten Millikelvin Labs",
+   "headline": "Superconducting Qubits",
+   "tagline": "The colder it gets, the clearer",
+   "expertise": [
+    "Superconducting qubit design",
+    "Cryogenic microwave readout",
+    "Quantum error correction"
+   ],
+   "address": "Kylmäkuja 25, Espoo, Finland"
+  },
+  "ja": {
+   "name": "エーロ・ハッラマー",
+   "alternateName": "Eero Hallamaa",
+   "title": "量子研究サイエンティスト",
+   "company": "テンミリケルビン研究所",
+   "headline": "超伝導量子コンピューター",
+   "tagline": "冷えるほど、答えは澄んでいく",
+   "expertise": [
+    "超伝導量子ビットの設計",
+    "極低温マイクロ波計測",
+    "量子誤り訂正の実験"
+   ],
+   "address": "エスポー市 キュルマ小路 25番地"
+  },
+  "ko": {
+   "name": "에로 할라마",
+   "alternateName": "Eero Hallamaa",
+   "title": "양자 연구 과학자",
+   "company": "텐밀리켈빈 연구소",
+   "headline": "초전도 양자 컴퓨팅",
+   "tagline": "차가울수록 답은 또렷해진다",
+   "expertise": [
+    "초전도 큐비트 설계",
+    "극저온 마이크로파 측정",
+    "양자 오류 정정 실험"
+   ],
+   "address": "핀란드 에스포 퀼매길 25"
+  },
+  "de": {
+   "name": "Eero Hallamaa",
+   "alternateName": "何以霖",
+   "title": "Forschung Quantencomputing",
+   "company": "Ten Millikelvin Labs",
+   "headline": "Supraleitende Qubits",
+   "tagline": "Je kälter, desto klarer",
+   "expertise": [
+    "Entwurf supraleitender Qubits",
+    "Kryogene Mikrowellenmessung",
+    "Quantenfehlerkorrektur"
+   ],
+   "address": "Kylmäkuja 25, Espoo, Finnland"
+  },
+  "fr": {
+   "name": "Eero Hallamaa",
+   "alternateName": "何以霖",
+   "title": "Recherche en physique quantique",
+   "company": "Ten Millikelvin Labs",
+   "headline": "Qubits supraconducteurs",
+   "tagline": "Plus il fait froid, plus c’est clair",
+   "expertise": [
+    "Conception de qubits",
+    "Mesures micro-ondes cryogéniques",
+    "Correction d’erreurs quantiques"
+   ],
+   "address": "Kylmäkuja 25, Espoo, Finlande"
+  },
+  "es": {
+   "name": "Eero Hallamaa",
+   "alternateName": "何以霖",
+   "title": "Investigación en física cuántica",
+   "company": "Ten Millikelvin Labs",
+   "headline": "Cúbits superconductores",
+   "tagline": "Cuanto más frío, más claro",
+   "expertise": [
+    "Diseño de cúbits",
+    "Medición criogénica por microondas",
+    "Corrección de errores cuánticos"
+   ],
+   "address": "Kylmäkuja 25, Espoo, Finlandia"
+  },
+  "pt": {
+   "name": "Eero Hallamaa",
+   "alternateName": "何以霖",
+   "title": "Investigação em física quântica",
+   "company": "Ten Millikelvin Labs",
+   "headline": "Qubits supercondutores",
+   "tagline": "Quanto mais frio, mais claro",
+   "expertise": [
+    "Conceção de qubits",
+    "Medição criogénica por micro-ondas",
+    "Correção de erros quânticos"
+   ],
+   "address": "Kylmäkuja 25, Espoo, Finlândia"
+  }
+ }
+}

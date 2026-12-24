@@ -1,5 +1,5 @@
 // Usage: node scripts/qa/steady.mjs [WIDTHxHEIGHT…] [--url http://127.0.0.1:5173/] [--only front,back,…] [--all]
-//        [--look "material=walnut&theme=coffee&effect=none"]
+//        [--look "material=walnut&theme=coffee&effect=none"] [--jobs 3]
 // (start scripts/qa/serve.mjs first)
 // Changing the language may change words and nothing else. This switches every view of the page through all eight
 // languages, in one window and without a reload, and says which boxes moved or changed their size, which lines of the
@@ -7,13 +7,14 @@
 // another look, whose names are longer or shorter; the save and showcase pages name none and are left out.
 import {spawn} from 'node:child_process';import {mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os'
 const args=process.argv.slice(2),take=flag=>{const at=args.indexOf(flag);return at<0?undefined:args.splice(at,2)[1]}
-const base=take('--url')||'http://127.0.0.1:5173/',only=take('--only')?.split(','),dress=take('--look')||'',all=args.includes('--all')
+const jobs=Number(take('--jobs')||3),base=take('--url')||'http://127.0.0.1:5173/',only=take('--only')?.split(','),dress=take('--look')||'',all=args.includes('--all')
 const windows=args.filter(x=>/^\d+x\d+$/.test(x)).map(x=>x.split('x').map(Number))
 if(!windows.length)windows.push([1440,900],[2560,1440],[1024,768],[1180,560],[768,1024],[844,390],[568,320],[390,844],[360,640],[320,568])
 const locales=['zh-TW','en','ja','ko','de','fr','es','pt'],sleep=ms=>new Promise(r=>setTimeout(r,ms)),near=1
 
 /** Runs in the page. A box is every element that is not part of a line of text; `starts` are where lines of the card begin. */
 function look(){
+ // On a button the word that is seen is as wide as it is, with its icon beside it; the button itself must not change.
  const boxes={},starts={},tight=[],round=n=>Math.round(n*10)/10
  const shown=el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})
  const step=el=>{
@@ -27,7 +28,7 @@ function look(){
  const walk=(el,path)=>{
   const style=getComputedStyle(el);if(style.display==='none')return
   const r=el.getBoundingClientRect(),line=style.display==='inline'||style.display==='contents',tiny=r.width<=1.5&&r.height<=1.5
-  if(shown(el)&&!line&&!tiny&&!el.closest('[data-follows]'))boxes[path]=[r.left,r.top,r.width,r.height].map(round)
+  if(shown(el)&&!line&&!tiny&&!el.closest('[data-follows]')&&!el.closest('.btn>.words>*'))boxes[path]=[r.left,r.top,r.width,r.height].map(round)
   const words=[...el.childNodes].filter(n=>n.nodeType===3&&n.data.trim())
   if(words.length&&shown(el)&&!tiny){
    let box=el;while(['inline','contents'].includes(getComputedStyle(box).display))box=box.parentElement
@@ -36,7 +37,7 @@ function look(){
    if(t.width>1){
     if(t.left<room.left-slack||t.right>room.right+slack||t.top<room.top-slack||t.bottom>room.bottom+slack)tight.push(`${path} “${say}” runs out of its box`)
     if((box.scrollWidth>box.clientWidth+2||box.scrollHeight>box.clientHeight+4)&&/hidden|clip/.test(getComputedStyle(box).overflow))tight.push(`${path} “${say}” is cut off`)
-    if(!el.closest('.film,.scenes')&&(t.left<-1||t.right>innerWidth+1))tight.push(`${path} “${say}” leaves the page`)
+    if(!el.closest('.film,.scenes,.look-strip')&&(t.left<-1||t.right>innerWidth+1))tight.push(`${path} “${say}” leaves the page`)
     if(el.closest('.card')){const first=range.getClientRects()[0];starts[path]=[round(first.left),round(first.bottom)]}
    }
   }
@@ -67,6 +68,7 @@ const views={
  effects:[press('#appearance-toggle'),press('[role=tab][data-slot=effects]')],finish:[press('#appearance-toggle'),press('[role=tab][data-slot=finish]')],
  wall:[press('#appearance-toggle'),press('#film-spread')],
  languages:[press('#locale-toggle')],
+ write:[press('#write-toggle')],'write back':[press('#write-toggle'),press('#write-back')],
 }
 const pages=dress?{}:{save:'?view=download',showcase:'?view=showcase'}
 let moved=0,checked=0
@@ -112,10 +114,16 @@ async function check([width,height]){
   for(const [page,url] of Object.entries(pages)){
    if(only&&!only.includes(page))continue
    const seen=[]
-   for(const locale of locales){await p.go(url+'&l='+locale,`document.documentElement.lang==='${locale}'&&!!document.querySelector('.page-picture .done')`);seen.push(await p.ev(`(${look})()`))}
+   // The row of languages on the page itself: the picture is printed again, and nothing else may happen.
+   const still=`!!document.querySelector('.picture.done[aria-busy=false]')`
+   await p.go(url+'&l='+locales[0],still)
+   for(const locale of [...locales,locales[0]]){
+    await p.ev(press(`.tongues [data-locale="${locale}"]`)+';0');await p.until(`document.documentElement.lang==='${locale}'&&${still}`);await p.ev('document.fonts.ready.then(()=>true)');await sleep(700)
+    await p.ev('document.activeElement?.blur()');await p.ev('Promise.allSettled(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished)).then(()=>true)');seen.push(await p.ev(`(${look})()`))
+   }
    judge(`${name} ${page}`,seen)
   }
  }catch(error){moved++;console.log(`FAIL  ${name}  ${error.message}`)}finally{await p.close()}
 }
-const queue=[...windows];await Promise.all(Array.from({length:Math.min(5,queue.length)},async()=>{while(queue.length)await check(queue.shift())}))
+const queue=[...windows];await Promise.all(Array.from({length:Math.min(jobs,queue.length)},async()=>{while(queue.length)await check(queue.shift())}))
 console.log(moved?`${moved} things move, change their size or do not fit`:`all still: ${checked} boxes in eight languages`);process.exit(moved?1:0)

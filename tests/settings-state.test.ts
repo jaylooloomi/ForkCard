@@ -7,9 +7,9 @@ import {COLUMN,QR} from '../src/card-layout.ts'
 import {fitCard} from '../src/site/camera.ts'
 const base={material:'paper-studio',theme:'ai-robots',effect:'none'}
 const qs=(str='')=>new URLSearchParams(str)
-test('settings use all 50 choices independently for 125,000 combinations',()=>{
- for(const entries of Object.values(catalog)){assert.equal(entries.length,50);assert.equal(new Set(entries.map(e=>e.id)).size,50)}
- assert.equal(Object.values(catalog).reduce((n,entries)=>n*entries.length,1),125000)
+test('settings use all 60 choices independently for 216,000 combinations',()=>{
+ for(const entries of Object.values(catalog)){assert.equal(entries.length,60);assert.equal(new Set(entries.map(e=>e.id)).size,60)}
+ assert.equal(Object.values(catalog).reduce((n,entries)=>n*entries.length,1),216000)
  for(const m of catalog.materials)assert.equal(normalizeSelection({...base,material:m.id}).material,m.id)
  for(const t of catalog.themes)assert.equal(normalizeSelection({...base,theme:t.id}).theme,t.id)
  for(const e of catalog.effects)assert.equal(normalizeSelection({...base,effect:e.id}).effect,e.id)

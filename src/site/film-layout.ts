@@ -1,4 +1,4 @@
-/** Where the fifty frames of the filmstrip stand. Pure numbers: x is the
+/** Where the sixty frames of the filmstrip stand. Pure numbers: x is the
  * centre of a frame, y its bottom edge above (-) the baseline, s its scale. */
 export type Frame={x:number;y:number;s:number}
 /** `first` is the centre of the first column. */

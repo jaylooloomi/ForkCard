@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { readdirSync, existsSync } from 'node:fs'
 import { catalog,canonicalAssetId,defaults } from '../src/assets/catalog.ts'
 
-test('exact 50 distinct numbered board IDs in each of three axes',()=>{
+test('exact 60 distinct numbered board IDs in each of three axes',()=>{
   for(const [axis,entries] of Object.entries(catalog)){
-    assert.equal(entries.length,50)
-    assert.deepEqual(entries.map(e=>e.number),Array.from({length:50},(_,i)=>i+1))
-    assert.equal(new Set(entries.map(e=>e.id)).size,50)
+    assert.equal(entries.length,60)
+    assert.deepEqual(entries.map(e=>e.number),Array.from({length:60},(_,i)=>i+1))
+    assert.equal(new Set(entries.map(e=>e.id)).size,60)
     for(const entry of entries)assert.match(entry.id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     assert.ok(entries.find(e=>e.id===defaults[axis]))
   }

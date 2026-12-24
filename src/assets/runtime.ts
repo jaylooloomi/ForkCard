@@ -16,6 +16,7 @@ export function effectBounds(mode:AssetContext['mode'],id:string,mobile:boolean)
 }
 const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
  varying vec2 vForkEffectNdc;
+ uniform float uForkStrength;
  float forkEffectMask(){
    vec2 p=vForkEffectNdc*.5+.5;
    float copyMask=(1.0-smoothstep(.61,.72,p.x))*smoothstep(${mode==='front'?'.20,.33':'.36,.46'},p.y);
@@ -24,7 +25,7 @@ const screenMask = (mode:AssetContext['mode']) => /* glsl */ `
    // y 57 %): artwork stays visible behind the text, at under half strength.
    // Only the outermost sliver fades, so effects run to the card edge.
    float margin=smoothstep(.001,.012,min(p.x,1.0-p.x))*smoothstep(.001,.016,min(p.y,1.0-p.y));
-   return (.96-.51*copyMask)*(1.0-.98*qrMask)*margin;
+   return (.96-.51*copyMask)*(1.0-.98*qrMask)*margin*uForkStrength;
  }
 `
 const maskDeclaration='varying vec2 vForkEffectNdc;'
@@ -35,8 +36,9 @@ const endMain=(code:string,extra:string)=>{
  return code.slice(0,last)+'\n'+extra+'\n'+code.slice(last)
 }
 /** Apply visual composition at the host boundary. Modules retain their own
- * textures, positions, motion, shader identities and mobile draw budgets. */
-export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode']){
+ * textures, positions, motion, shader identities and mobile draw budgets.
+ * Every material shares the one `strength` (0–1) its visitor chose. */
+export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode'],strength={value:1}){
  const seen=new Set<THREE.Material>()
  group.traverse(obj=>{
    if(!(obj instanceof THREE.Mesh||obj instanceof THREE.Line||obj instanceof THREE.Points))return
@@ -46,6 +48,7 @@ export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode']){
      material.transparent=true;material.depthWrite=false;material.depthTest=false
      if(material instanceof THREE.ShaderMaterial){
        // All current native shaders have gl_Position and gl_FragColor main outputs.
+       material.uniforms.uForkStrength=strength
        material.vertexShader=maskDeclaration+'\n'+endMain(material.vertexShader,maskVertex)
        material.fragmentShader=screenMask(mode)+'\n'+endMain(material.fragmentShader,material.userData.premultiplied?'gl_FragColor*=forkEffectMask();':'gl_FragColor.a*=forkEffectMask();')
      }else{
@@ -53,6 +56,7 @@ export function maskEffectArt(group:THREE.Group,mode:AssetContext['mode']){
        const oldKey=material.customProgramCacheKey.bind(material)
        material.onBeforeCompile=function(shader:Parameters<THREE.Material["onBeforeCompile"]>[0],renderer:THREE.WebGLRenderer){
          before.call(this,shader,renderer)
+         shader.uniforms.uForkStrength=strength
          shader.vertexShader=maskDeclaration+'\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+maskVertex)
          shader.fragmentShader=screenMask(mode)+'\n'+shader.fragmentShader.replace('#include <premultiplied_alpha_fragment>','gl_FragColor.a*=forkEffectMask();\n#include <premultiplied_alpha_fragment>')
        }
@@ -69,12 +73,12 @@ export function createSurface(asset:MaterialAsset|undefined,context:AssetContext
   if(!(surface.surface instanceof THREE.Material))throw Error('Asset did not supply a Three.js material')
   return {...surface,ink:safeHex(surface.ink,'#34281f'),accent:safeHex(surface.accent,'#a67b44'),background:safeHex(surface.background,'#f4e5d0')}
 }
-export function createArt(asset:ThemeAsset|EffectAsset|undefined,context:AssetContext,axis:'theme'|'effect'):ArtworkInstance|undefined{
+export function createArt(asset:ThemeAsset|EffectAsset|undefined,context:AssetContext,axis:'theme'|'effect',strength?:{value:number}):ArtworkInstance|undefined{
   if(!asset)return
   const ctx:ArtworkContext={...context,bounds:axis==='effect'?effectBounds(context.mode,asset.id,context.mobile):artworkBounds(context.mode,axis,context.mobile)}
   const instance=asset.create(ctx)
   if(!(instance.group instanceof THREE.Group)||typeof instance.update!=='function')throw Error('Asset did not supply an artwork group and update')
-  if(axis==='effect')maskEffectArt(instance.group,context.mode)
+  if(axis==='effect')maskEffectArt(instance.group,context.mode,strength)
   return instance
 }
 /** Traverse any reachable material/texture/geometry exactly once; handles dynamic assets. */

@@ -1,6 +1,6 @@
 # ForkCard art direction — the bar every visual must clear
 
-ForkCard has three independent axes. **Material** is the physical card. **Theme** is a miniature animated world printed straight on that card, without a frame. **Effect** is atmosphere over the whole card. Any of the 125,000 combinations must look intentional.
+ForkCard has three independent axes. **Material** is the physical card. **Theme** is a miniature animated world printed straight on that card, without a frame. **Effect** is atmosphere over the whole card. Any of the 216,000 combinations must look intentional.
 
 Read before authoring: `src/assets/kit/*.ts` (the whole toolset), then the exemplars `materials/walnut`, `themes/coffee`, `effects/embers`. The kit is shared and read-only for asset authors.
 
@@ -14,6 +14,10 @@ Read before authoring: `src/assets/kit/*.ts` (the whole toolset), then the exemp
 Budgets (scene objects, before shadows): ≤ 130 draws / 260 k triangles desktop, ≤ 115 / 130 k mobile; use `scatter` and `seg`. ≤ 4 lamps.
 
 **Effect** — clearly visible on pale *and* dark stock (rig `visible` ≥ 2 on both `paper-studio` and `obsidian`, except deliberately quiet ones ≥ 1.2) and beautiful in both; full-bleed composition with depth layers (near/large/soft, mid, far/small) and real physics (gravity, drag, turbulence, inertia, tumbling); lit and shaded form, not flat stickers; density breathes; copy area is masked by the host, never fight it. ≤ 8 draws. No uniform random sprinkle, no worm-like iso-lines from raw noise, no visible grid.
+
+**The technology series** (numbers 51 to 60 on every shelf) — for the cards of chip makers, manufacturers and software companies, where calm is the luxury. Materials: even, engineered surfaces with one exact detail at the edge or the right, lowest `clutter` of the catalogue. Themes: one precise hero, much empty stock, a neutral palette with a single accent, architecture and light instead of props; generic objects only, no brand, logo or product that somebody could name. Effects: thin, slow, near the edges, and still handsome at half strength, because the strength slider will be used. They must also look right beside the first fifty.
+
+**Strength** — the host multiplies an effect's opacity by the visitor's strength (0 to 100). Do not write a second fade into the effect, and check it at 50: it must look like a quieter version of itself, not like a broken one.
 
 **The page around the card** — it is the room the card stands in, not an interface with a card in it. One light: the theme's. One face for titles, one for everything you operate. Two colours beside the room: `--lamp` for what matters, `--ink` for the rest; cinnabar belongs to the seal alone, and the seal appears once per page. Nothing decorative that is not made of the card's own world, film, stock or print. A new theme needs its room, its two pictures and its light: `node scripts/qa/plates.mjs <out>`, then `python scripts/prepare-site-assets.py rooms <out>/wide <out>/tall`.
 

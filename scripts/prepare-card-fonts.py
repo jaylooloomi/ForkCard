@@ -2,7 +2,7 @@
 """Generate tiny, renamed OFL-derived WOFF2 assets. Optional developer command;
 the checked-in fonts are sufficient for npm build/Pages. No downloads."""
 from pathlib import Path
-import argparse, hashlib, json, shutil
+import argparse, hashlib, json, re, shutil
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
@@ -13,6 +13,7 @@ parser.add_argument('--cjk-font-root',type=Path,default=Path('/usr/share/fonts/o
 parser.add_argument('--noto-copyright',type=Path,default=Path('/usr/share/doc/fonts-noto-cjk/copyright'))
 parser.add_argument('--cjk-only',action='store_true',help='refresh only the CJK subsets after the sample text changed; keep the Latin files and licences')
 parser.add_argument('--people-only',action='store_true',help='refresh only the fonts of the sample persons (src/assets/themes/*/person.json)')
+parser.add_argument('--names-only',action='store_true',help='refresh only the fonts for whatever a visitor writes on the card')
 args=parser.parse_args()
 out=root/'src/assets/fonts';out.mkdir(parents=True,exist_ok=True)
 latin=set(range(0x20,0x250))|set(range(0x300,0x370))|set(range(0x2000,0x2070))|set(range(0x20a0,0x20d0))|{0x2190,0x2192,0x2713}
@@ -105,8 +106,45 @@ def people():
                 if points:make(args.cjk_font_root/source,index,f'ForkCard {family} {locale}',weight,f'people/{name}-{shelf if shelf=="all" else shelf+1}.woff2',points)
     (root/'src/person-fonts.css').write_text('/* Generated: what the sample persons need beyond card-fonts.css. */\n'+'\n'.join(rules)+'\n',encoding='utf-8',newline='\n')
     print('people WOFF2 bytes',sum(r['bytes'] for r in records))
+# Characters of names come first and lie together: a name mostly needs one or two of the files.
+FIRST={
+ 'TC':'陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴徐周葉蘇莊呂江何蕭羅高潘簡朱鍾游彭詹胡施沈余盧梁趙顏柯翁魏孫戴范方宋鄧杜傅侯曹薛丁卓馬阮董唐溫藍蔣石古紀姚連馮歐程湯田康姜汪白鄒尤巫鐘黎涂龔嚴韓袁金童陸夏柳邵錢伍倪于譚駱熊任甘秦顧毛章史官萬俞雷'
+  '家豪志明俊傑建宏文雄淑芬美玲雅婷怡君佳穎欣宜惠雯心子宇承恩冠廷柏翰品睿宥翔詩涵思妤羽彤語沛瑜庭芳秀英麗華珍珠玉蘭花月春秋冬雪梅竹菊桂香鳳凰龍虎祥瑞福祿壽喜財富貴榮耀輝煌光照'
+  '亘伃偲喆堃姝姮姵婕婧媗嫆嫺嬿寀彣彧旻晟歆沄渟溱潁灝煒燁珈珩琬瑀瑄瑋璇璐畇礽禕秝紘絜緁翊芃芊苡茜荺莛菀葳葶蒨蓁蕎蘅鈺鎧霈顗驊筠昀祐萱璟'
+  '國際科技股份有限公司半導體電子精密工業資訊通訊系統設計研發製造工程師經理總監執行長技術顧問董事創辦人',
+ 'JP':'佐藤鈴木高橋田中伊渡辺山本村小林加吉松井上清斎口川崎森阿部池石前岡長谷後坂遠青西福太三原和野竹内金子大翔陽菜美結衣愛優奈莉香恵由真理直樹健一郎誠浩明隆之翼蓮悠斗颯湊株式会社技術部長課代表取締役',
+ 'KR':'김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진지현준영수연은혜미경희숙순자호재원석철기태상승훈도예린채아율나다라빈솔별새봄가람주식회사대표'
+}
+def rows(codec,leads,trails):return [bytes([a,b]).decode(codec,'ignore') for a in leads for b in trails]
+def names(size=110):
+    """What a visitor may write in the heading face beyond the two sets above: the frequent
+    characters of Big5 and JIS, kana and hangul, in small files. The page asks for
+    name-fonts.css only while a card is being written or carries something written."""
+    records.clear();rules.clear()
+    folder=out/'names';folder.mkdir(exist_ok=True)
+    for old in folder.glob('*.woff2'):old.unlink()
+    wide=[*range(0xA1,0xFF)]
+    common={
+     'TC':''.join(rows('big5',range(0xA4,0xC7),[*range(0x40,0x7F),*wide]))[:5401],
+     'JP':''.join(map(chr,[*range(0x3041,0x3097),*range(0x30A1,0x30FB),0x30FC,0x3005]))+''.join(rows('euc_jp',range(0xB0,0xD0),wide)),
+     'KR':''.join(rows('euc_kr',range(0xB0,0xC9),wide))
+    }
+    for locale,index,key in CUTS:
+        hosted=set()
+        for css in ('card-fonts.css','person-fonts.css'):
+            for family,ranges in re.findall(r"font-family:'([^']+)'.*?unicode-range:([^}]+)\}",(root/'src'/css).read_text(encoding='utf-8')):
+                if family!=f'ForkCard Ming {locale}':continue
+                for span in ranges.split(','):
+                    a,_,b=span.strip()[2:].partition('-');hosted.update(range(int(a,16),int(b or a,16)+1))
+        points=[q for q in dict.fromkeys(map(ord,FIRST[locale]+common[locale])) if q not in hosted]
+        for i in range(0,len(points),size):
+            make(args.cjk_font_root/'NotoSerifCJK-Bold.ttc',index,f'ForkCard Ming {locale}',700,f'names/ming-{locale.lower()}-700-{i//size+1}.woff2',set(points[i:i+size]))
+    (root/'src/name-fonts.css').write_text('/* Generated: what a visitor may write in the heading face beyond the other two sets. */\n'+'\n'.join(rules)+'\n',encoding='utf-8',newline='\n')
+    print('names WOFF2 bytes',sum(r['bytes'] for r in records))
 if args.people_only:
-    people();raise SystemExit
+    people();names();raise SystemExit
+if args.names_only:
+    names();raise SystemExit
 if args.cjk_only:
     for r in json.loads((out/'coverage.json').read_text(encoding='utf-8')):
         if r['file'].startswith(('letter','grotesk')):
@@ -135,4 +173,4 @@ if not args.cjk_only:
 (out/'coverage.json').write_text(json.dumps(records,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
 print('total WOFF2 bytes',sum(r['bytes'] for r in records))
 # The persons' files leave out what the files above hold, so they are cut again after them.
-records.clear();rules.clear();people()
+records.clear();rules.clear();people();names()

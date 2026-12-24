@@ -1,4 +1,5 @@
-import type { Locale } from '../config.ts'
+import { locales, type Locale } from '../config.ts'
+import { siteCopy } from '../site-copy.ts'
 import { seal } from './seal.ts'
 /** Every language is written in its own name; no flags, a language is not a country. */
 export const languageNames:Record<Locale,string>={'zh-TW':'繁體中文',en:'English',ja:'日本語',ko:'한국어',de:'Deutsch',fr:'Français',es:'Español',pt:'Português'}
@@ -13,10 +14,18 @@ export const icons={
  photo:icon('photo','M3.5 5.5h17v13h-17zM3.5 15.5l5-4.6 4 3.6 3-2.6 5 4.4'),
  share:icon('share','M12 15V4M7.8 8L12 3.8 16.2 8M6 12v8h12v-8'),
  back:icon('back','M19 12H5.5M11 6l-6 6 6 6'),
+ write:icon('write','M4.5 19.5l1-4.2L16.4 4.4a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5zM14.3 6.5l3.2 3.2'),
  reset:icon('reset','M5 5v5h5M5.4 10A7.5 7.5 0 1 1 4.6 14'),
  find:icon('find','M10.5 17a6.5 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.3 15.3L20.500 20.500'),
  language:icon('language','M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM3.500 12h17M12 3.500c-5 5.200-5 11.800 0 17M12 3.500c5 5.200 5 11.800 0 17')
 }
+/** Eight short names in a row change the language without leaving the place. */
+export const tongues=()=>`<div class="tongues" role="group">${locales.map(each=>`<button type="button" data-locale="${each}" lang="${each}" title="${languageNames[each]}" aria-label="${languageNames[each]}">${languageMarks[each]}</button>`).join('')}</div>`
+export function markTongue(row:HTMLElement,locale:Locale){
+ row.setAttribute('aria-label',siteCopy[locale].language)
+ for(const each of row.querySelectorAll<HTMLElement>('[data-locale]'))each.setAttribute('aria-pressed',String(each.dataset.locale===locale))
+}
+export const hearTongues=(row:HTMLElement,speak:(locale:Locale)=>void)=>row.addEventListener('click',event=>{const locale=(event.target as Element).closest<HTMLElement>('[data-locale]')?.dataset.locale;if(locale)speak(locale as Locale)})
 /** The wordmark is signed the way a drawing is: the seal comes after the name. */
 export function barBrand(href?:string){
  const mark=`<span class="wordmark">ForkCard</span>${seal('seal brand-seal')}`

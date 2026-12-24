@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 919-555-0115",
+ "email": "wren@farridge.example",
+ "localized": {
+  "zh-TW": {
+   "name": "周聆遠",
+   "alternateName": "Wren Chou",
+   "title": "無線系統工程師",
+   "company": "遠稜無線通訊",
+   "headline": "行動網路與微波回傳",
+   "tagline": "山的另一邊，也有滿格訊號",
+   "expertise": [
+    "基地台選址與涵蓋規劃",
+    "天線陣列與射頻調校",
+    "鐵路沿線換手最佳化"
+   ],
+   "address": "基隆市中正區 聽潮路 15 號"
+  },
+  "en": {
+   "name": "Wren Chou",
+   "alternateName": "周聆遠",
+   "title": "Radio Systems Engineer",
+   "company": "Far Ridge Radio Systems",
+   "headline": "Mobile Radio & Backhaul",
+   "tagline": "Full bars on the far side of the hill",
+   "expertise": [
+    "Site & coverage planning",
+    "Antenna array & RF tuning",
+    "Seamless handover along railways"
+   ],
+   "address": "15 Tingchao Rd., Zhongzheng, Keelung"
+  },
+  "ja": {
+   "name": "レン・チョウ",
+   "alternateName": "Wren Chou · 周聆遠",
+   "title": "無線システムエンジニア",
+   "company": "ファーリッジ無線システム",
+   "headline": "モバイル網とマイクロ波回線",
+   "tagline": "山の向こう側にも、電波を届ける",
+   "expertise": [
+    "基地局の置局とエリア設計",
+    "アンテナアレイの設計とRF調整",
+    "鉄道沿線のハンドオーバー最適化"
+   ],
+   "address": "基隆市中正区 聴潮路 15番地"
+  },
+  "ko": {
+   "name": "렌 저우",
+   "alternateName": "Wren Chou · 周聆遠",
+   "title": "무선 시스템 엔지니어",
+   "company": "먼능선 무선시스템",
+   "headline": "이동통신망과 무선 백홀",
+   "tagline": "산 너머까지 신호를 전합니다",
+   "expertise": [
+    "기지국 입지·커버리지 설계",
+    "안테나 어레이와 RF 튜닝",
+    "철도 구간 핸드오버 최적화"
+   ],
+   "address": "지룽시 중정구 팅차오로 15"
+  },
+  "de": {
+   "name": "Wren Chou",
+   "alternateName": "周聆遠",
+   "title": "Ingenieur für Funksysteme",
+   "company": "Far Ridge Funksysteme",
+   "headline": "Mobilfunk und Richtfunk",
+   "tagline": "Voller Empfang, auch hinterm Berg",
+   "expertise": [
+    "Standort- und Versorgungsplanung",
+    "Antennenarrays und HF-Abgleich",
+    "Handover entlang der Bahnstrecke"
+   ],
+   "address": "Tingchao-Str. 15, Zhongzheng, Keelung"
+  },
+  "fr": {
+   "name": "Wren Chou",
+   "alternateName": "周聆遠",
+   "title": "Ingénieur systèmes radio",
+   "company": "Far Ridge Systèmes radio",
+   "headline": "Mobile et faisceaux hertziens",
+   "tagline": "Du réseau, même derrière la colline",
+   "expertise": [
+    "Choix des sites et couverture",
+    "Réseaux d’antennes et réglages RF",
+    "Continuité radio le long des voies"
+   ],
+   "address": "15, rue Tingchao, Zhongzheng, Keelung"
+  },
+  "es": {
+   "name": "Wren Chou",
+   "alternateName": "周聆遠",
+   "title": "Ingeniero de sistemas de radio",
+   "company": "Far Ridge Radio Systems",
+   "headline": "Redes móviles y radioenlaces",
+   "tagline": "Cobertura también tras la montaña",
+   "expertise": [
+    "Emplazamientos y cobertura",
+    "Conjuntos de antenas y ajuste de RF",
+    "Traspaso continuo en vías férreas"
+   ],
+   "address": "C/ Tingchao 15, Zhongzheng, Keelung"
+  },
+  "pt": {
+   "name": "Wren Chou",
+   "alternateName": "周聆遠",
+   "title": "Engenheiro de sistemas de rádio",
+   "company": "Far Ridge Radio Systems",
+   "headline": "Redes móveis e micro-ondas",
+   "tagline": "Rede também do outro lado da serra",
+   "expertise": [
+    "Escolha de locais e cobertura",
+    "Agregados de antenas e ajuste de RF",
+    "Handover contínuo em vias férreas"
+   ],
+   "address": "Rua Tingchao 15, Zhongzheng, Keelung"
+  }
+ }
+}

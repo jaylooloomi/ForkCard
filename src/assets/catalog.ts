@@ -52,6 +52,17 @@ export const materials:readonly AssetCatalogEntry[] = [
   {number:48,id:"concrete",title:"Concrete"},
   {number:49,id:"sandstone",title:"Sandstone"},
   {number:50,id:"ice-crystal",title:"Ice crystal"},
+  // For technology companies: plain, quiet, few colours.
+  {number:51,id:"smooth-white",title:"Smooth white"},
+  {number:52,id:"cool-grey-board",title:"Cool grey board"},
+  {number:53,id:"bead-blasted-aluminum",title:"Bead-blasted aluminum"},
+  {number:54,id:"graphite",title:"Graphite"},
+  {number:55,id:"white-zirconia",title:"White zirconia"},
+  {number:56,id:"silicon-wafer",title:"Silicon wafer"},
+  {number:57,id:"circuit-board",title:"Circuit board"},
+  {number:58,id:"midnight-glass",title:"Midnight glass"},
+  {number:59,id:"machined-fins",title:"Machined fins"},
+  {number:60,id:"light-guide",title:"Light guide"},
 ]
 
 export const themes:readonly AssetCatalogEntry[] = [
@@ -105,6 +116,17 @@ export const themes:readonly AssetCatalogEntry[] = [
   {number:48,id:"japanese-zen",title:"Japanese zen"},
   {number:49,id:"art-deco",title:"Art deco"},
   {number:50,id:"origami",title:"Origami"},
+  // For technology companies: plain, quiet, few colours.
+  {number:51,id:"flagship-chip",title:"Flagship chip"},
+  {number:52,id:"semiconductor-fab",title:"Semiconductor fab"},
+  {number:53,id:"data-center",title:"Data center"},
+  {number:54,id:"cloud-platform",title:"Cloud platform"},
+  {number:55,id:"wireless-network",title:"Wireless network"},
+  {number:56,id:"precision-assembly",title:"Precision assembly"},
+  {number:57,id:"electric-mobility",title:"Electric mobility"},
+  {number:58,id:"quantum-computer",title:"Quantum computer"},
+  {number:59,id:"headquarters",title:"Headquarters"},
+  {number:60,id:"kinetic-sculpture",title:"Kinetic sculpture"},
 ]
 
 export const effects:readonly AssetCatalogEntry[] = [
@@ -158,6 +180,17 @@ export const effects:readonly AssetCatalogEntry[] = [
   {number:48,id:"ink-swirls",title:"Ink swirls"},
   {number:49,id:"soft-bokeh",title:"Soft bokeh"},
   {number:50,id:"light-rays",title:"Light rays"},
+  // For technology companies: plain, quiet, few colours.
+  {number:51,id:"soft-sheen",title:"Soft sheen"},
+  {number:52,id:"breathing-glow",title:"Breathing glow"},
+  {number:53,id:"fine-grid",title:"Fine grid"},
+  {number:54,id:"signal-waves",title:"Signal waves"},
+  {number:55,id:"node-network",title:"Node network"},
+  {number:56,id:"edge-light",title:"Edge light"},
+  {number:57,id:"dot-matrix",title:"Dot matrix"},
+  {number:58,id:"gradient-flow",title:"Gradient flow"},
+  {number:59,id:"spectrum-lines",title:"Spectrum lines"},
+  {number:60,id:"wave-lines",title:"Wave lines"},
 ]
 
 export const catalog={materials,themes,effects} as const

@@ -1,4 +1,13 @@
-# V0.1 verification record
+# Verification record
+
+## Technology series and editable cards · 2026-12-24
+
+- The catalogue contains 60 materials, 60 themes and 60 effects. The 12 technology presets bring the showroom to 72 combinations. The gallery QR codes were decoded from all 72 WebP files and checked against their expected download URLs, including language, finish and strength.
+- Chrome with software WebGL passed the editor, strength and showroom scenarios in `scripts/qa/use.mjs`. These cover editing, language-specific drafts, reset and undo, keyboard adjustment from 62% to 70%, reload, and reprinting the picture after changing language or look.
+- The layout check compared 7,667 boxes across eight languages. The five README views are browser captures. The language checks cover layout and field coverage, with no independent native-speaker review of every translation.
+- The automated checks do not establish performance on physical mobile GPUs or accessibility with a screen reader. Safari, Firefox and the full set of 216,000 combinations remain unverified.
+
+## V0.1 verification record (historical)
 
 - `npm test`: seven tests passed, including default fork-owner and custom QR decoding, safe HTTPS links, language coverage, swipe direction/threshold, supported material/theme and effect defaults.
 - `npm run build`: TypeScript and Vite production bundle completed successfully. Assets are relative for GitHub Pages project paths.

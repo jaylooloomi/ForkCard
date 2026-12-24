@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 206-555-0114",
+ "email": "jude@morningstair.example",
+ "localized": {
+  "zh-TW": {
+   "name": "崔雲階",
+   "alternateName": "Jude Tsui",
+   "title": "雲端解決方案架構師",
+   "company": "晨階雲端",
+   "headline": "上雲規劃與平台架構",
+   "tagline": "上雲，一階一階踏穩",
+   "expertise": [
+    "雲端網路與帳號架構",
+    "系統不停機搬遷",
+    "成本控管與監控"
+   ],
+   "address": "台中市西屯區 雲梯路 14 號"
+  },
+  "en": {
+   "name": "Jude Tsui",
+   "alternateName": "崔雲階",
+   "title": "Cloud Solutions Architect",
+   "company": "Morningstair Cloud",
+   "headline": "Migration & Platforms",
+   "tagline": "To the cloud, one sure step at a time",
+   "expertise": [
+    "Network & account architecture",
+    "Migration without downtime",
+    "Cost control & observability"
+   ],
+   "address": "14 Yunti Rd., Xitun, Taichung"
+  },
+  "ja": {
+   "name": "ジュード・ツイ",
+   "alternateName": "Jude Tsui · 崔雲階",
+   "title": "クラウドアーキテクト",
+   "company": "モーニングステア・クラウド",
+   "headline": "クラウド移行と基盤設計",
+   "tagline": "クラウドへ、一段ずつ確かに",
+   "expertise": [
+    "アカウント・ネットワーク設計",
+    "無停止でのシステム移行",
+    "コスト管理と可観測性"
+   ],
+   "address": "台中市西屯区 雲梯路 14番地"
+  },
+  "ko": {
+   "name": "주드 추이",
+   "alternateName": "Jude Tsui · 崔雲階",
+   "title": "클라우드 솔루션 아키텍트",
+   "company": "모닝스테어 클라우드",
+   "headline": "클라우드 전환·플랫폼 설계",
+   "tagline": "클라우드로, 한 계단씩 단단하게",
+   "expertise": [
+    "계정·네트워크 구조 설계",
+    "무중단 시스템 이전",
+    "비용 관리와 모니터링"
+   ],
+   "address": "타이중시 시툰구 윈티로 14"
+  },
+  "de": {
+   "name": "Jude Tsui",
+   "alternateName": "崔雲階",
+   "title": "Cloud Solutions Architect",
+   "company": "Morgenstufe Cloud",
+   "headline": "Migration und Plattformen",
+   "tagline": "In die Cloud, Stufe für Stufe",
+   "expertise": [
+    "Netzwerk- und Kontenarchitektur",
+    "Migration ohne Ausfallzeit",
+    "Kostenkontrolle und Monitoring"
+   ],
+   "address": "Yunti-Str. 14, Xitun, Taichung"
+  },
+  "fr": {
+   "name": "Jude Tsui",
+   "alternateName": "崔雲階",
+   "title": "Architecte de solutions cloud",
+   "company": "Marche Claire Cloud",
+   "headline": "Migration et plateformes",
+   "tagline": "Vers le cloud, marche après marche",
+   "expertise": [
+    "Architecture réseau et comptes",
+    "Migration sans interruption",
+    "Maîtrise des coûts et supervision"
+   ],
+   "address": "14, rue Yunti, Xitun, Taichung"
+  },
+  "es": {
+   "name": "Jude Tsui",
+   "alternateName": "崔雲階",
+   "title": "Responsable de arquitectura cloud",
+   "company": "Morningstair Cloud",
+   "headline": "Migración y plataformas",
+   "tagline": "A la nube, peldaño a peldaño",
+   "expertise": [
+    "Diseño de redes y cuentas",
+    "Migraciones sin interrupciones",
+    "Control de costes y supervisión"
+   ],
+   "address": "C/ Yunti 14, Xitun, Taichung"
+  },
+  "pt": {
+   "name": "Jude Tsui",
+   "alternateName": "崔雲階",
+   "title": "Responsável de arquitetura cloud",
+   "company": "Morningstair Cloud",
+   "headline": "Migração e plataformas",
+   "tagline": "Para a nuvem, degrau a degrau",
+   "expertise": [
+    "Desenho de redes e contas",
+    "Migração sem interrupções",
+    "Controlo de custos e supervisão"
+   ],
+   "address": "Rua Yunti 14, Xitun, Taichung"
+  }
+ }
+}

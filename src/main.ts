@@ -7,7 +7,7 @@ import './contact-card.css'
 import {fillCard} from './card-print'
 import {rigidPose,turnDuration,turnEase} from './rigid-flip'
 import {createLatestPreviewQueue, type PreviewRequest} from './preview-queue'
-import {prepareCardFonts} from './card-fonts'
+import {loadWritingFonts,prepareCardFonts} from './card-fonts'
 import {startColdWork,assertRenderedContext,isWebGLUnavailable} from './cold-start'
 import {previewMessage,bootFailureMessage,bootRetryLabel,type PreviewPhase} from './preview-copy'
 import {siteCopy} from './site-copy'
@@ -25,6 +25,9 @@ import type { Selections } from './settings-state'
 import { compactPage, initialSelection, installSettings } from './settings'
 import {initialFinish,normalizeFinish,persistFinish,type TextFinish} from './text-finish'
 import {finishVariables} from './card-finish'
+import {FULL_STRENGTH,initialStrength,normalizeStrength,persistStrength} from './effect-strength'
+import {keepEdits,publishedProfile,readEdits,withEdits,write,type EditField,type Edits} from './card-edits'
+import {installEditor} from './editor'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { githubRepositoryUrl, githubRepoLabels, githubMark } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
@@ -45,7 +48,9 @@ const query=new URLSearchParams(location.search)
 if(query.get('view')==='download'||query.get('view')==='showcase'){
  void import('./download').then(({mountDownload})=>mountDownload(mount,p,location.href,{hostname:location.hostname,buildOwner:__GITHUB_OWNER__,localDemoOwner:'jaylooloomi'})).catch(error=>{console.error(error);openLostPage(mount,p,location.href)})
 }else{
-/** The card on screen: the owner's, or that of the person who suits the picture. */
+/** The owner's card, or that of the person who suits the picture. */
+let person=p
+/** The card on screen: that one, with everything the visitor wrote on it. */
 let shown=p
 let locale:Locale=isLocale(p.locale)?p.locale:'en'
 try{const prev=localStorage.getItem('vibe-locale');if(prev&&isLocale(prev))locale=prev}catch{}
@@ -61,6 +66,12 @@ try{storage=localStorage}catch{}
 const finishKey='forkcard:finish:v1:'+location.pathname
 let textFinish=initialFinish(p.textFinish,query,storage,finishKey)
 root.dataset.textFinish=textFinish
+const strengthKey='forkcard:strength:v1:'+location.pathname
+let strength=initialStrength(p.effectStrength,query,storage,strengthKey)
+/** What was written, and the card it was written on. */
+const editsKey='forkcard:card:v1:'+location.pathname
+let edits=readEdits(storage,editsKey),written=p,taken:Edits|null=null
+const cardOf=(own:Profile)=>edits?withEdits(written,edits):own
 let selected=initialSelection(p,query,storage,preferenceKey)
 let applied={...selected}
 let bootUnrevealed=true
@@ -75,7 +86,7 @@ mount.innerHTML=`
     </div>
   </header>
   <main class="stage">
-    <i class="spot" data-for="viewer"></i><i class="spot" data-for="customise"></i><i class="spot" data-for="language"></i>
+    <i class="spot" data-for="viewer"></i><i class="spot" data-for="customise"></i><i class="spot" data-for="language"></i><i class="spot" data-for="write"></i>
     <div class="card-viewport" id="card-viewport"><div class="pool" aria-hidden="true"></div><div class="cast" aria-hidden="true"></div>
       <div class="ghost" id="ghost" aria-hidden="true"><img class="soft" alt=""><img class="sharp" alt=""></div>
       <div class="card-shell" role="group">
@@ -84,18 +95,18 @@ mount.innerHTML=`
         <section class="face front" id="front" aria-label="Front">
           <div class="art" aria-hidden="true">${fallbackArt('front')}<canvas class="real-scene" id="front-canvas"></canvas></div>
           <div class="front-copy">
-            <h1 id="name"></h1><p id="alternate"></p>
+            <h1 id="name" data-field="name"></h1><p id="alternate" data-field="alternateName"></p>
             <div class="foil-divider" aria-hidden="true"></div>
-            <p id="title"></p><p id="company"></p>
+            <p id="title" data-field="title"></p><p id="company" data-field="company"></p>
             <div id="contact-card" class="contact-card" hidden></div>
           </div>
         </section>
         <section class="face back" id="back" aria-label="Back" aria-hidden="true" inert>
           <div class="art" aria-hidden="true">${fallbackArt('back')}<canvas class="real-scene" id="back-canvas"></canvas></div>
-          <div class="back-copy"><h2 id="agents"></h2><div class="foil-divider" aria-hidden="true"></div><p id="tagline"></p><div id="expertise" class="expertise" aria-label="Professional focus" hidden></div></div>
-          <a class="qr-link" id="qr-link"><canvas id="qr-code" width="208" height="208"></canvas><span id="qr-caption"></span></a>
+          <div class="back-copy"><h2 id="agents" data-field="headline"></h2><div class="foil-divider" aria-hidden="true"></div><p id="tagline" data-field="tagline"></p><div id="expertise" class="expertise" aria-label="Professional focus" hidden></div></div>
+          <a class="qr-link" id="qr-link" data-field="qrUrl"><canvas id="qr-code" width="208" height="208"></canvas><span id="qr-caption"></span></a>
           <p class="qr-missing" id="qr-missing" hidden></p>
-          <div id="profile-links"></div>
+          <div id="profile-links" data-field="linkLabel"></div>
         </section>
       </div></div>
     </div></div>
@@ -105,9 +116,10 @@ mount.innerHTML=`
     </section>
     <div class="locale-menu" id="locale-menu" role="listbox" hidden></div>
     <div class="hand" id="hand">
-      <button class="btn solid" id="turn" type="button">${icons.turn}<span></span></button>
+      <button class="btn solid carry" id="turn" type="button">${icons.turn}<span></span></button>
       <button class="btn" id="motion" type="button">${icons.pause}${icons.play}<span></span></button>
-      <a class="btn end" id="save-link" hidden>${icons.save}<span></span></a>
+      <button class="btn end" id="write-toggle" type="button">${icons.write}<span></span></button>
+      <a class="btn end carry" id="save-link" hidden>${icons.save}<span></span></a>
       <a class="btn end" id="showcase-link" hidden>${icons.photo}<span></span></a>
     </div>
     <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span id="preview-stage-message"></span><button class="btn solid" id="boot-retry" type="button" hidden><span></span></button></p>
@@ -120,12 +132,12 @@ const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu'
 const scenes: PaperScene[]=[]
 const viewport=id('card-viewport'),body=id('card-body'),world=installWorld(mount)
 const finePointer=matchMedia('(hover:hover) and (pointer:fine)')
-/** Three ways to stand in front of the card. The card itself is never
+/** Four ways to stand in front of the card. The card itself is never
  * covered: when tools or languages need room, the card steps aside. */
-type View='viewer'|'customise'|'language'
+type View='viewer'|'customise'|'language'|'write'
 let view:View='viewer'
 root.dataset.view=view
-const rest:Record<View,readonly [number,number]>={viewer:[2.2,-4.5],customise:[2,-2.6],language:[2,-3.2]}
+const rest:Record<View,readonly [number,number]>={viewer:[2.2,-4.5],customise:[2,-2.6],language:[2,-3.2],write:[1.2,-2.4]}
 let angle=0,leanX=0,leanY=0
 const pose=()=>{body.style.transform=`rotateX(${leanX.toFixed(3)}deg) rotateY(${(angle+leanY).toFixed(3)}deg)`}
 const lean=createLean((x,y)=>{leanX=x;leanY=y;pose()},frame=>requestAnimationFrame(frame))
@@ -152,16 +164,47 @@ function setView(next:View){
   letGo()
   view=next;root.dataset.view=next
   root.dataset.cardOrientation=isRotated()?'rotated':'normal'
-  frameCard();lean.to(...rest[view])
+  frameCard();besideKeys();lean.to(...rest[view])
   card.setAttribute('aria-label',isRotated()?copy[locale].swipeRotated:copy[locale].swipe)
 }
 const settings=installSettings(mount.querySelector('.bar-end')!,mount.querySelector('.stage')!,selected,p,preferenceKey,s=>{selected=s;requestPreview()},textFinish,setTextFinish,normalizeFinish(p.textFinish),{
   opened:()=>{closeMenu();setView('customise')},closed:()=>{if(view==='customise')setView('viewer');lightWorld()},
   // Resting on a theme shows its world before it is chosen.
   peek:theme=>lightWorld(theme),
-  // Seeing all fifty at once needs the room: the card steps up and gets smaller.
+  // Seeing all of them at once needs the room: the card steps up and gets smaller.
   spread:on=>{root.toggleAttribute('data-spread',on);frameCard()}
+},{
+  value:strength,otherwise:normalizeStrength(p.effectStrength),
+  slide:value=>{strength=value;for(const s of scenes)s.setEffectStrength(value/FULL_STRENGTH)},
+  /** The hand has let go: from now on the links and the next visit know it. */
+  settle:reset=>{
+    persistStrength(strength,reset,storage,strengthKey)
+    const u=new URL(location.href);if(u.searchParams.get('preview')==='1'){u.searchParams.set('strength',String(strength));history.replaceState(history.state,'',u)}
+    syncQr()
+  }
 })
+const editor=installEditor(mount.querySelector('.stage')!,mount.querySelector('.bar-end')!,id('write-toggle'),{
+  card:()=>({shown,edits}),
+  write:(field,text)=>{
+    if(!edits)written=person
+    edits=write(written,edits,applied.theme,locale,field,text);rewrite()
+  },
+  reset:undo=>{if(undo)edits=taken;else{taken=edits;edits=null}rewrite()},
+  speak:next=>{void speak(next)},turn:side=>changeFace(side==='front'?0:1),mark:markLine,
+  file:()=>JSON.stringify(publishedProfile(shown,{...applied,textFinish,effectStrength:strength},locale),null,2)+'\n',
+  opened:()=>{closeMenu();settings.close(false);setView('write');void loadWritingFonts().then(()=>rewrite()).catch(()=>{})},closed:()=>{if(view==='write')setView('viewer')}
+})
+/** Every letter stands on the card at once, in its own face as soon as that has come. */
+let lettering=0
+function rewrite(){
+  shown=cardOf(person);keepEdits(edits,storage,editsKey);syncCard()
+  window.clearTimeout(lettering);lettering=window.setTimeout(()=>{void prepareCardFonts(shown,locale).then(()=>fillCard(shown,locale)).then(()=>markLine()).catch(()=>{})},240)
+}
+let marked:EditField|null=null
+function markLine(field:EditField|null=marked){
+  marked=field
+  for(const el of card.querySelectorAll<HTMLElement>('[data-field]'))el.classList.toggle('marked',el.dataset.field===(field==='linkUrl'?'linkLabel':field))
+}
 function lightWorld(theme?:string){
   const look=previewPhase==='loading'?selected:applied
   return world.show(theme??look.theme,look.material)
@@ -227,22 +270,25 @@ function syncLook(){
 const syncText=()=>{
   const t=copy[locale],words=siteCopy[locale];root.lang=locale;settings.setLocale(locale);syncLook()
   repoLink.setAttribute('aria-label',githubRepoLabels[locale]);repoLink.title=githubRepoLabels[locale]
-  const info=profileForLocale(shown,locale)
-  fillCard(shown,locale)
-  syncQr()
+  syncCard();editor.setLocale(locale)
   id('qr-link').setAttribute('aria-label',t.visit)
   id('qr-missing').textContent=t.noQr
   card.setAttribute('aria-label',isRotated()?t.swipeRotated:t.swipe)
   syncPreviewText()
   label('motion',lang=>[siteCopy[lang].pause,siteCopy[lang].play],motions?0:1,motions?t.motion:t.resume);labelTurn()
-  label('save-link',lang=>siteCopy[lang].save);label('showcase-link',lang=>siteCopy[lang].showcase)
+  label('save-link',lang=>siteCopy[lang].save);label('write-toggle',lang=>siteCopy[lang].write);label('showcase-link',lang=>siteCopy[lang].showcase)
   front.setAttribute('aria-label',t.front)
   back.setAttribute('aria-label',t.back)
   id('locale-toggle').setAttribute('aria-label',words.language+': '+languageNames[locale])
   lay(mount.querySelector('.locale-current')!,lang=>languageNames[lang],locale);lay(mount.querySelector('.locale-mark')!,lang=>languageMarks[lang],locale)
   menu.setAttribute('aria-label',t.settings)
   for(const el of menu.querySelectorAll<HTMLButtonElement>('button')){const checked=el.dataset.locale===locale;el.setAttribute('aria-selected',String(checked));el.tabIndex=checked?0:-1}
-  document.title=[info.name,info.title].filter(Boolean).join(' · ')+' | ForkCard'
+}
+/** Everything that changes with the words of the card itself. */
+function syncCard(){
+  const info=profileForLocale(shown,locale)
+  fillCard(shown,locale);syncLinks();syncQr();markLine()
+  document.title=[info.name,info.title].map(text=>text?.trim()).filter(Boolean).join(' · ')+' | ForkCard'
 }
 for(const l of locales){
   const b=document.createElement('button');b.type='button';b.dataset.locale=l;b.lang=l;b.setAttribute('role','option');b.setAttribute('aria-selected',String(l===locale));b.tabIndex=l===locale?0:-1
@@ -268,7 +314,7 @@ function focusLanguageOption(option:HTMLButtonElement|undefined){
  else if(a.bottom>b.bottom)menu.scrollTop+=a.bottom-b.bottom
 }
 function openLanguagePicker(){
- toggleLocaleMenu(menu,id('locale-toggle'),()=>settings.close(false))
+ toggleLocaleMenu(menu,id('locale-toggle'),()=>{settings.close(false);editor.close(false)})
  setView(menu.hidden?'viewer':'language')
  if(!menu.hidden)focusLanguageOption(menu.querySelector<HTMLButtonElement>('[aria-selected=true]')||undefined)
 }
@@ -297,12 +343,12 @@ const anchor=id<HTMLAnchorElement>('qr-link')
 let previousQr:string|null|undefined
 let previousQrPigments=''
 function syncQr(){
- const exportHref=cardDownloadUrl(location.href,applied,p,locale,textFinish)
+ const exportHref=cardDownloadUrl(location.href,applied,shown,locale,textFinish,strength)
  for(const [key,page] of [['save-link','download'],['showcase-link','showcase']] as const){
   const link=id<HTMLAnchorElement>(key);link.hidden=!exportHref
   if(exportHref){const target=new URL(exportHref);target.searchParams.set('view',page);link.href=target.href}
  }
- const qr=cardQrTarget(location.href,applied,p,locale,textFinish)
+ const qr=cardQrTarget(location.href,applied,shown,locale,textFinish,strength)
  const palette=root.dataset.renderer==='three'?(scenes[0]?.palette||PAPER_QR_PALETTE):PAPER_QR_PALETTE
  const pigments=palette.ink+palette.background
  if(qr===previousQr&&pigments===previousQrPigments)return
@@ -314,11 +360,12 @@ function syncQr(){
   }catch{anchor.hidden=true;id('qr-missing').hidden=false}
  }else{anchor.hidden=true;id('qr-missing').hidden=false}
 }
-for(const link of p.links||[]){
-  const url=safeHttpsUrl(link.url)
-  if(url&&link.label){
-    const a=document.createElement('a');a.href=url;a.textContent=link.label;a.target='_blank';a.rel='noopener noreferrer';id('profile-links').appendChild(a)
-  }
+let previousLinks=''
+function syncLinks(){
+ const links=(shown.links||[]).flatMap(({label,url})=>{const href=safeHttpsUrl(url);return href&&label?[{label,href}]:[]}),now=JSON.stringify(links)
+ if(now===previousLinks)return
+ previousLinks=now
+ id('profile-links').replaceChildren(...links.map(({label,href})=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a}))
 }
 /** What turns away may hold the focus, the QR code for one. The turn button takes it over. */
 function keepFocus(leaving:HTMLElement){if(leaving.contains(document.activeElement))id('turn').focus({preventScroll:true})}
@@ -326,7 +373,7 @@ function commitFace(which:0|1) {
   keepFocus(which===0?back:front)
   face=which;card.dataset.face=String(face);angle=face*180;pose();front.inert=face!==0;back.inert=face!==1
   front.setAttribute('aria-hidden',String(face!==0));back.setAttribute('aria-hidden',String(face!==1))
-  labelTurn()
+  labelTurn();editor.turned(which===0?'front':'back')
   for(const [i,scene] of scenes.entries())scene.setActive(i===face)
 }
 let turning:{from:0|1,to:0|1,dir:1|-1,p:number}|null=null
@@ -385,7 +432,7 @@ commitFace(0)
 id('turn').addEventListener('click',()=>changeFace(turning?finishing&&!finishingCommit?turning.to:turning.from:face===0?1:0))
 document.addEventListener('keydown',e=>{
   // Focus may be on the card, in the toolbar or nowhere: Escape goes one step back all the same.
-  if(e.key==='Escape'){if(menu.hidden)settings.back();else closeMenu();return}
+  if(e.key==='Escape'){if(!menu.hidden)closeMenu();else if(!editor.back())settings.back();return}
   if(settings.isOpen()||!menu.hidden||e.target instanceof HTMLInputElement||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.key==='ArrowRight'){e.preventDefault();changeFace(1)}
   if(e.key==='ArrowLeft'){e.preventDefault();changeFace(0)}
@@ -412,7 +459,21 @@ card.addEventListener('pointerup',e=>{
   if(turning){animateTurn(turning.p>.22||(-distance*turning.dir)>52);return}
   if(axis)changeFace(faceAfterSwipe(0,distance,face))
   // A tap turns the card over, as a hand would. While the languages are open it only puts them away.
-  else if(Math.abs(dx)+Math.abs(dy)<7&&menu.hidden)changeFace(face===0?1:0)
+  else if(Math.abs(dx)+Math.abs(dy)<7&&menu.hidden){
+    const line=view==='write'&&lineAt(e.clientX,e.clientY)
+    if(line)editor.focus(line);else changeFace(face===0?1:0)
+  }
+})
+/** The printed line under the finger, while the card is being written. */
+function lineAt(x:number,y:number){
+  const near=[...(face===0?front:back).querySelectorAll<HTMLElement>('[data-field]')].filter(el=>!el.hidden).map(el=>({field:el.dataset.field as EditField,box:el.getBoundingClientRect()}))
+   .filter(({box})=>box.width>0&&x>box.left-24&&x<box.right&&y>box.top-6&&y<box.bottom+6)
+  return near.sort((a,b)=>Math.abs((a.box.top+a.box.bottom)/2-y)-Math.abs((b.box.top+b.box.bottom)/2-y))[0]?.field
+}
+// While the card is written, the code and the links on it are lines like the others.
+card.addEventListener('click',e=>{
+  const link=view==='write'&&(e.target as Element).closest('a')
+  if(link){e.preventDefault();editor.focus(link.closest<HTMLElement>('[data-field]')!.dataset.field as EditField)}
 })
 /** How long the card is on screen now, whichever way it stands. */
 function viewWidth(){return Math.max(parseFloat(root.style.getPropertyValue('--card-w')),parseFloat(root.style.getPropertyValue('--card-h')))}
@@ -425,6 +486,21 @@ window.addEventListener('resize',()=>{
   // Follow the window at once by moving; draw at the new size when it rests.
   frameCard();window.clearTimeout(resizing);resizing=window.setTimeout(()=>frameCard(true),140)
 })
+/** The keys of a phone lie over the page. While the card is being written the page
+ * is what can be seen above them: the card, and under it the line in hand. */
+const sight=window.visualViewport,touch=matchMedia('(pointer:coarse)')
+let tall={width:0,height:0}
+function besideKeys(){
+  if(!sight)return
+  if(tall.width!==innerWidth)tall={width:innerWidth,height:0}
+  tall.height=Math.max(tall.height,innerHeight)
+  const seen=Math.round(sight.height*sight.scale),keys=view==='write'&&touch.matches&&tall.height-seen>120
+  if(!keys&&!root.hasAttribute('data-typing'))return
+  root.toggleAttribute('data-typing',keys)
+  if(keys)root.style.setProperty('--vh',seen+'px');else root.style.removeProperty('--vh')
+  frameCard();if(keys){window.scrollTo(0,0);editor.reveal()}
+}
+sight?.addEventListener('resize',besideKeys);besideKeys()
 portraitPhone.addEventListener('change',()=>{
   // Never retain a gesture from the wrong orientation.
   letGo()
@@ -447,8 +523,8 @@ const room=lightWorld(),pane=openGhost()
 frameCard(true)
 setMotion(motions)
 // The title is hidden until it can be written in its own words, then comes into focus.
-const names=Promise.all([loadWorkNames(locale).catch(()=>{}),cardFor(p,selected.theme).then(own=>{if(bootUnrevealed)shown=own})]).then(()=>{
- syncText();const title=id('work-title')
+const names=Promise.all([loadWorkNames(locale).catch(()=>{}),cardFor(p,selected.theme).then(own=>{if(bootUnrevealed)person=own}),edits?cardFor(p,edits.theme).then(own=>{written=own}):null,edits?loadWritingFonts().catch(()=>{}):null]).then(()=>{
+ shown=cardOf(person);syncText();const title=id('work-title')
  title.classList.add('out');root.dataset.names='ready';void title.offsetWidth;title.classList.remove('out')
 })
 /** Building a card holds the page still. Before that the opening is on screen
@@ -487,15 +563,15 @@ function retirePreview(candidate:Pick<PreviewCandidate,'canvases'|'scenes'>){
 async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boolean):Promise<PreviewCandidate|null>{
  const requested=job.selection
  progress(.06)
- const [assets,sceneModule,own]=await Promise.all([loadAssets(requested),import('./scene'),cardFor(p,requested.theme)])
+ const [assets,sceneModule,own]=await Promise.all([loadAssets(requested),import('./scene'),cardFor(p,requested.theme),names])
  progress(.24)
  if(bootUnrevealed){
    // Locale can change during loading. Wait for the latest actual glyph set.
    let fontLocale:Locale
-   do{fontLocale=locale;await prepareCardFonts(own,fontLocale);if(!isCurrent())return null}while(fontLocale!==locale)
+   do{fontLocale=locale;await prepareCardFonts(cardOf(own),fontLocale);if(!isCurrent())return null}while(fontLocale!==locale)
    await opened()
    progress(.34)
- }else if(own!==shown)await prepareCardFonts(own,locale)
+ }else if(own!==person&&!edits)await prepareCardFonts(own,locale)
  if(!isCurrent())return null
  // loadAssets may return a safe fallback module after a failed dynamic import.
  // That fallback must never masquerade as a successfully selected asset.
@@ -509,7 +585,7 @@ async function preparePreview(job:PreviewRequest<Selections>,isCurrent:()=>boole
      const canvas=document.createElement('canvas')
      canvas.className='real-scene preview-candidate';canvas.setAttribute('aria-hidden','true')
      id(side).querySelector('.art')!.append(canvas);next.canvases.push(canvas)
-     const scene=sceneModule.createPaperScene(canvas,side,assets);next.scenes.push(scene)
+     const scene=sceneModule.createPaperScene(canvas,side,{...assets,effectStrength:strength/FULL_STRENGTH});next.scenes.push(scene)
      scene.setMotion(motions)
      if((assets.material&&!scene.renderedMaterial)||(assets.theme&&!scene.renderedTheme)||(assets.effect&&!scene.renderedEffect))
        throw Error('Selected asset failed to render')
@@ -539,7 +615,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  const {assets}=candidate
  // Render/activate candidates before touching the current renderer. A GPU
  // error here is handled as a failed transaction with previous art intact.
- for(const [i,s] of candidate.scenes.entries()){s.setMotion(motions);s.setActive(i===face)}
+ for(const [i,s] of candidate.scenes.entries()){s.setMotion(motions);s.setEffectStrength(strength/FULL_STRENGTH);s.setActive(i===face)}
  if(bootUnrevealed)for(const canvas of candidate.canvases)assertRenderedContext(canvas)
  const oldCanvases=[id<HTMLCanvasElement>('front-canvas'),id<HTMLCanvasElement>('back-canvas')]
  const oldScenes=scenes.splice(0,scenes.length,...candidate.scenes)
@@ -560,7 +636,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
  for(const s of oldScenes){try{s.dispose()}catch(error){console.warn('Failed to dispose previous scene.',error)}}
  oldCanvases.forEach((canvas,i)=>{if(oldScenes[i])releaseCanvas(canvas);else canvas.remove()})
 
- applied={...job.selection};shown=candidate.card;settings.commit(applied)
+ applied={...job.selection};person=candidate.card;shown=cardOf(person);settings.commit(applied)
  bootUnrevealed=false;root.dataset.boot='ready'
  showPreviewPhase('three');syncText();announce(locale,'shows',[...id('credits').querySelectorAll('dd>span')].map(el=>el.textContent!));lightWorld();sign();if(motions)lean.nudge(-60,120)
 }

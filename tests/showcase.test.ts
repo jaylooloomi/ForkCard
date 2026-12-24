@@ -69,7 +69,7 @@ test('browser wrapper retains final format 1800x1200 and uses same native compos
  const ui=readFileSync(new URL('../src/showcase.ts',import.meta.url),'utf8')
  assert.match(ui,/photo\.src=photoUrl\[preset\];await photo\.decode\(\)/)
  // Every scene is photographed once and shown in its own frame; the file you save is that picture.
- assert.match(ui,/const before=prints\.get\(preset\);if\(before\)return before/)
+ assert.match(ui,/before=prints\.get\(preset\);if\(before\)return before/)
  assert.match(ui,/download\.href=url;download\.download='forkcard-showcase-'\+preset\+'\.png'/)
  assert.match(ui,/if\(token!==version\)return/)
  assert.match(ui,/URL\.revokeObjectURL/)
@@ -83,8 +83,9 @@ test('eight localized controls and one shared plain PNG face renderer preserve e
  assert.equal(Object.keys(showcaseCopy).length,8);for(const words of Object.values(showcaseCopy)){assert.equal(Object.keys(words.presets).length,4);assert.ok(words.fallback)}
  for(const locale of locales){const words=siteCopy[locale];assert.ok(words.showTitle&&words.showText&&words.download&&words.shooting&&words.failed)}
  const main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),download=readFileSync(new URL('../src/download.ts',import.meta.url),'utf8')
- assert.match(main,/cardDownloadUrl\(location.href,applied,p,locale,textFinish\)/)
+ assert.match(main,/cardDownloadUrl\(location.href,applied,shown,locale,textFinish,strength\)/)
  assert.match(main,/query.get\('view'\)==='showcase'/)
- assert.match(download,/renderCardFaces\(profile,href,page\.progress\)/);assert.match(download,/stackCardFaces\(front,rear\)/)
- assert.match(download,/mountShowcase\(mount,\{locale,selection,back,save:other\.href\},step=>renderCardFaces\(profile,href,step\)\)/)
+ // One studio draws the faces for both pages. It makes the picture once for a look; another language only prints other words.
+ assert.match(download,/faces=createStudio\(profile,href\)/);assert.match(download,/stackCardFaces\(front,rear\)/);assert.match(download,/mountShowcase\(mount,\{locale:first,look,lead,keep,faces\}\)/)
+ assert.match(download,/if\(art\?\.key!==key\)art=\{key,done:captureArt\(look,step\)\}/)
 })

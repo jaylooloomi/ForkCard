@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 330-555-0117",
+ "email": "quinn@evenseam.example",
+ "localized": {
+  "zh-TW": {
+   "name": "方允中",
+   "alternateName": "Quinn Fang",
+   "title": "新產品導入總監",
+   "company": "齊縫精密製造",
+   "headline": "從試產到量產",
+   "tagline": "第一百萬台，和第一台一樣準",
+   "expertise": [
+    "可製造性設計審查",
+    "治具開發與試產驗證",
+    "良率爬坡與產線平衡"
+   ],
+   "address": "新竹縣湖口鄉 準線路 17 號"
+  },
+  "en": {
+   "name": "Quinn Fang",
+   "alternateName": "方允中",
+   "title": "Director, Product Introduction",
+   "company": "Evenseam Precision",
+   "headline": "Pilot Run to Volume",
+   "tagline": "Unit one million, true as unit one",
+   "expertise": [
+    "Design-for-manufacture reviews",
+    "Fixtures & pilot builds",
+    "Yield ramp & line balancing"
+   ],
+   "address": "17 Zhunxian Rd., Hukou, Hsinchu"
+  },
+  "ja": {
+   "name": "クイン・ファン",
+   "alternateName": "Quinn Fang · 方允中",
+   "title": "新製品導入ディレクター",
+   "company": "イーブンシーム精密",
+   "headline": "試作から量産まで",
+   "tagline": "百万台目も、一台目と同じ精度で",
+   "expertise": [
+    "量産を見据えた設計レビュー",
+    "治具の開発と試作の検証",
+    "歩留まり改善とライン編成"
+   ],
+   "address": "新竹県湖口郷 準線路 17番地"
+  },
+  "ko": {
+   "name": "퀸 팡",
+   "alternateName": "Quinn Fang · 方允中",
+   "title": "신제품 도입 총괄",
+   "company": "고른틈 정밀제조",
+   "headline": "시제품에서 양산까지",
+   "tagline": "백만 번째도 첫 번째처럼 정확하게",
+   "expertise": [
+    "양산성 설계(DFM) 검토",
+    "지그 개발과 시험 생산 검증",
+    "수율 향상과 라인 밸런싱"
+   ],
+   "address": "신주현 후커우향 준셴로 17"
+  },
+  "de": {
+   "name": "Quinn Fang",
+   "alternateName": "方允中",
+   "title": "Leitung Neuprodukteinführung",
+   "company": "Evenseam Präzisionsfertigung",
+   "headline": "Vom Muster zur Serie",
+   "tagline": "Das millionste passt wie das erste",
+   "expertise": [
+    "Fertigungsgerechte Konstruktion",
+    "Vorrichtungen und Nullserien",
+    "Ausbeute und Linienabstimmung"
+   ],
+   "address": "Zhunxian-Str. 17, Hukou, Hsinchu"
+  },
+  "fr": {
+   "name": "Quinn Fang",
+   "alternateName": "方允中",
+   "title": "Responsable industrialisation",
+   "company": "Evenseam Précision",
+   "headline": "Du prototype à la série",
+   "tagline": "Le millionième vaut le premier",
+   "expertise": [
+    "Conception pour la fabrication",
+    "Outillages et préséries",
+    "Rendement et équilibrage de ligne"
+   ],
+   "address": "17, rue Zhunxian, Hukou, Hsinchu"
+  },
+  "es": {
+   "name": "Quinn Fang",
+   "alternateName": "方允中",
+   "title": "Responsable de industrialización",
+   "company": "Evenseam Precision",
+   "headline": "Del prototipo a la serie",
+   "tagline": "El millonésimo, igual que el primero",
+   "expertise": [
+    "Diseño para la fabricación",
+    "Utillajes y preseries",
+    "Rendimiento y equilibrado de línea"
+   ],
+   "address": "C/ Zhunxian 17, Hukou, Hsinchu"
+  },
+  "pt": {
+   "name": "Quinn Fang",
+   "alternateName": "方允中",
+   "title": "Responsável de industrialização",
+   "company": "Evenseam Precision",
+   "headline": "Do protótipo à série",
+   "tagline": "O milionésimo, igual ao primeiro",
+   "expertise": [
+    "Projeto para fabrico (DFM)",
+    "Gabaritos e pré-séries",
+    "Rendimento e equilíbrio da linha"
+   ],
+   "address": "Rua Zhunxian 17, Hukou, Hsinchu"
+  }
+ }
+}

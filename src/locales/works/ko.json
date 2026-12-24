@@ -49,7 +49,17 @@
   "glitter-lacquer": ["보랏빛에|잠긴 별", "글리터 래커"],
   "concrete": ["거푸집의|기억", "노출 콘크리트"],
   "sandstone": ["돌이 된|모래언덕", "사암"],
-  "ice-crystal": ["언 호수의|숨결", "얼음 결정"]
+  "ice-crystal": ["언 호수의|숨결", "얼음 결정"],
+  "smooth-white": ["이만하면|충분한 흰색", "매끈한 흰 종이"],
+  "cool-grey-board": ["모눈 위|안개", "쿨 그레이 종이"],
+  "bead-blasted-aluminum": ["가라앉은|모래", "블라스트 알루미늄"],
+  "graphite": ["해 지기|직전", "그래파이트"],
+  "white-zirconia": ["구워낸|달빛", "백색 지르코니아"],
+  "silicon-wafer": ["모래의|두 번째 삶", "실리콘 웨이퍼"],
+  "circuit-board": ["검정 아래|금빛 길", "검은 회로 기판"],
+  "midnight-glass": ["자정의|창문", "미드나이트 유리"],
+  "machined-fins": ["열은|바람에게", "방열 핀"],
+  "light-guide": ["옆에서|드는 빛", "도광판"]
  },
  "themes": {
   "ai-robots": ["불 밝힌|새싹", "AI 로봇"],
@@ -101,7 +111,17 @@
   "retro-arcade": ["마지막|동전 하나", "레트로 오락실"],
   "japanese-zen": ["쓸고 나면|또 단풍", "일본 선 정원"],
   "art-deco": ["첨탑 곁의|비행선", "아르데코"],
-  "origami": ["종이의|날갯짓", "종이접기"]
+  "origami": ["종이의|날갯짓", "종이접기"],
+  "flagship-chip": ["한 치 안의|천 리", "플래그십 칩"],
+  "semiconductor-fab": ["달을 닮은|거울", "반도체 공장"],
+  "data-center": ["불 켜진|복도", "데이터 센터"],
+  "cloud-platform": ["구름 위의|계단", "클라우드 플랫폼"],
+  "wireless-network": ["산 너머까지", "무선 통신"],
+  "precision-assembly": ["부품은|제자리에", "정밀 조립"],
+  "electric-mobility": ["소리 없이|출발", "전기차"],
+  "quantum-computer": ["절대영도|바로 앞", "양자 컴퓨터"],
+  "headquarters": ["고리 안의|나무들", "본사"],
+  "kinetic-sculpture": ["공중에|걸린 물결", "움직이는 조각"]
  },
  "effects": {
   "none": ["여백", "효과 없음"],
@@ -153,6 +173,16 @@
   "scanlines": ["심야의|브라운관", "스캔라인"],
   "ink-swirls": ["물에|푼 먹", "잉크 소용돌이"],
   "soft-bokeh": ["실눈으로|본 등불", "보케"],
-  "light-rays": ["숲속|볕뉘", "빛줄기"]
+  "light-rays": ["숲속|볕뉘", "빛줄기"],
+  "soft-sheen": ["스치는|빛", "은은한 윤기"],
+  "breathing-glow": ["들숨과|날숨", "숨 쉬는 빛"],
+  "fine-grid": ["씨줄과|날줄", "가는 격자"],
+  "signal-waves": ["안테나|네 칸", "신호 물결"],
+  "node-network": ["이어진|점들", "노드 네트워크"],
+  "edge-light": ["가장자리를|따라", "테두리 빛"],
+  "dot-matrix": ["크고 작은|점", "망점"],
+  "gradient-flow": ["두 색|사이", "흐르는 그러데이션"],
+  "spectrum-lines": ["낮은|성부", "음향 스펙트럼"],
+  "wave-lines": ["한 호흡에|그은 선", "흐르는 선"]
  }
 }

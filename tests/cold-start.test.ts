@@ -53,7 +53,7 @@ test('source gates initial artwork and QR only on viewer; removes gate after bot
  assert.ok(main.indexOf("root.dataset.boot='loading'")<main.indexOf('mount.innerHTML='))
  assert.match(main,/initialSelection\(p,query,storage,preferenceKey\)/)
  assert.match(main,/previewShown=true,loadingTimer/)
- assert.match(main,/await prepareCardFonts\(own,fontLocale\)/)
+ assert.match(main,/await prepareCardFonts\(cardOf\(own\),fontLocale\)/)
  assert.match(main,/scene\.setActive\(true\);assertRenderedContext\(canvas,true\)/)
  assert.match(main,/if\(bootUnrevealed\)for\(const canvas of candidate.canvases\)assertRenderedContext\(canvas\)/)
  assert.match(main,/settings\.commit\(applied\)\s*bootUnrevealed=false;root\.dataset\.boot='ready'/)

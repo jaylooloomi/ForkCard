@@ -49,7 +49,17 @@
   "glitter-lacquer": ["Sterne|im violetten Lack", "Glitzerlack"],
   "concrete": ["Gedächtnis|der Schalung", "Sichtbeton"],
   "sandstone": ["Dünen,|zu Stein geworden", "Sandstein"],
-  "ice-crystal": ["Atem|des gefrorenen Sees", "Eiskristall"]
+  "ice-crystal": ["Atem|des gefrorenen Sees", "Eiskristall"],
+  "smooth-white": ["Weiß,|und genug", "Glattes Weiß"],
+  "cool-grey-board": ["Nebel|auf Raster", "Kühles Grau"],
+  "bead-blasted-aluminum": ["Gesetzter|Sand", "Gestrahltes Aluminium"],
+  "graphite": ["Kurz|vor Dunkel", "Graphit"],
+  "white-zirconia": ["Gebranntes|Mondlicht", "Weißes Zirkonoxid"],
+  "silicon-wafer": ["Des Sandes|zweites Leben", "Siliziumwafer"],
+  "circuit-board": ["Gold|unter Schwarz", "Schwarze Leiterplatte"],
+  "midnight-glass": ["Das Fenster|um zwölf", "Mitternachtsglas"],
+  "machined-fins": ["Wärme|an den Wind", "Kühlrippen"],
+  "light-guide": ["Licht|von der Seite", "Lichtleiterplatte"]
  },
  "themes": {
   "ai-robots": ["Ein Keimling|leuchtet", "KI-Roboter"],
@@ -101,7 +111,17 @@
   "retro-arcade": ["Die letzte|Münze", "Retro-Spielhalle"],
   "japanese-zen": ["Geharkt,|und wieder Laub", "Japanischer Zen-Garten"],
   "art-deco": ["Luftschiff|am Turm", "Art déco"],
-  "origami": ["Flug|aus Falten", "Origami"]
+  "origami": ["Flug|aus Falten", "Origami"],
+  "flagship-chip": ["Meilen|auf einem Zoll", "Flaggschiff-Chip"],
+  "semiconductor-fab": ["Ein Spiegel|wie der Mond", "Halbleiterfabrik"],
+  "data-center": ["Der erhellte|Gang", "Rechenzentrum"],
+  "cloud-platform": ["Treppe über|den Wolken", "Cloud-Plattform"],
+  "wireless-network": ["Hörbar|hinterm Hügel", "Mobilfunknetz"],
+  "precision-assembly": ["Jedes Teil|am Platz", "Feinmontage"],
+  "electric-mobility": ["Leise|losgefahren", "Elektroauto"],
+  "quantum-computer": ["Fast|am Nullpunkt", "Quantencomputer"],
+  "headquarters": ["Bäume|im Ring", "Firmensitz"],
+  "kinetic-sculpture": ["Eine Welle,|aufgehängt", "Kinetische Skulptur"]
  },
  "effects": {
   "none": ["Ausgespart", "Kein Effekt"],
@@ -153,6 +173,16 @@
   "scanlines": ["Nach Sendeschluss", "Bildzeilen"],
   "ink-swirls": ["Tusche|zieht Kreise", "Tintenwirbel"],
   "soft-bokeh": ["Blinzeln|ins Licht", "Weiches Bokeh"],
-  "light-rays": ["Sonne|durchs Blätterdach", "Lichtstrahlen"]
+  "light-rays": ["Sonne|durchs Blätterdach", "Lichtstrahlen"],
+  "soft-sheen": ["Licht|im Vorbeigehen", "Sanfter Glanz"],
+  "breathing-glow": ["Atem|holen", "Atmendes Leuchten"],
+  "fine-grid": ["Kette|und Schuss", "Feines Raster"],
+  "signal-waves": ["Voller|Empfang", "Signalwellen"],
+  "node-network": ["Alles|verbunden", "Knotennetz"],
+  "edge-light": ["Immer|am Rand", "Kantenlicht"],
+  "dot-matrix": ["Kleine Punkte,|große", "Punktraster"],
+  "gradient-flow": ["Zwischen|zwei Farben", "Fließender Verlauf"],
+  "spectrum-lines": ["Die tiefen|Stimmen", "Klangspektrum"],
+  "wave-lines": ["In einem Atemzug", "Fließende Linien"]
  }
 }

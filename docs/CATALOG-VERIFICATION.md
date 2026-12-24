@@ -1,5 +1,7 @@
 # Catalog verification — 2026-12-23
 
+> The record of the first catalogue with 150 works, kept as it was written. All works have been made anew since and there are 180 of them; the present state is in the [verification record](VERIFICATION.md).
+
 **Local source acceptance only; deployment and real-device render acceptance are separate.**
 
 | Axis | Dynamic modules | Independently verified legacy | Total selectable | Planned |

@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 628-555-0134",
+ "email": "rin@heldwave.example",
+ "localized": {
+  "zh-TW": {
+   "name": "高瀨凜",
+   "alternateName": "Rin Takase",
+   "title": "產品設計總監",
+   "company": "懸浪設計",
+   "headline": "硬體與品牌設計",
+   "tagline": "零件再多，動作只有一個",
+   "expertise": [
+    "產品造型與材質",
+    "設計語言與規範",
+    "原型製作與動態研究"
+   ],
+   "address": "日本金澤市 釣波町 34 號"
+  },
+  "en": {
+   "name": "Rin Takase",
+   "alternateName": "高瀨凜",
+   "title": "Product Design Director",
+   "company": "Held Wave Design",
+   "headline": "Hardware & Brand Design",
+   "tagline": "Many parts, one movement",
+   "expertise": [
+    "Product form & materials",
+    "Design language systems",
+    "Prototypes & motion studies"
+   ],
+   "address": "34 Tsurinami-machi, Kanazawa, Japan"
+  },
+  "ja": {
+   "name": "高瀬 凛",
+   "alternateName": "Rin Takase",
+   "title": "製品デザインディレクター",
+   "company": "ヘルドウェーブ・デザイン",
+   "headline": "製品とブランドのデザイン",
+   "tagline": "部品は多く、動きはひとつ",
+   "expertise": [
+    "製品の造形と素材",
+    "デザイン言語の体系づくり",
+    "試作と動きの検証"
+   ],
+   "address": "石川県金沢市 釣波町 34番地"
+  },
+  "ko": {
+   "name": "다카세 린",
+   "alternateName": "Rin Takase · 高瀬凛",
+   "title": "제품 디자인 디렉터",
+   "company": "머문물결 디자인",
+   "headline": "하드웨어·브랜드 디자인",
+   "tagline": "부품은 많아도 움직임은 하나",
+   "expertise": [
+    "제품의 형태와 소재",
+    "디자인 언어 체계",
+    "시제품과 움직임 연구"
+   ],
+   "address": "가나자와시 쓰리나미마치 34"
+  },
+  "de": {
+   "name": "Rin Takase",
+   "alternateName": "高瀨凜",
+   "title": "Leitung Produktdesign",
+   "company": "Held Wave Design",
+   "headline": "Produkt und Marke",
+   "tagline": "Viele Teile, eine Bewegung",
+   "expertise": [
+    "Produktform und Materialien",
+    "Designsprache und Richtlinien",
+    "Prototypen und Bewegungsstudien"
+   ],
+   "address": "Tsurinami-machi 34, Kanazawa, Japan"
+  },
+  "fr": {
+   "name": "Rin Takase",
+   "alternateName": "高瀨凜",
+   "title": "Direction du design produit",
+   "company": "Held Wave Design",
+   "headline": "Design produit et marque",
+   "tagline": "Mille pièces, un seul geste",
+   "expertise": [
+    "Formes et matériaux des produits",
+    "Langage de design et chartes",
+    "Prototypes, études de mouvement"
+   ],
+   "address": "34 Tsurinami-machi, Kanazawa, Japon"
+  },
+  "es": {
+   "name": "Rin Takase",
+   "alternateName": "高瀨凜",
+   "title": "Dirección de Diseño de Producto",
+   "company": "Held Wave Design",
+   "headline": "Diseño de producto y marca",
+   "tagline": "Muchas piezas, un solo gesto",
+   "expertise": [
+    "Forma y materiales de producto",
+    "Sistemas de lenguaje de diseño",
+    "Prototipos y estudios cinéticos"
+   ],
+   "address": "Tsurinami-machi 34, Kanazawa, Japón"
+  },
+  "pt": {
+   "name": "Rin Takase",
+   "alternateName": "高瀨凜",
+   "title": "Direção de Design de Produto",
+   "company": "Held Wave Design",
+   "headline": "Design de produto e marca",
+   "tagline": "Muitas peças, um só gesto",
+   "expertise": [
+    "Forma e materiais de produto",
+    "Linguagem de design e normas",
+    "Protótipos e estudos de movimento"
+   ],
+   "address": "Tsurinami-machi 34, Kanazawa, Japão"
+  }
+ }
+}

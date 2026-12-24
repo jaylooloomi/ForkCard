@@ -69,7 +69,7 @@ test('all eight real print styles are distinct in Canvas, and the saved picture 
 const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4
 const light=hex=>[1,3,5].map(i=>linear(parseInt(hex.slice(i,i+2),16)/255)).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)
 const ratio=(a,b)=>{const x=light(a),y=light(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-test('every print finish can be read on every one of the fifty stocks',()=>{
+test('every print finish can be read on every one of the sixty stocks',()=>{
  const root=new URL('../src/assets/materials/',import.meta.url)
  let stocks=0
  for(const id of fs.readdirSync(root)){
@@ -84,5 +84,5 @@ test('every print finish can be read on every one of the fifty stocks',()=>{
    assert.ok(ratio(finishVariables(finish,palette)['--finish-outline'],palette.background)>=3,id+' outline')
   }
  }
- assert.equal(stocks,50)
+ assert.equal(stocks,60)
 })

@@ -34,7 +34,7 @@ test('text is measured as wide as the hosted fonts print it',()=>{
   for(let c=32;c<127;c++){const char=String.fromCharCode(c);assert.ok(Math.abs(say(char)-real.get(char)!)<=.0011,`${file} ${char} ${say(char)} ${real.get(char)}`)}
   for(const char of 'ÄÖÜäöüßéèêëàâçîïôûñáíóúãõÅØøŁłÆæœ·–—’…«»')assert.ok(Math.abs(say(char)-real.get(char)!)<=.02,`${file} ${char} ${say(char)} ${real.get(char)}`)
  }
- for(const text of ['葉知微','リンデン','린든','（）'])assert.equal(measure(text,{face:'sans',weight:400,tracking:0}),text.length)
+ for(const text of ['林婷璇','リンティン','린팅','（）'])assert.equal(measure(text,{face:'sans',weight:400,tracking:0}),text.length)
 })
 test('lines break between words and between Han, never before a closing mark, and lose nothing',()=>{
  const wide=(text:string)=>Array.from(text).length

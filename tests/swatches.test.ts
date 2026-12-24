@@ -8,12 +8,15 @@ const load=(name:string)=>readFileSync(new URL('../src/assets/swatches/'+name,im
 const manifest=JSON.parse(load('manifest.json').toString())
 /** Canvas size from the header of a lossy (VP8) or extended (VP8X) WebP. */
 const webpSize=(b:Buffer)=>b.toString('latin1',12,16)==='VP8X'?[b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1]:[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff]
-test('150 rendered thumbnails match the catalogue order, IDs and titles',()=>{
+test('180 rendered thumbnails match the catalogue order, IDs and titles',()=>{
+ const looks=JSON.parse(readFileSync(new URL('../templates/templates.json',import.meta.url),'utf8'))
+ const previews=readFileSync(new URL('../src/assets/showcase/looks.webp',import.meta.url))
+ assert.deepEqual(webpSize(previews),[12*240,Math.ceil(looks.length/12)*144],'showroom needs one thumbnail for every look')
  const fields={materials:'m',themes:'t',effects:'e'} as const
  for(const axis of ['materials','themes','effects'] as const){
-  const sheet=manifest[axis];assert.deepEqual(sheet.grid,[10,5]);assert.deepEqual(sheet.tileSize,[216,168]);assert.equal(sheet.cells.length,50)
+  const sheet=manifest[axis];assert.deepEqual(sheet.grid,[10,6]);assert.deepEqual(sheet.tileSize,[216,168]);assert.equal(sheet.cells.length,60)
   const atlas=load(sheet.atlas)
-  assert.deepEqual(webpSize(atlas),[2160,840],axis+' atlas size')
+  assert.deepEqual(webpSize(atlas),[2160,1008],axis+' atlas size')
   assert.equal(createHash('sha256').update(atlas).digest('hex'),sheet.atlasSha256,axis+' atlas and manifest belong together')
   assert.deepEqual(sheet.cells.map(({number,id,title}:{number:number,id:string,title:string})=>({number,id,title})),catalog[axis].map(({number,id,title})=>({number,id,title})))
   for(const entry of sheet.cells){

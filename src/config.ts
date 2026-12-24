@@ -12,6 +12,8 @@ export type Profile = {
   material: string
   theme: string
   effect?: string
+  /** 0–100 percent, 100 when it is left out */
+  effectStrength?: number
   textFinish?: import('./text-finish').TextFinish
   locale: Locale
   headline?:string

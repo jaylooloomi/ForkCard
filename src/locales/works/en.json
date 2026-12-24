@@ -49,7 +49,17 @@
   "glitter-lacquer": ["Stars|in Violet Lacquer", "Glitter lacquer"],
   "concrete": ["Memory|of the Formwork", "Exposed concrete"],
   "sandstone": ["Dunes|Turned to Stone", "Sandstone"],
-  "ice-crystal": ["Lake Breathing|Under Ice", "Ice crystal"]
+  "ice-crystal": ["Lake Breathing|Under Ice", "Ice crystal"],
+  "smooth-white": ["White,|and Enough", "Smooth white card"],
+  "cool-grey-board": ["Fog|on a Grid", "Cool grey card"],
+  "bead-blasted-aluminum": ["Settled|Sand", "Bead-blasted aluminum"],
+  "graphite": ["Just Before|Dark", "Graphite"],
+  "white-zirconia": ["Moonlight,|Fired", "White zirconia"],
+  "silicon-wafer": ["Sand’s|Second Life", "Silicon wafer"],
+  "circuit-board": ["Gold|Under Black", "Black circuit board"],
+  "midnight-glass": ["The Window|at Twelve", "Midnight glass"],
+  "machined-fins": ["Heat, Handed|to Air", "Heat-sink fins"],
+  "light-guide": ["Light|from the Side", "Light guide panel"]
  },
  "themes": {
   "ai-robots": ["A Seedling, Lit", "AI robots"],
@@ -101,7 +111,17 @@
   "retro-arcade": ["The Last|Token", "Retro arcade"],
   "japanese-zen": ["Leaves|After Raking", "Japanese zen garden"],
   "art-deco": ["Airship|Past the Spire", "Art Deco"],
-  "origami": ["Flight|in the Folds", "Origami"]
+  "origami": ["Flight|in the Folds", "Origami"],
+  "flagship-chip": ["Miles|in an Inch", "Flagship chip"],
+  "semiconductor-fab": ["A Mirror|Like the Moon", "Semiconductor fab"],
+  "data-center": ["The Lit|Corridor", "Data center"],
+  "cloud-platform": ["Stairs Above|the Clouds", "Cloud platform"],
+  "wireless-network": ["Heard Beyond|the Hill", "Wireless network"],
+  "precision-assembly": ["Every Part|in Place", "Precision assembly"],
+  "electric-mobility": ["A Quiet|Departure", "Electric car"],
+  "quantum-computer": ["Nearly|Absolute Zero", "Quantum computer"],
+  "headquarters": ["Trees Inside|the Ring", "Headquarters"],
+  "kinetic-sculpture": ["A Wave,|Suspended", "Kinetic sculpture"]
  },
  "effects": {
   "none": ["The Unpainted|Part", "No effect"],
@@ -153,6 +173,16 @@
   "scanlines": ["Late-Night|Reception", "Scanlines"],
   "ink-swirls": ["Ink Turning|in Water", "Ink swirls"],
   "soft-bokeh": ["Through Half-Closed|Eyes", "Soft bokeh"],
-  "light-rays": ["Leaf-Sifted|Sun", "Light rays"]
+  "light-rays": ["Leaf-Sifted|Sun", "Light rays"],
+  "soft-sheen": ["Light|Passing By", "Soft sheen"],
+  "breathing-glow": ["In,|and Out", "Breathing glow"],
+  "fine-grid": ["Warp|and Weft", "Fine grid"],
+  "signal-waves": ["Full|Bars", "Signal waves"],
+  "node-network": ["All|Connected", "Node network"],
+  "edge-light": ["Along|the Edge", "Edge light"],
+  "dot-matrix": ["Small Dots,|Large Dots", "Dot matrix"],
+  "gradient-flow": ["Between|Two Colors", "Gradient flow"],
+  "spectrum-lines": ["The Low|Voices", "Spectrum lines"],
+  "wave-lines": ["Drawn|in One Breath", "Flowing lines"]
  }
 }

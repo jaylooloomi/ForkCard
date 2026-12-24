@@ -6,16 +6,20 @@ import {isLocale} from '../src/config.ts'
 import {TEXT_FINISHES,type TextFinish} from '../src/text-finish.ts'
 // @ts-expect-error a plain script without types
 import {pages,templates} from '../scripts/qa/templates.mjs'
-type Look={file:string;theme:string;material:string;effect:string;textFinish:TextFinish;locale:string}
+type Look={file:string;theme:string;material:string;effect:string;textFinish:TextFinish;effectStrength?:number;series?:string;locale:string}
 const looks=templates as Look[],root=new URL('../',import.meta.url)
-test('sixty different looks use the whole catalogue and every print finish',()=>{
- assert.equal(looks.length,60)
- assert.equal(new Set(looks.map(look=>[look.theme,look.material,look.effect].join())).size,60)
+test('seventy-two different looks use the whole catalogue and every print finish',()=>{
+ assert.equal(looks.length,72)
+ assert.equal(new Set(looks.map(look=>[look.theme,look.material,look.effect].join())).size,72)
  for(const [axis,key] of [['themes','theme'],['materials','material'],['effects','effect']] as const){
   const used=new Set(looks.map(look=>look[key])),known=catalog[axis].map(entry=>entry.id)
   assert.deepEqual(known.filter(id=>!used.has(id)),[],axis+' missing');assert.deepEqual([...used].filter(id=>!known.includes(id)),[],axis+' unknown')
  }
  assert.deepEqual(TEXT_FINISHES.filter(id=>!looks.some(look=>look.textFinish===id)),[])
+ // Twelve of them are made for technology companies: numbers 51 to 60 of every shelf, and an effect that keeps to the background.
+ const tech=looks.filter(look=>look.series==='tech');assert.equal(tech.length,12)
+ for(const [axis,key] of [['themes','theme'],['materials','material'],['effects','effect']] as const)assert.deepEqual(catalog[axis].slice(50).map(entry=>entry.id).filter(id=>!tech.some(look=>look[key]===id)),[],axis+' of the series')
+ assert.ok(looks.every(look=>look.effectStrength===undefined||look.effect!=='none'&&look.effectStrength>0&&look.effectStrength<100&&look.effectStrength%5===0))
  assert.ok(looks.every(look=>isLocale(look.locale)&&TEXT_FINISHES.includes(look.textFinish)))
 })
 test('every look has its picture and no picture is left over',()=>{
@@ -26,7 +30,7 @@ test('every look has its picture and no picture is left over',()=>{
  }
  assert.equal(readdirSync(new URL('templates/',root)).filter(name=>name.endsWith('.webp')).length,looks.length)
 })
-test('both READMEs show the current list',()=>{
+test('the READMEs show the current list',()=>{
  for(const [file,write] of Object.entries(pages as Record<string,(text:string)=>string>)){
   const text=readFileSync(new URL(file,root),'utf8').replaceAll('\r\n','\n')
   assert.equal(text,write(text),file+': run scripts/qa/templates.mjs tables')

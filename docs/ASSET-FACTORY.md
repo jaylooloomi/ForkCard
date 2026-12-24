@@ -1,6 +1,6 @@
-# ForkCard asset factory — 150 isolated assets
+# ForkCard asset factory — 180 isolated assets
 
-Three independent axes, one dynamic module per asset: 50 materials, 50 themes, 50 effects (49 modules plus `none`). `src/assets/catalog.ts` fixes the order and IDs. 125,000 is the number of possible combinations, not a claim that each one was reviewed. `npm run assets:list` prints the actual inventory.
+Three independent axes, one dynamic module per asset: 60 materials, 60 themes, 60 effects (59 modules plus `none`). `src/assets/catalog.ts` fixes the order and IDs. 216,000 is the number of possible combinations, not a claim that each one was reviewed. `npm run assets:list` prints the actual inventory.
 
 The look, budgets and definition of done are in [ART-DIRECTION.md](ART-DIRECTION.md). Read it before you add or change an asset.
 
@@ -8,7 +8,7 @@ The look, budgets and definition of done are in [ART-DIRECTION.md](ART-DIRECTION
 ```
 src/assets/
   contract.ts                shared interfaces
-  catalog.ts                 150 slots, stable IDs
+  catalog.ts                 180 slots, stable IDs
   loader.ts                  lazy Vite import discovery
   runtime.ts                 placement, text/QR mask for effects, lifecycle, disposal
   kit/noise.ts               deterministic noise, fbm, cells, colour ramps

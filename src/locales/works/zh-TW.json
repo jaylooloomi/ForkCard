@@ -49,7 +49,17 @@
   "glitter-lacquer": ["星沉紫漆", "亮粉漆"],
   "concrete": ["牆記得模板", "清水模"],
   "sandstone": ["沙丘睡成石頭", "砂岩"],
-  "ice-crystal": ["湖在冰下呼吸", "冰晶"]
+  "ice-crystal": ["湖在冰下呼吸", "冰晶"],
+  "smooth-white": ["白得剛剛好", "雪白平滑卡"],
+  "cool-grey-board": ["晨霧有格子", "冷灰卡紙"],
+  "bead-blasted-aluminum": ["細砂落定", "噴砂鋁"],
+  "graphite": ["入夜以前", "石墨灰"],
+  "white-zirconia": ["月光燒結", "白色氧化鋯陶瓷"],
+  "silicon-wafer": ["沙的第二生", "矽晶圓"],
+  "circuit-board": ["黑底走金線", "黑色電路板"],
+  "midnight-glass": ["十二點的窗", "午夜藍玻璃"],
+  "machined-fins": ["把熱交給風", "散熱鰭片"],
+  "light-guide": ["光從側面來", "導光板"]
  },
  "themes": {
   "ai-robots": ["一盞新芽", "AI 機器人"],
@@ -101,7 +111,17 @@
   "retro-arcade": ["最後一枚代幣", "復古街機"],
   "japanese-zen": ["掃過又落的楓", "日式禪庭"],
   "art-deco": ["飛船繞過尖頂", "裝飾藝術"],
-  "origami": ["摺痕裡的飛行", "摺紙"]
+  "origami": ["摺痕裡的飛行", "摺紙"],
+  "flagship-chip": ["方寸千里", "旗艦晶片"],
+  "semiconductor-fab": ["一片鏡面的月", "晶圓廠"],
+  "data-center": ["燈火長廊", "資料中心"],
+  "cloud-platform": ["雲上有階梯", "雲端平台"],
+  "wireless-network": ["把話說到山後", "無線通訊"],
+  "precision-assembly": ["零件各就各位", "精密組裝"],
+  "electric-mobility": ["安靜地出發", "電動車"],
+  "quantum-computer": ["只差零點零一度", "量子電腦"],
+  "headquarters": ["圓環裡的樹", "企業總部"],
+  "kinetic-sculpture": ["懸著的一道浪", "動態雕塑"]
  },
  "effects": {
   "none": ["留白", "無特效"],
@@ -153,6 +173,16 @@
   "scanlines": ["深夜收訊", "掃描線"],
   "ink-swirls": ["墨在水中轉身", "墨水漩渦"],
   "soft-bokeh": ["瞇著眼看燈", "柔焦散景"],
-  "light-rays": ["林間漏日", "光束"]
+  "light-rays": ["林間漏日", "光束"],
+  "soft-sheen": ["光輕輕帶過", "柔光掠影"],
+  "breathing-glow": ["一呼一吸", "呼吸光暈"],
+  "fine-grid": ["經緯", "細格線"],
+  "signal-waves": ["訊號滿格", "訊號波"],
+  "node-network": ["點點相連", "節點網路"],
+  "edge-light": ["沿著邊走", "邊框流光"],
+  "dot-matrix": ["點有大小", "點陣網紋"],
+  "gradient-flow": ["兩色之間", "漸層流動"],
+  "spectrum-lines": ["低聲部", "頻譜線"],
+  "wave-lines": ["一筆到岸", "流動線條"]
  }
 }

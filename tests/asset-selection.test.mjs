@@ -12,7 +12,7 @@ test('Vite-transformed loader exposes each installed axis ID and chooses only re
    for(const [axis,entries] of Object.entries(catalog)){
      const singular=axes[axis]
      const choices=loader.assetChoices(axis)
-     assert.equal(choices.length,50)
+     assert.equal(choices.length,60)
      for(const entry of entries){
        const installed=existsSync(new URL('../src/assets/'+axis+'/'+entry.id+'/index.ts',import.meta.url))
        assert.equal(choices.find(c=>c.id===entry.id).available,installed||Boolean(entry.legacy),axis+'/'+entry.id)
