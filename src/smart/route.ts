@@ -1,0 +1,93 @@
+import {catalog,canonicalAssetId} from '../assets/catalog.ts'
+import {isLocale,locales,type Locale} from '../config.ts'
+import {isTextFinish,TEXT_FINISHES,type TextFinish} from '../text-finish.ts'
+import {catalogue,fields,type Proposal,type Mode,type Draft} from './match.ts'
+import type {Selections} from '../settings-state.ts'
+
+export type MatchSpec=Draft & Partial<Selections> & {
+ looks?:number[];lang?:Locale;finish?:TextFinish;strength?:number
+ why1?:string;why2?:string;why3?:string
+}
+export type Preview={spec:MatchSpec;mode:Mode;proposal:Proposal}
+const axes={theme:'themes',material:'materials',effect:'effects'} as const
+export function validLine(value:string){
+ return !!value.trim()&&value.length<=120&&!/[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}\uFFFD]|:\/\/|www\.|@/iu.test(value)
+}
+// All inputs (links, pasted URLs and the in-page API) go through this parser.
+// An invalid field invalidates the whole suggestion rather than silently applying part of it.
+export function parseMatch(hash:string):Preview|null{
+ if(!hash.startsWith('#match?')||hash.length>6000||/%(?![\da-f]{2})/i.test(hash))return null
+ const params=new URLSearchParams(hash.slice(7)),spec:MatchSpec={},seen=new Set<string>()
+ const draft:Draft={}
+ for(const [key,value] of params){
+  if(seen.has(key)||!validLine(value))return null
+  seen.add(key)
+  const field=fields.find(f=>f===key)
+  if(field){draft[field]=spec[field]=value.trim();continue}
+  switch(key){
+   case 'looks':{
+    if(!/^[1-9]\d?(,[1-9]\d?){0,2}$/.test(value))return null
+    const ids=value.split(',').map(Number)
+    if(ids.some(n=>!catalogue[n-1])||new Set(ids).size!==ids.length)return null
+    spec.looks=ids;break
+   }
+   case 'theme':case 'material':case 'effect':{
+    const id=canonicalAssetId(axes[key],value)
+    if(!id)return null
+    spec[key]=id;break
+   }
+   case 'finish':if(!isTextFinish(value))return null;spec.finish=value;break
+   case 'strength':if(!/^(100|[1-9]?\d)$/.test(value))return null;spec.strength=Number(value);break
+   case 'lang':if(!isLocale(value))return null;spec.lang=value;break
+   case 'why1':case 'why2':case 'why3':spec[key]=value.trim();break
+   default:return null
+  }
+ }
+ const style=!!(spec.looks||spec.theme||spec.material||spec.effect||spec.finish||spec.strength!==undefined)
+ const writing=!!Object.keys(draft).length
+ if(!style&&!writing)return null
+ const ids=spec.looks??[]
+ const reasons=[spec.why1,spec.why2,spec.why3]
+ if(reasons.slice(ids.length).some(Boolean))return null
+ const ideas=ids.map((id,i)=>({id,reason:reasons[i]??''}))
+ return {spec,mode:style?(writing?'both':'style'):'copy',proposal:{ideas,draft}}
+}
+
+export function parseLink(text:string,href:string){
+ const raw=text.trim()
+ if(raw.startsWith('#'))return parseMatch(raw)
+ try{
+  const base=new URL(href),url=new URL(raw)
+  if(url.origin!==base.origin||url.pathname!==base.pathname||url.search||url.username||url.password)return null
+  return parseMatch(url.hash)
+ }catch{return null}
+}
+export function matchLink(href:string,spec:MatchSpec){
+ const url=new URL(href),params=new URLSearchParams()
+ for(const [key,value] of Object.entries(spec)){
+  if(key==='looks'){
+   if(!Array.isArray(value)||!value.every(Number.isInteger))throw Error('Invalid looks')
+   params.set(key,value.join(','))
+  }else if(typeof value==='string'||(key==='strength'&&typeof value==='number'))params.set(key,String(value))
+  else throw Error('Invalid field')
+ }
+ url.search='';url.hash='match?'+params.toString().replaceAll('%2C',',')
+ if(!parseMatch(url.hash))throw Error('Invalid ForkCard preview')
+ return url.href
+}
+
+export function catalogueData(){
+ return {
+  route:'#match?',example:'#match?looks=61,62,64&lang=zh-TW&strength=22',
+  instructions:[
+   'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
+   'looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.',
+   'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.',
+   'With browser access, open #claude or the Smart match dialog. Enter a preview URL in #claude-response and click #claude-preview. Ask the user to review before applying.',
+   'Opening a preview never commits it. Anyone who receives a link can read the included text.'
+  ],
+  languageKey:'lang',languages:locales,fields,strength:[0,100],finishes:TEXT_FINISHES,
+  themes:catalog.themes.map(x=>x.id),materials:catalog.materials.map(x=>x.id),effects:catalog.effects.map(x=>x.id),
+  looks:catalogue.map(({id,look})=>({id,...look.selection,finish:look.finish,strength:look.strength}))
+ }
+}

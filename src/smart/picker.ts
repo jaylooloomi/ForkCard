@@ -11,21 +11,22 @@ import {cardPageUrl,cardQrTarget} from '../export-route'
 import {prepareCardFonts} from '../card-fonts'
 import {captureArt,compose,type Look} from '../download'
 import {TEXT_FINISHES,finishLabels} from '../text-finish'
-import {catalogue,change,draftFor,fields,rank,related,sourceFor,strengthFor,type Mode,type Proposal,type Draft} from './match'
-import {available,generate,promptFor,readReply} from './assistant'
-import {connect,ask} from './ollama'
+import {catalogue,change,draftFor,fields,rank,sourceFor,strengthFor,type Mode,type Proposal,type Draft} from './match'
+import {promptFor,readReply} from './assistant'
+import {parseLink,type MatchSpec} from './route'
 
 export type MatchState={look:Look;locale:Locale;edits:Edits|null;base:Profile;href:string}
 type Confirm=(next:MatchState,undo?:boolean)=>Promise<void>
 const blank=()=>({ideas:[],draft:{}} as Proposal)
-export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous?:MatchState){
+export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous?:MatchState,initial?:string){
  const lang=now.locale,t=labels(lang),ui=siteCopy[lang],editor=editorCopy[lang]
  const profile=withEdits(now.base,now.edits)
  const box=document.createElement('dialog')
  box.className='smart';box.setAttribute('aria-labelledby','smart-name')
- box.innerHTML='<header><h2 id="smart-name">'+icons.match+names[lang]+'</h2><button data-close aria-label="'+t.cancel+'">×</button></header>'+
+ box.innerHTML='<header><h2 id="smart-name">'+icons.match+names[lang]+'</h2><button data-close id="smart-cancel" aria-label="'+t.cancel+'">×</button></header>'+
   '<div class="smart-body"><section class="smart-input">'+
-  '<div class="smart-tabs"><button data-form aria-pressed="true">'+t.local+'</button><button data-ai aria-pressed="false">'+t.ai+'</button></div>'+
+  '<div class="smart-tabs"><button data-ai>Claude</button><button data-form>'+t.local+'</button></div>'+
+  '<div class="smart-origin" hidden><button data-return>‹ Claude</button><span></span></div>'+
   '<label><span class="sr-only">'+names[lang]+'</span><select id="smart-mode"><option value="both">'+t.both+'</option><option value="style">'+t.style+'</option><option value="copy">'+t.copy+'</option></select></label>'+
   '<label class="smart-brief">'+t.brief+'<textarea id="smart-brief" maxlength="480" rows="3" placeholder="'+t.hint+'"></textarea></label>'+
   '<label class="smart-check"><input type="checkbox" id="smart-source" checked>'+t.source+'</label>'+
@@ -33,17 +34,17 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
   '<label data-art>'+t.max+' <output></output><input type="range" min="0" max="100" id="smart-limit" value="50"></label></div>'+
   '<div data-art class="smart-locks">'+(['theme','material'] as const).map(k=>'<label class="smart-check"><input type="checkbox" id="keep-'+k+'">'+
   '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'+ui[k]+'</label>').join('')+'</div>'+
-  '<div class="smart-assistant" hidden><button data-run hidden>'+t.run+'</button>'+
-  '<button data-connect>'+t.connect+'</button><div class="smart-buttons" data-models hidden><select aria-label="Ollama"></select><button data-ask>'+t.ask+'</button></div>'+
-  '<details><summary>'+t.other+'</summary><p>'+t.help+'</p><textarea readonly rows="3" data-prompt aria-label="'+t.prompt+'"></textarea>'+
-  '<button data-copy>'+t.prompt+'</button>'+
-  '<textarea rows="4" maxlength="4000" data-response aria-label="'+t.paste+'" placeholder="'+t.paste+'"></textarea><button data-read>'+t.read+'</button></details></div>'+
+  '<div class="smart-assistant" hidden><p>'+t.help+'</p>'+
+  '<div class="smart-buttons"><button id="claude-copy" data-copy>'+t.prompt+'</button><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>'+
+  '<textarea rows="1" id="claude-response" maxlength="6000" data-response aria-label="'+t.paste+'" placeholder="'+t.paste+'"></textarea>'+
+  '<button id="claude-preview" data-read>'+t.read+'</button>'+
+  '<details><summary>'+t.inspect+'</summary><textarea readonly rows="4" data-prompt aria-label="'+t.inspect+'"></textarea></details></div>'+
   '<details class="smart-edits"><summary>'+t.review+'</summary><div data-fields></div></details>'+
   '</section><section class="smart-preview">'+
   '<div class="smart-figure"><div data-print></div><span data-paper>'+t.approx+'</span></div>'+
   '<div class="smart-meta"><button data-flip>'+ui.seeBack+'</button><button data-link>'+t.link+'</button></div>'+
   '<div data-art class="smart-results"></div><h3></h3><p data-spec></p><p data-why></p>'+
-  '</section></div><footer><div role="status" aria-live="polite"></div><button data-undo>'+t.undo+'</button><button data-review>'+t.read+'</button><button data-apply class="btn solid">'+t.apply+'</button></footer>'
+  '</section></div><footer><div role="status" aria-live="polite"></div><button data-undo>'+t.undo+'</button><button data-review>'+t.read+'</button><button data-apply id="smart-apply" class="btn solid">'+t.apply+'</button></footer>'
  document.body.append(box)
  const get=<T extends HTMLElement=HTMLElement>(s:string)=>box.querySelector<T>(s)!
  const input=(s:string)=>get<HTMLInputElement>(s)
@@ -52,7 +53,6 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
  const reply=get<HTMLTextAreaElement>('[data-response]'),prompt=get<HTMLTextAreaElement>('[data-prompt]')
  const results=get('.smart-results'),edits=get<HTMLDetailsElement>('.smart-edits')
  const status=get('[role=status]'),undo=get<HTMLButtonElement>('[data-undo]'),apply=get<HTMLButtonElement>('[data-apply]')
- const model=get<HTMLSelectElement>('[data-models] select')
  const mobile=matchMedia('(max-width:760px)')
  function review(on:boolean){
   box.classList.toggle('reviewing',on);get('[data-review]').textContent=on?t.edit:t.read
@@ -63,18 +63,21 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
  for(const l of locales)language.add(new Option(languageNames[l],l,false,l===lang))
  undo.hidden=!previous
  let choice=blank(),index=0,back=false,manual=false,busy=false,automated=false
- let engine:AbortController|undefined,revision=0,drawTimer=0,delay=0
+ let active:MatchSpec|undefined,revision=0,drawTimer=0,delay=0
  const picture=new Image();picture.src=atlas
- const mode=()=>modes.value as Mode,target=()=>mode()==='style'?lang:language.value as Locale
+ const mode=()=>modes.value as Mode,target=()=>mode()==='style'?active?.lang??lang:language.value as Locale
  const current=()=>source.checked?sourceFor(profile,lang):{}
  const design=()=>catalogue[(choice.ideas[index]?.id??1)-1]
  const hasArt=()=>mode()!=='copy'
  const chosen=():Look=>{
   if(!hasArt())return now.look
-  const look=design().look,selection={...look.selection}
+  const look=choice.ideas.length?design().look:now.look,selection={...look.selection}
+  if(active?.theme)selection.theme=active.theme
+  if(active?.material)selection.material=active.material
+  if(active?.effect)selection.effect=active.effect
   if(check('#keep-theme'))selection.theme=now.look.selection.theme
   if(check('#keep-material'))selection.material=now.look.selection.material
-  return {selection,finish:look.finish,strength:Math.min(look.strength,Number(limit.value))}
+  return {selection,finish:active?.finish??look.finish,strength:active?.strength!==undefined?Number(limit.value):Math.min(look.strength,Number(limit.value))}
  }
  const url=()=>{
   const look=chosen()
@@ -88,7 +91,7 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
   return Object.keys(patch).length||chosen().selection.theme!==now.look.selection.theme?
    change(now.base,now.edits,now.look.selection.theme,target(),patch):now.edits
  }
- const note=()=>{status.textContent=profile.demoContact?t.notice:t.privacy}
+ const note=()=>{status.textContent=profile.demoContact?t.notice:box.classList.contains('using-ai')?'':t.privacy}
  const notice=(message:string)=>{status.textContent=message}
  const present=()=>{
   const patch=choice.draft,original=wordsOn(profile,target())
@@ -108,6 +111,7 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
   edits.hidden=mode()==='style';language.disabled=edits.hidden
   edits.open=mode()==='copy'||(automated&&!edits.hidden)
   for(const e of box.querySelectorAll<HTMLElement>('[data-art]'))e.hidden=!hasArt()
+  results.hidden=!hasArt()||!choice.ideas.length
   results.replaceChildren()
   if(hasArt())choice.ideas.forEach(({id},i)=>{
    const item=catalogue[id-1],button=document.createElement('button')
@@ -118,7 +122,7 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
    if(choice.ideas.some(other=>other.id!==id&&catalogue[other.id-1].theme===item.theme)){
     name.textContent+=' · '+workName('materials',item.look.selection.material,lang).plain
    }
-   button.append(art,name);button.title=name.textContent
+   button.dataset.look=String(id);button.append(art,name);button.title=name.textContent
    button.onclick=()=>{index=i;update()}
    results.append(button)
   })
@@ -139,7 +143,7 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
   const c=document.createElement('canvas');c.width=1000;c.height=600
   const ctx=c.getContext('2d')!
   ctx.fillStyle='#efeae0';ctx.fillRect(0,0,1000,600)
-  const pos=hasArt()?design().id-1:catalogue.findIndex(x=>x.theme===look.selection.theme)
+  const pos=hasArt()&&choice.ideas.length&&design().theme===look.selection.theme?design().id-1:catalogue.findIndex(x=>x.theme===look.selection.theme)
   if(pos>=0&&picture.naturalWidth){
    const w=picture.naturalWidth/12,h=picture.naturalHeight/6
    ctx.drawImage(picture,pos%12*w,Math.floor(pos/12)*h,w,h,0,0,1000,600)
@@ -159,7 +163,7 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
   get('h3').textContent=title('themes',look.selection.theme)
   const effect=look.selection.effect==='none'?null:title('effects',look.selection.effect)+' '+look.strength+'%'
   get('[data-spec]').textContent=[title('materials',look.selection.material),effect,finishLabels(lang).options[TEXT_FINISHES.indexOf(look.finish)]].filter(Boolean).join(' · ')
-  get('[data-why]').textContent=hasArt()?choice.ideas[index].reason:''
+  get('[data-why]').textContent=hasArt()?choice.ideas[index]?.reason??'':''
   get('[data-flip]').textContent=back?ui.seeFront:ui.seeBack
   const draw=()=>{if(box.open&&token===revision){
    if(last?.key===key)paint(last.art,look,card)
@@ -184,11 +188,11 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
  function preparePrompt(){
   const preferred=rank(brief.value,current(),now.look.selection.theme).map(c=>c.id)
   const ids=[...new Set([...preferred,...catalogue.map(c=>c.id)])]
-  prompt.value=promptFor(mode(),brief.value,current(),target(),Number(limit.value),ids)
+  prompt.value=promptFor(mode(),brief.value,current(),target(),Number(limit.value),ids,now.href)
  }
  function suggest(){
   clearTimeout(delay);delay=0
-  engine?.abort();automated=false;index=0;note()
+  active=undefined;automated=false;index=0;note()
   const candidates=rank(brief.value,current(),now.look.selection.theme)
   if(!manual)limit.value=String(strengthFor(brief.value))
   choice={ideas:candidates.map(({id},i)=>({id,reason:[t.reason1,t.reason2,t.reason3][i]})),
@@ -198,22 +202,35 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
  function assistant(on:boolean){
   if(delay)suggest()
   box.classList.toggle('using-ai',on)
+  const imported=automated&&!on
+  box.classList.toggle('imported',imported)
+  get('.smart-origin').hidden=!imported
+  get('.smart-origin span').textContent=languageNames[target()]
+  get('.smart-tabs').hidden=imported
+  language.disabled=imported||mode()==='style'
   get('.smart-assistant').hidden=!on
   get('[data-ai]').setAttribute('aria-pressed',String(on))
   get('[data-form]').setAttribute('aria-pressed',String(!on))
-  if(on){
-   preparePrompt()
-   get('[data-run]').hidden=true
-   void available(lang,target()).then(ok=>get('[data-run]').hidden=!ok)
-  }
+  if(on){review(false);preparePrompt();note()}
  }
- function read(proposal:Proposal|null){
-  if(!proposal){notice(t.bad);return}
-  clearTimeout(delay);delay=0;automated=true;choice=proposal;index=0;assistant(false);present()
+ function receive(text:string){
+  const preview=parseLink(text,now.href)
+  const proposal=preview?.proposal??readReply(text,mode())
+  if(!proposal){assistant(true);notice(t.bad);return}
+  clearTimeout(delay);delay=0
+  active=preview?.spec
+  if(preview){
+   modes.value=preview.mode
+   language.value=preview.spec.lang??lang
+   limit.value=String(preview.spec.strength??100)
+   manual=true
+   input('#keep-theme').checked=input('#keep-material').checked=false
+  }
+  automated=true;choice=proposal;index=0;assistant(false);present()
   notice(mode()==='style'?t.privacy:t.approve)
   get('.smart-input').scrollTop=0
-  if(mobile.matches)review(mode()==='style')
-  if(mode()!=='style')edits.scrollIntoView({block:'start'})
+  review(mobile.matches)
+  if(!mobile.matches)get('.smart-body').scrollTop=0
  }
  async function copy(text:string,button:HTMLElement){
   try{
@@ -231,47 +248,19 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
   clearTimeout(drawTimer)
   const next=restore?previous:{...now,locale:target(),edits:edited(),look:chosen(),href:url()}
   if(!next)return
-  busy=true;engine?.abort();notice(t.wait);get('.smart-body').inert=true;apply.disabled=undo.disabled=true
+  busy=true;notice(t.wait);get('.smart-body').inert=true;apply.disabled=undo.disabled=true
   try{await confirm(next,restore);box.close()}
   catch{notice(t.failed)}
   finally{busy=false;get('.smart-body').inert=false;apply.disabled=undo.disabled=false}
  }
  get('[data-close]').onclick=()=>{if(!busy)box.close()}
  box.oncancel=e=>{if(busy)e.preventDefault()}
- box.onclose=()=>{clearTimeout(drawTimer);clearTimeout(delay);engine?.abort();box.remove()}
- get('[data-form]').onclick=()=>{assistant(false);suggest()}
- get('[data-ai]').onclick=()=>assistant(true)
+ box.onclose=()=>{clearTimeout(drawTimer);clearTimeout(delay);box.remove()}
+ get('[data-form]').onclick=()=>{if(!get('.smart-assistant').hidden){assistant(false);suggest()}}
+ get('[data-ai]').onclick=get('[data-return]').onclick=()=>assistant(true)
  get('[data-link]').onclick=()=>void copy(url(),get('[data-link]'))
- get('[data-copy]').onclick=()=>void copy(prompt.value,get('[data-copy]'))
- get('[data-read]').onclick=()=>read(readReply(reply.value,mode()))
- get('[data-connect]').onclick=async()=>{
-  const button=get<HTMLButtonElement>('[data-connect]')
-  button.disabled=true;notice(t.wait)
-  try{
-   const list=await connect(AbortSignal.timeout(10000))
-   if(!list.length)throw Error()
-   for(const name of list)model.add(new Option(name,name))
-   button.hidden=true;get('[data-models]').hidden=false;note()
-  }catch{notice(t.offline)}finally{button.disabled=false}
- }
- async function runModel(local:boolean){
-  if(delay)suggest()
-  engine?.abort()
-  const run=engine=new AbortController()
-  const timer=window.setTimeout(()=>run.abort(),180000)
-  const button=get<HTMLButtonElement>(local?'[data-ask]':'[data-run]')
-  button.disabled=true;apply.disabled=true;get('.smart-input').inert=true
-  notice(t.wait)
-  try{
-   const top=rank(brief.value,current(),now.look.selection.theme)[0]
-   const result=local?await ask(model.value,{mode:mode(),brief:brief.value,source:current(),language:target(),limit:Number(limit.value),ids:related(top.id).slice(0,9)},run.signal)
-    :readReply(await generate(prompt.value,lang,target(),run.signal),mode())
-   if(!run.signal.aborted)read(result)
-  }catch{if(run===engine&&box.open)notice(t.failed)}
-  finally{clearTimeout(timer);button.disabled=false;if(run===engine){apply.disabled=false;get('.smart-input').inert=false}}
- }
- get('[data-run]').onclick=()=>void runModel(false)
- get('[data-ask]').onclick=()=>void runModel(true)
+ get('[data-copy]').onclick=()=>{if(delay)suggest();void copy(prompt.value,get('[data-copy]'))}
+ get('[data-read]').onclick=()=>receive(reply.value)
  brief.oninput=()=>{clearTimeout(delay);delay=window.setTimeout(suggest,220)}
  modes.onchange=source.onchange=()=>{suggest();assistant(!get('.smart-assistant').hidden)}
  language.onchange=()=>{suggest();assistant(!get('.smart-assistant').hidden)}
@@ -280,5 +269,11 @@ export function openPicker(now:MatchState,three:boolean,confirm:Confirm,previous
  edits.oninput=update
  get('[data-flip]').onclick=()=>{back=!back;update()}
  undo.onclick=()=>void commit(true);apply.onclick=()=>void commit(false)
- box.showModal();suggest()
+ function open(hash:string){
+  if(busy)return
+  if(hash==='#claude')assistant(true)
+  else receive(hash)
+ }
+ box.showModal();suggest();open(initial??'#claude')
+ return {open,box}
 }

@@ -41,13 +41,22 @@
 
 ## Smart match
 
-Open the [live card](https://jaylooloomi.github.io/fork-card/) and select **Smart match** or the sparkle icon. Try “Semiconductor product manager, subtle effects. Role: Product manager, skills: Product strategy, Technical communication”.
+Open [Smart match → Claude](https://jaylooloomi.github.io/fork-card/#claude) or [try three designs](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=en&strength=22&title=Product%20Manager). Everything on ForkCard runs in your browser. No model installation, backend, API key or file import is needed.
 
-- **Local match** ranks 72 looks and assembles a draft from your words. Lock your theme or material, set an effect limit and compare three suggestions. A static illustration appears first, followed by the actual two sides on devices with 3D support.
-- **AI assistant** can rewrite or translate your role, headline, introduction and three skills. Connect to a local Ollama installation, select an installed text model and choose **Generate**. The service and browser must allow the connection. A browser AI button appears when a compatible built-in model is ready. Alternatively, copy the prompt into your own assistant and paste its reply. No JSON file is needed.
-- **Review** individual fields before applying. You can limit changes to design or text. Reopen Smart match on the same page to undo before further edits or a reload.
+1. Describe your work, select the fields to include and copy the prompt to Claude. Open its preview link or paste that link back into the dialog. With browser control enabled, Claude can enter the URL in `#claude-response` and click `#claude-preview` for you.
+2. Compare up to three looks, flip the card and review edits individually. Only **Apply** saves the changes. Reopen Smart match to undo before editing further or reloading. **Local match** still works without a model.
+3. Anyone with a preview URL can read its text. Omit personal details. The page clears the fragment when opening the preview. **Copy design link** shares only the look and language.
 
-Local matching makes no model requests. Connecting to Ollama lists models on the current device. Generating sends the brief and selected professional text. Names, company, contact details, QR data and links are never added automatically. Check your free text and any remaining sample details before sharing. **Copy design link** shares the look and language only. Draft text stays in this browser.
+For browser agents, the [static catalogue](https://jaylooloomi.github.io/fork-card/claude.json) lists 72 looks, all asset IDs, languages and editable fields. Append `#match?looks=61,62&strength=22` to the card home URL, or specify assets directly with `#match?theme=coffee&material=graphite&effect=none&finish=gold-foil`. URL-encode each text value. With the card viewer ready, scripts can also use the page API.
+
+```js
+const catalog = await window.ForkCard.catalog()
+const spec = { looks: [61, 62, 64], lang: 'zh-TW', strength: 22, title: '晶片產品經理' }
+const url = await window.ForkCard.link(spec)
+await window.ForkCard.preview(spec)
+```
+
+After changing the design catalogue, rebuild the static file with `node --experimental-strip-types scripts/claude-catalogue.mjs`.
 
 ## Write your own card
 
