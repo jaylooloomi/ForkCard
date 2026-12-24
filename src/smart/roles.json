@@ -1,0 +1,592 @@
+{
+ "coffee": [
+  "咖啡師與烘豆師",
+  "Barista & Roaster",
+  "バリスタ・焙煎士",
+  "바리스타 · 로스터",
+  "Barista und Kaffeeröster",
+  "Barista et torréfacteur",
+  "Barista y tostador",
+  "Barista e torrefator"
+ ],
+ "ocean": [
+  "海洋工程師",
+  "Ocean Engineer",
+  "海洋エンジニア",
+  "해양공학 엔지니어",
+  "Ingenieur für Meerestechnik",
+  "Ingénieur en génie maritime",
+  "Ingeniero oceánico",
+  "Engenheiro oceânico"
+ ],
+ "art-deco": [
+  "古蹟修復建築師",
+  "Heritage Architect",
+  "歴史的建造物の修復建築家",
+  "문화유산 복원 건축가",
+  "Architektin für Denkmalpflege",
+  "Architecte du patrimoine",
+  "Arquitecta de patrimonio",
+  "Arquiteta de património"
+ ],
+ "japanese-zen": [
+  "枯山水庭園師",
+  "Zen Garden Maker",
+  "作庭家（枯山水）",
+  "가레산스이 정원사",
+  "Gestalterin für Zen-Gärten",
+  "Créatrice de jardins zen",
+  "Paisajista de jardines zen",
+  "Paisagista de jardins zen"
+ ],
+ "astronomy": [
+  "觀測天文學家",
+  "Observational Astronomer",
+  "観測天文学者",
+  "관측천문학자",
+  "Beobachtender Astronom",
+  "Astronome observateur",
+  "Astrónomo observacional",
+  "Astrónomo observacional"
+ ],
+ "cyberpunk": [
+  "夜城聲音藝術家",
+  "Night-City Sound Artist",
+  "夜の都市のサウンドアーティスト",
+  "밤의 도시 사운드 아티스트",
+  "Klangkünstlerin der Nachtstadt",
+  "Artiste sonore de la nuit",
+  "Artista sonora nocturna",
+  "Artista sonora noturna"
+ ],
+ "forest": [
+  "森林生態學家",
+  "Forest Ecologist",
+  "森林生態学者",
+  "산림생태학자",
+  "Waldökologin",
+  "Écologue forestière",
+  "Ecóloga forestal",
+  "Ecóloga florestal"
+ ],
+ "insurance": [
+  "保險經紀人",
+  "Insurance Broker",
+  "保険仲立人",
+  "보험중개사",
+  "Versicherungsmakler",
+  "Courtier en assurances",
+  "Corredor de seguros",
+  "Corretor de seguros"
+ ],
+ "sailing": [
+  "帆船船長暨教練",
+  "Skipper & Sailing Instructor",
+  "スキッパー・セーリングコーチ",
+  "요트 선장 · 세일링 강사",
+  "Skipperin und Segellehrerin",
+  "Skipper et monitrice de voile",
+  "Capitana e instructora de vela",
+  "Skipper e instrutora de vela"
+ ],
+ "music": [
+  "吉他手與編曲人",
+  "Guitarist & Arranger",
+  "ギタリスト・編曲家",
+  "기타리스트 · 편곡가",
+  "Gitarrist und Arrangeur",
+  "Guitariste et arrangeur",
+  "Guitarrista y arreglista",
+  "Guitarrista e arranjador"
+ ],
+ "education": [
+  "自然科教師",
+  "Science Teacher",
+  "理科教師",
+  "과학 교사",
+  "Lehrer für Naturwissenschaften",
+  "Professeur de sciences",
+  "Profesor de ciencias",
+  "Professor de ciências"
+ ],
+ "law": [
+  "執業律師",
+  "Attorney at Law",
+  "弁護士",
+  "변호사",
+  "Rechtsanwalt",
+  "Avocat à la Cour",
+  "Abogado",
+  "Advogado"
+ ],
+ "fashion": [
+  "高級訂製服設計師",
+  "Couture Dressmaker",
+  "クチュリエ",
+  "오트쿠튀르 디자이너",
+  "Couturier",
+  "Couturier",
+  "Modisto de alta costura",
+  "Costureiro de alta-costura"
+ ],
+ "cycling": [
+  "公路車教練",
+  "Road Cycling Coach",
+  "ロードバイクコーチ",
+  "로드 사이클 코치",
+  "Rennradtrainer",
+  "Entraîneur de cyclisme sur route",
+  "Entrenador de ciclismo en ruta",
+  "Treinador de ciclismo de estrada"
+ ],
+ "travel": [
+  "旅程設計師",
+  "Travel Designer",
+  "トラベルデザイナー",
+  "여행 디자이너",
+  "Reisedesigner",
+  "Concepteur de voyages",
+  "Diseñador de viajes",
+  "Designer de viagens"
+ ],
+ "pets": [
+  "小動物獸醫師",
+  "Small Animal Veterinarian",
+  "獣医師（小動物臨床）",
+  "소동물 임상수의사",
+  "Tierärztin für Kleintiere",
+  "Vétérinaire, animaux de compagnie",
+  "Veterinaria de pequeños animales",
+  "Veterinária de pequenos animais"
+ ],
+ "accounting": [
+  "執業會計師",
+  "Certified Public Accountant",
+  "公認会計士・税理士",
+  "공인회계사",
+  "Wirtschaftsprüfer",
+  "Expert-comptable",
+  "Auditor de cuentas",
+  "Revisor oficial de contas"
+ ],
+ "science-lab": [
+  "天然物化學研究員",
+  "Natural Products Chemist",
+  "天然物化学研究員",
+  "천연물화학 연구원",
+  "Naturstoffchemikerin",
+  "Chimiste des substances naturelles",
+  "Química de productos naturales",
+  "Química de produtos naturais"
+ ],
+ "software": [
+  "資深後端工程師",
+  "Senior Backend Engineer",
+  "シニアバックエンドエンジニア",
+  "시니어 백엔드 엔지니어",
+  "Senior-Backend-Entwickler",
+  "Développeur backend senior",
+  "Ingeniero de backend sénior",
+  "Engenheiro de backend sénior"
+ ],
+ "ic-design": [
+  "數位 IC 設計工程師",
+  "Digital IC Design Engineer",
+  "デジタルIC設計エンジニア",
+  "디지털 IC 설계 엔지니어",
+  "Ingenieur für digitales IC-Design",
+  "Concepteur de circuits numériques",
+  "Ingeniero de circuitos digitales",
+  "Engenheiro de circuitos digitais"
+ ],
+ "industrial-pc": [
+  "工控系統工程師",
+  "Industrial Controls Engineer",
+  "産業用制御システムエンジニア",
+  "산업제어 시스템 엔지니어",
+  "Ingenieurin für Steuerungstechnik",
+  "Ingénieure en contrôle-commande",
+  "Ingeniera de control industrial",
+  "Engenheira de controlo industrial"
+ ],
+ "architecture": [
+  "主持建築師",
+  "Principal Architect",
+  "主宰・建築家",
+  "대표 건축사",
+  "Leitende Architektin",
+  "Architecte fondatrice",
+  "Arquitecta directora",
+  "Arquiteta principal"
+ ],
+ "mechanical-cad": [
+  "機構設計工程師",
+  "Mechanical Design Engineer",
+  "機構設計エンジニア",
+  "기구설계 엔지니어",
+  "Konstruktionsingenieur",
+  "Ingénieur en conception mécanique",
+  "Ingeniero de diseño mecánico",
+  "Engenheiro de projeto mecânico"
+ ],
+ "factory-automation": [
+  "機器人整合工程師",
+  "Robotics Integration Engineer",
+  "ロボットSIエンジニア",
+  "로봇 SI 엔지니어",
+  "Ingenieurin für Roboterintegration",
+  "Ingénieure en intégration robotique",
+  "Ingeniera de integración robótica",
+  "Engenheira de integração robótica"
+ ],
+ "medicine": [
+  "心臟外科主治醫師",
+  "Attending Cardiac Surgeon",
+  "心臓血管外科専門医",
+  "심장혈관흉부외과 전문의",
+  "Oberärztin für Herzchirurgie",
+  "Chirurgienne cardiaque",
+  "Cirujana cardíaca",
+  "Cirurgiã cardíaca"
+ ],
+ "dentistry": [
+  "家庭牙醫師",
+  "Family Dentist",
+  "歯科医師（一般歯科）",
+  "가족 치과주치의",
+  "Zahnarzt für die ganze Familie",
+  "Chirurgien-dentiste de famille",
+  "Odontólogo de familia",
+  "Médico dentista de família"
+ ],
+ "pharmacy": [
+  "社區藥師",
+  "Community Pharmacist",
+  "かかりつけ薬剤師",
+  "지역약국 약사",
+  "Offizinapothekerin",
+  "Pharmacienne d’officine",
+  "Farmacéutica comunitaria",
+  "Farmacêutica comunitária"
+ ],
+ "finance": [
+  "資金部經理",
+  "Treasury Manager",
+  "資金部マネージャー",
+  "자금부장",
+  "Leiter Treasury",
+  "Responsable de la trésorerie",
+  "Responsable de tesorería",
+  "Gestor de tesouraria"
+ ],
+ "investment": [
+  "投資組合經理人",
+  "Portfolio Manager",
+  "ポートフォリオマネージャー",
+  "포트폴리오 매니저",
+  "Portfoliomanagerin",
+  "Gérante de portefeuille",
+  "Gestora de carteras de inversión",
+  "Gestora de investimentos"
+ ],
+ "consulting": [
+  "策略顧問",
+  "Strategy Consultant",
+  "戦略コンサルタント",
+  "전략 컨설턴트",
+  "Strategieberater",
+  "Consultant en stratégie",
+  "Consultor de estrategia",
+  "Consultor de estratégia"
+ ],
+ "real-estate": [
+  "不動產經紀人",
+  "Real Estate Broker",
+  "宅地建物取引士",
+  "공인중개사",
+  "Immobilienmaklerin",
+  "Agente immobilière",
+  "Agente inmobiliaria",
+  "Mediadora imobiliária"
+ ],
+ "photography": [
+  "風景攝影師",
+  "Landscape Photographer",
+  "風景写真家",
+  "풍경 사진가",
+  "Landschaftsfotografin",
+  "Photographe de paysage",
+  "Fotógrafa de paisaje",
+  "Fotógrafa de paisagem"
+ ],
+ "filmmaking": [
+  "電影攝影指導",
+  "Director of Photography",
+  "撮影監督",
+  "촬영감독",
+  "Bildgestaltender Kameramann",
+  "Directeur de la photographie",
+  "Director de fotografía",
+  "Diretor de fotografia"
+ ],
+ "illustration": [
+  "繪本插畫家",
+  "Picture Book Illustrator",
+  "絵本画家・イラストレーター",
+  "그림책 작가",
+  "Bilderbuchillustratorin",
+  "Illustratrice d’albums jeunesse",
+  "Ilustradora de libros infantiles",
+  "Ilustradora de livros infantis"
+ ],
+ "graphic-design": [
+  "平面設計師",
+  "Graphic Designer",
+  "グラフィックデザイナー",
+  "그래픽 디자이너",
+  "Grafikdesignerin",
+  "Graphiste",
+  "Diseñadora gráfica",
+  "Designer gráfica"
+ ],
+ "interior-design": [
+  "室內設計師",
+  "Interior Designer",
+  "インテリアデザイナー",
+  "인테리어 디자이너",
+  "Innenarchitektin",
+  "Architecte d’intérieur",
+  "Diseñadora de interiores",
+  "Designer de interiores"
+ ],
+ "ceramics": [
+  "陶藝家",
+  "Ceramic Artist",
+  "陶芸家",
+  "도예가",
+  "Keramikerin",
+  "Céramiste",
+  "Ceramista",
+  "Ceramista"
+ ],
+ "craft": [
+  "編織玩偶設計師",
+  "Knitted Toy Maker",
+  "編みぐるみ作家",
+  "손뜨개 인형 작가",
+  "Designer für Strickfiguren",
+  "Créateur de doudous tricotés",
+  "Creador de muñecos tejidos",
+  "Criador de bonecos de malha"
+ ],
+ "game-development": [
+  "獨立遊戲開發者",
+  "Independent Game Developer",
+  "インディーゲーム開発者",
+  "인디 게임 개발자",
+  "Indie-Spieleentwicklerin",
+  "Créatrice de jeux indépendante",
+  "Desarrolladora indie de videojuegos",
+  "Criadora independente de videojogos"
+ ],
+ "bakery": [
+  "麵包主廚",
+  "Head Baker",
+  "ベーカリーシェフ",
+  "수석 제빵사",
+  "Backstubenleiter",
+  "Chef boulanger",
+  "Maestro panadero",
+  "Mestre padeiro"
+ ],
+ "chef": [
+  "行政主廚",
+  "Executive Chef",
+  "総料理長",
+  "총괄셰프",
+  "Küchenchefin",
+  "Cheffe de cuisine",
+  "Chef ejecutiva",
+  "Chef executiva"
+ ],
+ "florist": [
+  "花藝師",
+  "Floral Designer",
+  "フラワーデザイナー",
+  "플로리스트",
+  "Florist",
+  "Artisan fleuriste",
+  "Diseñador floral",
+  "Designer floral"
+ ],
+ "gardening": [
+  "庭園園藝師",
+  "Head Gardener",
+  "ヘッドガーデナー",
+  "수석 정원사",
+  "Obergärtnerin",
+  "Cheffe jardinière",
+  "Jefa de jardinería",
+  "Jardineira-chefe"
+ ],
+ "aviation": [
+  "民航機長",
+  "Airline Captain",
+  "機長（国際線）",
+  "여객기 기장",
+  "Flugkapitänin",
+  "Commandante de bord",
+  "Comandante de línea aérea",
+  "Comandante de linha aérea"
+ ],
+ "climbing": [
+  "高山嚮導",
+  "Mountain Guide",
+  "山岳ガイド",
+  "산악 가이드",
+  "Bergführerin",
+  "Guide de haute montagne",
+  "Guía de alta montaña",
+  "Guia de alta montanha"
+ ],
+ "dinosaurs": [
+  "古生物學家",
+  "Vertebrate Paleontologist",
+  "古脊椎動物学者",
+  "척추고생물학자",
+  "Wirbeltierpaläontologe",
+  "Paléontologue des vertébrés",
+  "Paleontólogo de vertebrados",
+  "Paleontólogo de vertebrados"
+ ],
+ "space-station": [
+  "軌道系統工程師",
+  "Orbital Systems Engineer",
+  "軌道システムエンジニア",
+  "궤도 시스템 엔지니어",
+  "Ingenieurin für Orbitalsysteme",
+  "Ingénieure en systèmes orbitaux",
+  "Ingeniera de sistemas orbitales",
+  "Engenheira de sistemas orbitais"
+ ],
+ "retro-arcade": [
+  "街機修復師",
+  "Arcade Restorer",
+  "アーケードゲーム修復師",
+  "아케이드 게임기 복원가",
+  "Restaurator für Arcade-Automaten",
+  "Restaurateur de bornes d’arcade",
+  "Restaurador de máquinas arcade",
+  "Restaurador de máquinas arcade"
+ ],
+ "origami": [
+  "紙藝結構設計師",
+  "Paper Engineer",
+  "ペーパーエンジニア",
+  "페이퍼 엔지니어",
+  "Papieringenieur",
+  "Ingénieur papier",
+  "Ingeniero de papel",
+  "Engenheiro de papel"
+ ],
+ "flagship-chip": [
+  "處理器產品總監",
+  "Processor Product Director",
+  "プロセッサ製品ディレクター",
+  "프로세서 제품 총괄 디렉터",
+  "Produktleitung Prozessoren",
+  "Direction produit, processeurs",
+  "Dirección de producto, chips",
+  "Direção de produto, processadores"
+ ],
+ "semiconductor-fab": [
+  "製程整合工程師",
+  "Process Integration Engineer",
+  "プロセス統合エンジニア",
+  "공정 통합 엔지니어",
+  "Prozessintegration",
+  "Ingénierie d’intégration procédés",
+  "Integración de procesos",
+  "Integração de processos"
+ ],
+ "data-center": [
+  "資料中心維運主管",
+  "Data Center Operations Lead",
+  "データセンター運用責任者",
+  "데이터센터 운영 총괄",
+  "Leitung Rechenzentrumsbetrieb",
+  "Responsable de centre de données",
+  "Responsable de centro de datos",
+  "Responsável de centro de dados"
+ ],
+ "cloud-platform": [
+  "雲端解決方案架構師",
+  "Cloud Solutions Architect",
+  "クラウドアーキテクト",
+  "클라우드 솔루션 아키텍트",
+  "Cloud Solutions Architect",
+  "Architecte de solutions cloud",
+  "Responsable de arquitectura cloud",
+  "Responsável de arquitetura cloud"
+ ],
+ "wireless-network": [
+  "無線系統工程師",
+  "Radio Systems Engineer",
+  "無線システムエンジニア",
+  "무선 시스템 엔지니어",
+  "Ingenieur für Funksysteme",
+  "Ingénieur systèmes radio",
+  "Ingeniero de sistemas de radio",
+  "Engenheiro de sistemas de rádio"
+ ],
+ "precision-assembly": [
+  "新產品導入總監",
+  "Director, Product Introduction",
+  "新製品導入ディレクター",
+  "신제품 도입 총괄",
+  "Leitung Neuprodukteinführung",
+  "Responsable industrialisation",
+  "Responsable de industrialización",
+  "Responsável de industrialização"
+ ],
+ "electric-mobility": [
+  "整車專案經理",
+  "Vehicle Program Manager",
+  "車両開発マネージャー",
+  "차량 개발 프로그램 매니저",
+  "Programmleitung Fahrzeuge",
+  "Chef de programme véhicule",
+  "Responsable de programa de vehículo",
+  "Responsável de programa automóvel"
+ ],
+ "quantum-computer": [
+  "量子研究科學家",
+  "Quantum Research Scientist",
+  "量子研究サイエンティスト",
+  "양자 연구 과학자",
+  "Forschung Quantencomputing",
+  "Recherche en physique quantique",
+  "Investigación en física cuántica",
+  "Investigação em física quântica"
+ ],
+ "headquarters": [
+  "公共事務總監",
+  "Public Affairs Director",
+  "広報渉外ディレクター",
+  "대외협력 디렉터",
+  "Leitung Public Affairs",
+  "Direction des affaires publiques",
+  "Dirección de Asuntos Públicos",
+  "Direção de Assuntos Públicos"
+ ],
+ "kinetic-sculpture": [
+  "產品設計總監",
+  "Product Design Director",
+  "製品デザインディレクター",
+  "제품 디자인 디렉터",
+  "Leitung Produktdesign",
+  "Direction du design produit",
+  "Dirección de Diseño de Producto",
+  "Direção de Design de Produto"
+ ]
+}

@@ -31,7 +31,7 @@ async function svgArtwork(side:Side){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
  try{const img=new Image();img.src=url;await img.decode();return img}finally{URL.revokeObjectURL(url)}
 }
-async function captureArt({selection,strength}:Look,step:(done:number)=>void){
+export async function captureArt({selection,strength}:Look,step:(done:number)=>void){
  const sources:HTMLCanvasElement[]=[]
  const palette:Palette={...paperPalette}
  const work=document.createElement('div')
@@ -61,7 +61,7 @@ async function captureArt({selection,strength}:Look,step:(done:number)=>void){
   return {sources:await Promise.all([svgArtwork('front'),svgArtwork('back')]),palette:paperPalette,fallback:true}
  }finally{work.remove()}
 }
-function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile,locale:Locale,finish:TextFinish,qr:string|null){
+export function compose(side:Side,art:CanvasImageSource,palette:Palette,profile:Profile,locale:Locale,finish:TextFinish,qr:string|null){
  const c=createCanvas(),ctx=c.getContext('2d')
  if(!ctx)throw Error('Canvas unavailable')
  ctx.fillStyle=palette.background;ctx.fillRect(0,0,W,H);ctx.drawImage(art,0,0,W,H)

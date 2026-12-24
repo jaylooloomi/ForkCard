@@ -39,6 +39,16 @@
 - **Words that suit the picture.** The sea turtle is the card of an ocean engineer, the wafer that of a semiconductor engineer. 60 invented people, each written in eight languages, lend the sample its words until you write your own.
 - **Share and keep.** Scanning the QR code opens a page with both sides in one 1500 × 1800 PNG. The showroom photographs your card in four scenes.
 
+## Smart match
+
+Open the [live card](https://jaylooloomi.github.io/fork-card/) and select **Smart match** or the sparkle icon. Try “Semiconductor product manager, subtle effects. Role: Product manager, skills: Product strategy, Technical communication”.
+
+- **Local match** ranks 72 looks and assembles a draft from your words. Lock your theme or material, set an effect limit and compare three suggestions. A static illustration appears first, followed by the actual two sides on devices with 3D support.
+- **AI assistant** can rewrite or translate your role, headline, introduction and three skills. Connect to a local Ollama installation, select an installed text model and choose **Generate**. The service and browser must allow the connection. A browser AI button appears when a compatible built-in model is ready. Alternatively, copy the prompt into your own assistant and paste its reply. No JSON file is needed.
+- **Review** individual fields before applying. You can limit changes to design or text. Reopen Smart match on the same page to undo before further edits or a reload.
+
+Local matching makes no model requests. Connecting to Ollama lists models on the current device. Generating sends the brief and selected professional text. Names, company, contact details, QR data and links are never added automatically. Check your free text and any remaining sample details before sharing. **Copy design link** shares the look and language only. Draft text stays in this browser.
+
 ## Write your own card
 
 <p align="center"><img src="docs/site-edit.webp" width="900" alt="The editor open beside the card, with the fields of the front in Traditional Chinese"><br><sub>Edit text: tap a line on the card or a field beside it. Every language has its own words.</sub></p>
