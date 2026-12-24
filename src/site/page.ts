@@ -15,7 +15,7 @@ export function openPage(mount:HTMLElement,options:{kind:'save'|'showcase';local
  root.lang=locale;root.dataset.view=options.kind
  mount.innerHTML=`<header class="toolbar">${barBrand(options.back)}<nav class="bar-end card-actions"></nav></header>
   <main class="page"><section class="caption"><h1 class="title"></h1><div class="page-words"><p class="page-text"></p>${options.speak?tongues():''}<div class="page-acts"></div></div></section>
-  <div class="page-picture"><figure class="picture" aria-busy="true"><div class="picture-wait">${sealPress()}<p class="page-status" role="status"></p></div></figure><div class="scenes" hidden></div></div><section class="looks" hidden></section></main>`
+  <div class="page-picture"><div class="picture-fit"><figure class="picture" aria-busy="true"><div class="picture-wait">${sealPress()}<p class="page-status" role="status"></p></div></figure></div><div class="scenes" hidden></div></div><section class="looks" hidden></section></main>`
  const el=<T extends HTMLElement=HTMLElement>(selector:string)=>mount.querySelector<T>(selector)!
  /** Everything the page says is kept, so that it can be said again in another language. */
  const spoken=new Map<HTMLElement,Say>(),named=new Map<HTMLElement,Say>()

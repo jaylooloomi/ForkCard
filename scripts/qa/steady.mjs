@@ -29,9 +29,11 @@ function look(){
    if(r.width<44||r.height<44||r.right>innerWidth+1) tight.push(el.id+' target does not fit')
    const ink=[...el.querySelectorAll(':scope > svg,:scope > .words > .on')].filter(shown).map(child=>child.getBoundingClientRect())
    if(ink.length){
-    const centre=(Math.min(...ink.map(b=>b.left))+Math.max(...ink.map(b=>b.right)))/2
-    if(Math.abs(centre-(r.left+r.right)/2)>1.5||getComputedStyle(el).getPropertyValue('--box').trim()!=='1')
-     tight.push((el.id||el.className)+' is not centred in its highlight')
+    const left=Math.min(...ink.map(b=>b.left)),right=Math.max(...ink.map(b=>b.right))
+    const style=getComputedStyle(el),end=el.matches('.end:not(.bar-back)')&&el.querySelector('.words')?.offsetWidth
+    const delta=end?r.right-right-parseFloat(style.paddingRight):(left+right-r.left-r.right)/2
+    if(left<r.left-1||Math.abs(delta)>1.5||style.getPropertyValue('--box').trim()!=='1')
+     tight.push((el.id||el.className)+' is not aligned in its highlight')
    }
    if(i){
     const gap=r.left-rects[i-1].right
@@ -53,6 +55,8 @@ function look(){
  const walk=(el,path)=>{
   const style=getComputedStyle(el);if(style.display==='none')return
   const r=el.getBoundingClientRect(),line=style.display==='inline'||style.display==='contents',tiny=r.width<=1.5&&r.height<=1.5
+  // A clipped one-pixel accessibility label has no visible text to measure.
+  if(tiny&&style.clipPath==='inset(50%)')return
   if(shown(el)&&!line&&!tiny&&!packed.has(el.closest('.btn'))&&!el.matches('.card-actions')&&!el.closest('[data-follows]')&&!el.closest('.btn>.words>*'))boxes[path]=[r.left,r.top,r.width,r.height].map(round)
   const words=[...el.childNodes].filter(n=>n.nodeType===3&&n.data.trim())
   if(words.length&&shown(el)&&!tiny){
@@ -69,7 +73,8 @@ function look(){
   for(const child of el.children)if(!(child instanceof SVGElement)||child.tagName.toLowerCase()==='svg')if(!(el instanceof SVGElement))walk(child,path+' '+step(child))
  }
  for(const child of document.body.children)if(!/^(SCRIPT|STYLE)$/.test(child.tagName))walk(child,step(child))
- return {lang:document.documentElement.lang,boxes,starts,tight,scroll:[document.documentElement.scrollWidth>innerWidth+1]}
+ const doc=document.documentElement
+ return {lang:doc.lang,boxes,starts,tight,scroll:[doc.scrollWidth>innerWidth+1,doc.scrollHeight-innerHeight]}
 }
 
 async function open(width,height){
@@ -111,7 +116,11 @@ function judge(where,seen){
   const at=seen.map(x=>x.starts[path]).filter(Boolean),spread=i=>Math.max(...at.map(v=>v[i]))-Math.min(...at.map(v=>v[i]))
   if(spread(0)>near*2)lines.push(`${path} begins ${spread(0).toFixed(1)} px apart`)
  }
- for(const x of seen){for(const say of new Set(x.tight))lines.push(`[${x.lang}] ${say}`);if(x.scroll[0])lines.push(`[${x.lang}] the page scrolls sideways`)}
+ for(const x of seen){
+  for(const say of new Set(x.tight))lines.push(`[${x.lang}] ${say}`)
+  if(x.scroll[0])lines.push(`[${x.lang}] the page scrolls sideways`)
+  if(x.scroll[1]>0)lines.push(`[${x.lang}] the page scrolls vertically by ${x.scroll[1]}px`)
+ }
  moved+=lines.length
  console.log((lines.length?'FAIL  ':'ok    ')+where+(lines.length?`  ${lines.length}`:''))
  // A box that moves takes everything inside along: the outermost ones say enough.
