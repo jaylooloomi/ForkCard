@@ -8,6 +8,8 @@ ForkCard is an open-source, tactile digital business card for GitHub Pages. Real
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-intro-en.mp4"><img src="docs/media/fork-card-demo-en.gif" width="720" alt="Animated demo: the card leans toward the pointer and flips over, then the Customize film switches it to The Late Pour, a coffee look"></a><br><sub>▶ Click for the full video with music · <a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-intro-zh-TW.mp4">看中文版影片</a></sub></p>
 
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/jaylooloomi/fork-card@main/docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · The floor is paved with the <a href="#60-ready-made-looks--60-組現成搭配">60 ready-made looks</a> ・ 機翼下鋪滿的，就是下方 60 組現成搭配</sub></p>
+
 ![The card page in Traditional Chinese: a titled card standing in the blurred world of its theme](docs/site-card.webp)
 
 *Screenshot of the running site: cotton paper × AI robots. The name, company and contact details are fictional.*
