@@ -25,11 +25,13 @@ export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,fac
  }})
  const failed=(error:unknown)=>{page.say(lang=>siteCopy[lang].failed,true);console.error(error)}
  const image=document.createElement('img');image.width=SHOWCASE_WIDTH;image.height=SHOWCASE_HEIGHT;image.draggable=false
- const download=page.link(lang=>siteCopy[lang].bundle,'',icons.save,true)
+ // Reserve both labels so finishing the ZIP never moves the button.
+ const ready=(lang:Locale)=>[siteCopy[lang].bundle,siteCopy[lang].packing]
+ const download=page.link(ready,'',icons.save,true)
  const label=download.querySelector<HTMLElement>('.words')!
  function pending(){
   download.removeAttribute('href');download.setAttribute('aria-disabled','true')
-  page.put(label,lang=>siteCopy[lang].packing)
+  page.put(label,lang=>[siteCopy[lang].packing,siteCopy[lang].bundle])
  }
  pending();page.acts.append(download)
  let batch:Batch|undefined,version=0,selected:ShowcasePreset='floating',setting=false
@@ -81,7 +83,7 @@ export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,fac
    if(of!==batch)return
    const url=URL.createObjectURL(zip);of.urls.set('zip',url)
    download.download=`forkcard-showcase-${locale}.zip`;download.href=url
-   page.put(label,lang=>siteCopy[lang].bundle)
+   page.put(label,ready)
    download.removeAttribute('aria-disabled');announce(locale,'ready')
   }catch(error){
    if(of!==batch)return
@@ -90,7 +92,7 @@ export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,fac
    download.hidden=true;retry.hidden=false
   }
  }
- const retry=page.button(lang=>siteCopy[lang].bundle,icons.save)
+ const retry=page.button(ready,icons.save)
  retry.hidden=true;retry.classList.add('solid');page.acts.append(retry)
  retry.addEventListener('click',()=>{
   if(!batch||setting)return

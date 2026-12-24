@@ -480,11 +480,14 @@ const cancelDrag=()=>{if(!dragStart)return;dragStart=null;if(turning&&!finishing
 card.addEventListener('pointercancel',cancelDrag)
 card.addEventListener('lostpointercapture',cancelDrag)
 let resizing=0
-window.addEventListener('resize',()=>{
-  letGo()
+function refit(){
   // Follow the window at once by moving; draw at the new size when it rests.
   frameCard();window.clearTimeout(resizing);resizing=window.setTimeout(()=>frameCard(true),140)
-})
+}
+window.addEventListener('resize',()=>{letGo();refit()})
+// The dynamic viewport can settle after the window resize event on rotation.
+// Observe the stage, whose dimensions are independent of the card transform.
+new ResizeObserver(refit).observe(mount.querySelector('.stage')!)
 /** The keys of a phone lie over the page. While the card is being written the page
  * is what can be seen above them: the card, and under it the line in hand. */
 const sight=window.visualViewport,touch=matchMedia('(pointer:coarse)')
