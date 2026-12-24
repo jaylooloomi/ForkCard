@@ -1,4 +1,5 @@
 import type { Locale } from '../config.ts'
+import { githubRepoLabels, repositoryLink } from '../github-repository.ts'
 import type { Selections } from '../settings-state.ts'
 import { siteCopy } from '../site-copy.ts'
 import { barBrand, hearTongues, icons, markTongue, tongues } from './shell.ts'
@@ -12,7 +13,7 @@ export function openPage(mount:HTMLElement,options:{kind:'save'|'showcase';local
  let {locale}=options
  const root=document.documentElement
  root.lang=locale;root.dataset.view=options.kind
- mount.innerHTML=`<header class="toolbar">${barBrand(options.back)}<nav class="bar-end"></nav></header>
+ mount.innerHTML=`<header class="toolbar">${barBrand(options.back)}<nav class="bar-end card-actions"></nav></header>
   <main class="page"><section class="caption"><h1 class="title"></h1><div class="page-words"><p class="page-text"></p>${options.speak?tongues():''}<div class="page-acts"></div></div></section>
   <div class="page-picture"><figure class="picture" aria-busy="true"><div class="picture-wait">${sealPress()}<p class="page-status" role="status"></p></div></figure><div class="scenes" hidden></div></div><section class="looks" hidden></section></main>`
  const el=<T extends HTMLElement=HTMLElement>(selector:string)=>mount.querySelector<T>(selector)!
@@ -24,10 +25,13 @@ export function openPage(mount:HTMLElement,options:{kind:'save'|'showcase';local
  const act=(tag:'a'|'button',say:Say,icon='',solid=false)=>{const at=document.createElement(tag);if(at instanceof HTMLButtonElement)at.type='button';at.className=solid?'btn solid':'btn';at.innerHTML=icon;at.append(words(say));return at}
  /** The same for the actions below the text, where the icon keeps beside its word. */
  const deed=(tag:'a'|'button',say:Say,icon:string,solid=false)=>{const at=act(tag,say,icon,solid);at.classList.add('carry');put(at.querySelector<HTMLElement>('.words')!,say);return at}
- // Last in the bar on a wide page; an arrow at its start on a narrow one.
+ // Keep the repository at the same edge as on the card.
  const back=act('a',lang=>siteCopy[lang].toCard,icons.back) as HTMLAnchorElement
- back.classList.add('bar-back','end');name(back,lang=>siteCopy[lang].toCard);el('.toolbar').prepend(back)
+ back.classList.add('bar-back','end');name(back,lang=>siteCopy[lang].toCard)
  const links=options.links.map(each=>{const link=act('a',each.label,each.icon) as HTMLAnchorElement;link.classList.add('end');link.href=each.href;el('nav').append(link);return link})
+ const repo=repositoryLink()
+ name(repo,lang=>githubRepoLabels[lang])
+ el('nav').append(back,repo)
  const lead=(href:string)=>{back.href=href;el<HTMLAnchorElement>('.brand').href=href}
  lead(options.back)
  put(el('.page-text'),options.text)

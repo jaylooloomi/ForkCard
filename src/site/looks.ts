@@ -8,7 +8,7 @@ import type { Locale } from '../config'
 import type { Look } from '../download'
 import { stand, wordsOf } from './title'
 import { lay } from './words'
-type Series='tech'|'all'
+import { groups, inGroup, type Group } from './look-groups.ts'
 type Entry={key:string;number:number;tech:boolean;look:Look}
 /** The atlas holds the fronts of all ready-made looks without their words, twelve to a row. */
 export const LOOK_COLUMNS=12
@@ -18,17 +18,31 @@ const entries:Entry[]=(templates as {theme:string;material:string;effect:string;
  return {key:keyOf(look),number:i+1,tech:each.series==='tech',look}
 })
 const ROWS=Math.ceil(entries.length/LOOK_COLUMNS)
-/** Ready-made looks on a strip below the picture: those for technology companies, or all of them. */
+/** Filter the strip without changing the photographed card. */
 export function installLooks(host:HTMLElement,first:Look,language:Locale,wear:(look:Look)=>void){
- let locale=language,worn=keyOf(first),series:Series='tech',at=0
+ let locale=language,worn=keyOf(first),series:Group='all',at=0
  const known=entries.find(entry=>entry.key===worn),shown:Entry[]=[]
  // A look of one's own comes first, so that there is a way back to it.
- const own:Entry|undefined=known?undefined:{key:worn,number:0,tech:true,look:first}
- if(known&&!known.tech)series='all'
- host.innerHTML=`<div class="look-tabs" role="tablist">${(['tech','all'] as const).map(each=>`<button type="button" role="tab" id="looks-${each}" data-series="${each}" aria-controls="look-strip"><span></span></button>`).join('')}</div><div class="look-strip" id="look-strip" role="listbox" aria-orientation="horizontal"></div>`
+ const own:Entry|undefined=known?undefined:{key:worn,number:0,tech:false,look:first}
+ host.innerHTML=`<div class="look-tabs" role="tablist">${groups.map(each=>`<button type="button" role="tab" id="looks-${each}" data-series="${each}" aria-controls="look-strip"><span></span></button>`).join('')}</div>
+ <div class="look-browser">
+  <div class="look-strip" id="look-strip" role="listbox" aria-orientation="horizontal"></div>
+  <input class="look-scroll" type="range" min="0" step="1" aria-controls="look-strip">
+ </div>`
  host.hidden=false
  const strip=host.querySelector<HTMLElement>('.look-strip')!,tabs=[...host.querySelectorAll<HTMLElement>('[role=tab]')],print=document.createElement('canvas')
  print.width=240;print.height=144
+ const scroll=host.querySelector<HTMLInputElement>('.look-scroll')!
+ function syncScroll(){
+  const width=strip.clientWidth,full=strip.scrollWidth
+  scroll.hidden=full<=width
+  scroll.max=String(full-width)
+  scroll.style.setProperty('--thumb',100*width/full+'%')
+  scroll.value=String(strip.scrollLeft)
+ }
+ new ResizeObserver(syncScroll).observe(strip)
+ strip.addEventListener('scroll',()=>{scroll.value=String(strip.scrollLeft)})
+ scroll.addEventListener('input',()=>{strip.scrollLeft=Number(scroll.value)})
  const options=()=>[...strip.children] as HTMLElement[]
  function mark(){
   for(const [i,option] of options().entries()){option.setAttribute('aria-selected',String(shown[i]!.key===worn));option.tabIndex=i===at?0:-1}
@@ -45,11 +59,17 @@ export function installLooks(host:HTMLElement,first:Look,language:Locale,wear:(l
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
   strip.scrollTo({left:option.offsetLeft-(strip.clientWidth-option.offsetWidth)/2,behavior:smooth&&!calm?'smooth':'auto'})
  }
- function spreadOut(next:Series){
-  series=next;shown.length=0;shown.push(...own?[own]:[],...entries.filter(entry=>series==='all'||entry.tech))
+ function spreadOut(next:Group){
+  series=next
+  const matches=entries.filter(entry=>inGroup(series,entry.look.selection.theme,entry.tech))
+  if(series==='tech')matches.sort((a,b)=>Number(b.tech)-Number(a.tech))
+  shown.length=0
+  if(own&&series==='all')shown.push(own)
+  shown.push(...matches)
   at=Math.max(0,shown.findIndex(entry=>entry.key===worn))
   for(const tab of tabs){const mine=tab.dataset.series===series;tab.setAttribute('aria-selected',String(mine));tab.tabIndex=mine?0:-1}
   strip.setAttribute('aria-labelledby','looks-'+series)
+  scroll.setAttribute('aria-labelledby','looks-'+series)
   strip.replaceChildren(...shown.map(({number})=>{
    const option=document.createElement('button'),card=document.createElement('span'),name=document.createElement('span')
    option.type='button';option.className='look';option.setAttribute('role','option');card.className='look-card';name.className='look-name'
@@ -57,7 +77,7 @@ export function installLooks(host:HTMLElement,first:Look,language:Locale,wear:(l
    else card.append(print)
    option.append(card,name);return option
   }))
-  mark();names();bring(options()[at],false)
+  mark();names();bring(options()[at],false);syncScroll()
  }
  function choose(i:number){
   const entry=shown[i];if(!entry)return
@@ -76,13 +96,18 @@ export function installLooks(host:HTMLElement,first:Look,language:Locale,wear:(l
   const before=strip.scrollLeft;strip.scrollLeft+=event.deltaY
   if(strip.scrollLeft!==before)event.preventDefault()
  },{passive:false})
- for(const tab of tabs){
-  tab.addEventListener('click',()=>{if(tab.dataset.series!==series)spreadOut(tab.dataset.series as Series)})
-  tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();spreadOut(series==='tech'?'all':'tech');tabs.find(each=>each.dataset.series===series)?.focus({preventScroll:true})})
+ for(const [i,tab] of tabs.entries()){
+  tab.addEventListener('click',()=>{if(groups[i]!==series)spreadOut(groups[i]!)})
+  tab.addEventListener('keydown',event=>{
+   const n=tabs.length
+   const next=({ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,ArrowUp:(i+n-2)%n,ArrowDown:(i+2)%n,Home:0,End:n-1} as Record<string,number>)[event.key]
+   if(next===undefined)return
+   event.preventDefault();spreadOut(groups[next]!);tabs[next]!.focus({preventScroll:true})
+  })
  }
  function setLocale(next:Locale){
   locale=next
-  for(const tab of tabs)lay(tab.querySelector('span')!,lang=>siteCopy[lang][tab.dataset.series==='tech'?'techLooks':'allLooks'],locale)
+  for(const [i,tab] of tabs.entries())lay(tab.querySelector('span')!,lang=>siteCopy[lang][`${groups[i]!}Looks`],locale)
   names();void loadWorkNames(next).then(()=>{if(locale===next)names()}).catch(()=>{})
  }
  setLocale(locale);spreadOut(series)

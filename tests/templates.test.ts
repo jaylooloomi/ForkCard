@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs'
 import {catalog} from '../src/assets/catalog.ts'
+import {groups,inGroup} from '../src/site/look-groups.ts'
 import {isLocale} from '../src/config.ts'
 import {TEXT_FINISHES,type TextFinish} from '../src/text-finish.ts'
 // @ts-expect-error a plain script without types
@@ -9,6 +10,13 @@ import {pages,templates} from '../scripts/qa/templates.mjs'
 type Look={file:string;theme:string;material:string;effect:string;textFinish:TextFinish;effectStrength?:number;series?:string;locale:string}
 const looks=templates as Look[],root=new URL('../',import.meta.url)
 test('seventy-two different looks use the whole catalogue and every print finish',()=>{
+ assert.equal(groups[0],'all')
+ for(const look of looks){
+  const visible=groups.filter(group=>inGroup(group,look.theme,look.series==='tech'))
+  assert.equal(visible.length,2,look.file+' should appear in All and one category')
+  if(look.series==='tech')assert.ok(visible.includes('tech'))
+ }
+ for(const group of groups)assert.ok(looks.some(look=>inGroup(group,look.theme,look.series==='tech')),group)
  assert.equal(looks.length,72)
  assert.equal(new Set(looks.map(look=>[look.theme,look.material,look.effect].join())).size,72)
  for(const [axis,key] of [['themes','theme'],['materials','material'],['effects','effect']] as const){

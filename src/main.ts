@@ -29,7 +29,7 @@ import {FULL_STRENGTH,initialStrength,normalizeStrength,persistStrength} from '.
 import {keepEdits,publishedProfile,readEdits,withEdits,write,type EditField,type Edits} from './card-edits'
 import {installEditor} from './editor'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
-import { githubRepositoryUrl, githubRepoLabels, githubMark } from './github-repository'
+import { repositoryLink, githubRepoLabels } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
 import { copy } from './locales/strings'
@@ -40,7 +40,6 @@ import { toggleLocaleMenu } from './menu-state'
 import { cardFor, loadAssets } from './assets/loader'
 import type { PaperScene } from './scene'
 declare const __GITHUB_OWNER__:string
-declare const __GITHUB_REPOSITORY__:string
 const p=profileData as Profile
 const mount=document.getElementById('app')!
 const root=document.documentElement
@@ -80,9 +79,8 @@ let cancelColdWork:(()=>void)|undefined
 mount.innerHTML=`
   <header class="toolbar">
     ${barBrand()}
-    <div class="bar-end">
+    <div class="bar-end card-actions">
       <button class="btn end" id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${icons.language}<span class="locale-current"></span><span class="locale-mark"></span></button>
-      <a class="btn" id="github-repository-link" target="_blank" rel="noopener noreferrer" hidden>${githubMark}</a>
     </div>
   </header>
   <main class="stage">
@@ -126,8 +124,7 @@ mount.innerHTML=`
   </main>
 `
 const id=<T extends HTMLElement=HTMLElement>(value:string)=>document.getElementById(value) as T
-const repositoryUrl=githubRepositoryUrl(location.href,__GITHUB_REPOSITORY__),repoLink=id<HTMLAnchorElement>('github-repository-link')
-if(repositoryUrl){repoLink.href=repositoryUrl;repoLink.hidden=false}
+const repoLink=repositoryLink()
 const card = id('card'), front=id('front'),back=id('back'),menu=id('locale-menu')
 const scenes: PaperScene[]=[]
 const viewport=id('card-viewport'),body=id('card-body'),world=installWorld(mount)
@@ -194,6 +191,8 @@ const editor=installEditor(mount.querySelector('.stage')!,mount.querySelector('.
   file:()=>JSON.stringify(publishedProfile(shown,{...applied,textFinish,effectStrength:strength},locale),null,2)+'\n',
   opened:()=>{closeMenu();settings.close(false);setView('write');void loadWritingFonts().then(()=>rewrite()).catch(()=>{})},closed:()=>{if(view==='write')setView('viewer')}
 })
+// Keep the repository last in both visual and keyboard order after installing the tools.
+mount.querySelector('.card-actions')!.append(repoLink)
 /** Every letter stands on the card at once, in its own face as soon as that has come. */
 let lettering=0
 function rewrite(){
