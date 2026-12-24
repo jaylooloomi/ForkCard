@@ -34,7 +34,7 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
  const draft=createAppearanceDraft(initial,profile)
  let selection=draft.requested(),locale:Locale='en',state:PreviewPhase='loading',hasPrevious=false,activeFinish=initialTextFinish,open:Slot='themes',spread=false,seek=false,browsed='',roll='',peeking=0,leaving=0
  const button=document.createElement('button')
- button.type='button';button.id='appearance-toggle';button.className='btn end';button.innerHTML='<span></span>';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','appearance-panel')
+ button.type='button';button.id='appearance-toggle';button.className='btn end';button.innerHTML=icons.customise+'<span></span>';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','appearance-panel')
  bar.prepend(button)
  const reset=document.createElement('button');reset.type='button';reset.id='appearance-reset';reset.className='btn end';reset.innerHTML=icons.reset+'<span></span>'
  const done=document.createElement('button');done.type='button';done.id='appearance-close';done.className='btn solid';done.innerHTML='<span></span>'

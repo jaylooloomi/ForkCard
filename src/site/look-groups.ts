@@ -1,6 +1,11 @@
 export const groups=['all','tech','business','arts','life','explore'] as const
 export type Group=typeof groups[number]
 
+/** A gallery example can keep its original finish while the showroom uses a quieter pairing. */
+export function showroomLook<T extends {material:string;effect:string;showroom?:{material:string;effect:string}}>(template:T){
+ return template.showroom?{...template,...template.showroom}:template
+}
+
 const themes={
  tech:['ai-robots','cyberpunk','software','ic-design','industrial-pc','mechanical-cad','factory-automation','game-development'],
  business:['insurance','education','law','accounting','science-lab','medicine','dentistry','pharmacy','finance','investment','consulting','real-estate'],

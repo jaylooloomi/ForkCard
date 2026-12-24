@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%20with%20credit%20%C2%B7%20commercial%3A%20contact%20first-blue" alt="license: free with credit, contact the developer before commercial use"></a>
   <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
   <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-315%20passing-brightgreen" alt="315 tests passing"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/tests-316%20passing-brightgreen" alt="316 tests passing"></a>
   <a href="#design-library"><img src="https://img.shields.io/badge/works-60%20%C3%97%2060%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
   <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
   <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
@@ -90,7 +90,7 @@ The scenes are generic and show no brand. Add your own company name in the edito
 
 <p align="center"><img src="docs/site-photograph.webp" width="900" alt="The showroom with four scenes, language controls and a gallery of ready-made looks"><br><sub>The showroom opens on All looks. Filter by Tech firms, Business, Art &amp; design, Lifestyle or Explore.</sub></p>
 
-Choose a floating, stacked, handheld or marble setting and download the photograph (1800 × 1200). Switch languages to see the translated card in the same scene. Each theme comes with a different sample person. Once you edit your card, switching themes preserves your text.
+Choose a look and language, then select **Download ZIP**. Your browser packages all four scenes (floating, stacked, handheld and marble) as 1800 × 1200 PNGs. Selecting a scene changes only the preview. Each theme has a sample person, and your own edits stay with the card when you switch themes.
 
 <p align="center"><img src="docs/site-save.webp" width="900" alt="Save card page: the front above the back as one 1500 × 1800 image"><br><sub>Save card: both sides in one PNG, in the language you choose.</sub></p>
 

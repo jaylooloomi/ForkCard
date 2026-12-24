@@ -94,7 +94,8 @@ p,h1,h2,dl,dd{margin:0}
 #write-reset,#write-close{display:none}
 [data-view=customise] :is(#appearance-reset,#appearance-close),[data-view=write] :is(#write-reset,#write-close){display:inline-flex}
 :is([data-view=customise],[data-view=write]) :is(#appearance-toggle,#locale-toggle){display:none}
-#github-repository-link svg{display:block;width:23px;height:23px}
+.card-actions .btn>svg{width:20px;height:20px;flex:none}
+#github-repository-link svg{display:block}
 .locale-mark{display:none}
 .bar-back .icon{display:none}
 /* Pack actions against the right edge using only the visible translation. */
@@ -329,6 +330,7 @@ p,h1,h2,dl,dd{margin:0}
 .page-note{padding:10px 14px;border-radius:5px;background:var(--shade);font-size:15px}
 /* Whichever button comes first in a row, its icon stands at the left edge. */
 .page-acts{display:flex;flex-wrap:wrap;gap:8px 24px;min-height:46px}.page-acts .btn:not(.solid){margin-left:-16px}
+.page-acts [aria-disabled=true]{opacity:.68;cursor:progress;pointer-events:none}
 .picture{position:relative;margin:0;width:var(--pic-w);aspect-ratio:5/6}
 [data-view=showcase] .picture{aspect-ratio:3/2}
 .picture img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:3px;box-shadow:0 0 0 1px rgb(0 0 0/.3),0 1.4vw 3vw -.5vw rgb(0 0 0/.66),0 4vw 8vw rgb(0 0 0/.42);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;animation:arrive .5s linear}
@@ -358,6 +360,9 @@ p,h1,h2,dl,dd{margin:0}
 .look-browser{position:relative;min-width:0;height:var(--strip)}
 .look-strip{position:relative;display:flex;gap:14px;height:100%;margin:0 -8px;padding:7px 8px 10px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 8px}
 .look-strip::-webkit-scrollbar{display:none}
+.look-strip{user-select:none;-webkit-user-select:none}
+.look-strip,.look-strip .look{cursor:grab}
+.look-strip.dragging,.look-strip.dragging .look{cursor:grabbing}
 .look-scroll{position:absolute;bottom:-6px;left:0;width:100%;height:16px;margin:0;padding:0;appearance:none;cursor:pointer;background:linear-gradient(color-mix(in srgb,var(--ink) 20%,transparent) 0 0) center/100% 1px no-repeat;opacity:0;transition:opacity .2s ease}
 .look-scroll::-webkit-slider-thumb{appearance:none;width:max(32px,var(--thumb));height:3px;border-radius:3px;background:var(--lamp)}
 .look-scroll::-moz-range-thumb{width:max(32px,var(--thumb));height:3px;border:0;border-radius:3px;background:var(--lamp)}
@@ -369,7 +374,7 @@ p,h1,h2,dl,dd{margin:0}
 .look-card canvas{display:block;width:100%;height:100%}
 .look-name{display:block;height:1.3em;margin-top:7px;font-size:14px;line-height:1.3}
 .look[aria-selected=true] .look-card{box-shadow:0 0 0 3px var(--shade),0 0 0 5px var(--lamp)}.look[aria-selected=true]{color:var(--lamp)}
-@media(hover:hover){.look:hover .look-card{transform:translateY(-3px)}}
+@media(hover:hover){.look-strip:not(.dragging) .look:hover .look-card{transform:translateY(-3px)}}
 /* where the two faces are drawn for the picture, out of sight at full size */
 .download-render-work{position:fixed;left:-12000px;top:0;width:1000px;height:600px;overflow:hidden;pointer-events:none}
 .download-render-work canvas{display:block;width:1000px;height:600px}
@@ -451,7 +456,7 @@ p,h1,h2,dl,dd{margin:0}
  .wordmark{font-size:22px}.brand{gap:9px}.toolbar .brand-seal{width:26px;height:26px;opacity:1;transform:none}
  .bar-back{width:46px;padding:0!important;--box:1!important}.bar-back>.words{display:none}.bar-back .icon{display:block}
  .btn{--pad:11px}.btn.solid{--pad:18px}
- #locale-toggle{--beside:0px}#locale-toggle .icon{display:none}
+ :is(#locale-toggle,#appearance-toggle){--beside:0px}:is(#locale-toggle,#appearance-toggle) .icon{display:none}
  .fall{background:linear-gradient(0deg,color-mix(in srgb,var(--shade) 84%,transparent),color-mix(in srgb,var(--shade) 40%,transparent) 34%,transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--shade) 60%,transparent),transparent 20%)}
  :root:not([data-view=viewer]) .fall{background:linear-gradient(0deg,color-mix(in srgb,var(--shade) 86%,transparent),color-mix(in srgb,var(--shade) 60%,transparent) 60%,color-mix(in srgb,var(--shade) 30%,transparent))}
  .spot{left:14px;right:14px;top:calc(var(--bar) + var(--safe-top) + 4px);bottom:calc(190px + var(--safe-bottom))}

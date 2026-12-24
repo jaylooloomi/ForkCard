@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "three": "0.188.0",
-    "qrcode": "1.5.4"
+    "qrcode": "1.5.4",
+    "fflate": "0.8.4"
   },
   "devDependencies": {
     "vite": "7.3.8",

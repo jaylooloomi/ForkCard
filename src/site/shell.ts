@@ -7,6 +7,7 @@ export const languageNames:Record<Locale,string>={'zh-TW':'繁體中文',en:'Eng
 export const languageMarks:Record<Locale,string>={'zh-TW':'繁中',en:'EN',ja:'日',ko:'한',de:'DE',fr:'FR',es:'ES',pt:'PT'}
 const icon=(name:string,path:string)=>`<svg class="icon icon-${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`
 export const icons={
+ customise:icon('customise','M3.5 7h3m5 0h9M3.5 17h9m5 0h3M11.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M17.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'),
  turn:icon('turn','M4 12a8 8 0 0 1 13.7-5.6L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.7 5.6L4 15.4M4 20v-4.6h4.6'),
  pause:icon('pause','M8.5 5v14M15.5 5v14'),
  play:icon('play','M8 5l11 7-11 7z'),

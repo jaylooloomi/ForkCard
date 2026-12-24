@@ -8,12 +8,12 @@ import type { Locale } from '../config'
 import type { Look } from '../download'
 import { stand, wordsOf } from './title'
 import { lay } from './words'
-import { groups, inGroup, type Group } from './look-groups.ts'
+import { groups, inGroup, showroomLook, type Group } from './look-groups.ts'
 type Entry={key:string;number:number;tech:boolean;look:Look}
 /** The atlas holds the fronts of all ready-made looks without their words, twelve to a row. */
 export const LOOK_COLUMNS=12
 const keyOf=({selection:{material,theme,effect},finish,strength}:Look)=>[theme,material,effect,finish,effect==='none'?FULL_STRENGTH:strength].join('|')
-const entries:Entry[]=(templates as {theme:string;material:string;effect:string;textFinish:string;effectStrength?:number;series?:string}[]).map((each,i)=>{
+const entries:Entry[]=templates.map(showroomLook).map((each,i)=>{
  const look:Look={selection:{theme:each.theme,material:each.material,effect:each.effect},finish:normalizeFinish(each.textFinish),strength:each.effectStrength??FULL_STRENGTH}
  return {key:keyOf(look),number:i+1,tech:each.series==='tech',look}
 })
@@ -84,7 +84,34 @@ export function installLooks(host:HTMLElement,first:Look,language:Locale,wear:(l
   at=i;const same=entry.key===worn;worn=entry.key;mark();bring(options()[i])
   if(!same)wear(entry.look)
  }
- strip.addEventListener('click',event=>{const option=(event.target as Element).closest<HTMLElement>('.look');if(option)choose(options().indexOf(option))})
+ // Touchscreens keep native momentum scrolling. A mouse press remains a click until it travels.
+ let drag:{id:number;x:number;left:number}|undefined,dragged=false
+ strip.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0)return
+  dragged=false
+  if(event.pointerType==='touch'||strip.scrollWidth<=strip.clientWidth)return
+  const owner=(event.target as Element).closest('.look')??strip
+  owner.setPointerCapture(event.pointerId)
+  strip.scrollTo({left:strip.scrollLeft,behavior:'instant'})
+  drag={id:event.pointerId,x:event.clientX,left:strip.scrollLeft}
+ })
+ strip.addEventListener('pointermove',event=>{
+  if(!drag||drag.id!==event.pointerId)return
+  const dx=event.clientX-drag.x
+  if(!dragged&&Math.abs(dx)<5)return
+  dragged=true;strip.classList.add('dragging')
+  strip.scrollLeft=drag.left-dx
+ })
+ function release(event:PointerEvent){
+  if(drag?.id!==event.pointerId)return
+  drag=undefined;strip.classList.remove('dragging')
+ }
+ for(const type of ['pointerup','pointercancel','lostpointercapture'] as const)strip.addEventListener(type,release)
+ strip.addEventListener('click',event=>{
+  if(dragged&&event.detail){event.preventDefault();return}
+  const option=(event.target as Element).closest<HTMLElement>('.look')
+  if(option)choose(options().indexOf(option))
+ })
  strip.addEventListener('keydown',event=>{
   const last=shown.length-1,next=({ArrowRight:Math.min(at+1,last),ArrowLeft:Math.max(at-1,0),Home:0,End:last} as Record<string,number>)[event.key]
   if(next===undefined)return
