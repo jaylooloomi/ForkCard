@@ -43,7 +43,7 @@ function look(){
  }
  checkRow('header actions','.card-actions>.btn')
  if(matchMedia('(min-width:1081px) and (min-height:521px) and (min-aspect-ratio:1001/1000)').matches)
-  checkRow('card actions','#write-toggle,#save-link,#showcase-link')
+  checkRow('card actions','#match-toggle,#write-toggle,#save-link,#showcase-link')
  const step=el=>{
   if(el.id)return '#'+el.id
   // Of eight translations lying on one another only one is seen; it stands for all of them.

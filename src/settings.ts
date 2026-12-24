@@ -218,6 +218,14 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
    if(failed)lay(status,lang=>previewMessage(lang,state,hasPrevious),locale)
  }
  return {commit,close,back,
+  // The smart picker has already prepared both faces. Keep the manual picker in sync.
+  adopt(next:Selections,finish:TextFinish,amount:number){
+   for(const field of ['theme','material','effect'] as const)draft.choose(field,next[field])
+   selection=draft.requested();draft.commit(selection)
+   browsed='';activeFinish=finish;slider.value=String(amount);sayStrength()
+   film.setWorn(current(open))
+   for(const slot of slots)say(slot)
+  },
   /** Asked for after every change of the page. A new film is only threaded when
    * what stands on it is really new, or a search and the place on it would be lost. */
   setLocale(v:Locale){

@@ -1,5 +1,5 @@
 import atlas from '../assets/showcase/looks.webp'
-import templates from '../../templates/templates.json'
+import templates from '../../templates/templates.json' with {type:'json'}
 import { FULL_STRENGTH } from '../effect-strength'
 import { siteCopy } from '../site-copy'
 import { loadWorkNames, workName } from '../work-names'

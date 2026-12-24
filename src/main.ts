@@ -28,6 +28,8 @@ import {finishVariables} from './card-finish'
 import {FULL_STRENGTH,initialStrength,normalizeStrength,persistStrength} from './effect-strength'
 import {keepEdits,publishedProfile,readEdits,withEdits,write,type EditField,type Edits} from './card-edits'
 import {installEditor} from './editor'
+import {names as matchNames} from './smart/labels'
+import type {MatchState} from './smart/picker'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { repositoryLink, githubRepoLabels } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
@@ -116,6 +118,7 @@ mount.innerHTML=`
     <div class="hand" id="hand">
       <button class="btn solid carry" id="turn" type="button">${icons.turn}<span></span></button>
       <button class="btn" id="motion" type="button">${icons.pause}${icons.play}<span></span></button>
+      <button class="btn end" id="match-toggle" type="button" aria-haspopup="dialog">${icons.match}<span></span></button>
       <button class="btn end" id="write-toggle" type="button">${icons.write}<span></span></button>
       <a class="btn end carry" id="save-link" hidden>${icons.save}<span></span></a>
       <a class="btn end" id="showcase-link" hidden>${icons.photo}<span></span></a>
@@ -219,6 +222,7 @@ function syncPreviewText(){
  const retry=id<HTMLButtonElement>('boot-retry')
  lay(retry.querySelector('span')!,bootRetryLabel,locale);retry.hidden=!(bootUnrevealed&&previewPhase==='failed')
  card.inert=bootUnrevealed
+ id<HTMLButtonElement>('match-toggle').disabled=bootUnrevealed||previewPhase==='loading'
  id<HTMLButtonElement>('turn').disabled=bootUnrevealed;id<HTMLButtonElement>('motion').disabled=bootUnrevealed
  card.setAttribute('aria-busy',String(previewPhase==='loading'))
 }
@@ -274,6 +278,7 @@ const syncText=()=>{
   id('qr-missing').textContent=t.noQr
   card.setAttribute('aria-label',isRotated()?t.swipeRotated:t.swipe)
   syncPreviewText()
+  label('match-toggle',lang=>matchNames[lang])
   label('motion',lang=>[siteCopy[lang].pause,siteCopy[lang].play],motions?0:1,motions?t.motion:t.resume);labelTurn()
   label('save-link',lang=>siteCopy[lang].save);label('write-toggle',lang=>siteCopy[lang].write);label('showcase-link',lang=>siteCopy[lang].showcase)
   front.setAttribute('aria-label',t.front)
@@ -430,6 +435,7 @@ commitFace(0)
 // Pressed again on the way, the card goes back; pressed once more, it goes on.
 id('turn').addEventListener('click',()=>changeFace(turning?finishing&&!finishingCommit?turning.to:turning.from:face===0?1:0))
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return
   // Focus may be on the card, in the toolbar or nowhere: Escape goes one step back all the same.
   if(e.key==='Escape'){if(!menu.hidden)closeMenu();else if(!editor.back())settings.back();return}
   if(settings.isOpen()||!menu.hidden||e.target instanceof HTMLInputElement||e.altKey||e.ctrlKey||e.metaKey)return
@@ -678,6 +684,48 @@ const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
  }
 })
 function requestPreview(){cancelColdWork?.();previewQueue.request(selected)}
+// Only the final confirmation commits a look. A cancelled suggestion never
+// touches the live canvases, URL, language or editable card.
+const matchButton=id<HTMLButtonElement>('match-toggle')
+const snapshot=():MatchState=>({
+ look:{selection:{...applied},finish:textFinish,strength},locale,edits,
+ base:edits?written:person,href:location.href
+})
+let previous:{before:MatchState;after:string}|undefined
+async function applyMatch(next:MatchState,undo=false){
+ const before=snapshot(),job={selection:next.look.selection,id:0}
+ const changed=(['theme','material','effect'] as const).some(k=>applied[k]!==job.selection[k])
+ const copy=withEdits(next.base,next.edits)
+ await Promise.all([loadWorkNames(next.locale),loadWritingFonts()])
+ await prepareCardFonts(copy,next.locale)
+ const own=await cardFor(p,job.selection.theme)
+ const candidate=changed&&scenes.length===2?await preparePreview(job,()=>true):null
+ if(changed&&scenes.length===2&&!candidate)throw Error('Incomplete design')
+ try{
+  if(candidate)boot3d(candidate,job)
+ }catch(error){if(candidate)retirePreview(candidate);throw error}
+ selected={...job.selection};applied={...selected};person=own;written=next.base
+ edits=next.edits;taken=null;shown=cardOf(person);locale=next.locale
+ textFinish=next.look.finish;strength=next.look.strength
+ root.dataset.textFinish=textFinish
+ for(const scene of scenes)scene.setEffectStrength(strength/FULL_STRENGTH)
+ settings.adopt(applied,textFinish,strength)
+ keepEdits(edits,storage,editsKey);persistFinish(textFinish,false,storage,finishKey);persistStrength(strength,false,storage,strengthKey)
+ try{storage?.setItem(preferenceKey,JSON.stringify(applied));storage?.setItem('vibe-locale',locale)}catch{}
+ history.replaceState(history.state,'',next.href)
+ pressFinish();syncText();lightWorld()
+ previous=undo?undefined:{before,after:JSON.stringify(snapshot())}
+}
+matchButton.addEventListener('click',async()=>{
+ if(view!=='viewer'||bootUnrevealed||previewPhase==='loading')return
+ matchButton.disabled=true
+ try{
+  const {openPicker}=await import('./smart/picker')
+  if(view!=='viewer'||root.dataset.previewStatus==='loading')return
+  const now=snapshot(),undo=previous?.after===JSON.stringify(now)?previous.before:undefined
+  openPicker(now,scenes.length===2,applyMatch,undo)
+ }finally{matchButton.disabled=false}
+})
 id('boot-retry').addEventListener('click',requestPreview)
 
 requestPreview()
