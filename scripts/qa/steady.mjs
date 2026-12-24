@@ -14,9 +14,34 @@ const locales=['zh-TW','en','ja','ko','de','fr','es','pt'],sleep=ms=>new Promise
 
 /** Runs in the page. A box is every element that is not part of a line of text; `starts` are where lines of the card begin. */
 function look(){
- // On a button the word that is seen is as wide as it is, with its icon beside it; the button itself must not change.
+ // Compact actions follow their translation. Check their right anchor, height and gaps instead of fixed widths.
  const boxes={},starts={},tight=[],round=n=>Math.round(n*10)/10
  const shown=el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})
+ const packed=new Set()
+ function checkRow(name,selector){
+  const row=[...document.querySelectorAll(selector)].filter(shown)
+  if(!row.length)return
+  const rects=row.map(el=>el.getBoundingClientRect())
+  boxes[name]=[rects.at(-1).right,rects[0].top,0,rects[0].height].map(round)
+  row.forEach((el,i)=>{
+   packed.add(el)
+   const r=rects[i]
+   if(r.width<44||r.height<44||r.right>innerWidth+1) tight.push(el.id+' target does not fit')
+   const ink=[...el.querySelectorAll(':scope > svg,:scope > .words > .on')].filter(shown).map(child=>child.getBoundingClientRect())
+   if(ink.length){
+    const centre=(Math.min(...ink.map(b=>b.left))+Math.max(...ink.map(b=>b.right)))/2
+    if(Math.abs(centre-(r.left+r.right)/2)>1.5||getComputedStyle(el).getPropertyValue('--box').trim()!=='1')
+     tight.push((el.id||el.className)+' is not centred in its highlight')
+   }
+   if(i){
+    const gap=r.left-rects[i-1].right
+    if(gap<0||gap>8) tight.push(el.id+' gap '+round(gap))
+   }
+  })
+ }
+ checkRow('header actions','.card-actions>.btn')
+ if(matchMedia('(min-width:1081px) and (min-height:521px) and (min-aspect-ratio:1001/1000)').matches)
+  checkRow('card actions','#write-toggle,#save-link,#showcase-link')
  const step=el=>{
   if(el.id)return '#'+el.id
   // Of eight translations lying on one another only one is seen; it stands for all of them.
@@ -28,7 +53,7 @@ function look(){
  const walk=(el,path)=>{
   const style=getComputedStyle(el);if(style.display==='none')return
   const r=el.getBoundingClientRect(),line=style.display==='inline'||style.display==='contents',tiny=r.width<=1.5&&r.height<=1.5
-  if(shown(el)&&!line&&!tiny&&!el.closest('[data-follows]')&&!el.closest('.btn>.words>*'))boxes[path]=[r.left,r.top,r.width,r.height].map(round)
+  if(shown(el)&&!line&&!tiny&&!packed.has(el.closest('.btn'))&&!el.matches('.card-actions')&&!el.closest('[data-follows]')&&!el.closest('.btn>.words>*'))boxes[path]=[r.left,r.top,r.width,r.height].map(round)
   const words=[...el.childNodes].filter(n=>n.nodeType===3&&n.data.trim())
   if(words.length&&shown(el)&&!tiny){
    let box=el;while(['inline','contents'].includes(getComputedStyle(box).display))box=box.parentElement

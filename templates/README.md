@@ -29,7 +29,7 @@ The name, company and contact details on the pictures are fictional. The picture
 | 4 | [飛船繞過尖頂 / Airship Past the Spire](https://jaylooloomi.github.io/fork-card/?preview=1&material=velvet&theme=art-deco&effect=none&finish=gold-foil&l=zh-TW) | `art-deco` | `velvet` | `none` |  | `gold-foil` |
 | 5 | [掃過又落的楓 / Leaves After Raking](https://jaylooloomi.github.io/fork-card/?preview=1&material=hammered-copper&theme=japanese-zen&effect=sakura&finish=deboss&l=ja) | `japanese-zen` | `hammered-copper` | `sakura` |  | `deboss` |
 | 6 | [穹頂向星開 / Dome Open to Stars](https://jaylooloomi.github.io/fork-card/?preview=1&material=velvet&theme=astronomy&effect=fireflies&finish=gold-foil&l=en) | `astronomy` | `velvet` | `fireflies` |  | `gold-foil` |
-| 7 | [霓虹雨巷 / Raincoat Under Neon](https://jaylooloomi.github.io/fork-card/?preview=1&material=mirror-chrome&theme=cyberpunk&effect=none&finish=spot-uv&l=pt) | `cyberpunk` | `mirror-chrome` | `none` |  | `spot-uv` |
+| 7 | [霓虹雨巷 / Raincoat Under Neon](https://jaylooloomi.github.io/fork-card/?preview=1&material=obsidian&theme=cyberpunk&effect=none&finish=ink&l=zh-TW) | `cyberpunk` | `obsidian` | `none` |  | `ink` |
 | 8 | [有鹿在聽 / The Stag Listens](https://jaylooloomi.github.io/fork-card/?preview=1&material=walnut&theme=forest&effect=fireflies&finish=gold-foil&l=en) | `forest` | `walnut` | `fireflies` |  | `gold-foil` |
 | 9 | [夜半手沖 / The Late Pour](https://jaylooloomi.github.io/fork-card/?preview=1&material=kraft-paper&theme=coffee&effect=butterflies&finish=ink&l=es) | `coffee` | `kraft-paper` | `butterflies` |  | `ink` |
 | 10 | [穹頂向星開 / Dome Open to Stars](https://jaylooloomi.github.io/fork-card/?preview=1&material=carbon-fiber&theme=astronomy&effect=orbital-rings&finish=ink&l=zh-TW) | `astronomy` | `carbon-fiber` | `orbital-rings` |  | `ink` |
@@ -40,7 +40,7 @@ The name, company and contact details on the pictures are fictional. The picture
 | 15 | [彈一把晚霞 / Sunset on Six Strings](https://jaylooloomi.github.io/fork-card/?preview=1&material=anodized-aluminum&theme=music&effect=neon-trails&finish=ink&l=zh-TW) | `music` | `anodized-aluminum` | `neon-trails` |  | `ink` |
 | 16 | [彈一把晚霞 / Sunset on Six Strings](https://jaylooloomi.github.io/fork-card/?preview=1&material=paper-studio&theme=music&effect=none&finish=ink&l=en) | `music` | `paper-studio` | `none` |  | `ink` |
 | 17 | [貓頭鷹的板書 / Owl at the Blackboard](https://jaylooloomi.github.io/fork-card/?preview=1&material=blackened-steel&theme=education&effect=none&finish=ink&l=zh-TW) | `education` | `blackened-steel` | `none` |  | `ink` |
-| 18 | [一盞新芽 / A Seedling, Lit](https://jaylooloomi.github.io/fork-card/?preview=1&material=brushed-titanium&theme=ai-robots&effect=none&finish=ink&l=zh-TW) | `ai-robots` | `brushed-titanium` | `none` |  | `ink` |
+| 18 | [一盞新芽 / A Seedling, Lit](https://jaylooloomi.github.io/fork-card/?preview=1&material=mirror-chrome&theme=ai-robots&effect=none&finish=ink&l=zh-TW) | `ai-robots` | `mirror-chrome` | `none` |  | `ink` |
 | 19 | [持衡 / An Even Hand](https://jaylooloomi.github.io/fork-card/?preview=1&material=marble&theme=law&effect=none&finish=silver-foil&l=de) | `law` | `marble` | `none` |  | `silver-foil` |
 | 20 | [試衣鏡前的綠 / The Emerald Fitting](https://jaylooloomi.github.io/fork-card/?preview=1&material=silk&theme=fashion&effect=none&finish=rose-gold&l=zh-TW) | `fashion` | `silk` | `none` |  | `rose-gold` |
 | 21 | [再一個彎 / One More Bend](https://jaylooloomi.github.io/fork-card/?preview=1&material=oak&theme=cycling&effect=autumn-leaves&finish=deboss&l=es) | `cycling` | `oak` | `autumn-leaves` |  | `deboss` |

@@ -35,7 +35,7 @@
 - **A quiet series for technology companies.** Ten materials, ten themes and ten effects made to be calm: [twelve finished looks](#for-technology-companies) show them together.
 - **An effect as strong as you like.** Choose an effect in Customize, then drag Strength or use the arrow keys in 1% steps. Set it to 0% to hide the effect.
 - **Write on the card itself.** Choose *Edit text*, tap a line, type. Each of the eight languages has its own words, and the card changes as you write.
-- **Eight languages, one layout.** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. Changing the language changes the words and nothing else: no part of the page or the card moves.
+- **Eight languages, one layout.** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. The card stays in place while the toolbar buttons fit the translated labels.
 - **Words that suit the picture.** The sea turtle is the card of an ocean engineer, the wafer that of a semiconductor engineer. 60 invented people, each written in eight languages, lend the sample its words until you write your own.
 - **Share and keep.** Scanning the QR code opens a page with both sides in one 1500 × 1800 PNG. The showroom photographs your card in four scenes.
 
@@ -88,7 +88,7 @@ The scenes are generic and show no brand. Add your own company name in the edito
 
 ## Showroom
 
-<p align="center"><img src="docs/site-photograph.webp" width="900" alt="The showroom: the card photographed in a scene, with the languages and the ready-made looks below"><br><sub>Showroom: four photographic scenes, eight languages, and all ready-made looks in one strip.</sub></p>
+<p align="center"><img src="docs/site-photograph.webp" width="900" alt="The showroom with four scenes, language controls and a gallery of ready-made looks"><br><sub>The showroom opens on All looks. Filter by Tech firms, Business, Art &amp; design, Lifestyle or Explore.</sub></p>
 
 Choose a floating, stacked, handheld or marble setting and download the photograph (1800 × 1200). Switch languages to see the translated card in the same scene. Each theme comes with a different sample person. Once you edit your card, switching themes preserves your text.
 
@@ -113,7 +113,7 @@ To use one, copy its row from the [settings table](templates/README.md) into `pr
 <td width="33%" valign="top"><a href="templates/06-astronomy-velvet.webp"><img src="templates/06-astronomy-velvet.webp" width="100%" alt="Astronomy, Velvet, Fireflies, Gold foil"></a><br><b>6. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=velvet&amp;theme=astronomy&amp;effect=fireflies&amp;finish=gold-foil&amp;l=en">穹頂向星開<br>Dome Open to Stars</a></b><br>天文・絲絨・螢火蟲・燙金<br><sub>Astronomy · Velvet · Fireflies · Gold foil</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="templates/07-cyberpunk-mirror-chrome.webp"><img src="templates/07-cyberpunk-mirror-chrome.webp" width="100%" alt="Cyberpunk, Mirror chrome, Spot UV"></a><br><b>7. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=mirror-chrome&amp;theme=cyberpunk&amp;effect=none&amp;finish=spot-uv&amp;l=pt">霓虹雨巷<br>Raincoat Under Neon</a></b><br>賽博龐克・鏡面鍍鉻・局部上光<br><sub>Cyberpunk · Mirror chrome · Spot UV</sub></td>
+<td width="33%" valign="top"><a href="templates/07-cyberpunk-obsidian.webp"><img src="templates/07-cyberpunk-obsidian.webp" width="100%" alt="Cyberpunk, Obsidian"></a><br><b>7. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=obsidian&amp;theme=cyberpunk&amp;effect=none&amp;finish=ink&amp;l=zh-TW">霓虹雨巷<br>Raincoat Under Neon</a></b><br>賽博龐克・黑曜石<br><sub>Cyberpunk · Obsidian</sub></td>
 <td width="33%" valign="top"><a href="templates/08-forest-walnut.webp"><img src="templates/08-forest-walnut.webp" width="100%" alt="Forest, Walnut, Fireflies, Gold foil"></a><br><b>8. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;l=en">有鹿在聽<br>The Stag Listens</a></b><br>森林・胡桃木・螢火蟲・燙金<br><sub>Forest · Walnut · Fireflies · Gold foil</sub></td>
 <td width="33%" valign="top"><a href="templates/09-coffee-kraft-paper.webp"><img src="templates/09-coffee-kraft-paper.webp" width="100%" alt="Coffee, Kraft paper, Butterflies"></a><br><b>9. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=kraft-paper&amp;theme=coffee&amp;effect=butterflies&amp;finish=ink&amp;l=es">夜半手沖<br>The Late Pour</a></b><br>咖啡・牛皮紙・蝴蝶<br><sub>Coffee · Kraft paper · Butterflies</sub></td>
 </tr>
@@ -130,7 +130,7 @@ To use one, copy its row from the [settings table](templates/README.md) into `pr
 <tr>
 <td width="33%" valign="top"><a href="templates/16-music-paper-studio.webp"><img src="templates/16-music-paper-studio.webp" width="100%" alt="Music, Cotton letterpress paper"></a><br><b>16. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=paper-studio&amp;theme=music&amp;effect=none&amp;finish=ink&amp;l=en">彈一把晚霞<br>Sunset on Six Strings</a></b><br>音樂・活版純棉紙<br><sub>Music · Cotton letterpress paper</sub></td>
 <td width="33%" valign="top"><a href="templates/17-education-blackened-steel.webp"><img src="templates/17-education-blackened-steel.webp" width="100%" alt="Education, Blackened steel"></a><br><b>17. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=blackened-steel&amp;theme=education&amp;effect=none&amp;finish=ink&amp;l=zh-TW">貓頭鷹的板書<br>Owl at the Blackboard</a></b><br>教育・染黑鋼<br><sub>Education · Blackened steel</sub></td>
-<td width="33%" valign="top"><a href="templates/18-ai-robots-brushed-titanium.webp"><img src="templates/18-ai-robots-brushed-titanium.webp" width="100%" alt="AI robots, Brushed titanium"></a><br><b>18. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=brushed-titanium&amp;theme=ai-robots&amp;effect=none&amp;finish=ink&amp;l=zh-TW">一盞新芽<br>A Seedling, Lit</a></b><br>AI 機器人・髮絲紋鈦<br><sub>AI robots · Brushed titanium</sub></td>
+<td width="33%" valign="top"><a href="templates/18-ai-robots-mirror-chrome.webp"><img src="templates/18-ai-robots-mirror-chrome.webp" width="100%" alt="AI robots, Mirror chrome"></a><br><b>18. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=mirror-chrome&amp;theme=ai-robots&amp;effect=none&amp;finish=ink&amp;l=zh-TW">一盞新芽<br>A Seedling, Lit</a></b><br>AI 機器人・鏡面鍍鉻<br><sub>AI robots · Mirror chrome</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="templates/19-law-marble.webp"><img src="templates/19-law-marble.webp" width="100%" alt="Law, Marble, Silver foil"></a><br><b>19. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=marble&amp;theme=law&amp;effect=none&amp;finish=silver-foil&amp;l=de">持衡<br>An Even Hand</a></b><br>法律・大理石・燙銀<br><sub>Law · Marble · Silver foil</sub></td>

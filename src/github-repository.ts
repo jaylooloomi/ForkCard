@@ -1,4 +1,14 @@
 import type {Locale} from './config.ts'
+declare const __GITHUB_REPOSITORY__:string
+export function repositoryLink(){
+ const link=document.createElement('a')
+ link.id='github-repository-link';link.className='btn';link.target='_blank';link.rel='noopener noreferrer'
+ link.innerHTML=githubMark
+ const url=githubRepositoryUrl(location.href,__GITHUB_REPOSITORY__)
+ if(url)link.href=url
+ else link.hidden=true
+ return link
+}
 const ownerPattern=/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/
 const repoPattern=/^[a-zA-Z0-9_.-]{1,100}$/
 function address(owner:string,repo:string){return ownerPattern.test(owner)&&repoPattern.test(repo)&&repo!=='.'&&repo!=='..'?'https://github.com/'+owner+'/'+repo:null}
