@@ -72,7 +72,12 @@ test('the single prompt is localized and never includes a draft or URL credentia
   assert.ok(prompt.includes('alternatives')&&prompt.includes('looks'),lang)
   assert.ok(prompt.endsWith(`https://example.test/project/#match?lang=${lang}&looks=`)&&prompt.includes(fields.join(', ')),lang)
   assert.ok(prompt.includes('MEMORY.md')&&prompt.includes('memory.md'),lang)
-  if(lang==='zh-TW')assert.match(prompt,/省略鍵.*sampleFields.*留白/)
+  assert.ok(prompt.indexOf('ForkCard.render(spec, {name})')<prompt.indexOf('#proof?'),lang)
+  if(lang==='zh-TW'){
+   assert.match(prompt,/省略鍵.*sampleFields.*留白/)
+   assert.match(prompt,/出圖前.*姓名或暱稱.*職稱.*使用場合.*停下等我回答/)
+   assert.match(prompt,/needsName/)
+  }
   prompts.add(prompt)
  }
  assert.equal(prompts.size,8)

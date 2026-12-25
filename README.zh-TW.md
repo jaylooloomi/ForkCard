@@ -47,7 +47,7 @@
 2. 每款設計都有獨立連結，帶入外觀、特效強度和正反面公開文案。[試看完整名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。在預覽裡修改職稱、標題、介紹或專長，名片會即時翻到對應那一面。「分享預覽」會分享外觀與勾選的公開文案。「採用此版」才會儲存，15 秒內可以復原。
 3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。經你授權操作網頁的助手可用 `preview` 第二個參數傳入完整的本機名片，網址不含這些資料。除公開文案外，未填欄位會留白。若只想調整單一欄位，請用「編輯內容」。
 
-可以直接在對話中要求修改六個欄位。能操作網頁和附圖的助手可用 ForkCard.render(spec) 取得正反面 PNG，或擷取[雙面預覽](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)。其他助手可從 74 張雙面範例中選圖並標明是示意。最後的[查看動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)直接開啟互動首頁，保留本機設定。提示詞會請助手優先採用這次對話的資料，再從獲准使用的記憶或專案內的 MEMORY.md 補齊，出圖後才一次詢問還需確認的欄位。經你同意後可用 `ForkCard.render(spec, {name})` 在本機出圖。你也可以在預覽中填寫姓名並採用，讓同一瀏覽器的動態名片顯示你的姓名。分享網址不含姓名。示範站出圖時會用範例補足缺少的公司與聯絡資料，並在 sampleFields 列出示例欄位。傳入空字串可隱藏該欄。
+可以直接在對話中要求修改六個欄位。能操作網頁和附圖的助手可用 ForkCard.render(spec) 取得正反面 PNG，或擷取[雙面預覽](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)。其他助手可從 74 張雙面範例中選圖並標明是示意。最後的[查看動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)直接開啟互動首頁，保留本機設定。提示詞會請助手優先採用這次對話的資料，再從獲准使用的記憶或專案內的 MEMORY.md 補齊，出圖前會一起確認還缺的姓名或暱稱、職稱與使用場合。若指定匿名或只看示例，可略過姓名。經你同意後可用 `ForkCard.render(spec, {name})` 在本機出圖。你也可以在預覽中填寫姓名並採用，讓同一瀏覽器的動態名片顯示你的姓名。分享網址不含姓名。示範站出圖時會用範例補足缺少的公司與聯絡資料，並在 sampleFields 列出示例欄位。傳入空字串可隱藏該欄。
 
 靜態 API 包含七份 JSON 文件、256 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
 

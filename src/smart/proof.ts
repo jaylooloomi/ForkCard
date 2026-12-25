@@ -34,7 +34,7 @@ export async function renderProof(profile:Profile,spec:MatchSpec,local?:LocalCar
  const design=presentation(new URL(live).hash)
  if(!design)throw Error('Use one look and a language')
  const {front,back,fallback,sampleFields}=await draw(profile,design,live,local)
- return {front:front.toDataURL(),back:back.toDataURL(),fallback,live,review,sampleFields}
+ return {front:front.toDataURL(),back:back.toDataURL(),fallback,live,review,sampleFields,needsName:sampleFields.includes('name')}
 }
 
 export async function mountProof(host:HTMLElement,profile:Profile,design:Design){
