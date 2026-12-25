@@ -52,35 +52,50 @@
 
 ## 智能搭配
 
-[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，預設先進入「由 AI 引導」。按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞和表單會跟著介面切換，支援八種語言。ForkCard 不會自行把你的資料送給 AI 服務。
+**在咖啡展遇到一位咖啡店主，你會怎麼介紹自己？** 把這個場合和你實際做的事告訴 Claude 或 Codex，就能開始設計。以下是一個例子。
 
-1. **由 AI 引導**會請助手在對話裡顯示可填寫的欄位。若助手只支援文字，就依照表格直接回覆。填妥後才開始設計。也可切換到[進階填寫](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#brief)，填寫姓名、職稱、場合和實際工作。工作內容可由 AI 代擬，另外十欄皆為選填。填寫的內容會一起複製，聯絡資料可稍後在編輯器補上。
-2. **比較三款設計。** 助手會選一個適合你工作的主題，搭配三組材質、印刷與特效。例如咖啡烘焙師可以用同一把手沖壺，比較胡桃木、牛皮紙和亞麻布的效果。支援出圖與附件的助手能在對話中展示名片正反面，你可以直接回覆要修改的內容。
-3. **預覽並採用。** [試看咖啡烘焙師名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。編輯欄位時，名片會即時顯示對應的那一面。填入本機姓名，勾選要保留的公開文案，再按「**採用此版**」儲存到目前的瀏覽器。15 秒內可以復原。
+> 我是晨光烘焙所的咖啡烘焙師林小雨。這張名片要在咖啡展交給獨立店主。我會替店家試烘新豆，依杯測結果微調烘焙曲線。喜歡溫暖的木紋，不要動效。
 
-**分享預覽會帶哪些資料？** 完整名片連結會把姓名、聯絡資料、QR 目的地與文案放在網址的 # 後方。持有連結的人都能讀取這些資料。換裝置開啟也會顯示同一張名片，未填欄位留白。開啟連結不會直接覆蓋本機名片，舊版外觀連結仍然可用。
+<p align="center"><img src="docs/site-agent-result.webp" width="900" alt="林小雨的胡桃木名片正反面，油墨文字搭配手沖壺與咖啡吧台"></p>
+
+這是一張虛構的示範名片。點選材質比較同一幅手沖插畫的三種質感，或打開動態名片翻到背面，看看店主能讀到什麼。
+
+[胡桃木](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&finish=ink&effect=none&title=%E5%92%96%E5%95%A1%E7%83%98%E7%84%99%E5%B8%AB&headline=%E7%82%BA%E4%BD%A0%E7%9A%84%E5%BA%97%E8%A9%A6%E7%83%98%E6%96%B0%E8%B1%86&tagline=%E4%BE%9D%E6%9D%AF%E6%B8%AC%E7%B5%90%E6%9E%9C%E5%BE%AE%E8%AA%BF%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&area1=%E8%A9%A6%E7%83%98&area2=%E6%9D%AF%E6%B8%AC&area3=%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&card.name=%E6%9E%97%E5%B0%8F%E9%9B%A8&card.company=%E6%99%A8%E5%85%89%E7%83%98%E7%84%99%E6%89%80&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145) · [牛皮紙](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&finish=ink&effect=none&title=%E5%92%96%E5%95%A1%E7%83%98%E7%84%99%E5%B8%AB&headline=%E7%82%BA%E4%BD%A0%E7%9A%84%E5%BA%97%E8%A9%A6%E7%83%98%E6%96%B0%E8%B1%86&tagline=%E4%BE%9D%E6%9D%AF%E6%B8%AC%E7%B5%90%E6%9E%9C%E5%BE%AE%E8%AA%BF%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&area1=%E8%A9%A6%E7%83%98&area2=%E6%9D%AF%E6%B8%AC&area3=%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&material=kraft-paper&card.name=%E6%9E%97%E5%B0%8F%E9%9B%A8&card.company=%E6%99%A8%E5%85%89%E7%83%98%E7%84%99%E6%89%80&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145) · [亞麻布](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&finish=ink&effect=none&title=%E5%92%96%E5%95%A1%E7%83%98%E7%84%99%E5%B8%AB&headline=%E7%82%BA%E4%BD%A0%E7%9A%84%E5%BA%97%E8%A9%A6%E7%83%98%E6%96%B0%E8%B1%86&tagline=%E4%BE%9D%E6%9D%AF%E6%B8%AC%E7%B5%90%E6%9E%9C%E5%BE%AE%E8%AA%BF%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&area1=%E8%A9%A6%E7%83%98&area2=%E6%9D%AF%E6%B8%AC&area3=%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&material=linen&card.name=%E6%9E%97%E5%B0%8F%E9%9B%A8&card.company=%E6%99%A8%E5%85%89%E7%83%98%E7%84%99%E6%89%80&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145) · [開啟動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&strength=0&finish=ink&effect=none&title=%E5%92%96%E5%95%A1%E7%83%98%E7%84%99%E5%B8%AB&headline=%E7%82%BA%E4%BD%A0%E7%9A%84%E5%BA%97%E8%A9%A6%E7%83%98%E6%96%B0%E8%B1%86&tagline=%E4%BE%9D%E6%9D%AF%E6%B8%AC%E7%B5%90%E6%9E%9C%E5%BE%AE%E8%AA%BF%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&area1=%E8%A9%A6%E7%83%98&area2=%E6%9D%AF%E6%B8%AC&area3=%E7%83%98%E7%84%99%E6%9B%B2%E7%B7%9A&card.name=%E6%9E%97%E5%B0%8F%E9%9B%A8&card.company=%E6%99%A8%E5%85%89%E7%83%98%E7%84%99%E6%89%80&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145)
+
+### 換你做一張
+
+1. [開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，在「**由 AI 引導**」按「**複製提示詞**」，貼進 AI 對話。
+2. **直接在對話裡填寫。** 助手會顯示互動欄位或表格。填入姓名、職稱、使用對象和一件實際工作，其餘十欄選填。想先在網站填好，也可以用[進階填寫](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#brief)，再複製整份需求。
+3. **看圖再改。** 支援瀏覽器渲染與圖片附件的助手能在對話中展示正反面。你可以直接說「保留胡桃木，把背面標題改成『為你的店試烘新豆』」。文字優先採用油墨，也能指定其他工藝。
+4. **開啟預覽**後，修改欄位就能即時看到對應的那一面。按下「**採用此版**」才會儲存到目前的瀏覽器，單純開啟連結會保留原本的名片。
+
+<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配的「由 AI 引導」分頁與複製提示詞按鈕"></p>
+
+**分享前請確認內容。** 持有完整連結的人能讀取名片上的姓名、聯絡資料和 QR 目的地。只填願意分享的資訊。ForkCard 只會複製提示詞和你填的答案，由你決定何時貼給助手。
 
 ### 給 AI 助手與開發者
 
 [試用 Claude 與 Codex 搭配範例](https://jaylooloomi.github.io/fork-card/guide/zh-tw/#ai)，看看經常拜訪製造商的軟體工程師，怎麼從一句需求開始設計雙面名片。
 
-[靜態目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)提供七份 JSON 文件（含[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)）與 256 張預覽圖，涵蓋 182 件素材和 74 組搭配。每組搭配另有兩款備選。無須設定 API 金鑰或匯入 JSON。名片頁載入後即可執行下列程式。
+[靜態目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)提供[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)與 256 張預覽圖，涵蓋 182 件素材和 74 組搭配。每組搭配另有兩款備選。無須設定 API 金鑰或匯入 JSON。名片頁載入後即可執行下列程式。
 
 ```js
 const spec = {
-  looks: [2], lang: 'zh-TW', strength: 0, title: '咖啡烘焙師',
-  headline: '從生豆到日常的一杯', tagline: '依沖煮方式調整焙度與風味',
-  area1: '生豆選品', area2: '烘焙曲線', area3: '風味杯測'
+  looks: [2], lang: "zh-TW", strength: 0, finish: "ink", effect: "none",
+  title: "咖啡烘焙師", headline: "為你的店試烘新豆",
+  tagline: "依杯測結果微調烘焙曲線",
+  area1: "試烘", area2: "杯測", area3: "烘焙曲線"
 }
-const url = await window.ForkCard.link(spec)   // 公開預覽連結
-await window.ForkCard.preview(spec)           // 開啟預覽，等使用者確認
+const card = {
+  name: "林小雨", company: "晨光烘焙所",
+  email: "alex@example.org", telephone: "+1 202-555-0145"
+}
+const { front, back, review, alternatives, live } = await window.ForkCard.render(spec, card)
 ```
 
 用 `await ForkCard.render(spec, card)` 傳入同意分享的資料，可取得主款 `review`、兩個 `alternatives` 預覽與動態名片 `live`。文字預設採用油墨。只需完整預覽網址時可用 `ForkCard.link(spec, card)`，省略第二個參數就不帶入個人資料。先檢查 `needsName` 和 `sampleFields`，再把 `front`、`back` 兩個資料網址轉成 PNG 附件。具名出圖時，未提供的公司與聯絡欄位會留白。未具名的示範圖可能包含範例資料。[雙面示意圖](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)不含本機草稿。
 
 `ForkCard.preview(spec, localCard)` 可預覽完整的本機草稿，省略的私人欄位會留白。[AI 助手索引](https://jaylooloomi.github.io/fork-card/llms.txt)整理了指南、API 與範例連結。舊版 `#claude` 入口及 `claude.json` 仍可使用。
-
-<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配的「由 AI 引導」和「進階填寫」分頁"></p>
 
 ## 編輯自己的名片
 
