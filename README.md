@@ -21,9 +21,9 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>Open the live card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork this project</a></p>
 
-<p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="720" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
+<p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="900" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 
-<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
+<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="900" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
 
 <p align="center"><img src="docs/site-card.webp" width="900" alt="Forest ecologist Annika Buchwald’s walnut card with a deer and fireflies"><br><sub>First visits to the demo open on #8 Forest. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
 

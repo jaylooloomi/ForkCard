@@ -21,9 +21,9 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>打開名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 這個專案</a></p>
 
-<p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="720" alt="從名片正面到內容編輯、特效濃淡、展示大廳與雙面下載"></a><br><sub>▶ 觀看無聲導覽</sub></p>
+<p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="900" alt="從名片正面到內容編輯、特效濃淡、展示大廳與雙面下載"></a><br><sub>▶ 觀看無聲導覽</sub></p>
 
-<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="短片：客機低飛過一片鋪滿名片的地板，機尾氣流掀翻幾張名片，最後在 ForkCard 標題旁飛進夕陽"></a><br><sub>▶ 點圖看影片（13 秒，無聲）・飛機飛過一片鋪滿<a href="#72-組現成搭配">現成搭配</a>的地板</sub></p>
+<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="900" alt="短片：客機低飛過一片鋪滿名片的地板，機尾氣流掀翻幾張名片，最後在 ForkCard 標題旁飛進夕陽"></a><br><sub>▶ 點圖看影片（13 秒，無聲）・飛機飛過一片鋪滿<a href="#72-組現成搭配">現成搭配</a>的地板</sub></p>
 
 <p align="center"><img src="docs/site-card.webp" width="900" alt="森林生態學家柏安凝的胡桃木名片，鹿與螢火蟲映在林間"><br><sub>首次開啟示範站會看到 #8 森林。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
 
