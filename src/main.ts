@@ -154,7 +154,7 @@ root.dataset.boot='loading'
 let cancelColdWork:(()=>void)|undefined
 mount.innerHTML=`
   <header class="toolbar">
-    ${barBrand()}
+    ${barBrand('./guide/')}
     <div class="bar-end card-actions">
       <button class="btn end" id="locale-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="locale-menu">${icons.language}<span class="locale-current"></span><span class="locale-mark"></span></button>
     </div>
@@ -349,6 +349,11 @@ function syncLook(){
 }
 const syncText=()=>{
   const t=copy[locale],words=siteCopy[locale];root.lang=locale;settings.setLocale(locale);syncLook()
+  const guide=mount.querySelector<HTMLAnchorElement>('a.brand')!
+  guide.href=locale==='zh-TW'?'./guide/zh-tw/':'./guide/'
+  guide.title=locale==='zh-TW'?'ForkCard 電子名片製作指南':'ForkCard business card guide'
+  guide.setAttribute('aria-label',guide.title)
+  guide.target='_blank';guide.rel='noopener'
   repoLink.setAttribute('aria-label',githubRepoLabels[locale]);repoLink.title=githubRepoLabels[locale]
   syncCard();editor.setLocale(locale)
   id('qr-link').setAttribute('aria-label',t.visit)

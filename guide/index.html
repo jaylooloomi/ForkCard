@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D digital business cards with Three.js, AI and QR codes | ForkCard</title>
+<meta name="description" content="Make a two-sided business card in your browser. Compare three professions, try Claude or Codex for design suggestions, and publish your own QR-linked card on GitHub Pages.">
+<meta property="og:title" content="3D digital business cards with Three.js, AI and QR codes | ForkCard">
+<meta property="og:description" content="Make a two-sided business card in your browser. Compare three professions, try Claude or Codex for design suggestions, and publish your own QR-linked card on GitHub Pages.">
+<meta property="og:type" content="article">
+<link rel="icon" href="../src/assets/site/seal.svg">
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><img width="29" height="29" src="../src/assets/site/seal.svg" alt="">ForkCard</a>
+  <nav><a href="#publish">Publish</a><a href="zh-tw/" lang="zh-TW">繁體中文</a><a href="https://github.com/jaylooloomi/fork-card">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="kicker">ForkCard · Field guide</p>
+    <h1>Make a 3D business card that flips.</h1>
+    <p class="intro">What does a forest ecologist put on a business card? A deer among fireflies on the front, a clearing in the woods on the back. ForkCard brings both sides to life with Three.js. Pick one of 74 templates and edit it in your browser.</p>
+    <div class="actions"><a class="button" href="../#live?looks=8&amp;lang=en">Flip the forest card ↗</a><a href="#examples">Explore examples ↓</a></div>
+  </div>
+  <a class="pair" href="../#live?looks=8&amp;lang=en" aria-label="Try the interactive forest card">
+    <span class="face"><img vite-ignore src="../templates/08-forest-walnut.webp" width="1000" height="1224" alt="A deer and fireflies on walnut"></span>
+    <span class="face"><img vite-ignore src="../templates/08-forest-walnut.webp" width="1000" height="1224" alt=""></span>
+  </a>
+</section>
+<section id="examples">
+  <p class="kicker">01 · Choose a scene</p>
+  <h2>What do you want people to remember?</h2>
+  <div class="grid">
+    <a class="example" href="../#live?looks=2&amp;lang=en">
+      <span class="face"><img vite-ignore src="../templates/02-coffee-walnut.webp" width="1000" height="1224" alt="A pour-over kettle on walnut" loading="lazy"></span>
+      <strong>Coffee roaster ↗</strong>Use the back for a tasting note. Copper foil picks up the warm tones of the wooden counter.
+    </a>
+    <a class="example" href="../#live?looks=28&amp;lang=en">
+      <span class="face"><img vite-ignore src="../templates/28-software-soft-touch-black.webp" width="1000" height="1224" alt="A desk with a glowing monitor" loading="lazy"></span>
+      <strong>Software engineer ↗</strong>A late-night desk sets the scene. Turn down the digital rain for client meetings and list three problems you solve.
+    </a>
+    <a class="example" href="../#live?looks=64&amp;lang=en">
+      <span class="face"><img vite-ignore src="../templates/64-cloud-platform-white-zirconia.webp" width="1000" height="1224" alt="White towers above a bank of clouds" loading="lazy"></span>
+      <strong>Cloud architect ↗</strong>Give a technical title room to breathe on white zirconia. Use the back to explain a migration in one sentence.
+    </a>
+  </div>
+</section>
+<section id="edit" class="split">
+  <div><p class="kicker">02 · Make it yours</p><h2>How do I edit both sides?</h2></div>
+  <div>
+    <ol>
+      <li>Open an example and choose <b>Edit text</b>. Put your name, role and contact details on the front. Flip the card and add a headline, a one-line introduction and up to three skills.</li>
+      <li>Write a version for each audience. The editor supports English, Traditional Chinese, Japanese, Korean, German, French, Spanish and Portuguese.</li>
+      <li>Choose <b>Customize</b> to mix 60 materials, 62 themes and 60 effect options. Set Strength to 0% to hide the effect, or keep a subtle shimmer behind the type.</li>
+    </ol>
+  </div>
+</section>
+<section id="ai" class="split">
+  <div><p class="kicker">03 · Smart match</p><h2>Design with Claude or Codex</h2></div>
+  <div>
+    <p>Open <a href="../?preview=1&amp;l=en#agent">Smart match</a>, copy the prompt and paste it into a web-enabled assistant. Add a brief like this one.</p>
+    <blockquote>“Call me Alex. I’m a software engineer visiting machine manufacturers. Keep the design quiet, avoid robots and show me three materials. On the back, explain how I turn shop-floor routines into software.”</blockquote>
+    <p>The assistant can read the <a href="../agent.md">design guide</a> and <a href="../api/v1/catalog.json">JSON asset catalog</a> to match a scene to your profession. With browser and attachment tools it can render two PNGs in chat. Otherwise, open a <a href="../#proof?looks=28&amp;lang=en&amp;title=Software+Engineer">two-sided sample</a>.</p>
+    <p>ForkCard needs no backend or AI key. Your assistant may need its own account. Keep private details out of prompts and public preview links.</p>
+  </div>
+</section>
+<section id="publish" class="split">
+  <div><p class="kicker">04 · Share</p><h2>Share by QR code on GitHub Pages</h2></div>
+  <div>
+    <p>Need a file today? Choose <b>Share card → Download</b> for one 1500 × 1800 PNG with both sides. Your edits stay in this browser. Copying a design link alone won’t publish them.</p>
+    <ol>
+      <li>For a permanent URL, <a href="https://github.com/jaylooloomi/fork-card/fork">fork the project</a> and export <code>profile.json</code> from Edit text. Remove all sample details and check every language before committing the file to your own fork.</li>
+      <li>In Settings → Pages, choose GitHub Actions as the source. Run <b>Deploy business card</b> under Actions, or push to <code>main</code>.</li>
+      <li>Open the published card and scan its QR code with another device. It opens your Share card page by default. Set <code>qrUrl</code> to use a different HTTPS destination.</li>
+    </ol>
+  </div>
+</section>
+</main>
+<footer>
+  <a href="https://github.com/jaylooloomi/fork-card">ForkCard by jaylooloomi ↗</a>
+  <nav><a href="../llms.txt">Agent index</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">License</a><a href="../">Open the editor ↗</a></nav>
+</footer>
+</body>
+</html>

@@ -18,6 +18,7 @@ export default defineConfig({
     __GITHUB_REPOSITORY__: JSON.stringify(process.env.GITHUB_REPOSITORY || process.env.VITE_GITHUB_REPOSITORY || '')
   },
   build: {
+    rollupOptions: {input:{app:'index.html',guide:'guide/index.html',guideZh:'guide/zh-tw/index.html'}},
     target: 'es2022', chunkSizeWarningLimit: 900,
     // A visitor sees one room of fifty. Small pictures would otherwise all travel inside the first script.
     assetsInlineLimit: file => /[\\/]src[\\/]assets[\\/](site|swatches|fonts)[\\/]/.test(file) ? false : undefined
