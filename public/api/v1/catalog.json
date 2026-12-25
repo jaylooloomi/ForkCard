@@ -4,7 +4,9 @@
   "home": "../../",
   "resolve": "Resolve each relative path against the JSON document containing it.",
   "route": "#match?",
-  "example": "#match?looks=61,62,64&lang=zh-TW&strength=22",
+  "example": "#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping",
+  "artwork": "Before final selection, fetch the preview images for the shortlisted looks using your web tool. Resolve preview paths against templates.json.",
+  "delivery": "Return a distinct link per design. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.",
   "languages": [
     "zh-TW",
     "en",

@@ -44,13 +44,17 @@
 [開啟智能搭配](https://jaylooloomi.github.io/fork-card/#agent)，按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會使用你選擇的語言，並指向自己網站上的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。網站不會自動將資料送給 AI 服務。
 
 1. 若助手還不熟悉你的需求，告訴它你的職業和使用場合。它能查閱[素材目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)、查看候選圖片、撰寫正反面文案，再交回一款首選和兩款備選。
-2. 點開助手提供的連結，即可[比較三款示範](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=zh-TW&strength=22&title=%E6%99%B6%E7%89%87%E7%94%A2%E5%93%81%E7%B6%93%E7%90%86)，翻面檢查、勾選文案。按「套用搭配」才儲存，套用後有 15 秒可以復原。
+2. 每款設計都有獨立連結，帶入外觀、特效強度和正反面公開文案。[試看完整名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)，翻面檢查並勾選文案。預覽會保留原有或範例的姓名和聯絡方式，可在本機編輯。按「套用搭配」才儲存，套用後有 15 秒可以復原。
 3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。經你授權操作網頁的助手可用 `preview` 第二個參數傳入完整的本機名片，網址不含這些資料。除公開文案外，未填欄位會留白。若只想調整單一欄位，請用「編輯內容」。
 
 靜態 API 包含七份 JSON 文件、252 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
 
 ```js
-const spec = { looks: [61, 62, 64], lang: 'zh-TW', strength: 22, title: '晶片產品經理' }
+const spec = {
+  looks: [2], lang: 'zh-TW', strength: 0, title: '咖啡烘焙師',
+  headline: '從生豆到日常的一杯', tagline: '依沖煮方式調整焙度與風味',
+  area1: '生豆選品', area2: '烘焙曲線', area3: '風味杯測'
+}
 const url = await window.ForkCard.link(spec)
 await window.ForkCard.preview(spec)
 ```

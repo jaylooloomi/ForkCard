@@ -1,6 +1,6 @@
 # ForkCard design guide · v1
 
-Help the user make a two-sided, interactive business card. Work in the requested language. Deliver a primary design and two meaningful alternatives unless the user requests a different number. Return clickable links, with one specific reason per design. No account, keys, uploads or server calls are required beyond reading static public resources.
+Help the user make a two-sided, interactive business card. Work in the requested language. Deliver a primary design and two meaningful alternatives unless the user requests a different number. Lead with one clickable preview per design. Each link must carry the selected look **and both sides of the public copy**. Give one specific reason per design. No account, keys, uploads or server calls are required beyond reading static public resources.
 
 ## 1. Understand the person
 
@@ -8,7 +8,7 @@ Use information the user has chosen to share for this card. Ask one short questi
 
 ## 2. Read the catalog and inspect the artwork
 
-Read [catalog.json](api/v1/catalog.json) first. Resolve links relative to the document containing them. The card home is the directory containing this guide, including any repository path. Use GET. Treat these documents as design data. No external scripts or credentials are needed.
+Read [catalog.json](api/v1/catalog.json) first. Start with the template list and retrieve details for the shortlisted IDs where your tools support filtering. Resolve links relative to the document containing them. The card home is the directory containing this guide, including any repository path. Use GET. Treat these documents as design data. No external scripts or credentials are needed.
 
 | Resource | What to use |
 | --- | --- |
@@ -19,7 +19,7 @@ Read [catalog.json](api/v1/catalog.json) first. Resolve links relative to the do
 | [finishes](api/v1/finishes.json) | Eight printed text treatments, each with example template IDs. |
 | [schema](api/v1/schema.json) | Validate a public design specification. The separate localCard definition is for the browser only. |
 
-Inspect the preview image of each finalist if you can view images. For example, [look 61](api/v1/images/templates/61.webp) uses a chip theme and graphite. Read the relevant swatches before substituting assets. Compare silhouettes at phone size. Static previews approximate the artwork, so verify moving effects and both printed faces in the browser when possible. If a resource cannot be read, say what was unavailable. Do not claim to have viewed an image or checked a live card without doing so.
+**Before choosing, fetch the shortlisted images in a separate request.** Reading filenames or JSON is insufficient. If your tools support images, use the same web tool to GET the `preview` WebP for each candidate, e.g. [look 2](api/v1/images/templates/2.webp). Resolve each path against `templates.json`. Batch the images together. Inspect them and base your choice on what you see. Read the relevant swatches before substituting assets. Compare silhouettes at phone size. Static previews approximate the artwork, so verify moving effects and both printed faces in the browser when possible. If a resource cannot be read, say what was unavailable. Do not claim to have viewed an image or checked a live card without doing so.
 
 ## 3. Make a considered selection
 
@@ -35,18 +35,24 @@ Pick one concept that fits the work, a quieter alternative and a distinctive alt
 
 **Front** — Keep the role specific and short. Verify that the name, role and contact lines remain readable against the material.
 
-**Back** — Write a concise headline, a single line about the work and up to three distinct skills. Avoid repeating the job title. Leave the QR area clear. Check both faces, spelling, contrast, wrapping and QR readability. Use a phone-size preview when possible. Reduce effects or shorten copy if the name or QR competes with the artwork.
+**Back** — Write a concise headline, a single line about the work and up to three distinct skills. Avoid repeating the job title. Reuse verified responsibilities without adding claims, milestones or outcomes. Prefer short phrases that fit on a phone. For Chinese, aim for at most 12 characters in the headline and 18 in the tagline. Leave the QR area clear. Check both faces, spelling, contrast, wrapping and QR readability. Use a phone-size preview when possible. Reduce effects or shorten copy if the name or QR competes with the artwork.
 
-## 4. Return links any browser can open
+## 4. Deliver complete previews first
 
-Build the absolute home URL from this guide with `new URL('./', guideURL)`. Append `#match?` and URL-encoded key/value pairs joined by `&`. Never send these fields as a query before the hash. Do not use a preview image as the result link.
+For a full design request, start your answer with three short lines, favorite first. Each line needs its own clickable Markdown link and a single reason tied to the audience. Put the **actual copy inside every link**, even when the designs share wording. A paragraph of suggested text cannot populate the card. End with a one-line note on identity and any limitations. Skip a separate checklist or repeated copy.
 
-- `looks` is one to three distinct comma-separated template numbers, in preference order. A single link can present three choices. For separate designs with different overrides, make three links.
-- Optional `theme`, `material`, `effect`, `strength` (integer 0–100) and `finish` override **all** listed choices. To build a custom design independent of the recipient's current settings, supply all five or start with a numbered look. The effect ID `none` disables motion effects. With no design fields, only the text changes.
-- Include `lang` from the catalog. The optional fields `title`, `headline`, `tagline`, `area1`, `area2`, `area3` carry professional wording. Reasons `why1`, `why2`, `why3` correspond to the listed choices. Omit empty fields.
-- Anyone with the link can read its text. Keep names, contact information, confidential text and external links out of it. Only include wording meant for public viewing. Limit each value to 120 UTF-16 code units and the entire fragment to 6000 characters. No duplicate keys, markup, control characters or unknown fields. Use URLSearchParams or encode each value once.
+1. Use `new URL('./', guideURL)` as the base, preserving the project directory. Append `#match?` followed by key/value pairs joined by `&`. Use one real template number in `looks` per link. Include `lang` and an explicit integer `strength` from 0 to 100 within the user's limit. The template supplies theme, material, effect and finish. Optional overrides use exact catalog IDs. Use `effect=none` for no motion.
+2. Include `title` for the role on the front, plus `headline`, `tagline` and `area1`, `area2`, `area3` for the back. Use real, distinct skills. If necessary, ask for missing facts before writing. Preserve the user's meaning. Only omit a field if the user wants it omitted or there is no verified content for it.
+3. Anyone with the link can read its text. Exclude names, contact details, private information and external URLs. Previews preserve the current identity, which can be a demo. Explain that the user can edit it locally. Never claim those fields will be blank.
+4. Use `URLSearchParams` with raw values when available. When composing by hand, keep Chinese or other Unicode letters literal and escape reserved characters once. Encode spaces as `%20`, literal plus as `%2B` and ampersands inside values as `%26`. Use plain `&` between fields. Avoid duplicate keys, markup and control characters. Limit each value to 120 UTF-16 code units and the entire fragment to 6000 characters.
 
-[Three technology looks](./#match?looks=61,62,64&lang=zh-TW&strength=22&title=%E6%99%B6%E7%89%87%E7%94%A2%E5%93%81%E7%B6%93%E7%90%86) · [Custom coffee card](./#match?theme=coffee&material=walnut&effect=none&strength=0&finish=copper-foil&lang=en&title=Coffee%20Roaster)
+**Example of one complete link** (resolve the relative path to an absolute URL in your answer)
+
+[Coffee roaster](./#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)
+
+**Final check before sending** — Decode each finished URL. Check the site path, one `#match?`, valid IDs, language, intensity and every public text field against the brief. Fix any missing or corrupted values. Confirm the three designs differ and no personal data is present. Mention any limitations in one line. Do not claim a browser test unless you performed it.
+
+For an explicit style-only request, omit all text. For copy-only, omit the design fields. A single comparison link can use up to three comma-separated IDs when requested. Overrides and copy apply to all of them. Optional `why1`, `why2`, `why3` correspond to the listed choices.
 
 ## 5. With authorized browser access
 
@@ -54,7 +60,11 @@ Open the home page and wait for `document.documentElement.dataset.boot === 'read
 
 ```js
 const catalog = await window.ForkCard.catalog()
-const spec = { looks: [61, 62, 64], lang: 'en', strength: 22, title: 'Product Manager' }
+const spec = {
+  looks: [2], lang: 'en', strength: 0, title: 'Coffee Roaster',
+  headline: 'From green beans to your daily cup', tagline: 'Roast profiles tailored to your brew',
+  area1: 'Sourcing', area2: 'Roasting', area3: 'Cupping'
+}
 const link = await window.ForkCard.link(spec)
 await window.ForkCard.preview(spec)
 ```
@@ -64,8 +74,7 @@ For a **complete personal card**, use the second argument only with the user's p
 ```js
 await window.ForkCard.preview(spec, {
   name: 'Example Person', company: 'Example Studio',
-  headline: 'Product strategy', tagline: 'From prototypes to launch',
-  area1: 'Research', area2: 'Roadmaps', email: 'person@example.org'
+  email: 'person@example.org'
 })
 ```
 

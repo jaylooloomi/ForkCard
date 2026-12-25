@@ -44,13 +44,17 @@
 [Open Smart match](https://jaylooloomi.github.io/fork-card/#agent) and choose **Copy prompt**. Paste it into an assistant with web access. The prompt is written in your selected language and points to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on your own deployment. Your browser never sends the request to an AI provider.
 
 1. Tell the assistant about your work and audience if it needs more context. It can inspect the [catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json), compare candidate images, write both sides and recommend one design and two alternatives.
-2. Open a returned link to [compare three examples](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=en&strength=22&title=Product%20Manager), flip the card and review the wording. Only **Apply** saves changes. An undo button appears for 15 seconds.
+2. Each design gets its own link with the look, effect intensity and public copy for both faces. [Try a complete preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Flip the card, review the text and edit your identity locally. Your current or sample identity stays on the card. Only **Apply** saves changes. You can undo for 15 seconds.
 3. Anyone with a preview link can read its text. Keep personal details out of links. With your permission, an agent operating the page can pass a complete private draft as the second argument of `preview`. Omitted fields are blank except for the public wording. Use the editor to change individual details.
 
 The static API has seven JSON documents, 252 image previews and a [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json). It requires no backend, file import or API key. Once the card is ready, browser agents can use the page API.
 
 ```js
-const spec = { looks: [61, 62, 64], lang: 'zh-TW', strength: 22, title: '晶片產品經理' }
+const spec = {
+  looks: [2], lang: 'en', strength: 0, title: 'Coffee Roaster',
+  headline: 'From green beans to your daily cup', tagline: 'Roast profiles tailored to your brew',
+  area1: 'Sourcing', area2: 'Roasting', area3: 'Cupping'
+}
 const url = await window.ForkCard.link(spec)
 await window.ForkCard.preview(spec)
 ```

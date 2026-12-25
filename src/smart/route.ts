@@ -76,12 +76,21 @@ export function matchLink(href:string,spec:MatchSpec){
  return url.href
 }
 
+// Full design examples should populate both faces. Style-only links remain valid.
+export const designExample:MatchSpec={
+ looks:[2],lang:'en',strength:0,title:'Coffee Roaster',
+ headline:'From green beans to your daily cup',tagline:'Roast profiles tailored to your brew',
+ area1:'Sourcing',area2:'Roasting',area3:'Cupping'
+}
+export const exampleFragment=()=>new URL(matchLink('https://example.org/',designExample)).hash
+
 export function catalogueData(){
  return {
   guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
-  route:'#match?',example:'#match?looks=61,62,64&lang=zh-TW&strength=22',
+  route:'#match?',example:exampleFragment(),
   instructions:[
    'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
+   'For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Existing identity fields remain unchanged.',
    'looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.',
    'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.',
    'Read agent.md and api/v1/catalog.json relative to the card directory. Open #agent to copy the brief. Open a #match link or call await window.ForkCard.preview(spec) to review.',

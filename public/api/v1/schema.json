@@ -484,20 +484,16 @@
   "examples": [
     {
       "looks": [
-        61,
-        62,
-        64
+        2
       ],
-      "lang": "zh-TW",
-      "strength": 22,
-      "title": "晶片產品經理"
-    },
-    {
-      "theme": "coffee",
-      "material": "walnut",
-      "effect": "none",
-      "finish": "copper-foil",
-      "lang": "en"
+      "lang": "en",
+      "strength": 0,
+      "title": "Coffee Roaster",
+      "headline": "From green beans to your daily cup",
+      "tagline": "Roast profiles tailored to your brew",
+      "area1": "Sourcing",
+      "area2": "Roasting",
+      "area3": "Cupping"
     }
   ]
 }
