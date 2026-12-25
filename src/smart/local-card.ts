@@ -8,7 +8,7 @@ import {change,type Draft} from './match.ts'
 
 export type LocalCard={name:string}&Partial<Record<EditField,string>>
 
-// Deliberately separate from the URL parser. Contact data never enters a preview link.
+// Validate both explicit API arguments and complete-card fragments.
 export function localCard(value:unknown):LocalCard{
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Expected a local card')
  const card:LocalCard={name:''}

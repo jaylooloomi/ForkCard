@@ -16,7 +16,7 @@ import {captureArt,compose,type Look} from '../download'
 import {TEXT_FINISHES,finishLabels} from '../text-finish'
 import {isSample} from '../sample-person'
 import {catalogue,change,fields,type Draft} from './match'
-import {previewLink,type Preview} from './route'
+import {matchLink,previewLink,type Preview} from './route'
 import {sampleFields} from './examples'
 import {reviewEdits,localCard,localEdits,type LocalCard} from './local-card'
 
@@ -26,7 +26,7 @@ export function reviewTheme(preview:Preview,current:string){
  const id=preview.proposal.ideas[0]?.id
  return preview.spec.theme??(id?catalogue[id-1].theme:current)
 }
-export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState)=>Promise<void>,preview:Preview,local?:LocalCard){
+export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState)=>Promise<void>,preview:Preview,local:LocalCard|undefined=preview.card){
  const {spec,proposal:choice}=preview,lang=now.locale,t=labels(lang),ui=siteCopy[lang]
  const target=()=>spec.lang??lang
  const box=document.createElement('dialog')
@@ -45,7 +45,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   </section>
   <footer><div role="status"></div>
    <input data-link readonly hidden aria-label="${ui.copyLink}">
-   <button id="smart-share" class="btn">${icons.share}${local?t.shareStyle:t.share}</button>
+   <button id="smart-share" class="btn">${icons.share}${local&&!preview.card?t.shareStyle:t.share}</button>
    <button data-apply id="smart-apply" class="btn solid">${icons.check}${t.apply}</button>
   </footer>`
  const get=<T extends HTMLElement=HTMLElement>(s:string)=>box.querySelector<T>(s)!
@@ -62,7 +62,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   }
  }
  const share=get<HTMLButtonElement>('#smart-share'),link=get<HTMLInputElement>('[data-link]')
- const hint=local?t.replace:t.approve
+ const hint=preview.card?t.fullLink:local?t.replace:t.approve
  const showName=!local&&isSample(now.base)&&!!Object.keys(choice.draft).length
  const controls=new Map<EditField,{text:HTMLInputElement;tick?:HTMLInputElement}>()
  function approved(){
@@ -80,7 +80,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
  }
  function edited(validate=false){
   const theme=now.look.selection.theme
-  if(local)return localEdits(validate?localCard(privateDraft()):privateDraft(),choice.draft,theme,target())
+  if(local)return localEdits(validate?localCard(privateDraft()):privateDraft(),choice.draft,chosen().selection.theme,target())
   const patch=approved()
   if(showName){
    const name=controls.get('name')!.text.value.trim()
@@ -209,7 +209,12 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
  share.onclick=async()=>{
   if(busy)return
   let url:string
-  try{url=previewLink(now.href,chosen(),target(),approved())}
+  try{
+   const look=chosen(),id=choice.ideas[index]?.id
+   url=preview.card?matchLink(now.href,{
+    ...(id?{looks:[id]}:{}),lang:target(),...look.selection,finish:look.finish,strength:look.strength
+   },privateDraft()):previewLink(now.href,look,target(),approved())
+  }
   catch{status.textContent=t.bad;return}
   share.disabled=true
   try{

@@ -58,7 +58,7 @@
 2. **Compare three designs.** The assistant picks one theme for your work and proposes three material, finish and effect combinations. For example, the coffee illustration can appear on walnut, kraft paper or linen. An assistant with rendering and attachment tools can show the front and back in chat. Ask for changes in plain language.
 3. **Review and apply.** [Try the coffee roaster preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Editing a field shows the corresponding face. Enter a name locally and check the public text to keep. **Use this design** saves it in this browser. You have 15 seconds to undo.
 
-**What travels with a link?** Anyone with a **Share preview** link can read the selected public text. Keep personal details out of the job title, headline, tagline and three skills. The dedicated name and contact fields stay out of the URL. An [animated card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) can use a saved local name on your device. Another browser may show a placeholder.
+**What travels with a link?** A complete link includes the name, approved contact details, QR destination and copy in the fragment. Anyone with the link can read these details. A new browser sees the same card, with omitted fields blank. The card stays temporary until applied. Older design links still work.
 
 ### For agents and developers
 
@@ -76,7 +76,7 @@ const url = await window.ForkCard.link(spec)   // Public review link
 await window.ForkCard.preview(spec)           // Review before saving
 ```
 
-Use `await ForkCard.render(spec, {name})` for an approved display name. Check `needsName` and `sampleFields` before attaching the `front` and `back` PNG data URLs as files. Named renders leave omitted company and contact details blank. An unnamed demo may show sample data. A [two-sided sample](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster) contains no private draft.
+Use `await ForkCard.render(spec, card)` with approved fields. The result includes `review`, two `alternatives` with review links and `live`. Text defaults to ink. Use `ForkCard.link(spec, card)` for a complete preview URL or omit the second argument for a design link. Check `needsName` and `sampleFields` before attaching the `front` and `back` PNG data URLs as files. Named renders leave omitted company and contact details blank. An unnamed demo may show sample data. A [two-sided sample](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster) contains no private draft.
 
 `ForkCard.preview(spec, localCard)` instead opens a complete local draft. Omitted private fields are blank. See the [agent index](https://jaylooloomi.github.io/fork-card/llms.txt) for the guide, API and example routes. The older `#claude` entry and `claude.json` still work.
 

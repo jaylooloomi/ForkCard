@@ -1,4 +1,5 @@
-import {intake} from './workflow.ts'
+import {intake,inkRule,linkRules} from './workflow.ts'
+import {localCard,type LocalCard} from './local-card.ts'
 import {catalog,canonicalAssetId} from '../assets/catalog.ts'
 import {isLocale,locales,type Locale} from '../config.ts'
 import {isTextFinish,TEXT_FINISHES,type TextFinish} from '../text-finish.ts'
@@ -11,7 +12,7 @@ export type MatchSpec=Draft & Partial<Selections> & {
  looks?:number[];lang?:Locale;finish?:TextFinish;strength?:number
  why1?:string;why2?:string;why3?:string
 }
-export type Preview={spec:MatchSpec;mode:Mode;proposal:Proposal}
+export type Preview={spec:MatchSpec;mode:Mode;proposal:Proposal;card?:LocalCard}
 const axes={theme:'themes',material:'materials',effect:'effects'} as const
 export function validLine(value:string){
  return !!value.trim()&&value.length<=120&&!/[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}\uFFFD]|:\/\/|www\.|@/iu.test(value)
@@ -19,12 +20,19 @@ export function validLine(value:string){
 // All inputs (links, pasted URLs and the in-page API) go through this parser.
 // An invalid field invalidates the whole suggestion rather than silently applying part of it.
 export function parseMatch(hash:string):Preview|null{
- if(!hash.startsWith('#match?')||hash.length>6000||/%(?![\da-f]{2})/i.test(hash))return null
+ if(!hash.startsWith('#match?')||hash.length>32000||/%(?![\da-f]{2})/i.test(hash))return null
  const params=new URLSearchParams(hash.slice(7)),spec:MatchSpec={},seen=new Set<string>()
+ const identity:Record<string,string>=Object.create(null)
  const draft:Draft={}
  for(const [key,value] of params){
-  if(seen.has(key)||!validLine(value))return null
+  if(seen.has(key))return null
   seen.add(key)
+  if(key.startsWith('card.')){
+   if(value.includes('\uFFFD'))return null
+   identity[key.slice(5)]=value
+   continue
+  }
+  if(!validLine(value))return null
   const field=fields.find(f=>f===key)
   if(field){draft[field]=spec[field]=value.trim();continue}
   switch(key){
@@ -47,13 +55,17 @@ export function parseMatch(hash:string):Preview|null{
   }
  }
  const style=!!(spec.looks||spec.theme||spec.material||spec.effect||spec.finish||spec.strength!==undefined)
- const writing=!!Object.keys(draft).length
+ let card:LocalCard|undefined
+ if(Object.keys(identity).length){
+  try{card=localCard(identity)}catch{return null}
+ }else if(hash.length>6000)return null
+ const writing=!!card||!!Object.keys(draft).length
  if(!style&&!writing)return null
  const ids=spec.looks??[]
  const reasons=[spec.why1,spec.why2,spec.why3]
  if(reasons.slice(ids.length).some(Boolean))return null
  const ideas=ids.map((id,i)=>({id,reason:reasons[i]??''}))
- return {spec,mode:style?(writing?'both':'style'):'copy',proposal:{ideas,draft}}
+ return {spec,mode:style?(writing?'both':'style'):'copy',proposal:{ideas,draft},...(card?{card}:{})}
 }
 
 export function parseLink(text:string,href:string){
@@ -65,16 +77,22 @@ export function parseLink(text:string,href:string){
   return parseMatch(url.hash)
  }catch{return null}
 }
-export function matchLink(href:string,spec:MatchSpec){
+export function matchLink(href:string,spec:MatchSpec,card?:LocalCard){
  const url=new URL(href),params=new URLSearchParams()
  for(const [key,value] of Object.entries(spec)){
+  if(key.startsWith('card.'))throw Error('Pass a complete card separately')
   if(key==='looks'){
    if(!Array.isArray(value)||!value.every(Number.isInteger))throw Error('Invalid looks')
    params.set(key,value.join(','))
   }else if(key==='strength'?Number.isInteger(value):typeof value==='string')params.set(key,String(value))
   else throw Error('Invalid field')
  }
- url.search='';url.hash='match?'+params.toString().replaceAll('%2C',',')
+ // Only caller-supplied fields go into the fragment. Never read browser edits.
+ if(card!==undefined){
+  for(const [key,value] of Object.entries(localCard(card)))params.set('card.'+key,value)
+  if(!params.has('finish'))params.set('finish','ink')
+ }
+ url.username='';url.password='';url.search='';url.hash='match?'+params.toString().replaceAll('%2C',',')
  if(!parseMatch(url.hash))throw Error('Invalid ForkCard preview')
  return url.href
 }
@@ -88,8 +106,7 @@ export function previewLink(href:string,look:Look,lang:Locale,draft:Draft){
  return matchLink(href,spec)
 }
 
-// Chat images and the full-page viewer share a single public design. Neither
-// route encodes personal identity. The live viewer can add local edits.
+// Complete links override any saved card for this view only.
 export function presentation(hash:string){
  if(!/^#(proof|live)\?/.test(hash))return null
  const preview=parseMatch(hash.replace(/^#\w+\?/,'#match?'))
@@ -101,7 +118,22 @@ export function presentation(hash:string){
   selection:{theme:spec.theme??base.selection.theme,material:spec.material??base.selection.material,effect:spec.effect??base.selection.effect},
   finish:spec.finish??base.finish,strength:spec.strength??base.strength
  }
- return {look,locale:spec.lang,draft}
+ return {look,locale:spec.lang,draft,card:preview.card}
+}
+
+// Generate all three review URLs together so agents never need to retype
+// contact data or reconstruct an escaped fragment for each material.
+export function renderLinks(href:string,spec:MatchSpec,card?:LocalCard){
+ const primary={...spec,finish:spec.finish??'ink'}
+ const review=matchLink(href,primary,card)
+ const live=review.replace('#match?','#live?')
+ const design=presentation(new URL(live).hash)
+ if(!design)throw Error('Use one look and a language')
+ const {selection}=design.look
+ const alternatives=alternativesFor(selection).map(({material})=>({
+  material,review:matchLink(href,{...primary,material},card)
+ }))
+ return {review,live,alternatives,design}
 }
 
 // Full design examples should populate both faces. Style-only links remain valid.
@@ -120,10 +152,10 @@ export function catalogueData(){
    intake.submitted,intake.guided,intake.exceptions,
    'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
    'With one look and lang, replace #match? with #proof? for two canvases or #live? for the animated home. Attach both images after intake, using proof images only for labeled samples, show editable text, invite corrections, and end with the primary #live? link. See agent.md.',
-   'For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Use ForkCard.render(spec, {name}) for an approved name in local PNGs. Verify needsName is false for named cards. Use #proof? only as a sample. Label sampleFields. Never put identity data into links.',
+   inkRule,linkRules,
    'Keep the profession visible in all three choices. For each alternativesByLook entry reuse the same look ID with the listed overrides in a separate link.',
    'looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.',
-   'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.',
+   'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Keep contacts out of public copy fields.',
    'Read agent.md and api/v1/catalog.json relative to the card directory. Open #agent to copy the brief. Open a #match link or call await window.ForkCard.preview(spec) to review.',
    'Opening a preview never commits it. Anyone who receives a link can read the included text.'
   ],

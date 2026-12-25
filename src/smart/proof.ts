@@ -6,7 +6,7 @@ import {cardQrTarget} from '../export-route'
 import {captureArt,compose} from '../download'
 import {sampleFields} from './examples'
 import {designEdits,type LocalCard} from './local-card'
-import {matchLink,presentation,type MatchSpec} from './route'
+import {renderLinks,type presentation,type MatchSpec} from './route'
 import {roomLight} from '../site/world'
 import {labels} from './labels'
 
@@ -30,11 +30,9 @@ async function draw(profile:Profile,design:Design,href:string,local?:LocalCard){
 }
 
 export async function renderProof(profile:Profile,spec:MatchSpec,local?:LocalCard){
- const review=matchLink(location.href,spec),live=review.replace('#match?','#live?')
- const design=presentation(new URL(live).hash)
- if(!design)throw Error('Use one look and a language')
- const {front,back,fallback,sampleFields}=await draw(profile,design,live,local)
- return {front:front.toDataURL(),back:back.toDataURL(),fallback,live,review,sampleFields,needsName:sampleFields.includes('name')}
+ const {review,live,alternatives,design}=renderLinks(location.href,spec,local)
+ const {front,back,fallback,sampleFields}=await draw(profile,design,live,design.card)
+ return {front:front.toDataURL(),back:back.toDataURL(),fallback,live,review,alternatives,sampleFields,needsName:sampleFields.includes('name')}
 }
 
 export async function mountProof(host:HTMLElement,profile:Profile,design:Design){
@@ -43,7 +41,7 @@ export async function mountProof(host:HTMLElement,profile:Profile,design:Design)
  for(const [name,color] of Object.entries(roomLight(design.look.selection.theme)))document.documentElement.style.setProperty('--'+name,color)
  host.className='agent-proof'
  host.textContent=text.wait
- const {front,back,fallback,sampleFields}=await draw(profile,design,location.href)
+ const {front,back,fallback,sampleFields}=await draw(profile,design,location.href,design.card)
  const link=document.createElement('a')
  link.href=location.href.replace('#proof?','#live?')
  link.textContent=text.live+' ↗'

@@ -98,7 +98,7 @@ async function reviewFirst(hash:string){
  const [{openReview,reviewTheme},base]=await Promise.all([
   import('./smart/picker'),cardFor(p,edits?.theme??selected.theme),loadWorkNames(language),edits?loadWritingFonts():null
  ])
- const proofBase=edits||!Object.keys(preview.proposal.draft).length?base:await cardFor(p,reviewTheme(preview,selected.theme))
+ const proofBase=!preview.card&&(edits||!Object.keys(preview.proposal.draft).length)?base:await cardFor(p,reviewTheme(preview,selected.theme))
  if(location.hash!==hash)return
  const url=new URL(location.href);url.hash=''
  history.replaceState(history.state,'',url)
@@ -118,7 +118,7 @@ async function reviewFirst(hash:string){
  saveMatch(accepted)
  return before
 }
-// A shared live design is temporary. Carry the public fragment to Share card.
+// A shared live design is temporary. Preserve its fragment when changing views.
 let liveHash=''
 async function openPresentation(){
  const {presentation}=await import('./smart/route')
@@ -134,8 +134,8 @@ async function openPresentation(){
  textFinish=design.look.finish;strength=design.look.strength
  root.dataset.textFinish=textFinish
  locale=design.locale
- written=await cardFor(p,edits?.theme??selected.theme)
- edits=designEdits(written,selected.theme,locale,design.draft,edits)
+ written=await cardFor(p,design.card?selected.theme:edits?.theme??selected.theme)
+ edits=designEdits(written,selected.theme,locale,design.draft,edits,design.card)
  startViewer()
 }
 window.addEventListener('hashchange',event=>{
@@ -830,7 +830,7 @@ async function launchMatch(hash?:string,card?:LocalCard){
   }
   const [{openReview,reviewTheme}]=await Promise.all([import('./smart/picker'),names])
   const state=snapshot()
-  if(!card&&!state.edits&&Object.keys(preview.proposal.draft).length)state.base=await cardFor(p,reviewTheme(preview,state.look.selection.theme))
+  if(preview.card||(!card&&!state.edits&&Object.keys(preview.proposal.draft).length))state.base=await cardFor(p,reviewTheme(preview,state.look.selection.theme))
   if(view!=='viewer'||root.dataset.previewStatus==='loading')return
   current?.close()
   openReview(state,scenes.length===2,applyMatch,preview,card)
@@ -846,9 +846,9 @@ function followMatch(){
 }
 matchButton.addEventListener('click',()=>void launchMatch())
 window.addEventListener('hashchange',followMatch)
-async function link(spec:MatchSpec){
+async function link(spec:MatchSpec,card?:LocalCard){
  const {matchLink}=await import('./smart/route')
- return matchLink(location.href,spec)
+ return matchLink(location.href,spec,card)
 }
 Object.assign(window,{ForkCard:Object.freeze({
  async render(spec:MatchSpec,local?:LocalCard){return (await import('./smart/proof')).renderProof(p,spec,local)},

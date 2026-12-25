@@ -58,7 +58,7 @@
 2. **比較三款設計。** 助手會選一個適合你工作的主題，搭配三組材質、印刷與特效。例如咖啡烘焙師可以用同一把手沖壺，比較胡桃木、牛皮紙和亞麻布的效果。支援出圖與附件的助手能在對話中展示名片正反面，你可以直接回覆要修改的內容。
 3. **預覽並採用。** [試看咖啡烘焙師名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。編輯欄位時，名片會即時顯示對應的那一面。填入本機姓名，勾選要保留的公開文案，再按「**採用此版**」儲存到目前的瀏覽器。15 秒內可以復原。
 
-**分享預覽會帶哪些資料？** 取得連結的人都能讀取勾選的文案，請勿在職稱、標題、介紹或三項專長中填入個資。姓名和聯絡欄位不會寫入網址。[動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)在同一瀏覽器可以沿用本機姓名，換到別人的裝置可能會顯示示例姓名。
+**分享預覽會帶哪些資料？** 完整名片連結會把姓名、聯絡資料、QR 目的地與文案放在網址的 # 後方。持有連結的人都能讀取這些資料。換裝置開啟也會顯示同一張名片，未填欄位留白。開啟連結不會直接覆蓋本機名片，舊版外觀連結仍然可用。
 
 ### 給 AI 助手與開發者
 
@@ -76,7 +76,7 @@ const url = await window.ForkCard.link(spec)   // 公開預覽連結
 await window.ForkCard.preview(spec)           // 開啟預覽，等使用者確認
 ```
 
-取得同意後，用 `await ForkCard.render(spec, {name})` 產生具名圖片。先檢查 `needsName` 和 `sampleFields`，再把 `front`、`back` 兩個資料網址轉成 PNG 附件。具名出圖時，未提供的公司與聯絡欄位會留白。未具名的示範圖可能包含範例資料。[雙面示意圖](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)不含本機草稿。
+用 `await ForkCard.render(spec, card)` 傳入同意分享的資料，可取得主款 `review`、兩個 `alternatives` 預覽與動態名片 `live`。文字預設採用油墨。只需完整預覽網址時可用 `ForkCard.link(spec, card)`，省略第二個參數就不帶入個人資料。先檢查 `needsName` 和 `sampleFields`，再把 `front`、`back` 兩個資料網址轉成 PNG 附件。具名出圖時，未提供的公司與聯絡欄位會留白。未具名的示範圖可能包含範例資料。[雙面示意圖](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)不含本機草稿。
 
 `ForkCard.preview(spec, localCard)` 可預覽完整的本機草稿，省略的私人欄位會留白。[AI 助手索引](https://jaylooloomi.github.io/fork-card/llms.txt)整理了指南、API 與範例連結。舊版 `#claude` 入口及 `claude.json` 仍可使用。
 
