@@ -1,0 +1,722 @@
+[
+  {
+    "id": 1,
+    "group": "tech",
+    "material": "paper-studio",
+    "theme": "ai-robots",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/1.webp"
+  },
+  {
+    "id": 2,
+    "group": "life",
+    "material": "walnut",
+    "theme": "coffee",
+    "effect": "none",
+    "finish": "copper-foil",
+    "strength": 100,
+    "preview": "images/templates/2.webp"
+  },
+  {
+    "id": 3,
+    "group": "explore",
+    "material": "mother-of-pearl",
+    "theme": "ocean",
+    "effect": "underwater-bubbles",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/3.webp"
+  },
+  {
+    "id": 4,
+    "group": "arts",
+    "material": "velvet",
+    "theme": "art-deco",
+    "effect": "none",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/4.webp"
+  },
+  {
+    "id": 5,
+    "group": "life",
+    "material": "hammered-copper",
+    "theme": "japanese-zen",
+    "effect": "sakura",
+    "finish": "deboss",
+    "strength": 100,
+    "preview": "images/templates/5.webp"
+  },
+  {
+    "id": 6,
+    "group": "explore",
+    "material": "velvet",
+    "theme": "astronomy",
+    "effect": "fireflies",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/6.webp"
+  },
+  {
+    "id": 7,
+    "group": "tech",
+    "material": "obsidian",
+    "theme": "cyberpunk",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/7.webp"
+  },
+  {
+    "id": 8,
+    "group": "explore",
+    "material": "walnut",
+    "theme": "forest",
+    "effect": "fireflies",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/8.webp"
+  },
+  {
+    "id": 9,
+    "group": "life",
+    "material": "kraft-paper",
+    "theme": "coffee",
+    "effect": "butterflies",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/9.webp"
+  },
+  {
+    "id": 10,
+    "group": "explore",
+    "material": "carbon-fiber",
+    "theme": "astronomy",
+    "effect": "orbital-rings",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/10.webp"
+  },
+  {
+    "id": 11,
+    "group": "explore",
+    "material": "kevlar-weave",
+    "theme": "ocean",
+    "effect": "comet-trails",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/11.webp"
+  },
+  {
+    "id": 12,
+    "group": "tech",
+    "material": "holographic-foil",
+    "theme": "cyberpunk",
+    "effect": "data-streams",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/12.webp"
+  },
+  {
+    "id": 13,
+    "group": "business",
+    "material": "midnight-glass",
+    "theme": "insurance",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/13.webp"
+  },
+  {
+    "id": 14,
+    "group": "explore",
+    "material": "porcelain",
+    "theme": "sailing",
+    "effect": "floating-lanterns",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/14.webp"
+  },
+  {
+    "id": 15,
+    "group": "arts",
+    "material": "anodized-aluminum",
+    "theme": "music",
+    "effect": "neon-trails",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/15.webp"
+  },
+  {
+    "id": 16,
+    "group": "arts",
+    "material": "paper-studio",
+    "theme": "music",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/16.webp"
+  },
+  {
+    "id": 17,
+    "group": "business",
+    "material": "blackened-steel",
+    "theme": "education",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/17.webp"
+  },
+  {
+    "id": 18,
+    "group": "tech",
+    "material": "mirror-chrome",
+    "theme": "ai-robots",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/18.webp"
+  },
+  {
+    "id": 19,
+    "group": "business",
+    "material": "marble",
+    "theme": "law",
+    "effect": "none",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/19.webp"
+  },
+  {
+    "id": 20,
+    "group": "arts",
+    "material": "silk",
+    "theme": "fashion",
+    "effect": "none",
+    "finish": "rose-gold",
+    "strength": 100,
+    "preview": "images/templates/20.webp"
+  },
+  {
+    "id": 21,
+    "group": "explore",
+    "material": "oak",
+    "theme": "cycling",
+    "effect": "autumn-leaves",
+    "finish": "deboss",
+    "strength": 100,
+    "preview": "images/templates/21.webp"
+  },
+  {
+    "id": 22,
+    "group": "explore",
+    "material": "brushed-titanium",
+    "theme": "travel",
+    "effect": "rain",
+    "finish": "emboss",
+    "strength": 100,
+    "preview": "images/templates/22.webp"
+  },
+  {
+    "id": 23,
+    "group": "arts",
+    "material": "blackened-steel",
+    "theme": "music",
+    "effect": "confetti",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/23.webp"
+  },
+  {
+    "id": 24,
+    "group": "life",
+    "material": "marble",
+    "theme": "japanese-zen",
+    "effect": "mist",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/24.webp"
+  },
+  {
+    "id": 25,
+    "group": "life",
+    "material": "linen",
+    "theme": "pets",
+    "effect": "floating-feathers",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/25.webp"
+  },
+  {
+    "id": 26,
+    "group": "business",
+    "material": "natural-leather",
+    "theme": "accounting",
+    "effect": "golden-dust",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/26.webp"
+  },
+  {
+    "id": 27,
+    "group": "business",
+    "material": "clear-acrylic",
+    "theme": "science-lab",
+    "effect": "water-droplets",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/27.webp"
+  },
+  {
+    "id": 28,
+    "group": "tech",
+    "material": "soft-touch-black",
+    "theme": "software",
+    "effect": "digital-rain",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/28.webp"
+  },
+  {
+    "id": 29,
+    "group": "tech",
+    "material": "smoky-teal-glass",
+    "theme": "ic-design",
+    "effect": "circuit-pulses",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/29.webp"
+  },
+  {
+    "id": 30,
+    "group": "tech",
+    "material": "matte-plastic",
+    "theme": "industrial-pc",
+    "effect": "scanlines",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/30.webp"
+  },
+  {
+    "id": 31,
+    "group": "arts",
+    "material": "concrete",
+    "theme": "architecture",
+    "effect": "light-rays",
+    "finish": "deboss",
+    "strength": 100,
+    "preview": "images/templates/31.webp"
+  },
+  {
+    "id": 32,
+    "group": "tech",
+    "material": "anodized-aluminum",
+    "theme": "mechanical-cad",
+    "effect": "laser-sweep",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/32.webp"
+  },
+  {
+    "id": 33,
+    "group": "tech",
+    "material": "brass",
+    "theme": "factory-automation",
+    "effect": "embers",
+    "finish": "deboss",
+    "strength": 100,
+    "preview": "images/templates/33.webp"
+  },
+  {
+    "id": 34,
+    "group": "business",
+    "material": "frosted-glass",
+    "theme": "medicine",
+    "effect": "floating-particles",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/34.webp"
+  },
+  {
+    "id": 35,
+    "group": "business",
+    "material": "silicone",
+    "theme": "dentistry",
+    "effect": "tiny-snow-crystals",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/35.webp"
+  },
+  {
+    "id": 36,
+    "group": "business",
+    "material": "recycled-paper",
+    "theme": "pharmacy",
+    "effect": "magic-motes",
+    "finish": "copper-foil",
+    "strength": 100,
+    "preview": "images/templates/36.webp"
+  },
+  {
+    "id": 37,
+    "group": "business",
+    "material": "brushed-gold",
+    "theme": "finance",
+    "effect": "glitter",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/37.webp"
+  },
+  {
+    "id": 38,
+    "group": "business",
+    "material": "jade-resin",
+    "theme": "investment",
+    "effect": "silver-shimmer",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/38.webp"
+  },
+  {
+    "id": 39,
+    "group": "business",
+    "material": "cork",
+    "theme": "education",
+    "effect": "dandelion-seeds",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/39.webp"
+  },
+  {
+    "id": 40,
+    "group": "business",
+    "material": "obsidian",
+    "theme": "consulting",
+    "effect": "lightning-glow",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/40.webp"
+  },
+  {
+    "id": 41,
+    "group": "business",
+    "material": "sandstone",
+    "theme": "real-estate",
+    "effect": "snow",
+    "finish": "emboss",
+    "strength": 100,
+    "preview": "images/templates/41.webp"
+  },
+  {
+    "id": 42,
+    "group": "arts",
+    "material": "rubber",
+    "theme": "photography",
+    "effect": "aurora",
+    "finish": "rose-gold",
+    "strength": 100,
+    "preview": "images/templates/42.webp"
+  },
+  {
+    "id": 43,
+    "group": "arts",
+    "material": "suede",
+    "theme": "filmmaking",
+    "effect": "smoke",
+    "finish": "gold-foil",
+    "strength": 100,
+    "preview": "images/templates/43.webp"
+  },
+  {
+    "id": 44,
+    "group": "arts",
+    "material": "canvas",
+    "theme": "illustration",
+    "effect": "ink-swirls",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/44.webp"
+  },
+  {
+    "id": 45,
+    "group": "arts",
+    "material": "iridescent-glass",
+    "theme": "graphic-design",
+    "effect": "holographic-sparks",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/45.webp"
+  },
+  {
+    "id": 46,
+    "group": "arts",
+    "material": "rattan",
+    "theme": "interior-design",
+    "effect": "magic-motes",
+    "finish": "deboss",
+    "strength": 100,
+    "preview": "images/templates/46.webp"
+  },
+  {
+    "id": 47,
+    "group": "arts",
+    "material": "glazed-ceramic",
+    "theme": "ceramics",
+    "effect": "ocean-ripples",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/47.webp"
+  },
+  {
+    "id": 48,
+    "group": "arts",
+    "material": "denim",
+    "theme": "craft",
+    "effect": "maple-leaves",
+    "finish": "copper-foil",
+    "strength": 100,
+    "preview": "images/templates/48.webp"
+  },
+  {
+    "id": 49,
+    "group": "tech",
+    "material": "holographic-foil",
+    "theme": "game-development",
+    "effect": "pixel-particles",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/49.webp"
+  },
+  {
+    "id": 50,
+    "group": "life",
+    "material": "amber-resin",
+    "theme": "bakery",
+    "effect": "soft-bokeh",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/50.webp"
+  },
+  {
+    "id": 51,
+    "group": "life",
+    "material": "bamboo",
+    "theme": "chef",
+    "effect": "flame",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/51.webp"
+  },
+  {
+    "id": 52,
+    "group": "life",
+    "material": "rose-gold",
+    "theme": "florist",
+    "effect": "rose-petals",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/52.webp"
+  },
+  {
+    "id": 53,
+    "group": "life",
+    "material": "embossed-paper",
+    "theme": "gardening",
+    "effect": "pollen",
+    "finish": "emboss",
+    "strength": 100,
+    "preview": "images/templates/53.webp"
+  },
+  {
+    "id": 54,
+    "group": "explore",
+    "material": "opal-glass",
+    "theme": "aviation",
+    "effect": "cloud-drift",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/54.webp"
+  },
+  {
+    "id": 55,
+    "group": "explore",
+    "material": "ice-crystal",
+    "theme": "climbing",
+    "effect": "waterfall-mist",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/55.webp"
+  },
+  {
+    "id": 56,
+    "group": "explore",
+    "material": "terracotta",
+    "theme": "dinosaurs",
+    "effect": "volcanic-eruption",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/56.webp"
+  },
+  {
+    "id": 57,
+    "group": "explore",
+    "material": "carbon-fiber",
+    "theme": "space-station",
+    "effect": "galaxy-dust",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/57.webp"
+  },
+  {
+    "id": 58,
+    "group": "life",
+    "material": "glitter-lacquer",
+    "theme": "retro-arcade",
+    "effect": "floating-cubes",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/58.webp"
+  },
+  {
+    "id": 59,
+    "group": "arts",
+    "material": "washi-paper",
+    "theme": "origami",
+    "effect": "lotus-petals",
+    "finish": "rose-gold",
+    "strength": 100,
+    "preview": "images/templates/59.webp"
+  },
+  {
+    "id": 60,
+    "group": "explore",
+    "material": "blackened-steel",
+    "theme": "forest",
+    "effect": "falling-stars",
+    "finish": "silver-foil",
+    "strength": 100,
+    "preview": "images/templates/60.webp"
+  },
+  {
+    "id": 61,
+    "group": "tech",
+    "material": "graphite",
+    "theme": "flagship-chip",
+    "effect": "soft-sheen",
+    "finish": "silver-foil",
+    "strength": 80,
+    "preview": "images/templates/61.webp"
+  },
+  {
+    "id": 62,
+    "group": "tech",
+    "material": "smooth-white",
+    "theme": "semiconductor-fab",
+    "effect": "fine-grid",
+    "finish": "ink",
+    "strength": 60,
+    "preview": "images/templates/62.webp"
+  },
+  {
+    "id": 63,
+    "group": "tech",
+    "material": "midnight-glass",
+    "theme": "data-center",
+    "effect": "spectrum-lines",
+    "finish": "silver-foil",
+    "strength": 70,
+    "preview": "images/templates/63.webp"
+  },
+  {
+    "id": 64,
+    "group": "tech",
+    "material": "white-zirconia",
+    "theme": "cloud-platform",
+    "effect": "gradient-flow",
+    "finish": "ink",
+    "strength": 60,
+    "preview": "images/templates/64.webp"
+  },
+  {
+    "id": 65,
+    "group": "tech",
+    "material": "cool-grey-board",
+    "theme": "wireless-network",
+    "effect": "signal-waves",
+    "finish": "spot-uv",
+    "strength": 70,
+    "preview": "images/templates/65.webp"
+  },
+  {
+    "id": 66,
+    "group": "tech",
+    "material": "bead-blasted-aluminum",
+    "theme": "precision-assembly",
+    "effect": "edge-light",
+    "finish": "deboss",
+    "strength": 100,
+    "preview": "images/templates/66.webp"
+  },
+  {
+    "id": 67,
+    "group": "tech",
+    "material": "machined-fins",
+    "theme": "electric-mobility",
+    "effect": "wave-lines",
+    "finish": "silver-foil",
+    "strength": 70,
+    "preview": "images/templates/67.webp"
+  },
+  {
+    "id": 68,
+    "group": "tech",
+    "material": "silicon-wafer",
+    "theme": "quantum-computer",
+    "effect": "dot-matrix",
+    "finish": "copper-foil",
+    "strength": 50,
+    "preview": "images/templates/68.webp"
+  },
+  {
+    "id": 69,
+    "group": "tech",
+    "material": "smooth-white",
+    "theme": "headquarters",
+    "effect": "none",
+    "finish": "ink",
+    "strength": 100,
+    "preview": "images/templates/69.webp"
+  },
+  {
+    "id": 70,
+    "group": "tech",
+    "material": "light-guide",
+    "theme": "kinetic-sculpture",
+    "effect": "breathing-glow",
+    "finish": "emboss",
+    "strength": 70,
+    "preview": "images/templates/70.webp"
+  },
+  {
+    "id": 71,
+    "group": "tech",
+    "material": "circuit-board",
+    "theme": "ic-design",
+    "effect": "node-network",
+    "finish": "gold-foil",
+    "strength": 70,
+    "preview": "images/templates/71.webp"
+  },
+  {
+    "id": 72,
+    "group": "tech",
+    "material": "midnight-glass",
+    "theme": "headquarters",
+    "effect": "soft-sheen",
+    "finish": "rose-gold",
+    "strength": 60,
+    "preview": "images/templates/72.webp"
+  }
+]

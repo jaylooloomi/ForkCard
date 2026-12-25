@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node scripts/test-all.mjs",
+    "agent:catalog": "node --experimental-strip-types scripts/agent-catalogue.mjs && node --experimental-strip-types scripts/claude-catalogue.mjs",
+    "agent:images": "node scripts/agent-images.mjs",
     "assets:list": "node --experimental-strip-types scripts/assets-status.mjs"
   },
   "dependencies": {

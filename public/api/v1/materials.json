@@ -1,0 +1,542 @@
+[
+  {
+    "id": "brushed-titanium",
+    "name": "Brushed titanium",
+    "zh": "髮絲紋鈦",
+    "preview": "images/materials/1.webp",
+    "color": "cool silver",
+    "texture": "satin metal",
+    "use": "precise engineering"
+  },
+  {
+    "id": "paper-studio",
+    "name": "Cotton letterpress",
+    "zh": "活版純棉紙",
+    "preview": "images/materials/2.webp",
+    "color": "white or cool neutral",
+    "texture": "fine paper",
+    "use": "long copy and formal introductions"
+  },
+  {
+    "id": "smoky-teal-glass",
+    "name": "Smoky teal glass",
+    "zh": "藍綠煙燻玻璃",
+    "preview": "images/materials/3.webp",
+    "color": "deep green or teal",
+    "texture": "layered detail",
+    "use": "technical or botanical work"
+  },
+  {
+    "id": "mirror-chrome",
+    "name": "Mirror chrome",
+    "zh": "鏡面鍍鉻",
+    "preview": "images/materials/4.webp",
+    "color": "bright silver",
+    "texture": "reflective metal",
+    "use": "industrial accent, use a quiet effect"
+  },
+  {
+    "id": "anodized-aluminum",
+    "name": "Anodized aluminum",
+    "zh": "陽極處理鋁",
+    "preview": "images/materials/5.webp",
+    "color": "cool silver",
+    "texture": "satin metal",
+    "use": "precise engineering"
+  },
+  {
+    "id": "hammered-copper",
+    "name": "Hammered copper",
+    "zh": "錘紋銅",
+    "preview": "images/materials/6.webp",
+    "color": "warm metallic",
+    "texture": "worked metal",
+    "use": "craft and ceremonial work"
+  },
+  {
+    "id": "brass",
+    "name": "Brass",
+    "zh": "黃銅",
+    "preview": "images/materials/7.webp",
+    "color": "warm metallic",
+    "texture": "worked metal",
+    "use": "craft and ceremonial work"
+  },
+  {
+    "id": "brushed-gold",
+    "name": "Brushed gold",
+    "zh": "髮絲紋金",
+    "preview": "images/materials/8.webp",
+    "color": "warm metallic",
+    "texture": "worked metal",
+    "use": "craft and ceremonial work"
+  },
+  {
+    "id": "blackened-steel",
+    "name": "Blackened steel",
+    "zh": "染黑鋼",
+    "preview": "images/materials/9.webp",
+    "color": "charcoal",
+    "texture": "technical grain",
+    "use": "industrial or executive work"
+  },
+  {
+    "id": "rose-gold",
+    "name": "Rose gold",
+    "zh": "玫瑰金",
+    "preview": "images/materials/10.webp",
+    "color": "warm metallic",
+    "texture": "worked metal",
+    "use": "craft and ceremonial work"
+  },
+  {
+    "id": "frosted-glass",
+    "name": "Frosted glass",
+    "zh": "霧面玻璃",
+    "preview": "images/materials/11.webp",
+    "color": "cool translucent",
+    "texture": "diffuse glass",
+    "use": "science and contemporary brands"
+  },
+  {
+    "id": "clear-acrylic",
+    "name": "Clear acrylic",
+    "zh": "透明壓克力",
+    "preview": "images/materials/12.webp",
+    "color": "cool translucent",
+    "texture": "diffuse glass",
+    "use": "science and contemporary brands"
+  },
+  {
+    "id": "opal-glass",
+    "name": "Opal glass",
+    "zh": "乳白玻璃",
+    "preview": "images/materials/13.webp",
+    "color": "iridescent",
+    "texture": "shifting reflection",
+    "use": "creative and optical work"
+  },
+  {
+    "id": "iridescent-glass",
+    "name": "Iridescent glass",
+    "zh": "虹彩玻璃",
+    "preview": "images/materials/14.webp",
+    "color": "iridescent",
+    "texture": "shifting reflection",
+    "use": "creative and optical work"
+  },
+  {
+    "id": "amber-resin",
+    "name": "Amber resin",
+    "zh": "琥珀樹脂",
+    "preview": "images/materials/15.webp",
+    "color": "warm earth",
+    "texture": "rich organic surface",
+    "use": "independent crafts"
+  },
+  {
+    "id": "jade-resin",
+    "name": "Jade resin",
+    "zh": "翡翠樹脂",
+    "preview": "images/materials/16.webp",
+    "color": "deep green or teal",
+    "texture": "layered detail",
+    "use": "technical or botanical work"
+  },
+  {
+    "id": "mother-of-pearl",
+    "name": "Mother of pearl",
+    "zh": "珍珠母貝",
+    "preview": "images/materials/17.webp",
+    "color": "iridescent",
+    "texture": "shifting reflection",
+    "use": "creative and optical work"
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian",
+    "zh": "黑曜石",
+    "preview": "images/materials/18.webp",
+    "color": "near black",
+    "texture": "polished glass",
+    "use": "high contrast, restrained type"
+  },
+  {
+    "id": "marble",
+    "name": "Marble",
+    "zh": "大理石",
+    "preview": "images/materials/19.webp",
+    "color": "pale mineral",
+    "texture": "polished stone or ceramic",
+    "use": "gallery and clinical work"
+  },
+  {
+    "id": "granite",
+    "name": "Granite",
+    "zh": "花崗岩",
+    "preview": "images/materials/20.webp",
+    "color": "neutral stone",
+    "texture": "mineral grain",
+    "use": "architecture and established professions"
+  },
+  {
+    "id": "walnut",
+    "name": "Walnut",
+    "zh": "胡桃木",
+    "preview": "images/materials/21.webp",
+    "color": "natural brown",
+    "texture": "wood or plant fibres",
+    "use": "hospitality and interiors"
+  },
+  {
+    "id": "bamboo",
+    "name": "Bamboo",
+    "zh": "竹材",
+    "preview": "images/materials/22.webp",
+    "color": "natural brown",
+    "texture": "wood or plant fibres",
+    "use": "hospitality and interiors"
+  },
+  {
+    "id": "oak",
+    "name": "Oak",
+    "zh": "橡木",
+    "preview": "images/materials/23.webp",
+    "color": "natural brown",
+    "texture": "wood or plant fibres",
+    "use": "hospitality and interiors"
+  },
+  {
+    "id": "cork",
+    "name": "Cork",
+    "zh": "軟木",
+    "preview": "images/materials/24.webp",
+    "color": "natural brown",
+    "texture": "wood or plant fibres",
+    "use": "hospitality and interiors"
+  },
+  {
+    "id": "rattan",
+    "name": "Rattan",
+    "zh": "藤編",
+    "preview": "images/materials/25.webp",
+    "color": "natural brown",
+    "texture": "wood or plant fibres",
+    "use": "hospitality and interiors"
+  },
+  {
+    "id": "natural-leather",
+    "name": "Natural leather",
+    "zh": "天然皮革",
+    "preview": "images/materials/26.webp",
+    "color": "warm earth",
+    "texture": "rich organic surface",
+    "use": "independent crafts"
+  },
+  {
+    "id": "suede",
+    "name": "Suede",
+    "zh": "麂皮",
+    "preview": "images/materials/27.webp",
+    "color": "warm earth",
+    "texture": "rich organic surface",
+    "use": "independent crafts"
+  },
+  {
+    "id": "canvas",
+    "name": "Canvas",
+    "zh": "帆布",
+    "preview": "images/materials/28.webp",
+    "color": "muted natural",
+    "texture": "woven fabric",
+    "use": "fashion and tactile design"
+  },
+  {
+    "id": "denim",
+    "name": "Denim",
+    "zh": "丹寧",
+    "preview": "images/materials/29.webp",
+    "color": "muted natural",
+    "texture": "woven fabric",
+    "use": "fashion and tactile design"
+  },
+  {
+    "id": "linen",
+    "name": "Linen",
+    "zh": "亞麻",
+    "preview": "images/materials/30.webp",
+    "color": "muted natural",
+    "texture": "woven fabric",
+    "use": "fashion and tactile design"
+  },
+  {
+    "id": "kraft-paper",
+    "name": "Kraft paper",
+    "zh": "牛皮紙",
+    "preview": "images/materials/31.webp",
+    "color": "warm earth",
+    "texture": "visible fibres",
+    "use": "independent studios and food"
+  },
+  {
+    "id": "recycled-paper",
+    "name": "Recycled paper",
+    "zh": "再生紙",
+    "preview": "images/materials/32.webp",
+    "color": "warm earth",
+    "texture": "visible fibres",
+    "use": "independent studios and food"
+  },
+  {
+    "id": "washi-paper",
+    "name": "Washi paper",
+    "zh": "和紙",
+    "preview": "images/materials/33.webp",
+    "color": "white or cool neutral",
+    "texture": "fine paper",
+    "use": "long copy and formal introductions"
+  },
+  {
+    "id": "embossed-paper",
+    "name": "Embossed paper",
+    "zh": "壓紋紙",
+    "preview": "images/materials/34.webp",
+    "color": "white or cool neutral",
+    "texture": "fine paper",
+    "use": "long copy and formal introductions"
+  },
+  {
+    "id": "soft-touch-black",
+    "name": "Soft-touch black",
+    "zh": "絲絨觸感黑",
+    "preview": "images/materials/35.webp",
+    "color": "dark",
+    "texture": "soft matte",
+    "use": "quiet contrast"
+  },
+  {
+    "id": "velvet",
+    "name": "Velvet",
+    "zh": "絲絨",
+    "preview": "images/materials/36.webp",
+    "color": "dark",
+    "texture": "soft matte",
+    "use": "quiet contrast"
+  },
+  {
+    "id": "silk",
+    "name": "Silk",
+    "zh": "絲綢",
+    "preview": "images/materials/37.webp",
+    "color": "luminous",
+    "texture": "decorative shine",
+    "use": "art and fashion"
+  },
+  {
+    "id": "porcelain",
+    "name": "Porcelain",
+    "zh": "青花瓷",
+    "preview": "images/materials/38.webp",
+    "color": "pale mineral",
+    "texture": "polished stone or ceramic",
+    "use": "gallery and clinical work"
+  },
+  {
+    "id": "glazed-ceramic",
+    "name": "Glazed ceramic",
+    "zh": "釉陶",
+    "preview": "images/materials/39.webp",
+    "color": "luminous",
+    "texture": "decorative shine",
+    "use": "art and fashion"
+  },
+  {
+    "id": "terracotta",
+    "name": "Terracotta",
+    "zh": "赤陶",
+    "preview": "images/materials/40.webp",
+    "color": "warm earth",
+    "texture": "rich organic surface",
+    "use": "independent crafts"
+  },
+  {
+    "id": "carbon-fiber",
+    "name": "Carbon fiber",
+    "zh": "碳纖維",
+    "preview": "images/materials/41.webp",
+    "color": "charcoal",
+    "texture": "technical grain",
+    "use": "industrial or executive work"
+  },
+  {
+    "id": "kevlar-weave",
+    "name": "Kevlar weave",
+    "zh": "克維拉編織",
+    "preview": "images/materials/42.webp",
+    "color": "charcoal",
+    "texture": "technical grain",
+    "use": "industrial or executive work"
+  },
+  {
+    "id": "rubber",
+    "name": "Rubber",
+    "zh": "橡膠",
+    "preview": "images/materials/43.webp",
+    "color": "dark",
+    "texture": "soft matte",
+    "use": "quiet contrast"
+  },
+  {
+    "id": "silicone",
+    "name": "Silicone",
+    "zh": "矽膠",
+    "preview": "images/materials/44.webp",
+    "color": "muted neutral",
+    "texture": "matte polymer",
+    "use": "product design"
+  },
+  {
+    "id": "matte-plastic",
+    "name": "Matte plastic",
+    "zh": "霧面塑膠",
+    "preview": "images/materials/45.webp",
+    "color": "muted neutral",
+    "texture": "matte polymer",
+    "use": "product design"
+  },
+  {
+    "id": "holographic-foil",
+    "name": "Holographic foil",
+    "zh": "雷射箔",
+    "preview": "images/materials/46.webp",
+    "color": "iridescent",
+    "texture": "shifting reflection",
+    "use": "creative and optical work"
+  },
+  {
+    "id": "glitter-lacquer",
+    "name": "Glitter lacquer",
+    "zh": "亮粉漆",
+    "preview": "images/materials/47.webp",
+    "color": "luminous",
+    "texture": "decorative shine",
+    "use": "art and fashion"
+  },
+  {
+    "id": "concrete",
+    "name": "Concrete",
+    "zh": "清水模",
+    "preview": "images/materials/48.webp",
+    "color": "neutral stone",
+    "texture": "mineral grain",
+    "use": "architecture and established professions"
+  },
+  {
+    "id": "sandstone",
+    "name": "Sandstone",
+    "zh": "砂岩",
+    "preview": "images/materials/49.webp",
+    "color": "neutral stone",
+    "texture": "mineral grain",
+    "use": "architecture and established professions"
+  },
+  {
+    "id": "ice-crystal",
+    "name": "Ice crystal",
+    "zh": "冰晶",
+    "preview": "images/materials/50.webp",
+    "color": "cool translucent",
+    "texture": "diffuse glass",
+    "use": "science and contemporary brands"
+  },
+  {
+    "id": "smooth-white",
+    "name": "Smooth white",
+    "zh": "雪白平滑卡",
+    "preview": "images/materials/51.webp",
+    "color": "white or cool neutral",
+    "texture": "fine paper",
+    "use": "long copy and formal introductions"
+  },
+  {
+    "id": "cool-grey-board",
+    "name": "Cool grey board",
+    "zh": "冷灰卡紙",
+    "preview": "images/materials/52.webp",
+    "color": "white or cool neutral",
+    "texture": "fine paper",
+    "use": "long copy and formal introductions"
+  },
+  {
+    "id": "bead-blasted-aluminum",
+    "name": "Bead-blasted aluminum",
+    "zh": "噴砂鋁",
+    "preview": "images/materials/53.webp",
+    "color": "cool silver",
+    "texture": "satin metal",
+    "use": "precise engineering"
+  },
+  {
+    "id": "graphite",
+    "name": "Graphite",
+    "zh": "石墨灰",
+    "preview": "images/materials/54.webp",
+    "color": "charcoal",
+    "texture": "technical grain",
+    "use": "industrial or executive work"
+  },
+  {
+    "id": "white-zirconia",
+    "name": "White zirconia",
+    "zh": "白色氧化鋯陶瓷",
+    "preview": "images/materials/55.webp",
+    "color": "pale mineral",
+    "texture": "polished stone or ceramic",
+    "use": "gallery and clinical work"
+  },
+  {
+    "id": "silicon-wafer",
+    "name": "Silicon wafer",
+    "zh": "矽晶圓",
+    "preview": "images/materials/56.webp",
+    "color": "iridescent",
+    "texture": "shifting reflection",
+    "use": "creative and optical work"
+  },
+  {
+    "id": "circuit-board",
+    "name": "Circuit board",
+    "zh": "黑色電路板",
+    "preview": "images/materials/57.webp",
+    "color": "deep green or teal",
+    "texture": "layered detail",
+    "use": "technical or botanical work"
+  },
+  {
+    "id": "midnight-glass",
+    "name": "Midnight glass",
+    "zh": "午夜藍玻璃",
+    "preview": "images/materials/58.webp",
+    "color": "near black",
+    "texture": "polished glass",
+    "use": "high contrast, restrained type"
+  },
+  {
+    "id": "machined-fins",
+    "name": "Machined fins",
+    "zh": "散熱鰭片",
+    "preview": "images/materials/59.webp",
+    "color": "cool silver",
+    "texture": "satin metal",
+    "use": "precise engineering"
+  },
+  {
+    "id": "light-guide",
+    "name": "Light guide",
+    "zh": "導光板",
+    "preview": "images/materials/60.webp",
+    "color": "cool translucent",
+    "texture": "diffuse glass",
+    "use": "science and contemporary brands"
+  }
+]

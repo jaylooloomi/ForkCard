@@ -1,0 +1,1913 @@
+[
+  {
+    "id": "ai-robots",
+    "name": "AI robots",
+    "zh": "AI 機器人",
+    "preview": "images/themes/1.webp",
+    "exampleRole": "AI and robotics engineer",
+    "industries": [
+      "AI",
+      "robotics",
+      "advanced research"
+    ],
+    "personality": [
+      "inventive",
+      "approachable"
+    ],
+    "recommendedMaterials": [
+      "paper-studio",
+      "graphite",
+      "white-zirconia"
+    ],
+    "recommendedEffects": [
+      "node-network",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      15,
+      35
+    ],
+    "looks": [
+      1,
+      18
+    ]
+  },
+  {
+    "id": "pets",
+    "name": "Pets",
+    "zh": "寵物",
+    "preview": "images/themes/2.webp",
+    "exampleRole": "Small Animal Veterinarian",
+    "industries": [
+      "animal care",
+      "floristry",
+      "nature"
+    ],
+    "personality": [
+      "gentle",
+      "organic"
+    ],
+    "recommendedMaterials": [
+      "oak",
+      "paper-studio",
+      "recycled-paper"
+    ],
+    "recommendedEffects": [
+      "none",
+      "butterflies",
+      "pollen"
+    ],
+    "recommendedStrength": [
+      0,
+      22
+    ],
+    "looks": [
+      25
+    ]
+  },
+  {
+    "id": "accounting",
+    "name": "Accounting",
+    "zh": "會計",
+    "preview": "images/themes/3.webp",
+    "exampleRole": "Certified Public Accountant",
+    "industries": [
+      "legal",
+      "audit",
+      "financial services"
+    ],
+    "personality": [
+      "composed",
+      "authoritative"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "granite",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      12
+    ],
+    "looks": [
+      26
+    ]
+  },
+  {
+    "id": "science-lab",
+    "name": "Science lab",
+    "zh": "科學實驗室",
+    "preview": "images/themes/4.webp",
+    "exampleRole": "Natural Products Chemist",
+    "industries": [
+      "healthcare",
+      "life sciences"
+    ],
+    "personality": [
+      "clean",
+      "calm"
+    ],
+    "recommendedMaterials": [
+      "white-zirconia",
+      "smooth-white",
+      "frosted-glass"
+    ],
+    "recommendedEffects": [
+      "none",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      0,
+      15
+    ],
+    "looks": [
+      27
+    ]
+  },
+  {
+    "id": "software",
+    "name": "Software",
+    "zh": "軟體",
+    "preview": "images/themes/5.webp",
+    "exampleRole": "Senior Backend Engineer",
+    "industries": [
+      "software",
+      "IT infrastructure"
+    ],
+    "personality": [
+      "clear",
+      "connected"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "smooth-white",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "fine-grid",
+      "signal-waves",
+      "node-network"
+    ],
+    "recommendedStrength": [
+      12,
+      30
+    ],
+    "looks": [
+      28
+    ]
+  },
+  {
+    "id": "ic-design",
+    "name": "IC design",
+    "zh": "IC 設計",
+    "preview": "images/themes/6.webp",
+    "exampleRole": "Digital IC Design Engineer",
+    "industries": [
+      "semiconductors",
+      "electronics"
+    ],
+    "personality": [
+      "precise",
+      "restrained"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "silicon-wafer",
+      "smooth-white"
+    ],
+    "recommendedEffects": [
+      "soft-sheen",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      15,
+      35
+    ],
+    "looks": [
+      29,
+      71
+    ]
+  },
+  {
+    "id": "industrial-pc",
+    "name": "Industrial PC",
+    "zh": "工業電腦",
+    "preview": "images/themes/7.webp",
+    "exampleRole": "Industrial Controls Engineer",
+    "industries": [
+      "industrial design",
+      "manufacturing"
+    ],
+    "personality": [
+      "structured",
+      "durable"
+    ],
+    "recommendedMaterials": [
+      "brushed-titanium",
+      "bead-blasted-aluminum",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "edge-light",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      10,
+      28
+    ],
+    "looks": [
+      30
+    ]
+  },
+  {
+    "id": "architecture",
+    "name": "Architecture",
+    "zh": "建築",
+    "preview": "images/themes/8.webp",
+    "exampleRole": "Principal Architect",
+    "industries": [
+      "architecture",
+      "spatial design"
+    ],
+    "personality": [
+      "minimal",
+      "sculptural"
+    ],
+    "recommendedMaterials": [
+      "concrete",
+      "marble",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "light-rays",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      10,
+      25
+    ],
+    "looks": [
+      31
+    ]
+  },
+  {
+    "id": "mechanical-cad",
+    "name": "Mechanical CAD",
+    "zh": "CAD 機械設計",
+    "preview": "images/themes/9.webp",
+    "exampleRole": "Mechanical Design Engineer",
+    "industries": [
+      "industrial design",
+      "manufacturing"
+    ],
+    "personality": [
+      "structured",
+      "durable"
+    ],
+    "recommendedMaterials": [
+      "brushed-titanium",
+      "bead-blasted-aluminum",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "edge-light",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      10,
+      28
+    ],
+    "looks": [
+      32
+    ]
+  },
+  {
+    "id": "factory-automation",
+    "name": "Factory automation",
+    "zh": "工廠自動化",
+    "preview": "images/themes/10.webp",
+    "exampleRole": "Robotics Integration Engineer",
+    "industries": [
+      "industrial design",
+      "manufacturing"
+    ],
+    "personality": [
+      "structured",
+      "durable"
+    ],
+    "recommendedMaterials": [
+      "brushed-titanium",
+      "bead-blasted-aluminum",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "edge-light",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      10,
+      28
+    ],
+    "looks": [
+      33
+    ]
+  },
+  {
+    "id": "medicine",
+    "name": "Medicine",
+    "zh": "醫療",
+    "preview": "images/themes/11.webp",
+    "exampleRole": "Attending Cardiac Surgeon",
+    "industries": [
+      "healthcare",
+      "life sciences"
+    ],
+    "personality": [
+      "clean",
+      "calm"
+    ],
+    "recommendedMaterials": [
+      "white-zirconia",
+      "smooth-white",
+      "frosted-glass"
+    ],
+    "recommendedEffects": [
+      "none",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      0,
+      15
+    ],
+    "looks": [
+      34
+    ]
+  },
+  {
+    "id": "dentistry",
+    "name": "Dentistry",
+    "zh": "牙科",
+    "preview": "images/themes/12.webp",
+    "exampleRole": "Family Dentist",
+    "industries": [
+      "healthcare",
+      "life sciences"
+    ],
+    "personality": [
+      "clean",
+      "calm"
+    ],
+    "recommendedMaterials": [
+      "white-zirconia",
+      "smooth-white",
+      "frosted-glass"
+    ],
+    "recommendedEffects": [
+      "none",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      0,
+      15
+    ],
+    "looks": [
+      35
+    ]
+  },
+  {
+    "id": "pharmacy",
+    "name": "Pharmacy",
+    "zh": "藥局",
+    "preview": "images/themes/13.webp",
+    "exampleRole": "Community Pharmacist",
+    "industries": [
+      "healthcare",
+      "life sciences"
+    ],
+    "personality": [
+      "clean",
+      "calm"
+    ],
+    "recommendedMaterials": [
+      "white-zirconia",
+      "smooth-white",
+      "frosted-glass"
+    ],
+    "recommendedEffects": [
+      "none",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      0,
+      15
+    ],
+    "looks": [
+      36
+    ]
+  },
+  {
+    "id": "law",
+    "name": "Law",
+    "zh": "法律",
+    "preview": "images/themes/14.webp",
+    "exampleRole": "Attorney at Law",
+    "industries": [
+      "legal",
+      "audit",
+      "financial services"
+    ],
+    "personality": [
+      "composed",
+      "authoritative"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "granite",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      12
+    ],
+    "looks": [
+      19
+    ]
+  },
+  {
+    "id": "finance",
+    "name": "Finance",
+    "zh": "金融",
+    "preview": "images/themes/15.webp",
+    "exampleRole": "Treasury Manager",
+    "industries": [
+      "legal",
+      "audit",
+      "financial services"
+    ],
+    "personality": [
+      "composed",
+      "authoritative"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "granite",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      12
+    ],
+    "looks": [
+      37
+    ]
+  },
+  {
+    "id": "investment",
+    "name": "Investment",
+    "zh": "投資",
+    "preview": "images/themes/16.webp",
+    "exampleRole": "Portfolio Manager",
+    "industries": [
+      "legal",
+      "audit",
+      "financial services"
+    ],
+    "personality": [
+      "composed",
+      "authoritative"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "granite",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      12
+    ],
+    "looks": [
+      38
+    ]
+  },
+  {
+    "id": "education",
+    "name": "Education",
+    "zh": "教育",
+    "preview": "images/themes/17.webp",
+    "exampleRole": "Science Teacher",
+    "industries": [
+      "leadership",
+      "advisory",
+      "education"
+    ],
+    "personality": [
+      "direct",
+      "thoughtful"
+    ],
+    "recommendedMaterials": [
+      "smooth-white",
+      "linen",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      17,
+      39
+    ]
+  },
+  {
+    "id": "consulting",
+    "name": "Consulting",
+    "zh": "管理顧問",
+    "preview": "images/themes/18.webp",
+    "exampleRole": "Strategy Consultant",
+    "industries": [
+      "leadership",
+      "advisory",
+      "education"
+    ],
+    "personality": [
+      "direct",
+      "thoughtful"
+    ],
+    "recommendedMaterials": [
+      "smooth-white",
+      "linen",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      40
+    ]
+  },
+  {
+    "id": "real-estate",
+    "name": "Real estate",
+    "zh": "房地產",
+    "preview": "images/themes/19.webp",
+    "exampleRole": "Real Estate Broker",
+    "industries": [
+      "insurance",
+      "property",
+      "family services"
+    ],
+    "personality": [
+      "warm",
+      "reassuring"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "paper-studio",
+      "linen"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-bokeh"
+    ],
+    "recommendedStrength": [
+      0,
+      15
+    ],
+    "looks": [
+      41
+    ]
+  },
+  {
+    "id": "insurance",
+    "name": "Insurance",
+    "zh": "保險",
+    "preview": "images/themes/20.webp",
+    "exampleRole": "Insurance Broker",
+    "industries": [
+      "insurance",
+      "property",
+      "family services"
+    ],
+    "personality": [
+      "warm",
+      "reassuring"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "paper-studio",
+      "linen"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-bokeh"
+    ],
+    "recommendedStrength": [
+      0,
+      15
+    ],
+    "looks": [
+      13
+    ]
+  },
+  {
+    "id": "photography",
+    "name": "Photography",
+    "zh": "攝影",
+    "preview": "images/themes/21.webp",
+    "exampleRole": "Landscape Photographer",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      42
+    ]
+  },
+  {
+    "id": "filmmaking",
+    "name": "Filmmaking",
+    "zh": "電影製作",
+    "preview": "images/themes/22.webp",
+    "exampleRole": "Director of Photography",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      43
+    ]
+  },
+  {
+    "id": "music",
+    "name": "Music",
+    "zh": "音樂",
+    "preview": "images/themes/23.webp",
+    "exampleRole": "Guitarist & Arranger",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      15,
+      16,
+      23
+    ]
+  },
+  {
+    "id": "illustration",
+    "name": "Illustration",
+    "zh": "插畫",
+    "preview": "images/themes/24.webp",
+    "exampleRole": "Picture Book Illustrator",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      44
+    ]
+  },
+  {
+    "id": "graphic-design",
+    "name": "Graphic design",
+    "zh": "平面設計",
+    "preview": "images/themes/25.webp",
+    "exampleRole": "Graphic Designer",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      45
+    ]
+  },
+  {
+    "id": "fashion",
+    "name": "Fashion",
+    "zh": "時尚",
+    "preview": "images/themes/26.webp",
+    "exampleRole": "Couture Dressmaker",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      20
+    ]
+  },
+  {
+    "id": "interior-design",
+    "name": "Interior design",
+    "zh": "室內設計",
+    "preview": "images/themes/27.webp",
+    "exampleRole": "Interior Designer",
+    "industries": [
+      "architecture",
+      "spatial design"
+    ],
+    "personality": [
+      "minimal",
+      "sculptural"
+    ],
+    "recommendedMaterials": [
+      "concrete",
+      "marble",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "light-rays",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      10,
+      25
+    ],
+    "looks": [
+      46
+    ]
+  },
+  {
+    "id": "ceramics",
+    "name": "Ceramics",
+    "zh": "陶藝",
+    "preview": "images/themes/28.webp",
+    "exampleRole": "Ceramic Artist",
+    "industries": [
+      "studio craft",
+      "traditional arts"
+    ],
+    "personality": [
+      "tactile",
+      "quiet"
+    ],
+    "recommendedMaterials": [
+      "washi-paper",
+      "porcelain",
+      "bamboo"
+    ],
+    "recommendedEffects": [
+      "none",
+      "ink-swirls"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      47
+    ]
+  },
+  {
+    "id": "craft",
+    "name": "Craft",
+    "zh": "手工藝",
+    "preview": "images/themes/29.webp",
+    "exampleRole": "Knitted Toy Maker",
+    "industries": [
+      "studio craft",
+      "traditional arts"
+    ],
+    "personality": [
+      "tactile",
+      "quiet"
+    ],
+    "recommendedMaterials": [
+      "washi-paper",
+      "porcelain",
+      "bamboo"
+    ],
+    "recommendedEffects": [
+      "none",
+      "ink-swirls"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      48
+    ]
+  },
+  {
+    "id": "game-development",
+    "name": "Game development",
+    "zh": "遊戲開發",
+    "preview": "images/themes/30.webp",
+    "exampleRole": "Independent Game Developer",
+    "industries": [
+      "games",
+      "interactive entertainment"
+    ],
+    "personality": [
+      "playful",
+      "high energy"
+    ],
+    "recommendedMaterials": [
+      "obsidian",
+      "holographic-foil",
+      "carbon-fiber"
+    ],
+    "recommendedEffects": [
+      "data-streams",
+      "pixel-particles",
+      "neon-trails"
+    ],
+    "recommendedStrength": [
+      12,
+      36
+    ],
+    "looks": [
+      49
+    ]
+  },
+  {
+    "id": "coffee",
+    "name": "Coffee",
+    "zh": "咖啡",
+    "preview": "images/themes/31.webp",
+    "exampleRole": "Barista & Roaster",
+    "industries": [
+      "hospitality",
+      "food"
+    ],
+    "personality": [
+      "warm",
+      "crafted"
+    ],
+    "recommendedMaterials": [
+      "walnut",
+      "kraft-paper",
+      "linen"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-bokeh"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      2,
+      9
+    ]
+  },
+  {
+    "id": "bakery",
+    "name": "Bakery",
+    "zh": "烘焙",
+    "preview": "images/themes/32.webp",
+    "exampleRole": "Head Baker",
+    "industries": [
+      "hospitality",
+      "food"
+    ],
+    "personality": [
+      "warm",
+      "crafted"
+    ],
+    "recommendedMaterials": [
+      "walnut",
+      "kraft-paper",
+      "linen"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-bokeh"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      50
+    ]
+  },
+  {
+    "id": "chef",
+    "name": "Chef",
+    "zh": "主廚",
+    "preview": "images/themes/33.webp",
+    "exampleRole": "Executive Chef",
+    "industries": [
+      "hospitality",
+      "food"
+    ],
+    "personality": [
+      "warm",
+      "crafted"
+    ],
+    "recommendedMaterials": [
+      "walnut",
+      "kraft-paper",
+      "linen"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-bokeh"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      51
+    ]
+  },
+  {
+    "id": "florist",
+    "name": "Florist",
+    "zh": "花藝",
+    "preview": "images/themes/34.webp",
+    "exampleRole": "Floral Designer",
+    "industries": [
+      "animal care",
+      "floristry",
+      "nature"
+    ],
+    "personality": [
+      "gentle",
+      "organic"
+    ],
+    "recommendedMaterials": [
+      "oak",
+      "paper-studio",
+      "recycled-paper"
+    ],
+    "recommendedEffects": [
+      "none",
+      "butterflies",
+      "pollen"
+    ],
+    "recommendedStrength": [
+      0,
+      22
+    ],
+    "looks": [
+      52
+    ]
+  },
+  {
+    "id": "gardening",
+    "name": "Gardening",
+    "zh": "園藝",
+    "preview": "images/themes/35.webp",
+    "exampleRole": "Head Gardener",
+    "industries": [
+      "animal care",
+      "floristry",
+      "nature"
+    ],
+    "personality": [
+      "gentle",
+      "organic"
+    ],
+    "recommendedMaterials": [
+      "oak",
+      "paper-studio",
+      "recycled-paper"
+    ],
+    "recommendedEffects": [
+      "none",
+      "butterflies",
+      "pollen"
+    ],
+    "recommendedStrength": [
+      0,
+      22
+    ],
+    "looks": [
+      53
+    ]
+  },
+  {
+    "id": "travel",
+    "name": "Travel",
+    "zh": "旅行",
+    "preview": "images/themes/36.webp",
+    "exampleRole": "Travel Designer",
+    "industries": [
+      "travel",
+      "transport",
+      "outdoor sports"
+    ],
+    "personality": [
+      "open",
+      "active"
+    ],
+    "recommendedMaterials": [
+      "canvas",
+      "ice-crystal",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "cloud-drift",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      8,
+      28
+    ],
+    "looks": [
+      22
+    ]
+  },
+  {
+    "id": "aviation",
+    "name": "Aviation",
+    "zh": "航空",
+    "preview": "images/themes/37.webp",
+    "exampleRole": "Airline Captain",
+    "industries": [
+      "travel",
+      "transport",
+      "outdoor sports"
+    ],
+    "personality": [
+      "open",
+      "active"
+    ],
+    "recommendedMaterials": [
+      "canvas",
+      "ice-crystal",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "cloud-drift",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      8,
+      28
+    ],
+    "looks": [
+      54
+    ]
+  },
+  {
+    "id": "sailing",
+    "name": "Sailing",
+    "zh": "帆船",
+    "preview": "images/themes/38.webp",
+    "exampleRole": "Skipper & Sailing Instructor",
+    "industries": [
+      "travel",
+      "transport",
+      "outdoor sports"
+    ],
+    "personality": [
+      "open",
+      "active"
+    ],
+    "recommendedMaterials": [
+      "canvas",
+      "ice-crystal",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "cloud-drift",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      8,
+      28
+    ],
+    "looks": [
+      14
+    ]
+  },
+  {
+    "id": "climbing",
+    "name": "Climbing",
+    "zh": "攀岩",
+    "preview": "images/themes/39.webp",
+    "exampleRole": "Mountain Guide",
+    "industries": [
+      "travel",
+      "transport",
+      "outdoor sports"
+    ],
+    "personality": [
+      "open",
+      "active"
+    ],
+    "recommendedMaterials": [
+      "canvas",
+      "ice-crystal",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "cloud-drift",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      8,
+      28
+    ],
+    "looks": [
+      55
+    ]
+  },
+  {
+    "id": "cycling",
+    "name": "Cycling",
+    "zh": "自行車",
+    "preview": "images/themes/40.webp",
+    "exampleRole": "Road Cycling Coach",
+    "industries": [
+      "travel",
+      "transport",
+      "outdoor sports"
+    ],
+    "personality": [
+      "open",
+      "active"
+    ],
+    "recommendedMaterials": [
+      "canvas",
+      "ice-crystal",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "cloud-drift",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      8,
+      28
+    ],
+    "looks": [
+      21
+    ]
+  },
+  {
+    "id": "astronomy",
+    "name": "Astronomy",
+    "zh": "天文",
+    "preview": "images/themes/41.webp",
+    "exampleRole": "Observational Astronomer",
+    "industries": [
+      "natural history",
+      "exploration"
+    ],
+    "personality": [
+      "immersive",
+      "curious"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "granite",
+      "opal-glass"
+    ],
+    "recommendedEffects": [
+      "floating-particles",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      12,
+      32
+    ],
+    "looks": [
+      6,
+      10
+    ]
+  },
+  {
+    "id": "ocean",
+    "name": "Ocean",
+    "zh": "海洋",
+    "preview": "images/themes/42.webp",
+    "exampleRole": "Ocean Engineer",
+    "industries": [
+      "natural history",
+      "exploration"
+    ],
+    "personality": [
+      "immersive",
+      "curious"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "granite",
+      "opal-glass"
+    ],
+    "recommendedEffects": [
+      "floating-particles",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      12,
+      32
+    ],
+    "looks": [
+      3,
+      11
+    ]
+  },
+  {
+    "id": "forest",
+    "name": "Forest",
+    "zh": "森林",
+    "preview": "images/themes/43.webp",
+    "exampleRole": "Forest Ecologist",
+    "industries": [
+      "animal care",
+      "floristry",
+      "nature"
+    ],
+    "personality": [
+      "gentle",
+      "organic"
+    ],
+    "recommendedMaterials": [
+      "oak",
+      "paper-studio",
+      "recycled-paper"
+    ],
+    "recommendedEffects": [
+      "none",
+      "butterflies",
+      "pollen"
+    ],
+    "recommendedStrength": [
+      0,
+      22
+    ],
+    "looks": [
+      8,
+      60
+    ]
+  },
+  {
+    "id": "dinosaurs",
+    "name": "Dinosaurs",
+    "zh": "恐龍",
+    "preview": "images/themes/44.webp",
+    "exampleRole": "Vertebrate Paleontologist",
+    "industries": [
+      "natural history",
+      "exploration"
+    ],
+    "personality": [
+      "immersive",
+      "curious"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "granite",
+      "opal-glass"
+    ],
+    "recommendedEffects": [
+      "floating-particles",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      12,
+      32
+    ],
+    "looks": [
+      56
+    ]
+  },
+  {
+    "id": "space-station",
+    "name": "Space station",
+    "zh": "太空站",
+    "preview": "images/themes/45.webp",
+    "exampleRole": "Orbital Systems Engineer",
+    "industries": [
+      "AI",
+      "robotics",
+      "advanced research"
+    ],
+    "personality": [
+      "inventive",
+      "approachable"
+    ],
+    "recommendedMaterials": [
+      "paper-studio",
+      "graphite",
+      "white-zirconia"
+    ],
+    "recommendedEffects": [
+      "node-network",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      15,
+      35
+    ],
+    "looks": [
+      57
+    ]
+  },
+  {
+    "id": "cyberpunk",
+    "name": "Cyberpunk",
+    "zh": "賽博龐克",
+    "preview": "images/themes/46.webp",
+    "exampleRole": "Night-City Sound Artist",
+    "industries": [
+      "games",
+      "interactive entertainment"
+    ],
+    "personality": [
+      "playful",
+      "high energy"
+    ],
+    "recommendedMaterials": [
+      "obsidian",
+      "holographic-foil",
+      "carbon-fiber"
+    ],
+    "recommendedEffects": [
+      "data-streams",
+      "pixel-particles",
+      "neon-trails"
+    ],
+    "recommendedStrength": [
+      12,
+      36
+    ],
+    "looks": [
+      7,
+      12
+    ]
+  },
+  {
+    "id": "retro-arcade",
+    "name": "Retro arcade",
+    "zh": "復古街機",
+    "preview": "images/themes/47.webp",
+    "exampleRole": "Arcade Restorer",
+    "industries": [
+      "games",
+      "interactive entertainment"
+    ],
+    "personality": [
+      "playful",
+      "high energy"
+    ],
+    "recommendedMaterials": [
+      "obsidian",
+      "holographic-foil",
+      "carbon-fiber"
+    ],
+    "recommendedEffects": [
+      "data-streams",
+      "pixel-particles",
+      "neon-trails"
+    ],
+    "recommendedStrength": [
+      12,
+      36
+    ],
+    "looks": [
+      58
+    ]
+  },
+  {
+    "id": "japanese-zen",
+    "name": "Japanese zen",
+    "zh": "日式禪庭",
+    "preview": "images/themes/48.webp",
+    "exampleRole": "Zen Garden Maker",
+    "industries": [
+      "studio craft",
+      "traditional arts"
+    ],
+    "personality": [
+      "tactile",
+      "quiet"
+    ],
+    "recommendedMaterials": [
+      "washi-paper",
+      "porcelain",
+      "bamboo"
+    ],
+    "recommendedEffects": [
+      "none",
+      "ink-swirls"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      5,
+      24
+    ]
+  },
+  {
+    "id": "art-deco",
+    "name": "Art deco",
+    "zh": "裝飾藝術",
+    "preview": "images/themes/49.webp",
+    "exampleRole": "Heritage Architect",
+    "industries": [
+      "visual arts",
+      "performance",
+      "editorial"
+    ],
+    "personality": [
+      "expressive",
+      "distinctive"
+    ],
+    "recommendedMaterials": [
+      "soft-touch-black",
+      "velvet",
+      "paper-studio"
+    ],
+    "recommendedEffects": [
+      "soft-bokeh",
+      "golden-dust"
+    ],
+    "recommendedStrength": [
+      10,
+      38
+    ],
+    "looks": [
+      4
+    ]
+  },
+  {
+    "id": "origami",
+    "name": "Origami",
+    "zh": "摺紙",
+    "preview": "images/themes/50.webp",
+    "exampleRole": "Paper Engineer",
+    "industries": [
+      "studio craft",
+      "traditional arts"
+    ],
+    "personality": [
+      "tactile",
+      "quiet"
+    ],
+    "recommendedMaterials": [
+      "washi-paper",
+      "porcelain",
+      "bamboo"
+    ],
+    "recommendedEffects": [
+      "none",
+      "ink-swirls"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      59
+    ]
+  },
+  {
+    "id": "flagship-chip",
+    "name": "Flagship chip",
+    "zh": "旗艦晶片",
+    "preview": "images/themes/51.webp",
+    "exampleRole": "Processor Product Director",
+    "industries": [
+      "semiconductors",
+      "electronics"
+    ],
+    "personality": [
+      "precise",
+      "restrained"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "silicon-wafer",
+      "smooth-white"
+    ],
+    "recommendedEffects": [
+      "soft-sheen",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      15,
+      35
+    ],
+    "looks": [
+      61
+    ]
+  },
+  {
+    "id": "semiconductor-fab",
+    "name": "Semiconductor fab",
+    "zh": "晶圓廠",
+    "preview": "images/themes/52.webp",
+    "exampleRole": "Process Integration Engineer",
+    "industries": [
+      "semiconductors",
+      "electronics"
+    ],
+    "personality": [
+      "precise",
+      "restrained"
+    ],
+    "recommendedMaterials": [
+      "graphite",
+      "silicon-wafer",
+      "smooth-white"
+    ],
+    "recommendedEffects": [
+      "soft-sheen",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      15,
+      35
+    ],
+    "looks": [
+      62
+    ]
+  },
+  {
+    "id": "data-center",
+    "name": "Data center",
+    "zh": "資料中心",
+    "preview": "images/themes/53.webp",
+    "exampleRole": "Data Center Operations Lead",
+    "industries": [
+      "software",
+      "IT infrastructure"
+    ],
+    "personality": [
+      "clear",
+      "connected"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "smooth-white",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "fine-grid",
+      "signal-waves",
+      "node-network"
+    ],
+    "recommendedStrength": [
+      12,
+      30
+    ],
+    "looks": [
+      63
+    ]
+  },
+  {
+    "id": "cloud-platform",
+    "name": "Cloud platform",
+    "zh": "雲端平台",
+    "preview": "images/themes/54.webp",
+    "exampleRole": "Cloud Solutions Architect",
+    "industries": [
+      "software",
+      "IT infrastructure"
+    ],
+    "personality": [
+      "clear",
+      "connected"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "smooth-white",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "fine-grid",
+      "signal-waves",
+      "node-network"
+    ],
+    "recommendedStrength": [
+      12,
+      30
+    ],
+    "looks": [
+      64
+    ]
+  },
+  {
+    "id": "wireless-network",
+    "name": "Wireless network",
+    "zh": "無線通訊",
+    "preview": "images/themes/55.webp",
+    "exampleRole": "Radio Systems Engineer",
+    "industries": [
+      "software",
+      "IT infrastructure"
+    ],
+    "personality": [
+      "clear",
+      "connected"
+    ],
+    "recommendedMaterials": [
+      "midnight-glass",
+      "smooth-white",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "fine-grid",
+      "signal-waves",
+      "node-network"
+    ],
+    "recommendedStrength": [
+      12,
+      30
+    ],
+    "looks": [
+      65
+    ]
+  },
+  {
+    "id": "precision-assembly",
+    "name": "Precision assembly",
+    "zh": "精密組裝",
+    "preview": "images/themes/56.webp",
+    "exampleRole": "Director, Product Introduction",
+    "industries": [
+      "industrial design",
+      "manufacturing"
+    ],
+    "personality": [
+      "structured",
+      "durable"
+    ],
+    "recommendedMaterials": [
+      "brushed-titanium",
+      "bead-blasted-aluminum",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "edge-light",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      10,
+      28
+    ],
+    "looks": [
+      66
+    ]
+  },
+  {
+    "id": "electric-mobility",
+    "name": "Electric mobility",
+    "zh": "電動車",
+    "preview": "images/themes/57.webp",
+    "exampleRole": "Vehicle Program Manager",
+    "industries": [
+      "industrial design",
+      "manufacturing"
+    ],
+    "personality": [
+      "structured",
+      "durable"
+    ],
+    "recommendedMaterials": [
+      "brushed-titanium",
+      "bead-blasted-aluminum",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "edge-light",
+      "fine-grid"
+    ],
+    "recommendedStrength": [
+      10,
+      28
+    ],
+    "looks": [
+      67
+    ]
+  },
+  {
+    "id": "quantum-computer",
+    "name": "Quantum computer",
+    "zh": "量子電腦",
+    "preview": "images/themes/58.webp",
+    "exampleRole": "Quantum Research Scientist",
+    "industries": [
+      "AI",
+      "robotics",
+      "advanced research"
+    ],
+    "personality": [
+      "inventive",
+      "approachable"
+    ],
+    "recommendedMaterials": [
+      "paper-studio",
+      "graphite",
+      "white-zirconia"
+    ],
+    "recommendedEffects": [
+      "node-network",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      15,
+      35
+    ],
+    "looks": [
+      68
+    ]
+  },
+  {
+    "id": "headquarters",
+    "name": "Headquarters",
+    "zh": "企業總部",
+    "preview": "images/themes/59.webp",
+    "exampleRole": "Public Affairs Director",
+    "industries": [
+      "leadership",
+      "advisory",
+      "education"
+    ],
+    "personality": [
+      "direct",
+      "thoughtful"
+    ],
+    "recommendedMaterials": [
+      "smooth-white",
+      "linen",
+      "graphite"
+    ],
+    "recommendedEffects": [
+      "none",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      0,
+      18
+    ],
+    "looks": [
+      69,
+      72
+    ]
+  },
+  {
+    "id": "kinetic-sculpture",
+    "name": "Kinetic sculpture",
+    "zh": "動態雕塑",
+    "preview": "images/themes/60.webp",
+    "exampleRole": "Product Design Director",
+    "industries": [
+      "architecture",
+      "spatial design"
+    ],
+    "personality": [
+      "minimal",
+      "sculptural"
+    ],
+    "recommendedMaterials": [
+      "concrete",
+      "marble",
+      "brushed-titanium"
+    ],
+    "recommendedEffects": [
+      "light-rays",
+      "soft-sheen"
+    ],
+    "recommendedStrength": [
+      10,
+      25
+    ],
+    "looks": [
+      70
+    ]
+  }
+]

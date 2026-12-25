@@ -25,7 +25,7 @@
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="短片：客機低飛過一片鋪滿名片的地板，機尾氣流掀翻幾張名片，最後在 ForkCard 標題旁飛進夕陽"></a><br><sub>▶ 點圖看影片（13 秒，無聲）・飛機飛過一片鋪滿<a href="#72-組現成搭配">現成搭配</a>的地板</sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="名片頁面，名片立在主題的世界裡，旁邊是直排的標題"><br><sub>名片立在自己主題的世界裡。姓名、公司與聯絡資料都是虛構的。</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="動態雕塑名片，銀色球體在紅衣人上方形成波浪"><br><sub>首次開啟示範站會看到 #70 動態雕塑。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
 
 ## 特色
 
@@ -41,22 +41,23 @@
 
 ## 智能搭配
 
-開啟[智能搭配 → Claude](https://jaylooloomi.github.io/fork-card/#claude)，或[直接預覽三款科技名片](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=zh-TW&strength=22&title=%E6%99%B6%E7%89%87%E7%94%A2%E5%93%81%E7%B6%93%E7%90%86)。ForkCard 是純前端網站，免架後端、安裝模型、填寫 API 金鑰或匯入檔案。
+[開啟智能搭配](https://jaylooloomi.github.io/fork-card/#agent)，按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會使用你選擇的語言，並指向自己網站上的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。網站不會自動將資料送給 AI 服務。
 
-1. 描述工作與風格，勾選要帶入的專業資料，複製提示詞給 Claude。點開它回傳的連結，或貼回智能搭配。若已授權 Claude 操作瀏覽器，也可以讓它直接把連結填入 `#claude-response`，按下 `#claude-preview`。
-2. 比較最多三款設計，翻面檢查並逐欄勾選要保留的文案。按下「套用搭配」才會儲存。繼續編輯或重新整理前，可再次開啟智能搭配復原。也可以選「本機推薦」，直接用網站內建的規則配對。
-3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。網站開啟預覽時會清除網址中的預覽片段。「複製外觀連結」只分享外觀與語言。
+1. 若助手還不熟悉你的需求，告訴它你的職業和使用場合。它能查閱[素材目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)、查看候選圖片、撰寫正反面文案，再交回一款首選和兩款備選。
+2. 點開助手提供的連結，即可[比較三款示範](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=zh-TW&strength=22&title=%E6%99%B6%E7%89%87%E7%94%A2%E5%93%81%E7%B6%93%E7%90%86)，翻面檢查、勾選文案。按「套用搭配」才儲存，套用後有 15 秒可以復原。
+3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。經你授權操作網頁的助手可用 `preview` 第二個參數傳入完整的本機名片，網址不含這些資料。除公開文案外，未填欄位會留白。若只想調整單一欄位，請用「編輯內容」。
 
-Claude 可查閱[靜態目錄](https://jaylooloomi.github.io/fork-card/claude.json)，取得 72 款搭配、所有素材代號、語言及可改寫的欄位。在名片首頁網址後加上 `#match?looks=61,62&strength=22` 即可指定款式，也可用 `#match?theme=coffee&material=graphite&effect=none&finish=gold-foil` 自行組合。請將每個文字欄位的值做 URL 編碼。名片載入後，也能呼叫頁面內的 JavaScript API。
+靜態 API 包含七份 JSON 文件、252 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
 
 ```js
-const catalog = await window.ForkCard.catalog()
 const spec = { looks: [61, 62, 64], lang: 'zh-TW', strength: 22, title: '晶片產品經理' }
 const url = await window.ForkCard.link(spec)
 await window.ForkCard.preview(spec)
 ```
 
-修改搭配目錄後，請執行 `node --experimental-strip-types scripts/claude-catalogue.mjs` 更新靜態檔案。
+舊版 `#claude` 入口與 `claude.json` 目錄仍可使用。修改搭配後請執行 `npm run agent:catalog`，更新美術素材時請先重建圖集，再用已安裝 FFmpeg 的環境執行 `npm run agent:images`。
+
+<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配，一鍵複製提示詞交給 AI 助理"></p>
 
 ## 編輯自己的名片
 

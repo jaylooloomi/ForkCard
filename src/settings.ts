@@ -155,7 +155,7 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
    const write=draft.commit(applied)
    if(!write||write==='none')return
    try{if(write==='reset')localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(applied))}catch{}
-   if(write==='save'&&new URL(location.href).searchParams.get('preview')==='1'){onFinish(activeFinish,false);strength.settle(false)}
+   if(write==='save'){onFinish(activeFinish,false);strength.settle(false)}
    cleanPreviewUrl()
  }
  function close(restoreFocus=true){if(panel.hidden)return;if(seek)setSeek(false);if(spread)setSpread(false);window.clearTimeout(peeking);browsed='';panel.hidden=true;button.setAttribute('aria-expanded','false');view.peek();view.closed();if(restoreFocus)button.focus()}

@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ForkCard public preview v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "looks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 72
+      }
+    },
+    "lang": {
+      "enum": [
+        "zh-TW",
+        "en",
+        "ja",
+        "ko",
+        "de",
+        "fr",
+        "es",
+        "pt"
+      ]
+    },
+    "theme": {
+      "enum": [
+        "ai-robots",
+        "pets",
+        "accounting",
+        "science-lab",
+        "software",
+        "ic-design",
+        "industrial-pc",
+        "architecture",
+        "mechanical-cad",
+        "factory-automation",
+        "medicine",
+        "dentistry",
+        "pharmacy",
+        "law",
+        "finance",
+        "investment",
+        "education",
+        "consulting",
+        "real-estate",
+        "insurance",
+        "photography",
+        "filmmaking",
+        "music",
+        "illustration",
+        "graphic-design",
+        "fashion",
+        "interior-design",
+        "ceramics",
+        "craft",
+        "game-development",
+        "coffee",
+        "bakery",
+        "chef",
+        "florist",
+        "gardening",
+        "travel",
+        "aviation",
+        "sailing",
+        "climbing",
+        "cycling",
+        "astronomy",
+        "ocean",
+        "forest",
+        "dinosaurs",
+        "space-station",
+        "cyberpunk",
+        "retro-arcade",
+        "japanese-zen",
+        "art-deco",
+        "origami",
+        "flagship-chip",
+        "semiconductor-fab",
+        "data-center",
+        "cloud-platform",
+        "wireless-network",
+        "precision-assembly",
+        "electric-mobility",
+        "quantum-computer",
+        "headquarters",
+        "kinetic-sculpture"
+      ]
+    },
+    "material": {
+      "enum": [
+        "brushed-titanium",
+        "paper-studio",
+        "smoky-teal-glass",
+        "mirror-chrome",
+        "anodized-aluminum",
+        "hammered-copper",
+        "brass",
+        "brushed-gold",
+        "blackened-steel",
+        "rose-gold",
+        "frosted-glass",
+        "clear-acrylic",
+        "opal-glass",
+        "iridescent-glass",
+        "amber-resin",
+        "jade-resin",
+        "mother-of-pearl",
+        "obsidian",
+        "marble",
+        "granite",
+        "walnut",
+        "bamboo",
+        "oak",
+        "cork",
+        "rattan",
+        "natural-leather",
+        "suede",
+        "canvas",
+        "denim",
+        "linen",
+        "kraft-paper",
+        "recycled-paper",
+        "washi-paper",
+        "embossed-paper",
+        "soft-touch-black",
+        "velvet",
+        "silk",
+        "porcelain",
+        "glazed-ceramic",
+        "terracotta",
+        "carbon-fiber",
+        "kevlar-weave",
+        "rubber",
+        "silicone",
+        "matte-plastic",
+        "holographic-foil",
+        "glitter-lacquer",
+        "concrete",
+        "sandstone",
+        "ice-crystal",
+        "smooth-white",
+        "cool-grey-board",
+        "bead-blasted-aluminum",
+        "graphite",
+        "white-zirconia",
+        "silicon-wafer",
+        "circuit-board",
+        "midnight-glass",
+        "machined-fins",
+        "light-guide"
+      ]
+    },
+    "effect": {
+      "enum": [
+        "none",
+        "flame",
+        "embers",
+        "rain",
+        "snow",
+        "sakura",
+        "maple-leaves",
+        "floating-particles",
+        "fireflies",
+        "falling-stars",
+        "underwater-bubbles",
+        "mist",
+        "cloud-drift",
+        "smoke",
+        "ocean-ripples",
+        "water-droplets",
+        "waterfall-mist",
+        "lightning-glow",
+        "aurora",
+        "rainbow-prism",
+        "golden-dust",
+        "silver-shimmer",
+        "confetti",
+        "glitter",
+        "holographic-sparks",
+        "magic-motes",
+        "neon-trails",
+        "laser-sweep",
+        "digital-rain",
+        "pixel-particles",
+        "butterflies",
+        "floating-feathers",
+        "dandelion-seeds",
+        "pollen",
+        "autumn-leaves",
+        "lotus-petals",
+        "rose-petals",
+        "floating-lanterns",
+        "tiny-snow-crystals",
+        "volcanic-eruption",
+        "orbital-rings",
+        "comet-trails",
+        "galaxy-dust",
+        "floating-cubes",
+        "circuit-pulses",
+        "data-streams",
+        "scanlines",
+        "ink-swirls",
+        "soft-bokeh",
+        "light-rays",
+        "soft-sheen",
+        "breathing-glow",
+        "fine-grid",
+        "signal-waves",
+        "node-network",
+        "edge-light",
+        "dot-matrix",
+        "gradient-flow",
+        "spectrum-lines",
+        "wave-lines"
+      ]
+    },
+    "strength": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "finish": {
+      "enum": [
+        "ink",
+        "gold-foil",
+        "silver-foil",
+        "copper-foil",
+        "rose-gold",
+        "emboss",
+        "deboss",
+        "spot-uv"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "tagline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "area1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "area2": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "area3": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "why1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "why2": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "why3": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "looks"
+      ]
+    },
+    {
+      "required": [
+        "theme"
+      ]
+    },
+    {
+      "required": [
+        "material"
+      ]
+    },
+    {
+      "required": [
+        "effect"
+      ]
+    },
+    {
+      "required": [
+        "strength"
+      ]
+    },
+    {
+      "required": [
+        "finish"
+      ]
+    },
+    {
+      "required": [
+        "title"
+      ]
+    },
+    {
+      "required": [
+        "headline"
+      ]
+    },
+    {
+      "required": [
+        "tagline"
+      ]
+    },
+    {
+      "required": [
+        "area1"
+      ]
+    },
+    {
+      "required": [
+        "area2"
+      ]
+    },
+    {
+      "required": [
+        "area3"
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "why1"
+        ]
+      },
+      "then": {
+        "required": [
+          "looks"
+        ],
+        "properties": {
+          "looks": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "why2"
+        ]
+      },
+      "then": {
+        "required": [
+          "looks"
+        ],
+        "properties": {
+          "looks": {
+            "minItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "why3"
+        ]
+      },
+      "then": {
+        "required": [
+          "looks"
+        ],
+        "properties": {
+          "looks": {
+            "minItems": 3
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "localCard": {
+      "description": "Optional second argument of ForkCard.preview only. A complete local replacement. Omitted fields are blank. Never include in a URL.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "alternateName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "area1": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "area2": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "area3": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "telephone": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "qrUrl": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^(https://.+)?$"
+        },
+        "linkLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "linkUrl": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^(https://.+)?$"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "looks": [
+        61,
+        62,
+        64
+      ],
+      "lang": "zh-TW",
+      "strength": 22,
+      "title": "晶片產品經理"
+    },
+    {
+      "theme": "coffee",
+      "material": "walnut",
+      "effect": "none",
+      "finish": "copper-foil",
+      "lang": "en"
+    }
+  ]
+}

@@ -132,19 +132,29 @@ function judge(where,seen){
 async function check([width,height]){
  const name=`${width}×${height}`,p=await open(width,height)
  try{
-  if(width>=761&&!dress&&(!only||only.includes('match'))){
-   await p.go('#claude',"!!document.querySelector('.smart[open] canvas')")
+  if(!dress&&(!only||only.includes('match'))){
+   await p.go('#agent',"!!document.querySelector('.agent-prompt[open]')")
+   const fits=await p.ev(`(()=>{
+    const box=document.querySelector('.agent-prompt'),button=box.querySelector('#copy-prompt')
+    const r=button.getBoundingClientRect(),guide=new URL('agent.md',location.href).href
+    return r.top>=0&&r.bottom<=innerHeight&&box.scrollWidth===box.clientWidth
+     &&box.querySelectorAll('button:not([data-close])').length===1
+     &&box.querySelector('#agent-text').textContent.includes(guide)
+   })()`)
+   if(!fits)throw Error('Smart match prompt is incomplete or copy action is clipped')
+   await p.ev("window.ForkCard.preview({looks:[61,62,64],strength:22}).then(()=>true)")
+   await p.until("!!document.querySelector('.agent-review[open] canvas')")
    const seen=[]
-   for(const tab of ['ai','form','ai']){
-    await p.ev(press('.smart [data-'+tab+']')+';0')
+   for(const id of [61,62,64]){
+    await p.ev(press('.smart [data-look="'+id+'"]')+';0')
     seen.push(await p.ev(`(async()=>{
      await document.fonts.ready
      const boxes={}
-     for(const key of ['.smart-preview','.smart-figure','.smart-meta','.smart-results','h3','[data-spec]','[data-why]']){
+     for(const key of ['.smart-figure','.smart-meta','.smart-results','h3','[data-apply]']){
       const r=document.querySelector('.smart '+key).getBoundingClientRect()
       boxes[key]=[r.left,r.top,r.width,r.height]
      }
-     return {boxes,lang:'${tab}',starts:{},tight:[],scroll:[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight]}
+     return {boxes,lang:'look ${id}',starts:{},tight:[],scroll:[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight]}
     })()`))
    }
    judge(name+' match',seen)

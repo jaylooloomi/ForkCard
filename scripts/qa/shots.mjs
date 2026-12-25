@@ -1,12 +1,13 @@
 // Takes the pictures of the running site for the READMEs: docs/site-*.webp, 1440 × 900.
-// Usage: node scripts/qa/shots.mjs [card|customize|edit|photograph|save …] [--cpu] [--url http://127.0.0.1:5173/]
+// Usage: node scripts/qa/shots.mjs [card|agent|customize|edit|photograph|save …] [--cpu] [--url http://127.0.0.1:5173/]
 // (start scripts/qa/serve.mjs first; run it again after a change that can be seen on them)
 import {spawn} from 'node:child_process';import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os'
 const args=process.argv.slice(2),at=args.indexOf('--url'),base=at<0?'http://127.0.0.1:5173/':args.splice(at,2)[1],cpu=args.includes('--cpu'),wanted=args.filter(x=>x!=='--cpu'),sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const card="document.documentElement.dataset.boot==='ready'",picture="!!document.querySelector('.picture.done[aria-busy=false]')"
 /** Where to go, what to wait for, what to press; the last wait lets the scene move on to a good moment. */
 const shots={
- card:{url:'?preview=1&material=paper-studio&theme=ai-robots&effect=none&l=zh-TW',ready:card,rest:3000},
+ card:{url:'?preview=1&material=light-guide&theme=kinetic-sculpture&effect=breathing-glow&finish=emboss&strength=70&l=zh-TW',ready:card,rest:3000},
+ agent:{url:'?preview=1&material=light-guide&theme=kinetic-sculpture&effect=breathing-glow&finish=emboss&strength=70&l=zh-TW#agent',ready:"!!document.querySelector('#copy-prompt')",rest:800},
  customize:{url:'?preview=1&material=graphite&theme=flagship-chip&effect=signal-waves&strength=60&finish=silver-foil&l=en',ready:card,press:['#appearance-toggle','#slot-effects'],rest:4000},
  edit:{url:'?preview=1&material=smooth-white&theme=semiconductor-fab&effect=fine-grid&strength=60&l=zh-TW',ready:card,press:['#write-toggle'],focus:'#write-title',rest:3500},
  photograph:{url:'?view=showcase&m=54&t=51&e=51&s=80&f=3&l=zh-TW',ready:picture,press:['.scene:nth-child(3)'],again:picture+" && !!document.querySelector('.page-acts a[download][href]')",rest:1500},
@@ -25,6 +26,8 @@ try{
   await send('Page.navigate',{url:base+shot.url});await sleep(800);await until(shot.ready);await sleep(1500)
   for(const each of shot.press??[]){await ev(`document.querySelector('${each}').click()`);await sleep(1500)}
   if(shot.again)await until(shot.again)
+  // Document the public guide URL even when capturing on a local preview server.
+  if(name==='agent')await ev("const p=document.querySelector('#agent-text');p.textContent=p.textContent.replace(new URL('agent.md',location.href).href,'https://jaylooloomi.github.io/fork-card/agent.md')")
   if(shot.focus)await ev(`document.querySelector('${shot.focus}').focus({preventScroll:true})`)
   await ev('document.fonts.ready.then(()=>true)');await sleep(shot.rest*(cpu?3:1))
   const {result}=await send('Page.captureScreenshot',{format:'webp',quality:88}),data=Buffer.from(result.data,'base64')
