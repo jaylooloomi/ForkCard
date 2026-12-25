@@ -116,9 +116,10 @@ export function catalogueData(){
   guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
   route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
   instructions:[
+   'Before rendering, check this chat and authorized memory or MEMORY.md for a display name or nickname, role and audience. Ask for missing items together and wait. Skip the name only for explicit sample or anonymous requests.',
    'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
    'With one look and lang, replace #match? with #proof? for two canvases or #live? for the animated home. Attach both proof images in the chat, show editable text, invite corrections, and end with the primary #live? link. See agent.md.',
-   'For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Use ForkCard.render(spec, {name}) for an approved name in local PNGs. Check authorized memory or MEMORY.md for missing card details before rendering. Label sampleFields and ask only about unresolved details after the images. Never put identity data into links.',
+   'For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Use ForkCard.render(spec, {name}) for an approved name in local PNGs. Verify needsName is false for named cards. Use #proof? only as a sample. Label sampleFields. Never put identity data into links.',
    'Keep the profession visible in all three choices. For each alternativesByLook entry reuse the same look ID with the listed overrides in a separate link.',
    'looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.',
    'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.',

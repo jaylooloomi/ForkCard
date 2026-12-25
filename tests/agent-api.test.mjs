@@ -204,7 +204,7 @@ test('demo proofs fill omissions, flag examples and keep personal details out of
  assert.equal(words(draw(personal)).name,'Test Person')
  assert.equal(words(draw(null)).name,blank.name)
  assert.equal(words(draw(null)).alternateName,'')
- assert.throws(()=>draw(null,{name:'<img>'}))
+ for(const name of ['<img>','您的姓名','待填','Your Name','お名前'])assert.throws(()=>draw(null,{name}))
  assert.doesNotMatch(link,/Test|name|Person/)
  const owner={...sample,demoContact:false}
  assert.equal(wordsOn(withEdits(owner,designEdits(owner,'forest',locale,draft,null,{name:'Local'})),locale).company,'')

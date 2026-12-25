@@ -1,5 +1,5 @@
 import {wordsOn,SHARED,WORDS,LONGEST,type Edits,type EditField} from '../card-edits.ts'
-import {safeHttpsUrl,type Locale} from '../config.ts'
+import {locales,safeHttpsUrl,type Locale} from '../config.ts'
 import {isSample} from '../sample-person.ts'
 import type {Profile} from '../config.ts'
 import {exampleMailbox} from './examples.ts'
@@ -20,7 +20,8 @@ export function localCard(value:unknown):LocalCard{
   if(field==='email'&&line&&!/^[^@\s]+@[^@\s]+$/.test(line))throw Error('Invalid email')
   card[field]=line
  }
- if(!card.name)throw Error('A local card needs a name')
+ if(!card.name||locales.some(lang=>labels(lang).exampleName.toLowerCase()===card.name.toLowerCase())||card.name==='待填')
+  throw Error('Ask for a display name or nickname before rendering. Do not pass placeholder text.')
  if(!!card.linkLabel!==!!card.linkUrl)throw Error('Supply both linkLabel and linkUrl')
  return card
 }
