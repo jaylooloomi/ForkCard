@@ -54,7 +54,14 @@
 .smart footer{padding:14px var(--edge);border-top:1px solid var(--line)}
 .smart footer [role=status]{font-size:13px;opacity:.85}
 .smart footer .solid{min-width:124px;min-height:46px}
-.smart-undo{position:fixed;z-index:18;bottom:calc(var(--safe-bottom) + 18px);left:50%;transform:translateX(-50%);border:1px solid currentColor;padding:0 18px;min-height:44px;white-space:nowrap;color:var(--lamp);background:var(--shade);border-radius:8px;cursor:pointer}
+/* Borrow the wordmark's space without moving the controls or covering the card. */
+.toolbar .smart-undo{display:none}
+[data-view=viewer] .toolbar:has(.smart-undo) .brand{visibility:hidden}
+[data-view=viewer] .toolbar .smart-undo{display:inline-flex;position:absolute;left:var(--m)}
+@media(max-width:1199px){
+ [data-view=viewer] .toolbar .smart-undo{left:calc(var(--m) - 8px);min-width:44px;min-height:44px;padding:0}
+ .smart-undo span{display:none}
+}
 @media(max-height:440px){
  .agent-prompt h2,.agent-prompt h2+p{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
  .agent-prompt .prompt-paper{margin:0 0 12px}

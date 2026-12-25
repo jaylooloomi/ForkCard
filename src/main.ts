@@ -703,12 +703,16 @@ const snapshot=():MatchState=>({
 let undoTimer=0
 function offerUndo(before:MatchState){
  const after=JSON.stringify(snapshot()),undo=document.createElement('button')
- undo.className='smart-undo';undo.textContent=matchLabels(locale).undo
+ undo.className='btn solid smart-undo'
+ undo.title=matchLabels(locale).undo
+ undo.setAttribute('aria-label',undo.title)
+ undo.innerHTML=icons.reset+'<span></span>'
+ undo.querySelector('span')!.textContent=undo.title
  undo.onclick=async()=>{
   undo.remove()
   if(view==='viewer'&&previewPhase!=='loading'&&JSON.stringify(snapshot())===after)await applyMatch(before,true)
  }
- document.body.append(undo)
+ mount.querySelector('.toolbar')!.append(undo)
  clearTimeout(undoTimer);undoTimer=window.setTimeout(()=>undo.remove(),15000)
 }
 async function applyMatch(next:MatchState,undo=false){
