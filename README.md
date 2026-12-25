@@ -25,7 +25,7 @@
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="The card page in Traditional Chinese: a titled card standing in the blurred world of its theme"><br><sub>The card stands in the world of its own theme. Name, company and contact details are invented.</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="Kinetic sculpture card with a silver wave above a figure in red"><br><sub>First visits to the demo open on #70 Kinetic Sculpture. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
 
 ## Highlights
 
@@ -41,22 +41,23 @@
 
 ## Smart match
 
-Open [Smart match → Claude](https://jaylooloomi.github.io/fork-card/#claude) or [try three designs](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=en&strength=22&title=Product%20Manager). Everything on ForkCard runs in your browser. No model installation, backend, API key or file import is needed.
+[Open Smart match](https://jaylooloomi.github.io/fork-card/#agent) and choose **Copy prompt**. Paste it into an assistant with web access. The prompt is written in your selected language and points to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on your own deployment. Your browser never sends the request to an AI provider.
 
-1. Describe your work, select the fields to include and copy the prompt to Claude. Open its preview link or paste that link back into the dialog. With browser control enabled, Claude can enter the URL in `#claude-response` and click `#claude-preview` for you.
-2. Compare up to three looks, flip the card and review edits individually. Only **Apply** saves the changes. Reopen Smart match to undo before editing further or reloading. **Local match** still works without a model.
-3. Anyone with a preview URL can read its text. Omit personal details. The page clears the fragment when opening the preview. **Copy design link** shares only the look and language.
+1. Tell the assistant about your work and audience if it needs more context. It can inspect the [catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json), compare candidate images, write both sides and recommend one design and two alternatives.
+2. Open a returned link to [compare three examples](https://jaylooloomi.github.io/fork-card/#match?looks=61,62,64&lang=en&strength=22&title=Product%20Manager), flip the card and review the wording. Only **Apply** saves changes. An undo button appears for 15 seconds.
+3. Anyone with a preview link can read its text. Keep personal details out of links. With your permission, an agent operating the page can pass a complete private draft as the second argument of `preview`. Omitted fields are blank except for the public wording. Use the editor to change individual details.
 
-For browser agents, the [static catalogue](https://jaylooloomi.github.io/fork-card/claude.json) lists 72 looks, all asset IDs, languages and editable fields. Append `#match?looks=61,62&strength=22` to the card home URL, or specify assets directly with `#match?theme=coffee&material=graphite&effect=none&finish=gold-foil`. URL-encode each text value. With the card viewer ready, scripts can also use the page API.
+The static API has seven JSON documents, 252 image previews and a [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json). It requires no backend, file import or API key. Once the card is ready, browser agents can use the page API.
 
 ```js
-const catalog = await window.ForkCard.catalog()
 const spec = { looks: [61, 62, 64], lang: 'zh-TW', strength: 22, title: '晶片產品經理' }
 const url = await window.ForkCard.link(spec)
 await window.ForkCard.preview(spec)
 ```
 
-After changing the design catalogue, rebuild the static file with `node --experimental-strip-types scripts/claude-catalogue.mjs`.
+The earlier `#claude` entry and `claude.json` catalog still work. Run `npm run agent:catalog` after changing the catalog. If the artwork changes, regenerate its sheets first, then run `npm run agent:images` with FFmpeg available.
+
+<p align="center"><img src="docs/site-agent.webp" width="900" alt="Smart match with one prompt to copy into an AI assistant"></p>
 
 ## Write your own card
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {catalogue,change,draftFor,fields,rank,sourceFor,strengthFor} from '../src/smart/match.ts'
 import {labels,names} from '../src/smart/labels.ts'
-import {promptFor,readReply} from '../src/smart/assistant.ts'
+import {promptFor} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,parseMatch} from '../src/smart/route.ts'
 import {readFileSync} from 'node:fs'
 import {locales,type Profile} from '../src/config.ts'
@@ -47,11 +47,11 @@ test('an accepted change is language-specific, keeps contact fields, and survive
  }
  assert.equal(reloaded?.theme,'coffee')
 })
-test('the model gets only selected professional copy, links carry only a valid look',()=>{
+test('the prompt contains the public guide only, links carry only a valid look',()=>{
  const source=sourceFor(profile,'en')
  assert.ok(Object.keys(source).every(k=>fields.includes(k as typeof fields[number])))
- const prompt=promptFor('both','Minimal',source,'en',35,[61,62,63],'https://example.test/?private=value#secret')
- assert.match(prompt,/https:\/\/example.test\/#match\?lang=en/)
+ const prompt=promptFor('en','https://example.test/fork/?private=value#secret')
+ assert.ok(prompt.includes('https://example.test/fork/agent.md'))
  assert.ok(!prompt.includes('private=value')&&!prompt.includes('#secret'))
  for(const value of [profile.name,profile.email,profile.telephone,profile.qrUrl,'secret.test'])if(value)assert.ok(!prompt.includes(value))
  for(const {look} of catalogue){
@@ -60,13 +60,15 @@ test('the model gets only selected professional copy, links carry only a valid l
   assert.ok(!url.hash&&!url.search.includes('private')&&!url.search.includes('secret'))
  }
 })
-test('pasted suggestions cannot navigate or alter unapproved fields',()=>{
- const valid='LOOK=61|一\nLOOK=62|二\nLOOK=63|三'
- assert.equal(readReply(valid+'\nheadline=新標題','both')?.ideas[2].id,63)
- assert.equal(readReply('title=工程師','copy')?.draft.title,'工程師')
- for(const line of ['email=me@example.com','name=other','qrUrl=https://example.test','title=<img>','headline='+'字'.repeat(121),'constructor=x','title=a\ntitle=b'])assert.equal(readReply(line,'copy'),null)
- assert.equal(readReply(valid.replace('61','62'),'style'),null)
- assert.equal(readReply(valid.replace('61','73'),'style'),null)
+test('the single prompt is localized and never includes a draft or URL credentials',()=>{
+ const prompts=new Set()
+ for(const lang of locales){
+  const prompt=promptFor(lang,'https://bob:pass@example.test/project/index.html?draft=foo#secret')
+  assert.ok(prompt.includes('https://example.test/project/agent.md'))
+  assert.doesNotMatch(prompt,/bob:pass|secret|draft=foo|\{guide\}/)
+  prompts.add(prompt)
+ }
+ assert.equal(prompts.size,8)
 })
 test('every UI label has eight translations',()=>{
  for(const l of locales){assert.ok(names[l]);for(const label of Object.values(labels(l)))assert.ok(label?.trim(),l)}

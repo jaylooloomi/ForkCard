@@ -68,7 +68,7 @@ export function matchLink(href:string,spec:MatchSpec){
   if(key==='looks'){
    if(!Array.isArray(value)||!value.every(Number.isInteger))throw Error('Invalid looks')
    params.set(key,value.join(','))
-  }else if(typeof value==='string'||(key==='strength'&&typeof value==='number'))params.set(key,String(value))
+  }else if(key==='strength'?Number.isInteger(value):typeof value==='string')params.set(key,String(value))
   else throw Error('Invalid field')
  }
  url.search='';url.hash='match?'+params.toString().replaceAll('%2C',',')
@@ -78,12 +78,13 @@ export function matchLink(href:string,spec:MatchSpec){
 
 export function catalogueData(){
  return {
+  guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
   route:'#match?',example:'#match?looks=61,62,64&lang=zh-TW&strength=22',
   instructions:[
    'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
    'looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.',
    'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.',
-   'With browser access, open #claude or the Smart match dialog. Enter a preview URL in #claude-response and click #claude-preview. Ask the user to review before applying.',
+   'Read agent.md and api/v1/catalog.json relative to the card directory. Open #agent to copy the brief. Open a #match link or call await window.ForkCard.preview(spec) to review.',
    'Opening a preview never commits it. Anyone who receives a link can read the included text.'
   ],
   languageKey:'lang',languages:locales,fields,strength:[0,100],finishes:TEXT_FINISHES,

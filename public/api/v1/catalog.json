@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "guide": "../../agent.md",
+  "home": "../../",
+  "resolve": "Resolve each relative path against the JSON document containing it.",
+  "route": "#match?",
+  "example": "#match?looks=61,62,64&lang=zh-TW&strength=22",
+  "languages": [
+    "zh-TW",
+    "en",
+    "ja",
+    "ko",
+    "de",
+    "fr",
+    "es",
+    "pt"
+  ],
+  "fields": [
+    "title",
+    "headline",
+    "tagline",
+    "area1",
+    "area2",
+    "area3"
+  ],
+  "assets": {
+    "themes": {
+      "url": "themes.json",
+      "count": 60
+    },
+    "materials": {
+      "url": "materials.json",
+      "count": 60
+    },
+    "effects": {
+      "url": "effects.json",
+      "count": 60
+    },
+    "finishes": {
+      "url": "finishes.json",
+      "count": 8
+    },
+    "templates": {
+      "url": "templates.json",
+      "count": 72
+    }
+  },
+  "schema": "schema.json",
+  "browser": [
+    "ForkCard.catalog()",
+    "ForkCard.link(spec)",
+    "ForkCard.preview(spec, localCard?)"
+  ]
+}

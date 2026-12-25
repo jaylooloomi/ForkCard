@@ -1,0 +1,722 @@
+[
+  {
+    "id": "none",
+    "name": "None",
+    "zh": "無特效",
+    "preview": "images/effects/1.webp",
+    "motion": "still",
+    "use": "formal, medical or text-heavy cards",
+    "recommendedStrength": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "flame",
+    "name": "Flame",
+    "zh": "火焰",
+    "preview": "images/effects/2.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "embers",
+    "name": "Embers",
+    "zh": "餘燼",
+    "preview": "images/effects/3.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "rain",
+    "name": "Rain",
+    "zh": "雨",
+    "preview": "images/effects/4.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "snow",
+    "name": "Snow",
+    "zh": "雪",
+    "preview": "images/effects/5.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "sakura",
+    "name": "Sakura",
+    "zh": "櫻花",
+    "preview": "images/effects/6.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "maple-leaves",
+    "name": "Maple leaves",
+    "zh": "楓葉",
+    "preview": "images/effects/7.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "floating-particles",
+    "name": "Floating particles",
+    "zh": "漂浮粒子",
+    "preview": "images/effects/8.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "fireflies",
+    "name": "Fireflies",
+    "zh": "螢火蟲",
+    "preview": "images/effects/9.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "falling-stars",
+    "name": "Falling stars",
+    "zh": "流星",
+    "preview": "images/effects/10.webp",
+    "motion": "celestial motion",
+    "use": "space and exploration",
+    "recommendedStrength": [
+      10,
+      28
+    ]
+  },
+  {
+    "id": "underwater-bubbles",
+    "name": "Underwater bubbles",
+    "zh": "水中氣泡",
+    "preview": "images/effects/11.webp",
+    "motion": "water motion",
+    "use": "marine and travel themes",
+    "recommendedStrength": [
+      10,
+      30
+    ]
+  },
+  {
+    "id": "mist",
+    "name": "Mist",
+    "zh": "霧",
+    "preview": "images/effects/12.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "cloud-drift",
+    "name": "Cloud drift",
+    "zh": "流雲",
+    "preview": "images/effects/13.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "smoke",
+    "name": "Smoke",
+    "zh": "煙",
+    "preview": "images/effects/14.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "ocean-ripples",
+    "name": "Ocean ripples",
+    "zh": "海浪",
+    "preview": "images/effects/15.webp",
+    "motion": "water motion",
+    "use": "marine and travel themes",
+    "recommendedStrength": [
+      10,
+      30
+    ]
+  },
+  {
+    "id": "water-droplets",
+    "name": "Water droplets",
+    "zh": "水珠",
+    "preview": "images/effects/16.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "waterfall-mist",
+    "name": "Waterfall mist",
+    "zh": "瀑布水霧",
+    "preview": "images/effects/17.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "lightning-glow",
+    "name": "Lightning glow",
+    "zh": "閃電",
+    "preview": "images/effects/18.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora",
+    "zh": "極光",
+    "preview": "images/effects/19.webp",
+    "motion": "celestial motion",
+    "use": "space and exploration",
+    "recommendedStrength": [
+      10,
+      28
+    ]
+  },
+  {
+    "id": "rainbow-prism",
+    "name": "Rainbow prism",
+    "zh": "彩虹稜鏡",
+    "preview": "images/effects/20.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "golden-dust",
+    "name": "Golden dust",
+    "zh": "金粉",
+    "preview": "images/effects/21.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "silver-shimmer",
+    "name": "Silver shimmer",
+    "zh": "銀色流光",
+    "preview": "images/effects/22.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "confetti",
+    "name": "Confetti",
+    "zh": "彩帶紙花",
+    "preview": "images/effects/23.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "glitter",
+    "name": "Glitter",
+    "zh": "亮粉",
+    "preview": "images/effects/24.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "holographic-sparks",
+    "name": "Holographic sparks",
+    "zh": "全像火花",
+    "preview": "images/effects/25.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "magic-motes",
+    "name": "Magic motes",
+    "zh": "魔法光點",
+    "preview": "images/effects/26.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "neon-trails",
+    "name": "Neon trails",
+    "zh": "霓虹光軌",
+    "preview": "images/effects/27.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "laser-sweep",
+    "name": "Laser sweep",
+    "zh": "雷射光束",
+    "preview": "images/effects/28.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "digital-rain",
+    "name": "Digital rain",
+    "zh": "數位雨",
+    "preview": "images/effects/29.webp",
+    "motion": "digital rhythm",
+    "use": "engineering, software or gaming",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "pixel-particles",
+    "name": "Pixel particles",
+    "zh": "像素粒子",
+    "preview": "images/effects/30.webp",
+    "motion": "digital rhythm",
+    "use": "engineering, software or gaming",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "butterflies",
+    "name": "Butterflies",
+    "zh": "蝴蝶",
+    "preview": "images/effects/31.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "floating-feathers",
+    "name": "Floating feathers",
+    "zh": "飄落的羽毛",
+    "preview": "images/effects/32.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "dandelion-seeds",
+    "name": "Dandelion seeds",
+    "zh": "蒲公英種子",
+    "preview": "images/effects/33.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "pollen",
+    "name": "Pollen",
+    "zh": "花粉",
+    "preview": "images/effects/34.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "autumn-leaves",
+    "name": "Autumn leaves",
+    "zh": "秋葉",
+    "preview": "images/effects/35.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "lotus-petals",
+    "name": "Lotus petals",
+    "zh": "蓮花花瓣",
+    "preview": "images/effects/36.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "rose-petals",
+    "name": "Rose petals",
+    "zh": "玫瑰花瓣",
+    "preview": "images/effects/37.webp",
+    "motion": "botanical drift",
+    "use": "floristry, craft and hospitality",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "floating-lanterns",
+    "name": "Floating lanterns",
+    "zh": "天燈",
+    "preview": "images/effects/38.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "tiny-snow-crystals",
+    "name": "Tiny snow crystals",
+    "zh": "雪花結晶",
+    "preview": "images/effects/39.webp",
+    "motion": "atmospheric",
+    "use": "seasonal and outdoor scenes",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "volcanic-eruption",
+    "name": "Volcanic eruption",
+    "zh": "火山爆發",
+    "preview": "images/effects/40.webp",
+    "motion": "dramatic accent",
+    "use": "events, stage or games only",
+    "recommendedStrength": [
+      5,
+      20
+    ]
+  },
+  {
+    "id": "orbital-rings",
+    "name": "Orbital rings",
+    "zh": "行星環",
+    "preview": "images/effects/41.webp",
+    "motion": "celestial motion",
+    "use": "space and exploration",
+    "recommendedStrength": [
+      10,
+      28
+    ]
+  },
+  {
+    "id": "comet-trails",
+    "name": "Comet trails",
+    "zh": "彗星",
+    "preview": "images/effects/42.webp",
+    "motion": "celestial motion",
+    "use": "space and exploration",
+    "recommendedStrength": [
+      10,
+      28
+    ]
+  },
+  {
+    "id": "galaxy-dust",
+    "name": "Galaxy dust",
+    "zh": "銀河星塵",
+    "preview": "images/effects/43.webp",
+    "motion": "celestial motion",
+    "use": "space and exploration",
+    "recommendedStrength": [
+      10,
+      28
+    ]
+  },
+  {
+    "id": "floating-cubes",
+    "name": "Floating cubes",
+    "zh": "漂浮方塊",
+    "preview": "images/effects/44.webp",
+    "motion": "digital rhythm",
+    "use": "engineering, software or gaming",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "circuit-pulses",
+    "name": "Circuit pulses",
+    "zh": "電路脈衝",
+    "preview": "images/effects/45.webp",
+    "motion": "digital rhythm",
+    "use": "engineering, software or gaming",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "data-streams",
+    "name": "Data streams",
+    "zh": "資料流",
+    "preview": "images/effects/46.webp",
+    "motion": "digital rhythm",
+    "use": "engineering, software or gaming",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "scanlines",
+    "name": "Scanlines",
+    "zh": "掃描線",
+    "preview": "images/effects/47.webp",
+    "motion": "digital rhythm",
+    "use": "engineering, software or gaming",
+    "recommendedStrength": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "ink-swirls",
+    "name": "Ink swirls",
+    "zh": "墨水漩渦",
+    "preview": "images/effects/48.webp",
+    "motion": "slow light or ink",
+    "use": "subtle surface emphasis",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "soft-bokeh",
+    "name": "Soft bokeh",
+    "zh": "柔焦散景",
+    "preview": "images/effects/49.webp",
+    "motion": "glowing particles",
+    "use": "warm interiors, performance or craft",
+    "recommendedStrength": [
+      8,
+      25
+    ]
+  },
+  {
+    "id": "light-rays",
+    "name": "Light rays",
+    "zh": "光束",
+    "preview": "images/effects/50.webp",
+    "motion": "slow light or ink",
+    "use": "subtle surface emphasis",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "soft-sheen",
+    "name": "Soft sheen",
+    "zh": "柔光掠影",
+    "preview": "images/effects/51.webp",
+    "motion": "slow light or ink",
+    "use": "subtle surface emphasis",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "breathing-glow",
+    "name": "Breathing glow",
+    "zh": "呼吸光暈",
+    "preview": "images/effects/52.webp",
+    "motion": "slow light or ink",
+    "use": "subtle surface emphasis",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "fine-grid",
+    "name": "Fine grid",
+    "zh": "細格線",
+    "preview": "images/effects/53.webp",
+    "motion": "geometric pattern",
+    "use": "technology and industrial systems",
+    "recommendedStrength": [
+      12,
+      30
+    ]
+  },
+  {
+    "id": "signal-waves",
+    "name": "Signal waves",
+    "zh": "訊號波",
+    "preview": "images/effects/54.webp",
+    "motion": "geometric pattern",
+    "use": "technology and industrial systems",
+    "recommendedStrength": [
+      12,
+      30
+    ]
+  },
+  {
+    "id": "node-network",
+    "name": "Node network",
+    "zh": "節點網路",
+    "preview": "images/effects/55.webp",
+    "motion": "geometric pattern",
+    "use": "technology and industrial systems",
+    "recommendedStrength": [
+      12,
+      30
+    ]
+  },
+  {
+    "id": "edge-light",
+    "name": "Edge light",
+    "zh": "邊框流光",
+    "preview": "images/effects/56.webp",
+    "motion": "slow light or ink",
+    "use": "subtle surface emphasis",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "dot-matrix",
+    "name": "Dot matrix",
+    "zh": "點陣網紋",
+    "preview": "images/effects/57.webp",
+    "motion": "geometric pattern",
+    "use": "technology and industrial systems",
+    "recommendedStrength": [
+      12,
+      30
+    ]
+  },
+  {
+    "id": "gradient-flow",
+    "name": "Gradient flow",
+    "zh": "漸層流動",
+    "preview": "images/effects/58.webp",
+    "motion": "slow light or ink",
+    "use": "subtle surface emphasis",
+    "recommendedStrength": [
+      10,
+      25
+    ]
+  },
+  {
+    "id": "spectrum-lines",
+    "name": "Spectrum lines",
+    "zh": "頻譜線",
+    "preview": "images/effects/59.webp",
+    "motion": "geometric pattern",
+    "use": "technology and industrial systems",
+    "recommendedStrength": [
+      12,
+      30
+    ]
+  },
+  {
+    "id": "wave-lines",
+    "name": "Wave lines",
+    "zh": "流動線條",
+    "preview": "images/effects/60.webp",
+    "motion": "geometric pattern",
+    "use": "technology and industrial systems",
+    "recommendedStrength": [
+      12,
+      30
+    ]
+  }
+]

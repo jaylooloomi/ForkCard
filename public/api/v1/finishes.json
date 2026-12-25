@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ink",
+    "use": "Neutral high-legibility default for dense copy.",
+    "examples": [
+      1,
+      3,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      24,
+      25,
+      27,
+      30,
+      34,
+      35,
+      37,
+      39,
+      44,
+      49,
+      50,
+      51,
+      52,
+      54,
+      56,
+      62,
+      64,
+      69
+    ]
+  },
+  {
+    "id": "gold-foil",
+    "use": "Warm emphasis for formal or ceremonial work.",
+    "examples": [
+      4,
+      6,
+      8,
+      26,
+      29,
+      38,
+      40,
+      43,
+      71
+    ]
+  },
+  {
+    "id": "silver-foil",
+    "use": "Cool metallic emphasis for hardware and infrastructure.",
+    "examples": [
+      19,
+      23,
+      28,
+      32,
+      45,
+      47,
+      55,
+      57,
+      58,
+      60,
+      61,
+      63,
+      67
+    ]
+  },
+  {
+    "id": "copper-foil",
+    "use": "Warm accent for tactile and craft surfaces.",
+    "examples": [
+      2,
+      36,
+      48,
+      68
+    ]
+  },
+  {
+    "id": "rose-gold",
+    "use": "Soft warm accent for fashion and studio brands.",
+    "examples": [
+      20,
+      42,
+      59,
+      72
+    ]
+  },
+  {
+    "id": "emboss",
+    "use": "Raised relief on understated paper.",
+    "examples": [
+      22,
+      41,
+      53,
+      70
+    ]
+  },
+  {
+    "id": "deboss",
+    "use": "Recessed relief on paper or leather.",
+    "examples": [
+      5,
+      21,
+      31,
+      33,
+      46,
+      66
+    ]
+  },
+  {
+    "id": "spot-uv",
+    "use": "Selective gloss on quiet matte stock.",
+    "examples": [
+      65
+    ]
+  }
+]

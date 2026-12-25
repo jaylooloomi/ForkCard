@@ -28,13 +28,15 @@ import {finishVariables} from './card-finish'
 import {FULL_STRENGTH,initialStrength,normalizeStrength,persistStrength} from './effect-strength'
 import {keepEdits,publishedProfile,readEdits,withEdits,write,type EditField,type Edits} from './card-edits'
 import {installEditor} from './editor'
-import {names as matchNames} from './smart/labels'
+import {names as matchNames,labels as matchLabels} from './smart/labels'
 import type {MatchState} from './smart/picker'
 import type {MatchSpec} from './smart/route'
+import type {LocalCard} from './smart/local-card'
 import { cardQrTarget, cardDownloadUrl } from './export-route'
 import { repositoryLink, githubRepoLabels } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
+import {homeDesign} from './sample-person'
 import { copy } from './locales/strings'
 import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
@@ -66,15 +68,19 @@ const preferenceKey='forkcard:preferences:v1:'+location.pathname
 let storage:Storage|undefined
 try{storage=localStorage}catch{}
 const finishKey='forkcard:finish:v1:'+location.pathname
-let textFinish=initialFinish(p.textFinish,query,storage,finishKey)
-root.dataset.textFinish=textFinish
 const strengthKey='forkcard:strength:v1:'+location.pathname
-let strength=initialStrength(p.effectStrength,query,storage,strengthKey)
+const home=homeDesign(p)
+// A saved three-axis design may predate the finish and strength preferences.
+let baseline=query.get('preview')==='1'?p:home
+try{if(storage?.getItem(preferenceKey))baseline=p}catch{}
+let textFinish=initialFinish(baseline.textFinish,query,storage,finishKey)
+root.dataset.textFinish=textFinish
+let strength=initialStrength(baseline.effectStrength,query,storage,strengthKey)
 /** What was written, and the card it was written on. */
 const editsKey='forkcard:card:v1:'+location.pathname
 let edits=readEdits(storage,editsKey),written=p,taken:Edits|null=null
 const cardOf=(own:Profile)=>edits?withEdits(written,edits):own
-let selected=initialSelection(p,query,storage,preferenceKey)
+let selected=initialSelection(baseline,query,storage,preferenceKey)
 let applied={...selected}
 let bootUnrevealed=true
 root.dataset.boot='loading'
@@ -169,14 +175,14 @@ function setView(next:View){
   frameCard();besideKeys();lean.to(...rest[view])
   card.setAttribute('aria-label',isRotated()?copy[locale].swipeRotated:copy[locale].swipe)
 }
-const settings=installSettings(mount.querySelector('.bar-end')!,mount.querySelector('.stage')!,selected,p,preferenceKey,s=>{selected=s;requestPreview()},textFinish,setTextFinish,normalizeFinish(p.textFinish),{
+const settings=installSettings(mount.querySelector('.bar-end')!,mount.querySelector('.stage')!,selected,home,preferenceKey,s=>{selected=s;requestPreview()},textFinish,setTextFinish,normalizeFinish(home.textFinish),{
   opened:()=>{closeMenu();setView('customise')},closed:()=>{if(view==='customise')setView('viewer');lightWorld()},
   // Resting on a theme shows its world before it is chosen.
   peek:theme=>lightWorld(theme),
   // Seeing all of them at once needs the room: the card steps up and gets smaller.
   spread:on=>{root.toggleAttribute('data-spread',on);frameCard()}
 },{
-  value:strength,otherwise:normalizeStrength(p.effectStrength),
+  value:strength,otherwise:normalizeStrength(home.effectStrength),
   slide:value=>{strength=value;for(const s of scenes)s.setEffectStrength(value/FULL_STRENGTH)},
   /** The hand has let go: from now on the links and the next visit know it. */
   settle:reset=>{
@@ -694,8 +700,19 @@ const snapshot=():MatchState=>({
  look:{selection:{...applied},finish:textFinish,strength},locale,edits,
  base:edits?written:person,href:location.href
 })
-let previous:{before:MatchState;after:string}|undefined
+let undoTimer=0
+function offerUndo(before:MatchState){
+ const after=JSON.stringify(snapshot()),undo=document.createElement('button')
+ undo.className='smart-undo';undo.textContent=matchLabels(locale).undo
+ undo.onclick=async()=>{
+  undo.remove()
+  if(view==='viewer'&&previewPhase!=='loading'&&JSON.stringify(snapshot())===after)await applyMatch(before,true)
+ }
+ document.body.append(undo)
+ clearTimeout(undoTimer);undoTimer=window.setTimeout(()=>undo.remove(),15000)
+}
 async function applyMatch(next:MatchState,undo=false){
+ document.querySelector('.smart-undo')?.remove()
  const before=snapshot(),job={selection:next.look.selection,id:0}
  const changed=(['theme','material','effect'] as const).some(k=>applied[k]!==job.selection[k])
  const copy=withEdits(next.base,next.edits)
@@ -717,28 +734,31 @@ async function applyMatch(next:MatchState,undo=false){
  try{storage?.setItem(preferenceKey,JSON.stringify(applied));storage?.setItem('vibe-locale',locale)}catch{}
  history.replaceState(history.state,'',next.href)
  pressFinish();syncText();lightWorld()
- previous=undo?undefined:{before,after:JSON.stringify(snapshot())}
+ if(!undo)offerUndo(before)
 }
-let receiveMatch:((hash:string)=>void)|undefined
-async function launchMatch(hash?:string){
+async function launchMatch(hash?:string,card?:LocalCard){
  if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)return
- if(document.querySelector('dialog.smart[open]')){
-  if(hash)receiveMatch?.(hash)
-  return
- }
+ const current=document.querySelector<HTMLDialogElement>('dialog.smart[open]')
+ if(current?.querySelector('[data-apply]:disabled'))throw Error('Still applying a card')
  matchButton.disabled=true
  try{
-  const [{openPicker}]=await Promise.all([import('./smart/picker'),names])
+  const preview=hash?.startsWith('#match?')?(await import('./smart/route')).parseMatch(hash):undefined
+  if(!preview){
+   const {openPrompt}=await import('./smart/prompt')
+   if(view!=='viewer')return
+   current?.close()
+   openPrompt(locale,location.href,preview===null)
+   return
+  }
+  const [{openReview}]=await Promise.all([import('./smart/picker'),names])
   if(view!=='viewer'||root.dataset.previewStatus==='loading')return
-  const now=snapshot(),undo=previous?.after===JSON.stringify(now)?previous.before:undefined
-  const picker=openPicker(now,scenes.length===2,applyMatch,undo,hash)
-  receiveMatch=picker.open
-  picker.box.addEventListener('close',()=>{if(receiveMatch===picker.open)receiveMatch=undefined},{once:true})
+  current?.close()
+  openReview(snapshot(),scenes.length===2,applyMatch,preview,card)
  }finally{matchButton.disabled=false;queueMicrotask(followMatch)}
 }
 function followMatch(){
  const hash=location.hash
- if(hash!=='#claude'&&!hash.startsWith('#match?'))return
+ if(hash!=='#agent'&&hash!=='#claude'&&!hash.startsWith('#match?'))return
  if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)return
  const url=new URL(location.href);url.hash=''
  history.replaceState(history.state,'',url)
@@ -753,10 +773,11 @@ async function link(spec:MatchSpec){
 Object.assign(window,{ForkCard:Object.freeze({
  async catalog(){return (await import('./smart/route')).catalogueData()},
  link,
- async preview(spec:MatchSpec){
+ async preview(spec:MatchSpec,local?:LocalCard){
   const hash=new URL(await link(spec)).hash
+  const card=local===undefined?undefined:(await import('./smart/local-card')).localCard(local)
   if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)throw Error('Card viewer is not ready')
-  await launchMatch(hash)
+  await launchMatch(hash,card)
  }
 })})
 id('boot-retry').addEventListener('click',requestPreview)
