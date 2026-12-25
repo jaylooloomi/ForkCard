@@ -13,12 +13,14 @@ import {cardDownloadUrl,readExportOptions,readExportFinish,readExportStrength} f
 
 const dir=new URL('../public/api/v1/',import.meta.url)
 const data=agentFiles(),root='https://example.org/a-fork/'
-test('the welcome card matches look 70 and round-trips without changing legacy QR links or fork defaults',()=>{
- const home=homeDesign(sample),look=catalogue[69].look,empty=new URLSearchParams()
+test('the welcome card matches look 68 and round-trips without changing legacy QR links or fork defaults',()=>{
+ const home=homeDesign(sample),look=catalogue[67].look,empty=new URLSearchParams()
+ assert.equal(home.theme,'quantum-computer')
  assert.deepEqual(home,{...look.selection,textFinish:look.finish,effectStrength:look.strength})
  const saved={material:'walnut',theme:'coffee',effect:'none'},storage={getItem:()=>JSON.stringify(saved)}
  assert.deepEqual(initialSelection(home,empty,storage),saved)
- assert.deepEqual(initialSelection(home,new URLSearchParams({preview:'1',...look.selection}),storage),look.selection)
+ const previous=catalogue[69].look.selection
+ assert.deepEqual(initialSelection(home,new URLSearchParams({preview:'1',...previous}),storage),previous)
  const query=new URL(cardDownloadUrl(root,look.selection,sample,'en',look.finish,look.strength)).searchParams
  assert.deepEqual(readExportOptions(sample,query).selection,look.selection)
  assert.equal(readExportFinish(sample,query),look.finish)

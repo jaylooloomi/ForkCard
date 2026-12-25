@@ -5,9 +5,10 @@ import {spawn} from 'node:child_process';import {mkdtempSync,rmSync,writeFileSyn
 const args=process.argv.slice(2),at=args.indexOf('--url'),base=at<0?'http://127.0.0.1:5173/':args.splice(at,2)[1],cpu=args.includes('--cpu'),wanted=args.filter(x=>x!=='--cpu'),sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const card="document.documentElement.dataset.boot==='ready'",picture="!!document.querySelector('.picture.done[aria-busy=false]')"
 /** Where to go, what to wait for, what to press; the last wait lets the scene move on to a good moment. */
+const welcome='?preview=1&material=silicon-wafer&theme=quantum-computer&effect=dot-matrix&finish=copper-foil&strength=50&l=zh-TW'
 const shots={
- card:{url:'?preview=1&material=light-guide&theme=kinetic-sculpture&effect=breathing-glow&finish=emboss&strength=70&l=zh-TW',ready:card,rest:3000},
- agent:{url:'?preview=1&material=light-guide&theme=kinetic-sculpture&effect=breathing-glow&finish=emboss&strength=70&l=zh-TW#agent',ready:"!!document.querySelector('#copy-prompt')",rest:800},
+ card:{url:welcome,ready:card,rest:3000},
+ agent:{url:welcome+'#agent',ready:"!!document.querySelector('#copy-prompt')",rest:800},
  customize:{url:'?preview=1&material=graphite&theme=flagship-chip&effect=signal-waves&strength=60&finish=silver-foil&l=en',ready:card,press:['#appearance-toggle','#slot-effects'],rest:4000},
  edit:{url:'?preview=1&material=smooth-white&theme=semiconductor-fab&effect=fine-grid&strength=60&l=zh-TW',ready:card,press:['#write-toggle'],focus:'#write-title',rest:3500},
  photograph:{url:'?view=showcase&m=54&t=51&e=51&s=80&f=3&l=zh-TW',ready:picture,press:['.scene:nth-child(3)'],again:picture+" && !!document.querySelector('.page-acts a[download][href]')",rest:1500},

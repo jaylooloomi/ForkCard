@@ -25,7 +25,7 @@
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="短片：客機低飛過一片鋪滿名片的地板，機尾氣流掀翻幾張名片，最後在 ForkCard 標題旁飛進夕陽"></a><br><sub>▶ 點圖看影片（13 秒，無聲）・飛機飛過一片鋪滿<a href="#72-組現成搭配">現成搭配</a>的地板</sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="動態雕塑名片，銀色球體在紅衣人上方形成波浪"><br><sub>首次開啟示範站會看到 #70 動態雕塑。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="量子研究科學家何以霖的名片，矽晶圓上印有燙銅姓名與量子電腦"><br><sub>首次開啟示範站會看到 #68 量子電腦。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
 
 ## 特色
 
