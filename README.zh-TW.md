@@ -52,9 +52,9 @@
 
 ## 智能搭配
 
-[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，填完表單後按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會沿用介面語言，並指向目前網站的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。ForkCard 不會自行把你的資料送給 AI 服務。
+[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，預設先進入「由 AI 引導」。按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會沿用介面語言，並指向目前網站的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。ForkCard 不會自行把你的資料送給 AI 服務。
 
-1. **直接填寫。** 姓名、職稱、使用場合、實際工作是必填欄位，工作內容可勾選「請 AI 代擬」。另外十欄皆為選填。填寫的資料會一起複製，電話與信箱也可以留到編輯名片時再填。選「由 AI 引導」則會複製不含填答的提示詞，讓助手開啟互動表單或提供填寫連結。
+1. **由 AI 引導**會請助手提供互動表單或填寫連結。也可切換到[進階填寫](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#brief)，填寫姓名、職稱、場合和實際工作。工作內容可由 AI 代擬，另外十欄皆為選填。填寫的內容會一起複製，聯絡資料可稍後在編輯器補上。
 2. **比較三款設計。** 助手會選一個適合你工作的主題，搭配三組材質、印刷與特效。例如咖啡烘焙師可以用同一把手沖壺，比較胡桃木、牛皮紙和亞麻布的效果。支援出圖與附件的助手能在對話中展示名片正反面，你可以直接回覆要修改的內容。
 3. **預覽並採用。** [試看咖啡烘焙師名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。編輯欄位時，名片會即時顯示對應的那一面。填入本機姓名，勾選要保留的公開文案，再按「**採用此版**」儲存到目前的瀏覽器。15 秒內可以復原。
 
@@ -80,7 +80,7 @@ await window.ForkCard.preview(spec)           // 開啟預覽，等使用者確�
 
 `ForkCard.preview(spec, localCard)` 可預覽完整的本機草稿，省略的私人欄位會留白。[AI 助手索引](https://jaylooloomi.github.io/fork-card/llms.txt)整理了指南、API 與範例連結。舊版 `#claude` 入口及 `claude.json` 仍可使用。
 
-<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配的必填欄位與選填設計偏好"></p>
+<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配的「由 AI 引導」和「進階填寫」分頁"></p>
 
 ## 編輯自己的名片
 

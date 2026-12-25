@@ -52,9 +52,9 @@
 
 ## Smart match
 
-[Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), fill in the form, choose **Copy prompt**, and paste it into an assistant with web access. The prompt uses the interface language and links to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on the site you opened. ForkCard itself never sends your details to an AI service.
+[Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), start with **Ask AI first**, choose **Copy prompt**, and paste it into an assistant with web access. The prompt uses the interface language and links to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on the site you opened. ForkCard itself never sends your details to an AI service.
 
-1. **Fill in here.** Enter a display name, exact title, audience and work example. You can ask AI to draft the last one. The other ten fields are optional. Your entries are copied with the prompt, so you can leave contacts for the editor. **Ask AI first** copies a separate prompt without your entries for assistants that support interactive forms or a link back here.
+1. **Ask AI first** requests an interactive form or a link to one. You can also switch to the [Advanced form](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#brief) to fill in your name, title, audience and work example. AI can draft that last item. The other ten fields are optional. Entries are copied with the prompt, so you can leave contacts for the editor.
 2. **Compare three designs.** The assistant picks one theme for your work and proposes three material, finish and effect combinations. For example, the coffee illustration can appear on walnut, kraft paper or linen. An assistant with rendering and attachment tools can show the front and back in chat. Ask for changes in plain language.
 3. **Review and apply.** [Try the coffee roaster preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Editing a field shows the corresponding face. Enter a name locally and check the public text to keep. **Use this design** saves it in this browser. You have 15 seconds to undo.
 
@@ -80,7 +80,7 @@ Use `await ForkCard.render(spec, {name})` for an approved display name. Check `n
 
 `ForkCard.preview(spec, localCard)` instead opens a complete local draft. Omitted private fields are blank. See the [agent index](https://jaylooloomi.github.io/fork-card/llms.txt) for the guide, API and example routes. The older `#claude` entry and `claude.json` still work.
 
-<p align="center"><img src="docs/site-agent-en.webp" width="900" alt="Smart match with required fields and optional design preferences"></p>
+<p align="center"><img src="docs/site-agent-en.webp" width="900" alt="Ask AI first and Advanced form in Smart match"></p>
 
 ## Write your own card
 
