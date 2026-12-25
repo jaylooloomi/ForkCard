@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import {agentFiles} from '../scripts/agent-catalogue.mjs'
-import {catalogueData,matchLink,parseLink} from '../src/smart/route.ts'
+import {promptFor} from '../src/smart/assistant.ts'
+import {catalogueData,matchLink,parseLink,presentation,previewLink} from '../src/smart/route.ts'
 import {localCard,localEdits} from '../src/smart/local-card.ts'
 import {withEdits,wordsOn,readEdits} from '../src/card-edits.ts'
 import sample from './fixtures/demo-profile.json' with {type:'json'}
@@ -13,13 +14,13 @@ import {cardDownloadUrl,readExportOptions,readExportFinish,readExportStrength} f
 
 const dir=new URL('../public/api/v1/',import.meta.url)
 const data=agentFiles(),root='https://example.org/a-fork/'
-test('the welcome card matches look 68 and round-trips without changing legacy QR links or fork defaults',()=>{
- const home=homeDesign(sample),look=catalogue[67].look,empty=new URLSearchParams()
- assert.equal(home.theme,'quantum-computer')
+test('the welcome card matches forest look 8 and round-trips without changing legacy QR links or fork defaults',()=>{
+ const home=homeDesign(sample),look=catalogue[7].look,empty=new URLSearchParams()
+ assert.equal(home.theme,'forest')
  assert.deepEqual(home,{...look.selection,textFinish:look.finish,effectStrength:look.strength})
  const saved={material:'walnut',theme:'coffee',effect:'none'},storage={getItem:()=>JSON.stringify(saved)}
  assert.deepEqual(initialSelection(home,empty,storage),saved)
- const previous=catalogue[69].look.selection
+ const previous=catalogue[67].look.selection
  assert.deepEqual(initialSelection(home,new URLSearchParams({preview:'1',...previous}),storage),previous)
  const query=new URL(cardDownloadUrl(root,look.selection,sample,'en',look.finish,look.strength)).searchParams
  assert.deepEqual(readExportOptions(sample,query).selection,look.selection)
@@ -50,8 +51,9 @@ test('all seven static documents match the generated API and the guide has worki
 })
 test('every full design example opens with both faces populated and preserves the current identity',()=>{
  const guide=readFileSync(new URL(data.catalog.guide,dir),'utf8')
- const links=Array.from(guide.matchAll(/\]\(\.\/(#match\?[^)]+)\)/g),m=>m[1])
- assert.ok(links.length)
+ const prefix=promptFor('zh-TW',root).split('\n').at(-1)
+ const links=Array.from(guide.matchAll(/`(\d+&[^`]+)`/g),m=>prefix+m[1])
+ assert.equal(links.length,2)
  const live=catalogueData()
  assert.equal(live.example,data.catalog.example)
  for(const fragment of [...links,live.example,...data.schema.examples.map(spec=>matchLink(root,spec))]){
@@ -100,8 +102,29 @@ test('each swatch and each live template has an addressable WebP and all recomme
   assert.ok(row.use&&row.examples.length)
   for(const id of row.examples)assert.equal(live.looks[id-1].finish,row.id)
  }
- assert.deepEqual(data.templates.map(({group,preview,...row})=>row),live.looks)
+ assert.deepEqual(data.templates.map(({group,preview,alternatives,sample,styles,...row})=>row),live.looks)
  assert.equal(data.templates[12].effect,'none')
+})
+test('each template has two distinct, shareable alternatives for the same profession',()=>{
+ const live=catalogueData()
+ for(const row of data.templates){
+  assert.deepEqual(row.alternatives,live.alternativesByLook[row.id])
+  assert.equal(row.alternatives.length,2)
+  const palette=data.themes.find(t=>t.id===row.theme)
+  const materials=new Set([row.material])
+  for(const override of row.alternatives){
+   const link=matchLink(root,{...data.schema.examples[0],looks:[row.id],...override})
+   const {spec,mode}=parseLink(link,root)
+   assert.equal(mode,'both')
+   assert.equal(spec.theme,undefined)
+   assert.deepEqual(spec.looks,[row.id])
+   assert.ok(palette.recommendedMaterials.includes(spec.material))
+   assert.ok(!spec.strength||palette.recommendedEffects.includes(spec.effect))
+   assert.ok(spec.strength<=palette.recommendedStrength[1])
+   materials.add(spec.material)
+  }
+  assert.equal(materials.size,3,row.theme)
+ }
 })
 test('a separate local card fills both faces, clears omitted sample details and survives the editor store',()=>{
  const spec={looks:[70],title:'Designer',lang:'en'}
@@ -120,4 +143,37 @@ test('a separate local card fills both faces, clears omitted sample details and 
 test('URL and local card APIs reject malformed or misplaced data before preview',()=>{
  for(const value of [null,{},[],{name:' '},{name:'X',email:'bad'},{name:'X',qrUrl:'javascript:alert(1)'},{name:'X',linkUrl:'https://user:pass@example.org',linkLabel:'Y'},{name:'X',linkLabel:'missing'},{name:'<img>'},{name:'x'.repeat(121)},{name:'Y',hidden:true}])assert.throws(()=>localCard(value))
  for(const spec of [{name:'Y'},{looks:[1],company:'A'},{looks:[1],email:'test@example.org'},{strength:'55'},{theme:'unknown'}])assert.throws(()=>matchLink(root,spec))
+})
+test('all chat samples and 216 style strings work for review, two-sided proof and live display',()=>{
+ const prefix=promptFor('zh-TW',root).split('\n').at(-1)
+ for(const row of data.templates){
+  const path=new URL(row.sample,new URL('../api/v1/',import.meta.url))
+  assert.equal(readFileSync(path).toString('ascii',8,12),'WEBP')
+  assert.equal(row.styles.length,3)
+  for(const [i,params] of row.styles.entries()){
+   const ref=i===0?row:row.alternatives[i-1]
+   const url=new URL(prefix+params+'&title=工程師&headline=城市&tagline=設計&area1=A&area2=B&area3=C')
+   const review=parseLink(url.href,root)
+   const live=presentation(url.hash.replace('#match?','#live?'))
+   assert.deepEqual(live,presentation(url.hash.replace('#match?','#proof?')))
+   assert.equal(live.locale,'zh-TW')
+   assert.deepEqual(live.draft,review.proposal.draft)
+   assert.deepEqual(live.look.selection,{theme:row.theme,material:ref.material,effect:ref.effect})
+   assert.equal(live.look.finish,ref.finish)
+   assert.equal(live.look.strength,ref.effect==='none'?0:Math.min(ref.strength,10))
+  }
+ }
+ for(const hash of ['#live?lang=ja&looks=1,2','#proof?lang=en&looks=0','#proof?looks=2','#live?lang=en&looks=2&name=Mary','#live?lang=en&title=A'])assert.equal(presentation(hash),null)
+})
+test('one-click sharing rebuilds the chosen style and includes only approved public text',()=>{
+ const look=catalogue[7].look
+ const href=root+'?private=1#match?looks=2,3&area1=private'
+ const url=previewLink(href,look,'en',{title:'A & B',name:'private',email:'secret',headline:' revised '})
+ assert.doesNotMatch(url,/private|secret|looks|email|name/)
+ const {spec,proposal}=parseLink(url,root)
+ assert.deepEqual(proposal.draft,{title:'A & B',headline:'revised'})
+ assert.equal(spec.theme,'forest')
+ assert.equal(spec.strength,look.strength)
+ assert.equal(parseLink(previewLink(href,look,'ja',{}),root).mode,'style')
+ assert.throws(()=>previewLink(href,look,'en',{title:'a@example.org'}))
 })

@@ -5,16 +5,18 @@ import {siteCopy} from '../site-copy'
 import {editorCopy} from '../editor-copy'
 import {contactLabels} from '../contact-card'
 import {labels} from './labels'
-import {withEdits,wordsOn,type Edits,type EditField} from '../card-edits'
+import {withEdits,LONGEST,type Edits,type EditField} from '../card-edits'
 import {languageNames,icons} from '../site/shell'
+import {roomLight} from '../site/world'
+import {seal} from '../site/seal'
 import {workName} from '../work-names'
 import {cardPageUrl,cardQrTarget} from '../export-route'
 import {prepareCardFonts} from '../card-fonts'
 import {captureArt,compose,type Look} from '../download'
 import {TEXT_FINISHES,finishLabels} from '../text-finish'
 import {catalogue,change,fields,type Draft} from './match'
-import type {Preview} from './route'
-import {localEdits,type LocalCard} from './local-card'
+import {previewLink,type Preview} from './route'
+import {localCard,localEdits,type LocalCard} from './local-card'
 
 export type MatchState={look:Look;locale:Locale;edits:Edits|null;base:Profile;href:string}
 export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState)=>Promise<void>,preview:Preview,local?:LocalCard){
@@ -22,15 +24,23 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
  const target=()=>spec.lang??lang
  const box=document.createElement('dialog')
  box.className='smart agent-review';box.setAttribute('aria-labelledby','review-heading')
- box.innerHTML=`<header><h2 id="review-heading">${icons.match}${t.preview}</h2>
+ box.innerHTML=`<header><h2 id="review-heading">${seal('seal')}<span>ForkCard</span>${t.preview}</h2>
   <button data-close id="smart-cancel" aria-label="${t.cancel}">×</button></header>
   <section class="smart-preview">
+   <div class="smart-stage">
    <div class="smart-figure"><div data-print></div><span data-paper>${t.approx}</span></div>
    <div class="smart-meta"><span>${languageNames[target()]}</span><button data-flip></button></div>
-   <div class="smart-results"></div><h3></h3><p data-spec></p><p data-why></p>
+   </div>
+   <div class="smart-options">
+   <div class="smart-results"></div><div class="smart-description"><h3></h3><p data-spec></p></div><p data-why></p>
    <details class="smart-edits"><summary></summary><div data-fields></div></details>
+   </div>
   </section>
-  <footer><div role="status"></div><button data-apply id="smart-apply" class="btn solid">${t.apply}</button></footer>`
+  <footer><div role="status"></div>
+   <input data-link readonly hidden aria-label="${ui.copyLink}">
+   <button id="smart-share" class="btn">${icons.share}${local?t.shareStyle:t.share}</button>
+   <button data-apply id="smart-apply" class="btn solid">${icons.check}${t.apply}</button>
+  </footer>`
  const get=<T extends HTMLElement=HTMLElement>(s:string)=>box.querySelector<T>(s)!
  const results=get('.smart-results'),edits=get<HTMLDetailsElement>('.smart-edits')
  const apply=get<HTMLButtonElement>('[data-apply]'),status=get('[role=status]')
@@ -44,34 +54,58 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
    finish:spec.finish??look.finish,strength:spec.strength??look.strength
   }
  }
- const checked=new Map<keyof Draft,HTMLInputElement>()
- function edited(){
-  const theme=now.look.selection.theme
-  if(local)return localEdits(local,choice.draft,theme,target())
+ const share=get<HTMLButtonElement>('#smart-share'),link=get<HTMLInputElement>('[data-link]')
+ const hint=local?t.replace:t.approve
+ const controls=new Map<EditField,{text:HTMLInputElement;tick?:HTMLInputElement}>()
+ function approved(){
   const patch:Draft={}
-  for(const [key,input] of checked)if(input.checked)patch[key]=choice.draft[key]
+  for(const key of fields){
+   const row=controls.get(key)
+   if(row?.tick?.checked)patch[key]=row.text.value.trim()
+  }
+  return patch
+ }
+ function privateDraft(){
+  const card={...local!}
+  for(const [key,{text}] of controls)card[key]=text.value.trim()
+  return card
+ }
+ function edited(validate=false){
+  const theme=now.look.selection.theme
+  if(local)return localEdits(validate?localCard(privateDraft()):privateDraft(),choice.draft,theme,target())
+  const patch=approved()
   return Object.keys(patch).length||chosen().selection.theme!==theme?
    change(now.base,now.edits,theme,target(),patch):now.edits
  }
  const caption=(key:EditField)=>key==='telephone'||key==='email'||key==='address'?contactLabels(lang)[key]:editorCopy[lang].fields[key]
  const rows=get('[data-fields]')
- if(local){
-  const actual=wordsOn(withEdits(now.base,edited()),target())
-  for(const key of Object.keys(actual) as EditField[]){
-   if(!actual[key])continue
-   const row=document.createElement('div'),field=document.createElement('small')
-   field.textContent=caption(key);row.append(field,actual[key]);rows.append(row)
-  }
- }else for(const key of fields){
-  if(!choice.draft[key])continue
-  const row=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input')
-  input.type='checkbox';input.id='accept-'+key;input.checked=true;checked.set(key,input)
-  label.append(input,caption(key));row.append(label,choice.draft[key]!);rows.append(row)
+ let frame=0
+ function edit(key:EditField){
+  back=['headline','tagline','area1','area2','area3','qrUrl'].includes(key)
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(update)
  }
- edits.hidden=!rows.childElementCount;edits.open=!edits.hidden
+ const initial:Partial<Record<EditField,string>>=local?{...choice.draft,...local}:choice.draft
+ for(const key of (local?Object.keys(initial):fields) as readonly EditField[]){
+  const row=document.createElement('div'),label=document.createElement('label'),text=document.createElement('input')
+  const tick=local?undefined:document.createElement('input')
+  const value=initial[key]??''
+  if(tick){
+   tick.type='checkbox';tick.id='accept-'+key;tick.checked=!!value
+   tick.onchange=()=>edit(key)
+   label.append(tick)
+  }
+  text.type='text';text.id='draft-'+key;text.value=value;text.maxLength=LONGEST
+  text.autocomplete='off';text.setAttribute('aria-label',caption(key))
+  text.onfocus=()=>edit(key)
+  text.oninput=()=>{if(tick)tick.checked=true;edit(key)}
+  if(!tick)label.htmlFor=text.id
+  label.append(caption(key));row.append(label,text);rows.append(row)
+  controls.set(key,{text,tick})
+ }
+ edits.open=true
  get('summary').textContent=local?t.preview:t.review
- edits.onchange=()=>update()
- status.textContent=local?t.replace:checked.size?t.approve:t.privacy
+ status.textContent=hint
  results.hidden=choice.ideas.length<2
  choice.ideas.forEach(({id},i)=>{
    const item=catalogue[id-1],button=document.createElement('button')
@@ -113,15 +147,19 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   paint({sources:[c,plain],palette:{background:bg,ink:dark?'#fffaf1':'#201d19',accent:dark?'#ffdd98':'#79613b'},fallback:true},look,card)
  }
  function update(){
+  if(!box.open||busy)return
+  link.hidden=true;link.value='';status.textContent=hint
   const look=chosen(),key=JSON.stringify(look),token=++revision
   const card=withEdits(now.base,edited())
   for(const [i,b] of [...results.children].entries())b.setAttribute('aria-pressed',String(i===index))
   const title=(axis:'themes'|'materials'|'effects',id:string)=>workName(axis,id,lang).plain
+  const light=roomLight(look.selection.theme)
+  for(const [name,color] of Object.entries(light))box.style.setProperty('--'+name,color)
   get('h3').textContent=title('themes',look.selection.theme)
   const effect=look.selection.effect==='none'?null:title('effects',look.selection.effect)+' '+look.strength+'%'
   get('[data-spec]').textContent=[title('materials',look.selection.material),effect,finishLabels(lang).options[TEXT_FINISHES.indexOf(look.finish)]].filter(Boolean).join(' · ')
   get('[data-why]').textContent=choice.ideas[index]?.reason??''
-  get('[data-flip]').textContent=back?ui.seeFront:ui.seeBack
+  get('[data-flip]').innerHTML=icons.turn+(back?ui.seeFront:ui.seeBack)
   const draw=()=>{if(box.open&&token===revision){
    if(last?.key===key)paint(last.art,look,card)
    else proof(look,card)
@@ -136,7 +174,11 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
    running=true
    try{
     const art=await captureArt(look,()=>{})
-    if(!art.fallback){last={key,art};draw()}
+    if(!art.fallback&&box.open&&key===JSON.stringify(chosen())){
+     last={key,art}
+     if(token===revision)draw()
+     else update()
+    }
    }catch{ /* The labelled static proof remains available. */ }
    finally{running=false}
   }
@@ -145,15 +187,38 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
  get('[data-flip]').onclick=()=>{back=!back;update()}
  get('[data-close]').onclick=()=>{if(!busy)box.close()}
  box.oncancel=e=>{if(busy)e.preventDefault()}
- box.onclose=()=>{clearTimeout(drawTimer);box.remove()}
+ box.onclose=()=>{cancelAnimationFrame(frame);clearTimeout(drawTimer);box.remove()}
+ share.onclick=async()=>{
+  if(busy)return
+  let url:string
+  try{url=previewLink(now.href,chosen(),target(),approved())}
+  catch{status.textContent=t.bad;return}
+  share.disabled=true
+  try{
+   if(navigator.share){
+    try{await navigator.share({title:'ForkCard',url});return}
+    catch(error){if(error instanceof DOMException&&error.name==='AbortError')return}
+   }
+   await navigator.clipboard.writeText(url)
+   status.textContent=editorCopy[lang].copied
+  }catch{
+   if(!box.open)return
+   link.hidden=false;link.value=url;link.focus();link.select()
+   status.textContent=ui.copyLink
+  }finally{share.disabled=false}
+ }
  apply.onclick=async()=>{
   if(busy)return
-  busy=true;apply.disabled=true;get('.smart-preview').inert=true;status.textContent=t.wait
+  let changes:Edits|null
+  try{changes=edited(true)}catch{status.textContent=t.bad;return}
+  busy=true;apply.disabled=true;share.disabled=true;get('.smart-preview').inert=true;status.textContent=t.wait
   const look=chosen(),href=cardPageUrl(now.href,look.selection,target(),look.finish,look.strength)
-  try{await confirm({...now,look,edits:edited(),href,locale:target()});box.close()}
+  try{await confirm({...now,look,edits:changes,href,locale:target()});box.close()}
   catch{status.textContent=t.failed}
-  finally{busy=false;apply.disabled=false;get('.smart-preview').inert=false}
+  finally{busy=false;apply.disabled=false;share.disabled=false;get('.smart-preview').inert=false}
  }
  document.body.append(box);box.showModal();update()
+ const heading=get('h2')
+ heading.tabIndex=-1;heading.focus({preventScroll:true})
  return box
 }

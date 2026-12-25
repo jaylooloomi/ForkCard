@@ -7,7 +7,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/1.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "1&material=paper-studio&finish=ink&effect=none&strength=0",
+      "1&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "1&material=white-zirconia&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/1.webp",
+    "sample": "../../templates/01-ai-robots-paper-studio.webp"
   },
   {
     "id": 2,
@@ -17,7 +37,27 @@
     "effect": "none",
     "finish": "copper-foil",
     "strength": 100,
-    "preview": "images/templates/2.webp"
+    "alternatives": [
+      {
+        "material": "kraft-paper",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "2&material=walnut&finish=copper-foil&effect=none&strength=0",
+      "2&material=kraft-paper&finish=deboss&effect=none&strength=0",
+      "2&material=linen&finish=deboss&effect=soft-bokeh&strength=10"
+    ],
+    "preview": "images/templates/2.webp",
+    "sample": "../../templates/02-coffee-walnut.webp"
   },
   {
     "id": 3,
@@ -27,7 +67,27 @@
     "effect": "underwater-bubbles",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/3.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "3&material=mother-of-pearl&finish=ink&effect=underwater-bubbles&strength=10",
+      "3&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "3&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/3.webp",
+    "sample": "../../templates/03-ocean-mother-of-pearl.webp"
   },
   {
     "id": 4,
@@ -37,7 +97,27 @@
     "effect": "none",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/4.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "4&material=velvet&finish=gold-foil&effect=none&strength=0",
+      "4&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "4&material=paper-studio&finish=emboss&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/4.webp",
+    "sample": "../../templates/04-art-deco-velvet.webp"
   },
   {
     "id": 5,
@@ -47,7 +127,27 @@
     "effect": "sakura",
     "finish": "deboss",
     "strength": 100,
-    "preview": "images/templates/5.webp"
+    "alternatives": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "5&material=hammered-copper&finish=deboss&effect=sakura&strength=10",
+      "5&material=washi-paper&finish=emboss&effect=none&strength=0",
+      "5&material=porcelain&finish=emboss&effect=ink-swirls&strength=10"
+    ],
+    "preview": "images/templates/5.webp",
+    "sample": "../../templates/05-japanese-zen-hammered-copper.webp"
   },
   {
     "id": 6,
@@ -57,7 +157,27 @@
     "effect": "fireflies",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/6.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "6&material=velvet&finish=gold-foil&effect=fireflies&strength=10",
+      "6&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "6&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/6.webp",
+    "sample": "../../templates/06-astronomy-velvet.webp"
   },
   {
     "id": 7,
@@ -67,7 +187,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/7.webp"
+    "alternatives": [
+      {
+        "material": "holographic-foil",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "carbon-fiber",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "7&material=obsidian&finish=ink&effect=none&strength=0",
+      "7&material=holographic-foil&finish=ink&effect=none&strength=0",
+      "7&material=carbon-fiber&finish=ink&effect=pixel-particles&strength=10"
+    ],
+    "preview": "images/templates/7.webp",
+    "sample": "../../templates/07-cyberpunk-obsidian.webp"
   },
   {
     "id": 8,
@@ -77,7 +217,27 @@
     "effect": "fireflies",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/8.webp"
+    "alternatives": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "8&material=walnut&finish=gold-foil&effect=fireflies&strength=10",
+      "8&material=oak&finish=gold-foil&effect=none&strength=0",
+      "8&material=paper-studio&finish=emboss&effect=butterflies&strength=10"
+    ],
+    "preview": "images/templates/8.webp",
+    "sample": "../../templates/08-forest-walnut.webp"
   },
   {
     "id": 9,
@@ -87,7 +247,27 @@
     "effect": "butterflies",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/9.webp"
+    "alternatives": [
+      {
+        "material": "walnut",
+        "finish": "copper-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "9&material=kraft-paper&finish=ink&effect=butterflies&strength=10",
+      "9&material=walnut&finish=copper-foil&effect=none&strength=0",
+      "9&material=linen&finish=deboss&effect=soft-bokeh&strength=10"
+    ],
+    "preview": "images/templates/9.webp",
+    "sample": "../../templates/09-coffee-kraft-paper.webp"
   },
   {
     "id": 10,
@@ -97,7 +277,27 @@
     "effect": "orbital-rings",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/10.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "10&material=carbon-fiber&finish=ink&effect=orbital-rings&strength=10",
+      "10&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "10&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/10.webp",
+    "sample": "../../templates/10-astronomy-carbon-fiber.webp"
   },
   {
     "id": 11,
@@ -107,7 +307,27 @@
     "effect": "comet-trails",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/11.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "11&material=kevlar-weave&finish=ink&effect=comet-trails&strength=10",
+      "11&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "11&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/11.webp",
+    "sample": "../../templates/11-ocean-kevlar-weave.webp"
   },
   {
     "id": 12,
@@ -117,7 +337,27 @@
     "effect": "data-streams",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/12.webp"
+    "alternatives": [
+      {
+        "material": "obsidian",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "carbon-fiber",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "12&material=holographic-foil&finish=ink&effect=data-streams&strength=10",
+      "12&material=obsidian&finish=ink&effect=none&strength=0",
+      "12&material=carbon-fiber&finish=ink&effect=pixel-particles&strength=10"
+    ],
+    "preview": "images/templates/12.webp",
+    "sample": "../../templates/12-cyberpunk-holographic-foil.webp"
   },
   {
     "id": 13,
@@ -127,7 +367,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/13.webp"
+    "alternatives": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "13&material=midnight-glass&finish=ink&effect=none&strength=0",
+      "13&material=paper-studio&finish=emboss&effect=none&strength=0",
+      "13&material=oak&finish=gold-foil&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/13.webp",
+    "sample": "../../templates/13-insurance-granite.webp"
   },
   {
     "id": 14,
@@ -137,7 +397,27 @@
     "effect": "floating-lanterns",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/14.webp"
+    "alternatives": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "14&material=porcelain&finish=ink&effect=floating-lanterns&strength=10",
+      "14&material=canvas&finish=ink&effect=none&strength=0",
+      "14&material=ice-crystal&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/14.webp",
+    "sample": "../../templates/14-sailing-porcelain.webp"
   },
   {
     "id": 15,
@@ -147,7 +427,27 @@
     "effect": "neon-trails",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/15.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "15&material=anodized-aluminum&finish=ink&effect=neon-trails&strength=10",
+      "15&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "15&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/15.webp",
+    "sample": "../../templates/15-music-anodized-aluminum.webp"
   },
   {
     "id": 16,
@@ -157,7 +457,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/16.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "16&material=paper-studio&finish=ink&effect=none&strength=0",
+      "16&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "16&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/16.webp",
+    "sample": "../../templates/16-music-paper-studio.webp"
   },
   {
     "id": 17,
@@ -167,7 +487,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/17.webp"
+    "alternatives": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "17&material=blackened-steel&finish=ink&effect=none&strength=0",
+      "17&material=smooth-white&finish=ink&effect=none&strength=0",
+      "17&material=linen&finish=deboss&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/17.webp",
+    "sample": "../../templates/17-education-blackened-steel.webp"
   },
   {
     "id": 18,
@@ -177,7 +517,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/18.webp"
+    "alternatives": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "18&material=mirror-chrome&finish=ink&effect=none&strength=0",
+      "18&material=paper-studio&finish=emboss&effect=none&strength=0",
+      "18&material=graphite&finish=silver-foil&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/18.webp",
+    "sample": "../../templates/18-ai-robots-mirror-chrome.webp"
   },
   {
     "id": 19,
@@ -187,7 +547,27 @@
     "effect": "none",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/19.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "19&material=marble&finish=silver-foil&effect=none&strength=0",
+      "19&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "19&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/19.webp",
+    "sample": "../../templates/19-law-marble.webp"
   },
   {
     "id": 20,
@@ -197,7 +577,27 @@
     "effect": "none",
     "finish": "rose-gold",
     "strength": 100,
-    "preview": "images/templates/20.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "20&material=silk&finish=rose-gold&effect=none&strength=0",
+      "20&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "20&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/20.webp",
+    "sample": "../../templates/20-fashion-silk.webp"
   },
   {
     "id": 21,
@@ -207,7 +607,27 @@
     "effect": "autumn-leaves",
     "finish": "deboss",
     "strength": 100,
-    "preview": "images/templates/21.webp"
+    "alternatives": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "21&material=oak&finish=deboss&effect=autumn-leaves&strength=10",
+      "21&material=canvas&finish=ink&effect=none&strength=0",
+      "21&material=ice-crystal&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/21.webp",
+    "sample": "../../templates/21-cycling-oak.webp"
   },
   {
     "id": 22,
@@ -217,7 +637,27 @@
     "effect": "rain",
     "finish": "emboss",
     "strength": 100,
-    "preview": "images/templates/22.webp"
+    "alternatives": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "22&material=brushed-titanium&finish=emboss&effect=rain&strength=10",
+      "22&material=canvas&finish=ink&effect=none&strength=0",
+      "22&material=ice-crystal&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/22.webp",
+    "sample": "../../templates/22-travel-brushed-titanium.webp"
   },
   {
     "id": 23,
@@ -227,7 +667,27 @@
     "effect": "confetti",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/23.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "23&material=blackened-steel&finish=silver-foil&effect=confetti&strength=10",
+      "23&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "23&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/23.webp",
+    "sample": "../../templates/23-music-blackened-steel.webp"
   },
   {
     "id": 24,
@@ -237,7 +697,27 @@
     "effect": "mist",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/24.webp"
+    "alternatives": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "24&material=marble&finish=ink&effect=mist&strength=10",
+      "24&material=washi-paper&finish=emboss&effect=none&strength=0",
+      "24&material=porcelain&finish=emboss&effect=ink-swirls&strength=10"
+    ],
+    "preview": "images/templates/24.webp",
+    "sample": "../../templates/24-japanese-zen-marble.webp"
   },
   {
     "id": 25,
@@ -247,7 +727,27 @@
     "effect": "floating-feathers",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/25.webp"
+    "alternatives": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "25&material=linen&finish=ink&effect=floating-feathers&strength=10",
+      "25&material=oak&finish=gold-foil&effect=none&strength=0",
+      "25&material=paper-studio&finish=emboss&effect=butterflies&strength=10"
+    ],
+    "preview": "images/templates/25.webp",
+    "sample": "../../templates/25-pets-linen.webp"
   },
   {
     "id": 26,
@@ -257,7 +757,27 @@
     "effect": "golden-dust",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/26.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "26&material=natural-leather&finish=gold-foil&effect=golden-dust&strength=10",
+      "26&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "26&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/26.webp",
+    "sample": "../../templates/26-accounting-natural-leather.webp"
   },
   {
     "id": 27,
@@ -267,7 +787,27 @@
     "effect": "water-droplets",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/27.webp"
+    "alternatives": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "27&material=clear-acrylic&finish=ink&effect=water-droplets&strength=10",
+      "27&material=white-zirconia&finish=ink&effect=none&strength=0",
+      "27&material=smooth-white&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/27.webp",
+    "sample": "../../templates/27-science-lab-clear-acrylic.webp"
   },
   {
     "id": 28,
@@ -277,7 +817,27 @@
     "effect": "digital-rain",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/28.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "28&material=soft-touch-black&finish=silver-foil&effect=digital-rain&strength=10",
+      "28&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "28&material=smooth-white&finish=ink&effect=signal-waves&strength=10"
+    ],
+    "preview": "images/templates/28.webp",
+    "sample": "../../templates/28-software-soft-touch-black.webp"
   },
   {
     "id": 29,
@@ -287,7 +847,27 @@
     "effect": "circuit-pulses",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/29.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "29&material=smoky-teal-glass&finish=gold-foil&effect=circuit-pulses&strength=10",
+      "29&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "29&material=silicon-wafer&finish=ink&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/29.webp",
+    "sample": "../../templates/29-ic-design-smoky-teal-glass.webp"
   },
   {
     "id": 30,
@@ -297,7 +877,27 @@
     "effect": "scanlines",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/30.webp"
+    "alternatives": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "30&material=matte-plastic&finish=ink&effect=scanlines&strength=10",
+      "30&material=brushed-titanium&finish=silver-foil&effect=none&strength=0",
+      "30&material=bead-blasted-aluminum&finish=spot-uv&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/30.webp",
+    "sample": "../../templates/30-industrial-pc-matte-plastic.webp"
   },
   {
     "id": 31,
@@ -307,7 +907,27 @@
     "effect": "light-rays",
     "finish": "deboss",
     "strength": 100,
-    "preview": "images/templates/31.webp"
+    "alternatives": [
+      {
+        "material": "marble",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "31&material=concrete&finish=deboss&effect=light-rays&strength=10",
+      "31&material=marble&finish=deboss&effect=none&strength=0",
+      "31&material=brushed-titanium&finish=silver-foil&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/31.webp",
+    "sample": "../../templates/31-architecture-concrete.webp"
   },
   {
     "id": 32,
@@ -317,7 +937,27 @@
     "effect": "laser-sweep",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/32.webp"
+    "alternatives": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "32&material=anodized-aluminum&finish=silver-foil&effect=laser-sweep&strength=10",
+      "32&material=brushed-titanium&finish=silver-foil&effect=none&strength=0",
+      "32&material=bead-blasted-aluminum&finish=spot-uv&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/32.webp",
+    "sample": "../../templates/32-mechanical-cad-anodized-aluminum.webp"
   },
   {
     "id": 33,
@@ -327,7 +967,27 @@
     "effect": "embers",
     "finish": "deboss",
     "strength": 100,
-    "preview": "images/templates/33.webp"
+    "alternatives": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "33&material=brass&finish=deboss&effect=embers&strength=10",
+      "33&material=brushed-titanium&finish=silver-foil&effect=none&strength=0",
+      "33&material=bead-blasted-aluminum&finish=spot-uv&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/33.webp",
+    "sample": "../../templates/33-factory-automation-brass.webp"
   },
   {
     "id": 34,
@@ -337,7 +997,27 @@
     "effect": "floating-particles",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/34.webp"
+    "alternatives": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "34&material=frosted-glass&finish=ink&effect=floating-particles&strength=10",
+      "34&material=white-zirconia&finish=ink&effect=none&strength=0",
+      "34&material=smooth-white&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/34.webp",
+    "sample": "../../templates/34-medicine-frosted-glass.webp"
   },
   {
     "id": 35,
@@ -347,7 +1027,27 @@
     "effect": "tiny-snow-crystals",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/35.webp"
+    "alternatives": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "frosted-glass",
+        "finish": "spot-uv",
+        "effect": "soft-sheen",
+        "strength": 10
+      }
+    ],
+    "styles": [
+      "35&material=silicone&finish=ink&effect=tiny-snow-crystals&strength=10",
+      "35&material=white-zirconia&finish=ink&effect=none&strength=0",
+      "35&material=frosted-glass&finish=spot-uv&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/35.webp",
+    "sample": "../../templates/35-dentistry-silicone.webp"
   },
   {
     "id": 36,
@@ -357,7 +1057,27 @@
     "effect": "magic-motes",
     "finish": "copper-foil",
     "strength": 100,
-    "preview": "images/templates/36.webp"
+    "alternatives": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "36&material=recycled-paper&finish=copper-foil&effect=magic-motes&strength=10",
+      "36&material=white-zirconia&finish=ink&effect=none&strength=0",
+      "36&material=smooth-white&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/36.webp",
+    "sample": "../../templates/36-pharmacy-recycled-paper.webp"
   },
   {
     "id": 37,
@@ -367,7 +1087,27 @@
     "effect": "glitter",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/37.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "37&material=brushed-gold&finish=ink&effect=glitter&strength=10",
+      "37&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "37&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/37.webp",
+    "sample": "../../templates/37-finance-brushed-gold.webp"
   },
   {
     "id": 38,
@@ -377,7 +1117,27 @@
     "effect": "silver-shimmer",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/38.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "38&material=jade-resin&finish=gold-foil&effect=silver-shimmer&strength=10",
+      "38&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "38&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/38.webp",
+    "sample": "../../templates/38-investment-jade-resin.webp"
   },
   {
     "id": 39,
@@ -387,7 +1147,27 @@
     "effect": "dandelion-seeds",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/39.webp"
+    "alternatives": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "39&material=cork&finish=ink&effect=dandelion-seeds&strength=10",
+      "39&material=smooth-white&finish=ink&effect=none&strength=0",
+      "39&material=linen&finish=deboss&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/39.webp",
+    "sample": "../../templates/39-education-cork.webp"
   },
   {
     "id": 40,
@@ -397,7 +1177,27 @@
     "effect": "lightning-glow",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/40.webp"
+    "alternatives": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "40&material=obsidian&finish=gold-foil&effect=lightning-glow&strength=10",
+      "40&material=smooth-white&finish=ink&effect=none&strength=0",
+      "40&material=linen&finish=deboss&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/40.webp",
+    "sample": "../../templates/40-consulting-obsidian.webp"
   },
   {
     "id": 41,
@@ -407,7 +1207,27 @@
     "effect": "snow",
     "finish": "emboss",
     "strength": 100,
-    "preview": "images/templates/41.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "41&material=sandstone&finish=emboss&effect=snow&strength=10",
+      "41&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "41&material=paper-studio&finish=emboss&effect=soft-bokeh&strength=10"
+    ],
+    "preview": "images/templates/41.webp",
+    "sample": "../../templates/41-real-estate-sandstone.webp"
   },
   {
     "id": 42,
@@ -417,7 +1237,27 @@
     "effect": "aurora",
     "finish": "rose-gold",
     "strength": 100,
-    "preview": "images/templates/42.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "42&material=rubber&finish=rose-gold&effect=aurora&strength=10",
+      "42&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "42&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/42.webp",
+    "sample": "../../templates/42-photography-rubber.webp"
   },
   {
     "id": 43,
@@ -427,7 +1267,27 @@
     "effect": "smoke",
     "finish": "gold-foil",
     "strength": 100,
-    "preview": "images/templates/43.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "43&material=suede&finish=gold-foil&effect=smoke&strength=10",
+      "43&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "43&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/43.webp",
+    "sample": "../../templates/43-filmmaking-suede.webp"
   },
   {
     "id": 44,
@@ -437,7 +1297,27 @@
     "effect": "ink-swirls",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/44.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "44&material=canvas&finish=ink&effect=ink-swirls&strength=10",
+      "44&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "44&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/44.webp",
+    "sample": "../../templates/44-illustration-canvas.webp"
   },
   {
     "id": 45,
@@ -447,7 +1327,27 @@
     "effect": "holographic-sparks",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/45.webp"
+    "alternatives": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "45&material=iridescent-glass&finish=silver-foil&effect=holographic-sparks&strength=10",
+      "45&material=soft-touch-black&finish=gold-foil&effect=none&strength=0",
+      "45&material=velvet&finish=gold-foil&effect=golden-dust&strength=10"
+    ],
+    "preview": "images/templates/45.webp",
+    "sample": "../../templates/45-graphic-design-iridescent-glass.webp"
   },
   {
     "id": 46,
@@ -457,7 +1357,27 @@
     "effect": "magic-motes",
     "finish": "deboss",
     "strength": 100,
-    "preview": "images/templates/46.webp"
+    "alternatives": [
+      {
+        "material": "concrete",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "marble",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "46&material=rattan&finish=deboss&effect=magic-motes&strength=10",
+      "46&material=concrete&finish=deboss&effect=none&strength=0",
+      "46&material=marble&finish=deboss&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/46.webp",
+    "sample": "../../templates/46-interior-design-rattan.webp"
   },
   {
     "id": 47,
@@ -467,7 +1387,27 @@
     "effect": "ocean-ripples",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/47.webp"
+    "alternatives": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "47&material=glazed-ceramic&finish=silver-foil&effect=ocean-ripples&strength=10",
+      "47&material=washi-paper&finish=emboss&effect=none&strength=0",
+      "47&material=porcelain&finish=emboss&effect=ink-swirls&strength=10"
+    ],
+    "preview": "images/templates/47.webp",
+    "sample": "../../templates/47-ceramics-glazed-ceramic.webp"
   },
   {
     "id": 48,
@@ -477,7 +1417,27 @@
     "effect": "maple-leaves",
     "finish": "copper-foil",
     "strength": 100,
-    "preview": "images/templates/48.webp"
+    "alternatives": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "48&material=denim&finish=copper-foil&effect=maple-leaves&strength=10",
+      "48&material=washi-paper&finish=emboss&effect=none&strength=0",
+      "48&material=porcelain&finish=emboss&effect=ink-swirls&strength=10"
+    ],
+    "preview": "images/templates/48.webp",
+    "sample": "../../templates/48-craft-denim.webp"
   },
   {
     "id": 49,
@@ -487,7 +1447,27 @@
     "effect": "pixel-particles",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/49.webp"
+    "alternatives": [
+      {
+        "material": "obsidian",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "carbon-fiber",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "49&material=holographic-foil&finish=ink&effect=pixel-particles&strength=10",
+      "49&material=obsidian&finish=ink&effect=none&strength=0",
+      "49&material=carbon-fiber&finish=ink&effect=pixel-particles&strength=10"
+    ],
+    "preview": "images/templates/49.webp",
+    "sample": "../../templates/49-game-development-holographic-foil.webp"
   },
   {
     "id": 50,
@@ -497,7 +1477,27 @@
     "effect": "soft-bokeh",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/50.webp"
+    "alternatives": [
+      {
+        "material": "walnut",
+        "finish": "copper-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "kraft-paper",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "50&material=amber-resin&finish=ink&effect=soft-bokeh&strength=10",
+      "50&material=walnut&finish=copper-foil&effect=none&strength=0",
+      "50&material=kraft-paper&finish=deboss&effect=soft-bokeh&strength=10"
+    ],
+    "preview": "images/templates/50.webp",
+    "sample": "../../templates/50-bakery-amber-resin.webp"
   },
   {
     "id": 51,
@@ -507,7 +1507,27 @@
     "effect": "flame",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/51.webp"
+    "alternatives": [
+      {
+        "material": "walnut",
+        "finish": "copper-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "kraft-paper",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "51&material=bamboo&finish=ink&effect=flame&strength=10",
+      "51&material=walnut&finish=copper-foil&effect=none&strength=0",
+      "51&material=kraft-paper&finish=deboss&effect=soft-bokeh&strength=10"
+    ],
+    "preview": "images/templates/51.webp",
+    "sample": "../../templates/51-chef-bamboo.webp"
   },
   {
     "id": 52,
@@ -517,7 +1537,27 @@
     "effect": "rose-petals",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/52.webp"
+    "alternatives": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "52&material=rose-gold&finish=ink&effect=rose-petals&strength=10",
+      "52&material=oak&finish=gold-foil&effect=none&strength=0",
+      "52&material=paper-studio&finish=emboss&effect=butterflies&strength=10"
+    ],
+    "preview": "images/templates/52.webp",
+    "sample": "../../templates/52-florist-rose-gold.webp"
   },
   {
     "id": 53,
@@ -527,7 +1567,27 @@
     "effect": "pollen",
     "finish": "emboss",
     "strength": 100,
-    "preview": "images/templates/53.webp"
+    "alternatives": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "53&material=embossed-paper&finish=emboss&effect=pollen&strength=10",
+      "53&material=oak&finish=gold-foil&effect=none&strength=0",
+      "53&material=paper-studio&finish=emboss&effect=butterflies&strength=10"
+    ],
+    "preview": "images/templates/53.webp",
+    "sample": "../../templates/53-gardening-embossed-paper.webp"
   },
   {
     "id": 54,
@@ -537,7 +1597,27 @@
     "effect": "cloud-drift",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/54.webp"
+    "alternatives": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "54&material=opal-glass&finish=ink&effect=cloud-drift&strength=10",
+      "54&material=canvas&finish=ink&effect=none&strength=0",
+      "54&material=ice-crystal&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/54.webp",
+    "sample": "../../templates/54-aviation-opal-glass.webp"
   },
   {
     "id": 55,
@@ -547,7 +1627,27 @@
     "effect": "waterfall-mist",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/55.webp"
+    "alternatives": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "55&material=ice-crystal&finish=silver-foil&effect=waterfall-mist&strength=10",
+      "55&material=canvas&finish=ink&effect=none&strength=0",
+      "55&material=brushed-titanium&finish=silver-foil&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/55.webp",
+    "sample": "../../templates/55-climbing-ice-crystal.webp"
   },
   {
     "id": 56,
@@ -557,7 +1657,27 @@
     "effect": "volcanic-eruption",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/56.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "56&material=terracotta&finish=ink&effect=volcanic-eruption&strength=10",
+      "56&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "56&material=granite&finish=ink&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/56.webp",
+    "sample": "../../templates/56-dinosaurs-terracotta.webp"
   },
   {
     "id": 57,
@@ -567,7 +1687,27 @@
     "effect": "galaxy-dust",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/57.webp"
+    "alternatives": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "57&material=carbon-fiber&finish=silver-foil&effect=galaxy-dust&strength=10",
+      "57&material=paper-studio&finish=emboss&effect=none&strength=0",
+      "57&material=graphite&finish=silver-foil&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/57.webp",
+    "sample": "../../templates/57-space-station-carbon-fiber.webp"
   },
   {
     "id": 58,
@@ -577,7 +1717,27 @@
     "effect": "floating-cubes",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/58.webp"
+    "alternatives": [
+      {
+        "material": "obsidian",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "holographic-foil",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "58&material=glitter-lacquer&finish=silver-foil&effect=floating-cubes&strength=10",
+      "58&material=obsidian&finish=ink&effect=none&strength=0",
+      "58&material=holographic-foil&finish=ink&effect=pixel-particles&strength=10"
+    ],
+    "preview": "images/templates/58.webp",
+    "sample": "../../templates/58-retro-arcade-glitter-lacquer.webp"
   },
   {
     "id": 59,
@@ -587,7 +1747,27 @@
     "effect": "lotus-petals",
     "finish": "rose-gold",
     "strength": 100,
-    "preview": "images/templates/59.webp"
+    "alternatives": [
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bamboo",
+        "finish": "ink",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "59&material=washi-paper&finish=rose-gold&effect=lotus-petals&strength=10",
+      "59&material=porcelain&finish=emboss&effect=none&strength=0",
+      "59&material=bamboo&finish=ink&effect=ink-swirls&strength=10"
+    ],
+    "preview": "images/templates/59.webp",
+    "sample": "../../templates/59-origami-washi-paper.webp"
   },
   {
     "id": 60,
@@ -597,7 +1777,27 @@
     "effect": "falling-stars",
     "finish": "silver-foil",
     "strength": 100,
-    "preview": "images/templates/60.webp"
+    "alternatives": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "60&material=blackened-steel&finish=silver-foil&effect=falling-stars&strength=10",
+      "60&material=oak&finish=gold-foil&effect=none&strength=0",
+      "60&material=paper-studio&finish=emboss&effect=butterflies&strength=10"
+    ],
+    "preview": "images/templates/60.webp",
+    "sample": "../../templates/60-forest-blackened-steel.webp"
   },
   {
     "id": 61,
@@ -607,7 +1807,27 @@
     "effect": "soft-sheen",
     "finish": "silver-foil",
     "strength": 80,
-    "preview": "images/templates/61.webp"
+    "alternatives": [
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "61&material=graphite&finish=silver-foil&effect=soft-sheen&strength=10",
+      "61&material=silicon-wafer&finish=ink&effect=none&strength=0",
+      "61&material=smooth-white&finish=ink&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/61.webp",
+    "sample": "../../templates/61-flagship-chip-graphite.webp"
   },
   {
     "id": 62,
@@ -617,7 +1837,27 @@
     "effect": "fine-grid",
     "finish": "ink",
     "strength": 60,
-    "preview": "images/templates/62.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "62&material=smooth-white&finish=ink&effect=fine-grid&strength=10",
+      "62&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "62&material=silicon-wafer&finish=ink&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/62.webp",
+    "sample": "../../templates/62-semiconductor-fab-smooth-white.webp"
   },
   {
     "id": 63,
@@ -627,7 +1867,27 @@
     "effect": "spectrum-lines",
     "finish": "silver-foil",
     "strength": 70,
-    "preview": "images/templates/63.webp"
+    "alternatives": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "63&material=midnight-glass&finish=silver-foil&effect=spectrum-lines&strength=10",
+      "63&material=smooth-white&finish=ink&effect=none&strength=0",
+      "63&material=graphite&finish=silver-foil&effect=signal-waves&strength=10"
+    ],
+    "preview": "images/templates/63.webp",
+    "sample": "../../templates/63-data-center-midnight-glass.webp"
   },
   {
     "id": 64,
@@ -637,7 +1897,27 @@
     "effect": "gradient-flow",
     "finish": "ink",
     "strength": 60,
-    "preview": "images/templates/64.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "64&material=white-zirconia&finish=ink&effect=gradient-flow&strength=10",
+      "64&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "64&material=smooth-white&finish=ink&effect=signal-waves&strength=10"
+    ],
+    "preview": "images/templates/64.webp",
+    "sample": "../../templates/64-cloud-platform-white-zirconia.webp"
   },
   {
     "id": 65,
@@ -647,7 +1927,27 @@
     "effect": "signal-waves",
     "finish": "spot-uv",
     "strength": 70,
-    "preview": "images/templates/65.webp"
+    "alternatives": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "65&material=cool-grey-board&finish=spot-uv&effect=signal-waves&strength=10",
+      "65&material=midnight-glass&finish=silver-foil&effect=none&strength=0",
+      "65&material=smooth-white&finish=ink&effect=signal-waves&strength=10"
+    ],
+    "preview": "images/templates/65.webp",
+    "sample": "../../templates/65-wireless-network-cool-grey-board.webp"
   },
   {
     "id": 66,
@@ -657,7 +1957,27 @@
     "effect": "edge-light",
     "finish": "deboss",
     "strength": 100,
-    "preview": "images/templates/66.webp"
+    "alternatives": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "66&material=bead-blasted-aluminum&finish=deboss&effect=edge-light&strength=10",
+      "66&material=brushed-titanium&finish=silver-foil&effect=none&strength=0",
+      "66&material=graphite&finish=silver-foil&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/66.webp",
+    "sample": "../../templates/66-precision-assembly-bead-blasted-aluminum.webp"
   },
   {
     "id": 67,
@@ -667,7 +1987,27 @@
     "effect": "wave-lines",
     "finish": "silver-foil",
     "strength": 70,
-    "preview": "images/templates/67.webp"
+    "alternatives": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "67&material=machined-fins&finish=silver-foil&effect=wave-lines&strength=10",
+      "67&material=brushed-titanium&finish=silver-foil&effect=none&strength=0",
+      "67&material=bead-blasted-aluminum&finish=spot-uv&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/67.webp",
+    "sample": "../../templates/67-electric-mobility-machined-fins.webp"
   },
   {
     "id": 68,
@@ -677,7 +2017,27 @@
     "effect": "dot-matrix",
     "finish": "copper-foil",
     "strength": 50,
-    "preview": "images/templates/68.webp"
+    "alternatives": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "68&material=silicon-wafer&finish=copper-foil&effect=dot-matrix&strength=10",
+      "68&material=paper-studio&finish=emboss&effect=none&strength=0",
+      "68&material=graphite&finish=silver-foil&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/68.webp",
+    "sample": "../../templates/68-quantum-computer-silicon-wafer.webp"
   },
   {
     "id": 69,
@@ -687,7 +2047,27 @@
     "effect": "none",
     "finish": "ink",
     "strength": 100,
-    "preview": "images/templates/69.webp"
+    "alternatives": [
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "69&material=smooth-white&finish=ink&effect=none&strength=0",
+      "69&material=linen&finish=deboss&effect=none&strength=0",
+      "69&material=graphite&finish=silver-foil&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/69.webp",
+    "sample": "../../templates/69-headquarters-smooth-white.webp"
   },
   {
     "id": 70,
@@ -697,7 +2077,27 @@
     "effect": "breathing-glow",
     "finish": "emboss",
     "strength": 70,
-    "preview": "images/templates/70.webp"
+    "alternatives": [
+      {
+        "material": "concrete",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "marble",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "70&material=light-guide&finish=emboss&effect=breathing-glow&strength=10",
+      "70&material=concrete&finish=deboss&effect=none&strength=0",
+      "70&material=marble&finish=deboss&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/70.webp",
+    "sample": "../../templates/70-kinetic-sculpture-light-guide.webp"
   },
   {
     "id": 71,
@@ -707,7 +2107,27 @@
     "effect": "node-network",
     "finish": "gold-foil",
     "strength": 70,
-    "preview": "images/templates/71.webp"
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "71&material=circuit-board&finish=gold-foil&effect=node-network&strength=10",
+      "71&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "71&material=silicon-wafer&finish=ink&effect=fine-grid&strength=10"
+    ],
+    "preview": "images/templates/71.webp",
+    "sample": "../../templates/71-ic-design-circuit-board.webp"
   },
   {
     "id": 72,
@@ -717,6 +2137,26 @@
     "effect": "soft-sheen",
     "finish": "rose-gold",
     "strength": 60,
-    "preview": "images/templates/72.webp"
+    "alternatives": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "72&material=midnight-glass&finish=rose-gold&effect=soft-sheen&strength=10",
+      "72&material=smooth-white&finish=ink&effect=none&strength=0",
+      "72&material=linen&finish=deboss&effect=soft-sheen&strength=10"
+    ],
+    "preview": "images/templates/72.webp",
+    "sample": "../../templates/72-headquarters-midnight-glass.webp"
   }
 ]

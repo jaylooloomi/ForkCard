@@ -354,25 +354,25 @@
     "preview": "images/themes/12.webp",
     "exampleRole": "Family Dentist",
     "industries": [
-      "healthcare",
-      "life sciences"
+      "dentistry",
+      "oral health"
     ],
     "personality": [
       "clean",
-      "calm"
+      "reassuring"
     ],
     "recommendedMaterials": [
       "white-zirconia",
-      "smooth-white",
-      "frosted-glass"
+      "frosted-glass",
+      "smooth-white"
     ],
     "recommendedEffects": [
       "none",
-      "light-rays"
+      "soft-sheen"
     ],
     "recommendedStrength": [
       0,
-      15
+      10
     ],
     "looks": [
       35
@@ -577,9 +577,8 @@
     "preview": "images/themes/19.webp",
     "exampleRole": "Real Estate Broker",
     "industries": [
-      "insurance",
       "property",
-      "family services"
+      "housing"
     ],
     "personality": [
       "warm",
@@ -610,7 +609,6 @@
     "exampleRole": "Insurance Broker",
     "industries": [
       "insurance",
-      "property",
       "family services"
     ],
     "personality": [
@@ -620,11 +618,11 @@
     "recommendedMaterials": [
       "midnight-glass",
       "paper-studio",
-      "linen"
+      "oak"
     ],
     "recommendedEffects": [
       "none",
-      "soft-bokeh"
+      "soft-sheen"
     ],
     "recommendedStrength": [
       0,
@@ -960,8 +958,9 @@
     "preview": "images/themes/31.webp",
     "exampleRole": "Barista & Roaster",
     "industries": [
-      "hospitality",
-      "food"
+      "coffee",
+      "roasting",
+      "cafes"
     ],
     "personality": [
       "warm",

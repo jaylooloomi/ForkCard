@@ -7,6 +7,8 @@ import {WORDS,SHARED,LONGEST} from '../src/card-edits.ts'
 import {TEXT_FINISHES} from '../src/text-finish.ts'
 import {catalogue,fields} from '../src/smart/match.ts'
 import {designExample,exampleFragment} from '../src/smart/route.ts'
+import {artDirection,alternativesFor} from '../src/smart/directions.ts'
+import samples from '../templates/templates.json' with {type:'json'}
 import roles from '../src/smart/roles.json' with {type:'json'}
 import zh from '../src/locales/works/zh-TW.json' with {type:'json'}
 
@@ -19,27 +21,6 @@ function byId(rows,make){
  }
  return id=>{if(!map.has(id))throw Error('Missing guidance for '+id);return map.get(id)}
 }
-const artDirection=byId([
- ['flagship-chip semiconductor-fab ic-design','semiconductors, electronics','precise, restrained','graphite silicon-wafer smooth-white','soft-sheen fine-grid',15,35],
- ['software cloud-platform data-center wireless-network','software, IT infrastructure','clear, connected','midnight-glass smooth-white graphite','fine-grid signal-waves node-network',12,30],
- ['industrial-pc precision-assembly factory-automation mechanical-cad electric-mobility','industrial design, manufacturing','structured, durable','brushed-titanium bead-blasted-aluminum graphite','edge-light fine-grid',10,28],
- ['ai-robots quantum-computer space-station','AI, robotics, advanced research','inventive, approachable','paper-studio graphite white-zirconia','node-network soft-sheen',15,35],
- ['headquarters consulting education','leadership, advisory, education','direct, thoughtful','smooth-white linen graphite','none soft-sheen',0,18],
- ['insurance real-estate','insurance, property, family services','warm, reassuring','midnight-glass paper-studio linen','none soft-bokeh',0,15],
- ['law accounting finance investment','legal, audit, financial services','composed, authoritative','graphite granite paper-studio','none soft-sheen',0,12],
- ['science-lab medicine dentistry pharmacy','healthcare, life sciences','clean, calm','white-zirconia smooth-white frosted-glass','none light-rays',0,15],
- ['photography filmmaking music illustration graphic-design fashion art-deco','visual arts, performance, editorial','expressive, distinctive','soft-touch-black velvet paper-studio','soft-bokeh golden-dust',10,38],
- ['architecture interior-design kinetic-sculpture','architecture, spatial design','minimal, sculptural','concrete marble brushed-titanium','light-rays soft-sheen',10,25],
- ['ceramics craft origami japanese-zen','studio craft, traditional arts','tactile, quiet','washi-paper porcelain bamboo','none ink-swirls',0,18],
- ['game-development cyberpunk retro-arcade','games, interactive entertainment','playful, high energy','obsidian holographic-foil carbon-fiber','data-streams pixel-particles neon-trails',12,36],
- ['coffee bakery chef','hospitality, food','warm, crafted','walnut kraft-paper linen','none soft-bokeh',0,18],
- ['pets florist gardening forest','animal care, floristry, nature','gentle, organic','oak paper-studio recycled-paper','none butterflies pollen',0,22],
- ['travel aviation sailing climbing cycling','travel, transport, outdoor sports','open, active','canvas ice-crystal brushed-titanium','cloud-drift light-rays',8,28],
- ['astronomy ocean dinosaurs','natural history, exploration','immersive, curious','midnight-glass granite opal-glass','floating-particles soft-sheen',12,32]
-],(industries,style,materials,effects,min,max)=>({
- industries:industries.split(', '),personality:style.split(', '),recommendedMaterials:list(materials),
- recommendedEffects:list(effects),recommendedStrength:[min,max]
-}))
 const surface=byId([
  ['brushed-titanium anodized-aluminum bead-blasted-aluminum machined-fins','cool silver','satin metal','precise engineering'],
  ['mirror-chrome','bright silver','reflective metal','industrial accent, use a quiet effect'],
@@ -92,7 +73,13 @@ export function agentFiles(){
  const materials=catalog.materials.map(t=>({...asset('materials',t),...surface(t.id)}))
  const effects=catalog.effects.map(t=>({...asset('effects',t),...motion(t.id)}))
  const finishes=TEXT_FINISHES.map(id=>({id,use:finishUse[id],examples:catalogue.filter(c=>c.look.finish===id).map(c=>c.id)}))
- const templates=catalogue.map(({id,group,look})=>({id,group,...look.selection,finish:look.finish,strength:look.strength,preview:'images/templates/'+id+'.webp'}))
+ const templates=catalogue.map(({id,group,look})=>{
+  const base={...look.selection,finish:look.finish,strength:look.strength}
+  const alternatives=alternativesFor(look.selection)
+  const styles=[base,...alternatives].map(({material,effect,finish,strength})=>
+   id+'&material='+material+'&finish='+finish+'&effect='+effect+'&strength='+(effect==='none'?0:Math.min(strength,10)))
+  return {id,group,...base,alternatives,styles,preview:'images/templates/'+id+'.webp',sample:'../../templates/'+samples[id-1].file}
+ })
  const text={type:'string',minLength:1,maxLength:LONGEST,pattern:'^(?!.*(?:[<>@]|://|[Ww][Ww][Ww]\\.))[^\\u0000-\\u001f\\u007f]+$'}
  const properties={
   looks:{type:'array',minItems:1,maxItems:3,uniqueItems:true,items:{type:'integer',minimum:1,maximum:templates.length}},
@@ -112,11 +99,12 @@ export function agentFiles(){
  }
  const catalogIndex={
   version:1,guide:'../../agent.md',home:'../../',resolve:'Resolve each relative path against the JSON document containing it.',
-  route:'#match?',example:exampleFragment(),
+  route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
+  selection:'Match the profession first. Keep the same subject in both alternatives. Reuse the look ID in separate links with the two alternatives from templates.json as URL overrides. Never pick an unrelated occupation to get a different material.',
   artwork:'Before final selection, fetch the preview images for the shortlisted looks using your web tool. Resolve preview paths against templates.json.',
-  delivery:'Return a distinct link per design. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.',
+  delivery:'Show the primary front and back in chat via ForkCard.render or #proof?. Otherwise embed the sample image labeled as illustrative. List fields and invite edits. Return a distinct #match? link per design and finish with the primary #live? link. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.',
   languages:locales,fields,assets:Object.fromEntries(Object.entries({themes,materials,effects,finishes,templates}).map(([k,v])=>[k,{url:k+'.json',count:v.length}])),
-  schema:'schema.json',browser:['ForkCard.catalog()','ForkCard.link(spec)','ForkCard.preview(spec, localCard?)']
+  schema:'schema.json',browser:['ForkCard.render(spec)','ForkCard.catalog()','ForkCard.link(spec)','ForkCard.preview(spec, localCard?)']
  }
  return {catalog:catalogIndex,themes,materials,effects,finishes,templates,schema}
 }

@@ -82,8 +82,18 @@ function toPng(canvas:HTMLCanvasElement){return new Promise<Blob>((resolve,rejec
 export function createStudio(profile:Profile,href:string){
  let art:{key:string;done:ReturnType<typeof captureArt>}|undefined
  const storage=(()=>{try{return localStorage}catch{return undefined}})(),edits=readEdits(storage,'forkcard:card:v1:'+new URL(href).pathname)
+ const hash=new URL(href).hash
  async function cardWith(theme:string){
   const {cardFor}=await import('./assets/loader')
+  if(hash.startsWith('#live?')){
+   const {presentation}=await import('./smart/route')
+   const design=presentation(hash)
+   if(design){
+    const {change}=await import('./smart/match')
+    const base=await cardFor(profile,design.look.selection.theme)
+    return withEdits(base,change(base,null,design.look.selection.theme,design.locale,design.draft))
+   }
+  }
   return edits?withEdits(await cardFor(profile,edits.theme),edits):cardFor(profile,theme)
  }
  return async function faces(look:Look,locale:Locale,step:(done:number)=>void=()=>{}):Promise<Faces>{
@@ -110,9 +120,11 @@ export async function mountDownload(mount:HTMLElement,profile:Profile,href:strin
  const {look,locale:first}=readLook(profile,href),faces=createStudio(profile,href)
  /** The addresses of the card itself, of its two pages and of this one. */
  const lead=({selection,finish,strength}:Look,locale:Locale)=>{
-  const at=(view:string)=>{const url=new URL(cardDownloadUrl(href,selection,profile,locale,finish,strength)??href);url.searchParams.set('view',view);return url.href}
+  const hash=new URL(href).hash
+  const live=hash.startsWith('#live?')&&selection.theme===look.selection.theme&&selection.material===look.selection.material&&selection.effect===look.selection.effect&&locale===first?hash:''
+  const at=(view:string)=>{const url=new URL(cardDownloadUrl(href,selection,profile,locale,finish,strength)??href);url.searchParams.set('view',view);url.hash=live;return url.href}
   // Interactive return uses the same public preview design and locale.
-  return {back:cardPageUrl(href,selection,locale,finish,strength),save:at('download'),showcase:at('showcase')}
+  return {back:live?new URL(live,new URL('./',href)).href:cardPageUrl(href,selection,locale,finish,strength),save:at('download'),showcase:at('showcase')}
  }
  const keep=(locale:Locale)=>{try{localStorage.setItem('vibe-locale',locale)}catch{/* it is still in the address */}}
  if(new URL(href).searchParams.get('view')==='showcase'){

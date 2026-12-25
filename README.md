@@ -25,7 +25,7 @@
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="Eero Hallamaa’s quantum computer card with copper foil on a silicon wafer"><br><sub>First visits to the demo open on #68 Quantum Computer. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="Forest ecologist Annika Buchwald’s walnut card with a deer and fireflies"><br><sub>First visits to the demo open on #8 Forest. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
 
 ## Highlights
 
@@ -43,9 +43,11 @@
 
 [Open Smart match](https://jaylooloomi.github.io/fork-card/#agent) and choose **Copy prompt**. Paste it into an assistant with web access. The prompt is written in your selected language and points to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on your own deployment. Your browser never sends the request to an AI provider.
 
-1. Tell the assistant about your work and audience if it needs more context. It can inspect the [catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json), compare candidate images, write both sides and recommend one design and two alternatives.
-2. Each design gets its own link with the look, effect intensity and public copy for both faces. [Try a complete preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Flip the card, review the text and edit your identity locally. Your current or sample identity stays on the card. Only **Apply** saves changes. You can undo for 15 seconds.
+1. Tell the assistant about your work and audience. It can inspect the [catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json) and compare three designs for the same profession. A coffee roaster can keep the brewing illustration on walnut, kraft paper or linen. Each template includes two `alternatives` with material, finish and effect settings.
+2. Each design gets its own link with the look, effect intensity and public copy for both faces. [Try a complete preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Edit a field to see the corresponding face update. **Share preview** shares the look and checked public text. **Use this design** saves the card with a 15-second undo window.
 3. Anyone with a preview link can read its text. Keep personal details out of links. With your permission, an agent operating the page can pass a complete private draft as the second argument of `preview`. Omitted fields are blank except for the public wording. Use the editor to change individual details.
+
+Ask for changes in chat. An assistant with browser and attachment tools can render both faces as PNGs through ForkCard.render(spec) or capture [the two-sided proof](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster). Other assistants can show one of 72 labeled sample cards. The final [live card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) opens the interactive homepage without saving. Both routes use public text and the template identity.
 
 The static API has seven JSON documents, 252 image previews and a [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json). It requires no backend, file import or API key. Once the card is ready, browser agents can use the page API.
 

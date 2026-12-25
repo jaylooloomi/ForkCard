@@ -1,3 +1,4 @@
+import {alternativesFor} from './directions.ts'
 import raw from '../../templates/templates.json' with {type:'json'}
 import roles from './roles.json' with {type:'json'}
 import {showroomLook,inGroup,groups} from '../site/look-groups.ts'
@@ -32,11 +33,12 @@ const aliases:Record<string,string>={
  consulting:'顧問 專案管理 產品經理 策略 行銷 consultant marketing product',
  insurance:'保險 壽險 產險 保单 保單 業務 保険 보험 insurance broker',
  finance:'銀行 理財 金融 banking finance',law:'法律 法務 律師 lawyer attorney legal',
+ dentistry:'牙科 牙醫 牙醫師 口腔 dental dentist orthodontist 牙科醫師',
  medicine:'醫師 醫生 醫療 醫院 看診 doctor healthcare',
  education:'老師 家教 講師 teacher tutor 教育',
  'graphic-design':'平面 視覺 品牌 設計師 UI UX branding graphic designer',
- photography:'拍照 攝影 婚攝 photo photographer',coffee:'咖啡 coffee barista café',
- architecture:'建築 architect',florist:'花店 花藝 flowers',chef:'餐飲 主廚 餐廳 chef restaurant',
+ photography:'拍照 攝影 婚攝 photo photographer',coffee:'咖啡 烘豆 咖啡烘焙師 coffee barista café roaster',
+ architecture:'建築 建築師 老屋改造 architect architecture',florist:'花店 花藝 flowers',chef:'餐飲 主廚 餐廳 chef restaurant',
  cyberpunk:'賽博龐克 霓虹 cyberpunk neon',music:'音樂 鋼琴 music',bakery:'甜點 烘焙 麵包 pastry',
  'real-estate':'房仲 房產 不動產 地產 realtor',travel:'旅遊 旅行 導遊 tourism'
 }
@@ -51,19 +53,6 @@ for(const {theme} of catalogue){
  const terms=tokens([theme,aliases[theme],...((roles as Record<string,string[]>)[theme]??[])].join(' '))
  documents.set(theme,terms)
  for(const term of terms)frequency.set(term,(frequency.get(term)??0)+1)
-}
-// Editorial alternatives, in catalogue order. Avoid substituting an unrelated
-// profession just because two role names share a generic word like "engineer".
-const families=[
- [61,62,71,29,68,66],[28,64,63,65,1,68],[30,33,66,32,67,29],
- [13,69,72,41,26],[19,26,69,72,37],[37,38,69,72,26],[40,69,72,70,64],
- [34,35,36,27,62],[17,39,59,24,8],[31,46,41,70,4],
- [2,9,50,51,47,24],[52,53,8,47,5],[25,8,53,24],[47,48,59,5,46],
- [42,43,45,44,4,20],[20,4,45,52,70],[15,16,23,4,7,43],[7,12,49,58,1],
- [3,11,14,22,8],[54,22,14,3,57],[55,21,8,22,60],[6,10,57,68,27],[56,17,8,27]
-]
-export function related(id:number){
- return [...new Set([id,...families.filter(f=>f.includes(id)).flat(),69,72,70,24])]
 }
 const score=(query:Set<string>,theme:string)=>{
  let total=0
@@ -83,16 +72,13 @@ export function rank(brief:string,source:Draft,theme:string){
   return {...c,score:score(query,c.theme)*5+score(context,c.theme)+style+alias+(theme===c.theme ? .15 : 0)}
  }).sort((a,b)=>b.score-a.score||a.id-b.id)
  const lead=first[0]
- const choices:typeof first=[]
- // Vary the stock and subject without drifting into unrelated professions.
- const pool=related(lead.id)
- const matches=first.filter(x=>pool.includes(x.id)).sort((a,b)=>b.score-a.score||pool.indexOf(a.id)-pool.indexOf(b.id))
- for(const entry of [lead,...matches,...first.filter(x=>x.group===lead.group)]){
-  if(choices.some(x=>x.look.selection.material===entry.look.selection.material))continue
-  choices.push(entry)
-  if(choices.length===3)break
- }
- return choices
+ const limit=strengthFor(brief)
+ // Only the design changes between recommendations. Keep its real template ID for the URL.
+ const variations=alternativesFor(lead.look.selection).map(({material,effect,finish,strength})=>({
+  ...lead,look:{selection:{theme:lead.theme,material,effect},finish,strength:Math.min(limit,strength)}
+ }))
+ const strength=lead.look.selection.effect==='none'?0:Math.min(limit,lead.look.strength)
+ return [{...lead,look:{...lead.look,strength}},...variations]
 }
 export function strengthFor(brief:string){
  const percent=brief.match(/(\d{1,3})\s*[%％]/)

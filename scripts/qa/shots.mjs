@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';import {mkdtempSync,rmSync,writeFileSyn
 const args=process.argv.slice(2),at=args.indexOf('--url'),base=at<0?'http://127.0.0.1:5173/':args.splice(at,2)[1],cpu=args.includes('--cpu'),wanted=args.filter(x=>x!=='--cpu'),sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const card="document.documentElement.dataset.boot==='ready'",picture="!!document.querySelector('.picture.done[aria-busy=false]')"
 /** Where to go, what to wait for, what to press; the last wait lets the scene move on to a good moment. */
-const welcome='?preview=1&material=silicon-wafer&theme=quantum-computer&effect=dot-matrix&finish=copper-foil&strength=50&l=zh-TW'
+const welcome='?preview=1&material=walnut&theme=forest&effect=fireflies&finish=gold-foil&strength=100&l=zh-TW'
 const shots={
  card:{url:welcome,ready:card,rest:3000},
  agent:{url:welcome+'#agent',ready:"!!document.querySelector('#copy-prompt')",rest:800},
@@ -28,7 +28,7 @@ try{
   for(const each of shot.press??[]){await ev(`document.querySelector('${each}').click()`);await sleep(1500)}
   if(shot.again)await until(shot.again)
   // Document the public guide URL even when capturing on a local preview server.
-  if(name==='agent')await ev("const p=document.querySelector('#agent-text');p.textContent=p.textContent.replace(new URL('agent.md',location.href).href,'https://jaylooloomi.github.io/fork-card/agent.md')")
+  if(name==='agent')await ev("const p=document.querySelector('#agent-text');p.textContent=p.textContent.replaceAll(new URL('./',location.href).href,'https://jaylooloomi.github.io/fork-card/')")
   if(shot.focus)await ev(`document.querySelector('${shot.focus}').focus({preventScroll:true})`)
   await ev('document.fonts.ready.then(()=>true)');await sleep(shot.rest*(cpu?3:1))
   const {result}=await send('Page.captureScreenshot',{format:'webp',quality:88}),data=Buffer.from(result.data,'base64')
