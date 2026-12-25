@@ -7,7 +7,9 @@
 .brief-modes button[aria-pressed=true]{opacity:1;border-color:var(--gold);color:var(--gold)}
 #brief-form{min-height:0;flex:auto;display:flex;flex-direction:column}
 .brief-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;flex:auto;padding:0 var(--edge) 24px}
-.brief #agent-text{padding:18px 0;line-height:1.7}
+#brief-guide:not([hidden]){display:flex;flex-direction:column;height:100%;padding-top:22px;gap:18px}
+#brief-guide h2{font:400 clamp(22px,3vw,30px)/1.35 var(--t-title)}
+.brief #agent-text{padding:16px 20px;line-height:1.75;border:1px solid var(--line);border-radius:8px;background:var(--wash);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .brief [hidden]{display:none}
 .brief fieldset{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;border:0;padding:0;margin:0}
 .brief fieldset+fieldset{margin-top:24px}
@@ -41,6 +43,8 @@
  .brief #copy-prompt{width:100%}
 }
 @media(max-height:480px){
+ #brief-guide{padding-top:8px}
+ #brief-guide h2{display:none}
  .smart.brief[open]{height:calc(100dvh - 12px - var(--safe-top) - var(--safe-bottom));max-height:none}
  .smart.brief header,.smart.brief footer{padding-block:4px}
  .brief-modes button{min-height:36px}

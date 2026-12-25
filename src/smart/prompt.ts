@@ -7,7 +7,7 @@ import {labels,names} from './labels'
 import {briefCopy} from './brief-copy'
 import {briefFields,essentials,promptFor} from './assistant'
 
-export function openPrompt(lang:Locale,href:string,invalid=false){
+export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false){
  const t=labels(lang),b=briefCopy(lang),box=document.createElement('dialog')
  box.className='smart agent-prompt brief'
  box.lang=lang
@@ -15,13 +15,16 @@ export function openPrompt(lang:Locale,href:string,invalid=false){
  box.innerHTML=`<header><h2 id="agent-heading">${icons.match}${names[lang]}</h2>
   <button data-close id="smart-cancel" aria-label="${t.cancel}">×</button></header>
   <div class="brief-modes">
-   <button type="button" aria-pressed="true" aria-controls="brief-fields">${b.direct}</button>
-   <button type="button" aria-pressed="false" aria-controls="agent-text">${b.guided}</button>
+   <button type="button" aria-controls="agent-text">${b.guided}</button>
+   <button type="button" aria-controls="brief-fields">${b.advanced}</button>
   </div>
   <form id="brief-form" novalidate autocomplete="off">
    <div class="brief-scroll">
     <div id="brief-fields"></div>
-    <p id="agent-text" tabindex="0" dir="auto" hidden></p>
+    <div id="brief-guide" hidden>
+     <h2>${t.heading}</h2>
+     <p id="agent-text" tabindex="0" dir="auto"></p>
+    </div>
    </div>
    <footer>
     <div><p data-note>${b.privacy}</p><p role="status" hidden></p></div>
@@ -36,23 +39,24 @@ export function openPrompt(lang:Locale,href:string,invalid=false){
  const status=get('[role=status]'),note=get('[data-note]')
  const modes=Array.from(box.querySelectorAll<HTMLButtonElement>('.brief-modes button'))
  const prompt=promptFor(lang,href)
- paper.textContent=prompt
- if(invalid){status.hidden=false;status.textContent=t.bad}
  function message(text=''){
   status.hidden=!text
   status.textContent=text
   note.hidden=!!text
  }
  function showMode(guided:boolean){
-  fields.hidden=guided;paper.hidden=!guided
-  modes.forEach((mode,i)=>mode.setAttribute('aria-pressed',String(i===Number(guided))))
+  fields.hidden=guided;get('#brief-guide').hidden=!guided
+  modes[0].setAttribute('aria-pressed',String(guided))
+  modes[1].setAttribute('aria-pressed',String(!guided))
   note.textContent=guided?b.guideHint:b.privacy
   paper.textContent=prompt
   message()
   scroll.scrollTop=0
  }
- modes[0].onclick=()=>showMode(false)
- modes[1].onclick=()=>showMode(true)
+ modes[0].onclick=()=>showMode(true)
+ modes[1].onclick=()=>showMode(false)
+ showMode(!advanced)
+ if(invalid)message(t.bad)
 
  const groups=[b.basics,b.details,b.contact].map((title,i)=>{
   const group=document.createElement('fieldset')

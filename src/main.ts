@@ -831,7 +831,7 @@ async function launchMatch(hash?:string,card?:LocalCard){
    const {openPrompt}=await import('./smart/prompt')
    if(view!=='viewer')return
    current?.close()
-   openPrompt(locale,location.href,preview===null)
+   openPrompt(locale,location.href,preview===null,hash==='#brief')
    return
   }
   const [{openReview,reviewTheme}]=await Promise.all([import('./smart/picker'),names])
@@ -844,7 +844,7 @@ async function launchMatch(hash?:string,card?:LocalCard){
 }
 function followMatch(){
  const hash=location.hash
- if(hash!=='#agent'&&hash!=='#claude'&&!hash.startsWith('#match?'))return
+ if(hash!=='#agent'&&hash!=='#claude'&&hash!=='#brief'&&!hash.startsWith('#match?'))return
  if(view!=='viewer'||bootUnrevealed||previewPhase==='loading'||matchButton.disabled)return
  const url=new URL(location.href);url.hash=''
  history.replaceState(history.state,'',url)

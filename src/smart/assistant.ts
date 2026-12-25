@@ -23,7 +23,7 @@ function questionnaire(lang:Locale,guide:URL,answers?:readonly string[]){
   if(values.length!==fields.length||values.slice(0,essentials).some(value=>!value))throw Error('Incomplete brief')
   return ['[ForkCard brief]',t.filled,...fields.flatMap((q,i)=>values[i]?[`- ${q} — ${values[i]}`]:[])].join('\n')
  }
- const url=new URL(`./?preview=1&l=${lang}#agent`,guide).href
+ const url=new URL(`./?preview=1&l=${lang}#brief`,guide).href
  return [t.intake,`[${t.link}](${url})`,'',
   ...fields.map((q,i)=>`- ${q} (${i<essentials?t.required:t.optional})`)].join('\n')
 }

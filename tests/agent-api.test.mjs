@@ -41,7 +41,7 @@ test('all seven static documents match the generated API and the guide has worki
  const guide=new URL(data.catalog.guide,dir),text=readFileSync(guide,'utf8')
  for(const [,path] of text.matchAll(/\]\(([^)]+)\)/g)){
   const url=new URL(path,guide)
-  if(url.hash==='#agent')assert.equal(path,'./?preview=1&l=en#agent')
+  if(url.hash==='#brief')assert.equal(path,'./?preview=1&l=en#brief')
   else if(url.hash)assert.ok(parseLink(url.hash,root))
   else assert.ok(readFileSync(url).length>0)
  }

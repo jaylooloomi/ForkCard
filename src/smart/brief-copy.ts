@@ -3,7 +3,7 @@ import {locales,type Locale} from '../config.ts'
 const phrases={
  required:'必填|Required|必須|필수|Pflicht|Obligatoire|Obligatorio|Obrigatório',
  optional:'選填|Optional|任意|선택|Optional|Facultatif|Opcional|Opcional',
- direct:'直接填寫|Fill in here|ここで入力|직접 입력|Hier ausfüllen|Remplir ici|Rellenar aquí|Preencher aqui',
+ advanced:'進階填寫|Advanced form|詳細入力|상세 입력|Detailformular|Formulaire avancé|Formulario avanzado|Formulário avançado',
  guided:'由 AI 引導|Ask AI first|AI と相談|AI와 시작|Mit KI starten|Avec l’IA|Con IA|Com IA',
  basics:'名片主角|Your work|仕事と相手|기본 정보|Deine Arbeit|Votre activité|Tu trabajo|O teu trabalho',
  details:'文案與風格|Copy & style|文章とデザイン|문구와 스타일|Text und Stil|Texte et style|Texto y estilo|Texto e estilo',
