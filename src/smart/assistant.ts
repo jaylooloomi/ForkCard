@@ -177,7 +177,8 @@ export function promptFor(locale:Locale,href:string,answers?:readonly string[]){
  const t=briefCopy(locale)
  const url=new URL(workflowPath,guideFor(href))
  const prompt=(answers?t.direct:t.start)+'\n'+url.href
- return answers?[prompt,'',marker,...submitted(locale,answers)].join('\n'):prompt
+ return answers?[prompt,'',marker,...submitted(locale,answers)].join('\n'):
+  prompt+'\n'+new URL('./'+formPath(locale),guideFor(href)).href
 }
 
 export function fullPromptFor(locale:Locale,href:string,answers?:readonly string[]){

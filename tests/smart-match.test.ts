@@ -68,7 +68,7 @@ test('guided prompts fit 150 characters and advanced answers never enter resourc
  for(const lang of locales){
   const short=promptFor(lang,root)
   assert.ok([...short].length<=150,lang)
-  assert.ok(short.endsWith('\n'+root+'api/v1/agent.json'))
+  assert.deepEqual(short.split('\n').slice(1),[root+'api/v1/agent.json',root+'?preview=1&l='+lang+'#brief'])
   starts.add(short)
   const href='https://bob:pass@example.test/sub/fork/index.html?draft=foo#secret'
   const answers=['Taylor','CTO','Shop owners','Plan inventory','Example Co',...Array(6).fill(''),'t@example.org','','']
