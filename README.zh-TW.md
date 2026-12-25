@@ -52,9 +52,9 @@
 
 ## 智能搭配
 
-[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會沿用介面語言，並指向目前網站的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。ForkCard 不會自行把你的資料送給 AI 服務。
+[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，填完表單後按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會沿用介面語言，並指向目前網站的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。ForkCard 不會自行把你的資料送給 AI 服務。
 
-1. **填寫需求表。** 助手會先把對話與授權記憶中已確認可公開的資料填進表格。按編號回覆姓名、職稱、對象和一件實際工作，也能請助手代擬文案。風格、避開的圖案、公司、公開聯絡方式與 QR Code 網址均可選填。
+1. **直接填寫。** 姓名、職稱、使用場合、實際工作是必填欄位，工作內容可勾選「請 AI 代擬」。另外十欄皆為選填。填寫的資料會一起複製，電話與信箱也可以留到編輯名片時再填。選「由 AI 引導」則會複製不含填答的提示詞，讓助手開啟互動表單或提供填寫連結。
 2. **比較三款設計。** 助手會選一個適合你工作的主題，搭配三組材質、印刷與特效。例如咖啡烘焙師可以用同一把手沖壺，比較胡桃木、牛皮紙和亞麻布的效果。支援出圖與附件的助手能在對話中展示名片正反面，你可以直接回覆要修改的內容。
 3. **預覽並採用。** [試看咖啡烘焙師名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。編輯欄位時，名片會即時顯示對應的那一面。填入本機姓名，勾選要保留的公開文案，再按「**採用此版**」儲存到目前的瀏覽器。15 秒內可以復原。
 
@@ -80,7 +80,7 @@ await window.ForkCard.preview(spec)           // 開啟預覽，等使用者確�
 
 `ForkCard.preview(spec, localCard)` 可預覽完整的本機草稿，省略的私人欄位會留白。[AI 助手索引](https://jaylooloomi.github.io/fork-card/llms.txt)整理了指南、API 與範例連結。舊版 `#claude` 入口及 `claude.json` 仍可使用。
 
-<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配，一鍵複製提示詞交給 AI 助理"></p>
+<p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配的必填欄位與選填設計偏好"></p>
 
 ## 編輯自己的名片
 
@@ -266,7 +266,7 @@ await window.ForkCard.preview(spec)           // 開啟預覽，等使用者確�
 
 > 請將 https://github.com/jaylooloomi/fork-card fork 到我確認過的 GitHub 帳號，若已有 fork 就沿用。只在我的 fork 工作。閱讀 README.md 與 skills/edit-business-card/SKILL.md，執行 `npm ci`、`npm run assets:list`，再根據我的職業與偏好推薦一款設計。
 >
-> 優先使用我提供的資料與授權的記憶。先列出有編號的表格讓我填寫姓名、職稱、場合、一件實際工作、風格偏好和選填的公開聯絡資料，等我確認。請展示正反面、所有預計公開的欄位、外觀、語言與連結。只使用經我確認可公開的資料，清除各語系範例、聯絡資料、專長及 `demoContact`。未知的選填欄位留白。確認 GitHub 帳號與 QR Code 指向我的 fork 或我指定的 HTTPS 網址。
+> 優先使用我提供的資料與授權的記憶。請提供可點選的表單讓我填寫姓名、職稱、場合、一件實際工作、風格偏好和選填的公開聯絡資料，等我確認。請展示正反面、所有預計公開的欄位、外觀、語言與連結。只使用經我確認可公開的資料，清除各語系範例、聯絡資料、專長及 `demoContact`。未知的選填欄位留白。確認 GitHub 帳號與 QR Code 指向我的 fork 或我指定的 HTTPS 網址。
 >
 > 等我核准再發布。執行測試與建置，只把我的 fork 部署到 GitHub Pages。上線前後都要解碼 QR Code 並核對可點擊連結。若使用預設目的地，確認能取得正反面合併的 1500 × 1800 PNG。請保留授權和出處，不要提交密鑰。最後回報正式網址、驗證結果與限制。
 

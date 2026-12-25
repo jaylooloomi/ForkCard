@@ -138,7 +138,7 @@ async function check([width,height]){
     const box=document.querySelector('.agent-prompt'),button=box.querySelector('#copy-prompt')
     const r=button.getBoundingClientRect(),guide=new URL('agent.md',location.href).href
     return r.top>=0&&r.bottom<=innerHeight&&box.scrollWidth===box.clientWidth
-     &&box.querySelectorAll('button:not([data-close])').length===1
+     &&box.querySelectorAll('.brief-field>input').length===14 && box.querySelectorAll('.brief-field>input:required').length===4
      &&box.querySelector('#agent-text').textContent.includes(guide)
    })()`)
    if(!fits)throw Error('Smart match prompt is incomplete or copy action is clipped')

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {catalogue,change,draftFor,fields,rank,sourceFor,strengthFor} from '../src/smart/match.ts'
 import {labels,names} from '../src/smart/labels.ts'
-import {promptFor} from '../src/smart/assistant.ts'
+import {briefCopy} from '../src/smart/brief-copy.ts'
+import {promptFor,briefFields} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,parseMatch} from '../src/smart/route.ts'
 import {readFileSync} from 'node:fs'
 import {locales,type Profile} from '../src/config.ts'
@@ -73,17 +74,20 @@ test('the single prompt is localized and never includes a draft or URL credentia
   assert.ok(prompt.endsWith(`https://example.test/project/#match?lang=${lang}&looks=`)&&prompt.includes(fields.join(', ')),lang)
   assert.ok(prompt.includes('MEMORY.md')&&prompt.includes('memory.md'),lang)
   assert.ok(prompt.indexOf('ForkCard.render(spec, {name})')<prompt.indexOf('#proof?'),lang)
-  const form=prompt.split('\n').filter(line=>line.startsWith('|'))
-  assert.equal(form.length,16,lang)
-  assert.deepEqual(form.slice(2).map(line=>Number(line.split('|')[1])),Array.from({length:14},(_,i)=>i+1))
-  assert.ok(prompt.indexOf('| 14 |')<prompt.indexOf('agent.md'),lang)
-  if(lang==='zh-TW'){
-   assert.match(prompt,/完整的 Markdown.*停下等我回答/)
-   assert.match(prompt,/解決什麼問題.*實際工作/)
-   assert.match(prompt,/未答就留白/)
-   assert.doesNotMatch(prompt,/示例補滿|三項齊全|只問缺少/)
-   assert.match(prompt,/needsName/)
-  }
+  const b=briefCopy(lang)
+  for(const text of Object.values(b))assert.ok(text?.length,lang)
+  const form=briefFields(lang)
+  assert.equal(form.length,14)
+  assert.ok(prompt.includes('?preview=1&l='+lang+'#agent'))
+  form.forEach((q,i)=>assert.ok(prompt.includes(q+' ('+(i<4?b.required:b.optional)+')'),lang))
+  const answers=['Taylor','CTO','Customers',b.delegate,...Array(10).fill('')]
+  assert.throws(()=>promptFor(lang,home,answers.slice(0,3)))
+  const filled=promptFor(lang,home,answers)
+  assert.ok(filled.startsWith('[ForkCard brief]')&&filled.includes(b.filled))
+  assert.ok(filled.includes('Taylor')&&filled.includes(b.delegate))
+  assert.ok(!filled.includes(b.intake)&&!filled.includes('#agent'))
+  assert.ok(!filled.includes(form[10]+' —'))
+  assert.ok(!filled.split('\n').at(-1)?.includes('Taylor'))
   prompts.add(prompt)
  }
  assert.equal(prompts.size,8)

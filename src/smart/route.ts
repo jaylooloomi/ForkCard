@@ -116,7 +116,7 @@ export function catalogueData(){
   guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
   route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
   instructions:[
-   'First reply with the full 14-row Markdown form from agent.md in the user’s language. Prefill only confirmed public details from this chat or authorized memory. Wait for numbered answers. Check name or nickname, exact role, audience and a concrete task or request to draft it. Only an explicit sample or anonymous request can skip the name. Leave optional omissions blank.',
+   'For [ForkCard brief] use submitted answers immediately. Otherwise offer an editable form or link to ./?preview=1&l=en#agent with the requested locale. Mark name, title, audience and work example (AI drafting allowed) required. All ten other fields are optional. Avoid numbered replies. Respect explicit samples and anonymity. Keep missing optional details blank.',
    'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
    'With one look and lang, replace #match? with #proof? for two canvases or #live? for the animated home. Attach both images after intake, using proof images only for labeled samples, show editable text, invite corrections, and end with the primary #live? link. See agent.md.',
    'For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Use ForkCard.render(spec, {name}) for an approved name in local PNGs. Verify needsName is false for named cards. Use #proof? only as a sample. Label sampleFields. Never put identity data into links.',
