@@ -3,10 +3,14 @@
   "catalog": "api/v1/catalog.json",
   "schema": "api/v1/schema.json",
   "route": "#match?",
+  "proof": "#proof?",
+  "live": "#live?",
   "example": "#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping",
   "instructions": [
     "Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.",
+    "With one look and lang, replace #match? with #proof? for two canvases or #live? for the animated home. Attach both proof images in the chat, show editable text, invite corrections, and end with the primary #live? link. See agent.md.",
     "For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Existing identity fields remain unchanged.",
+    "Keep the profession visible in all three choices. For each alternativesByLook entry reuse the same look ID with the listed overrides in a separate link.",
     "looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.",
     "Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.",
     "Read agent.md and api/v1/catalog.json relative to the card directory. Open #agent to copy the brief. Open a #match link or call await window.ForkCard.preview(spec) to review.",
@@ -231,6 +235,1016 @@
     "spectrum-lines",
     "wave-lines"
   ],
+  "alternativesByLook": {
+    "1": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "2": [
+      {
+        "material": "kraft-paper",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "3": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "4": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "5": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "6": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "7": [
+      {
+        "material": "holographic-foil",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "carbon-fiber",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "8": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "9": [
+      {
+        "material": "walnut",
+        "finish": "copper-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "10": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "11": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "12": [
+      {
+        "material": "obsidian",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "carbon-fiber",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "13": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "14": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "15": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "16": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "17": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "18": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "19": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "20": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "21": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "22": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "23": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "24": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "25": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "26": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "27": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "28": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "29": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "30": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "31": [
+      {
+        "material": "marble",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "32": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "33": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "34": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "35": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "frosted-glass",
+        "finish": "spot-uv",
+        "effect": "soft-sheen",
+        "strength": 10
+      }
+    ],
+    "36": [
+      {
+        "material": "white-zirconia",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "37": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "38": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "39": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "40": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "41": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "42": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "43": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "44": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "45": [
+      {
+        "material": "soft-touch-black",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "velvet",
+        "finish": "gold-foil",
+        "effect": "golden-dust",
+        "strength": 12
+      }
+    ],
+    "46": [
+      {
+        "material": "concrete",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "marble",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "47": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "48": [
+      {
+        "material": "washi-paper",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "49": [
+      {
+        "material": "obsidian",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "carbon-fiber",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "50": [
+      {
+        "material": "walnut",
+        "finish": "copper-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "kraft-paper",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "51": [
+      {
+        "material": "walnut",
+        "finish": "copper-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "kraft-paper",
+        "finish": "deboss",
+        "effect": "soft-bokeh",
+        "strength": 12
+      }
+    ],
+    "52": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "53": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "54": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "ice-crystal",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "55": [
+      {
+        "material": "canvas",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "56": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "granite",
+        "finish": "ink",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "57": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "58": [
+      {
+        "material": "obsidian",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "holographic-foil",
+        "finish": "ink",
+        "effect": "pixel-particles",
+        "strength": 12
+      }
+    ],
+    "59": [
+      {
+        "material": "porcelain",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bamboo",
+        "finish": "ink",
+        "effect": "ink-swirls",
+        "strength": 12
+      }
+    ],
+    "60": [
+      {
+        "material": "oak",
+        "finish": "gold-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "butterflies",
+        "strength": 12
+      }
+    ],
+    "61": [
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "62": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "63": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "64": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "65": [
+      {
+        "material": "midnight-glass",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "signal-waves",
+        "strength": 12
+      }
+    ],
+    "66": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "67": [
+      {
+        "material": "brushed-titanium",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "bead-blasted-aluminum",
+        "finish": "spot-uv",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "68": [
+      {
+        "material": "paper-studio",
+        "finish": "emboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "69": [
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "70": [
+      {
+        "material": "concrete",
+        "finish": "deboss",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "marble",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ],
+    "71": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "silicon-wafer",
+        "finish": "ink",
+        "effect": "fine-grid",
+        "strength": 12
+      }
+    ],
+    "72": [
+      {
+        "material": "smooth-white",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "linen",
+        "finish": "deboss",
+        "effect": "soft-sheen",
+        "strength": 12
+      }
+    ]
+  },
   "looks": [
     {
       "id": 1,

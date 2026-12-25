@@ -82,6 +82,71 @@ let edits=readEdits(storage,editsKey),written=p,taken:Edits|null=null
 const cardOf=(own:Profile)=>edits?withEdits(written,edits):own
 let selected=initialSelection(baseline,query,storage,preferenceKey)
 let applied={...selected}
+function saveMatch(next:MatchState){
+ keepEdits(edits,storage,editsKey);persistFinish(textFinish,false,storage,finishKey);persistStrength(strength,false,storage,strengthKey)
+ try{storage?.setItem(preferenceKey,JSON.stringify(applied));storage?.setItem('vibe-locale',locale)}catch{}
+ history.replaceState(history.state,'',next.href)
+}
+
+// A direct proof needs the visitor's words, but no room, controls or live scenes.
+// Mount the viewer once, with the final selection, after the dialog closes.
+async function reviewFirst(hash:string){
+ const {parseMatch}=await import('./smart/route')
+ const preview=parseMatch(hash)
+ if(!preview||location.hash!==hash)return
+ const language=preview.spec.lang??locale
+ const [{openReview},base]=await Promise.all([
+  import('./smart/picker'),cardFor(p,edits?.theme??selected.theme),loadWorkNames(language),edits?loadWritingFonts():null
+ ])
+ if(location.hash!==hash)return
+ const url=new URL(location.href);url.hash=''
+ history.replaceState(history.state,'',url)
+ root.lang=language
+ const before:MatchState={look:{selection:{...selected},finish:textFinish,strength},locale,edits,base,href:url.href}
+ let accepted:MatchState|undefined
+ const dialog=openReview({...before,locale:language},true,async next=>{accepted=next},preview)
+ const navigate=()=>dialog.close()
+ window.addEventListener('hashchange',navigate)
+ await new Promise<void>(resolve=>dialog.addEventListener('close',()=>resolve(),{once:true}))
+ window.removeEventListener('hashchange',navigate)
+ if(!accepted)return
+ selected={...accepted.look.selection};applied={...selected}
+ textFinish=accepted.look.finish;strength=accepted.look.strength
+ root.dataset.textFinish=textFinish
+ locale=accepted.locale;edits=accepted.edits;written=base
+ saveMatch(accepted)
+ return before
+}
+// A shared live design is temporary. Carry the public fragment to Share card.
+let liveHash=''
+async function openPresentation(){
+ const {presentation}=await import('./smart/route')
+ const design=presentation(location.hash)
+ if(!design){openLostPage(mount,p,location.href);return}
+ if(location.hash.startsWith('#proof?')){
+  await (await import('./smart/proof')).mountProof(mount,p,design)
+  return
+ }
+ const {change}=await import('./smart/match')
+ liveHash=location.hash
+ selected={...design.look.selection};applied={...selected}
+ textFinish=design.look.finish;strength=design.look.strength
+ root.dataset.textFinish=textFinish
+ locale=design.locale
+ written=await cardFor(p,selected.theme)
+ edits=change(written,null,selected.theme,locale,design.draft)
+ startViewer()
+}
+window.addEventListener('hashchange',event=>{
+ if([event.oldURL,event.newURL].some(href=>/^#(proof|live)\?/.test(new URL(href).hash)))location.reload()
+})
+if(/^#(proof|live)\?/.test(location.hash)){
+ void openPresentation().catch(()=>openLostPage(mount,p,location.href))
+}else if(location.hash.startsWith('#match?')){
+ void reviewFirst(location.hash).catch(()=>undefined).then(startViewer)
+}else startViewer()
+
+function startViewer(previous?:MatchState){
 let bootUnrevealed=true
 root.dataset.boot='loading'
 let cancelColdWork:(()=>void)|undefined
@@ -207,6 +272,7 @@ mount.querySelector('.card-actions')!.append(repoLink)
 /** Every letter stands on the card at once, in its own face as soon as that has come. */
 let lettering=0
 function rewrite(){
+  if(liveHash){liveHash='';history.replaceState(history.state,'',location.pathname+location.search)}
   shown=cardOf(person);keepEdits(edits,storage,editsKey);syncCard()
   window.clearTimeout(lettering);lettering=window.setTimeout(()=>{void prepareCardFonts(shown,locale).then(()=>fillCard(shown,locale)).then(()=>markLine()).catch(()=>{})},240)
 }
@@ -359,7 +425,7 @@ function syncQr(){
  const exportHref=cardDownloadUrl(location.href,applied,shown,locale,textFinish,strength)
  for(const [key,page] of [['save-link','download'],['showcase-link','showcase']] as const){
   const link=id<HTMLAnchorElement>(key);link.hidden=!exportHref
-  if(exportHref){const target=new URL(exportHref);target.searchParams.set('view',page);link.href=target.href}
+  if(exportHref){const target=new URL(exportHref);target.searchParams.set('view',page);target.hash=liveHash;link.href=target.href}
  }
  const qr=cardQrTarget(location.href,applied,shown,locale,textFinish,strength)
  const palette=root.dataset.renderer==='three'?(scenes[0]?.palette||PAPER_QR_PALETTE):PAPER_QR_PALETTE
@@ -655,7 +721,7 @@ function boot3d(candidate:PreviewCandidate,job:PreviewRequest<Selections>){
 
  applied={...job.selection};person=candidate.card;shown=cardOf(person);settings.commit(applied)
  bootUnrevealed=false;root.dataset.boot='ready'
- showPreviewPhase('three');syncText();announce(locale,'shows',[...id('credits').querySelectorAll('dd>span')].map(el=>el.textContent!));lightWorld();sign();if(motions)lean.nudge(-60,120)
+ showPreviewPhase('three');syncText();offerInitialUndo();announce(locale,'shows',[...id('credits').querySelectorAll('dd>span')].map(el=>el.textContent!));lightWorld();sign();if(motions)lean.nudge(-60,120)
 }
 const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
  loading:job=>{
@@ -687,7 +753,7 @@ const previewQueue=createLatestPreviewQueue<Selections,PreviewCandidate>({
      root.dataset.renderer='fallback'
      delete root.dataset.customMaterial
      delete root.dataset.material;delete root.dataset.theme;delete root.dataset.effect
-     showPreviewPhase('fallback')
+     showPreviewPhase('fallback');offerInitialUndo()
    }
    console.info('ForkCard appearance unavailable.',error);syncText()
  }
@@ -701,6 +767,9 @@ const snapshot=():MatchState=>({
  base:edits?written:person,href:location.href
 })
 let undoTimer=0
+function offerInitialUndo(){
+ if(previous){offerUndo(previous);previous=undefined}
+}
 function offerUndo(before:MatchState){
  const after=JSON.stringify(snapshot()),undo=document.createElement('button')
  undo.className='btn solid smart-undo'
@@ -734,9 +803,8 @@ async function applyMatch(next:MatchState,undo=false){
  root.dataset.textFinish=textFinish
  for(const scene of scenes)scene.setEffectStrength(strength/FULL_STRENGTH)
  settings.adopt(applied,textFinish,strength)
- keepEdits(edits,storage,editsKey);persistFinish(textFinish,false,storage,finishKey);persistStrength(strength,false,storage,strengthKey)
- try{storage?.setItem(preferenceKey,JSON.stringify(applied));storage?.setItem('vibe-locale',locale)}catch{}
- history.replaceState(history.state,'',next.href)
+ liveHash=''
+ saveMatch(next)
  pressFinish();syncText();lightWorld()
  if(!undo)offerUndo(before)
 }
@@ -775,6 +843,7 @@ async function link(spec:MatchSpec){
  return matchLink(location.href,spec)
 }
 Object.assign(window,{ForkCard:Object.freeze({
+ async render(spec:MatchSpec){return (await import('./smart/proof')).renderProof(p,spec)},
  async catalog(){return (await import('./smart/route')).catalogueData()},
  link,
  async preview(spec:MatchSpec,local?:LocalCard){
@@ -789,4 +858,5 @@ id('boot-retry').addEventListener('click',requestPreview)
 requestPreview()
 window.addEventListener('pagehide',e=>{if(!(e as PageTransitionEvent).persisted){previewQueue.close();cancelColdWork?.();if(loadingTimer!==undefined)window.clearTimeout(loadingTimer);for(const s of scenes)s.dispose()}})
 
+}
 }

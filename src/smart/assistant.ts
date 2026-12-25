@@ -1,59 +1,104 @@
 import type {Locale} from '../config.ts'
 
 const prompts:Record<Locale,string>={
- 'zh-TW':`請依照我的工作、使用場合與個人風格，為我設計一張繁體中文名片。資料不足時先問我，請勿虛構經歷或聯絡資訊。
+ 'zh-TW':`請依照我的工作、使用場合與個人風格，為我設計一張繁體中文名片。職業與用途已知就直接給預覽，勿虛構經歷或要求個資。
 
 請先讀取 ForkCard 設計指南
 {guide}
 
-請查目錄，再逐款讀取預覽圖後選主題、材質、特效強度和印刷，撰寫正反面文案。先給首選與兩款風格不同的備選，各附一個可點開的 #match 連結和一句理由。逐一核對每個網址都帶有完整公開文案（{fields}）及正確搭配。勿放個資，等我確認再套用。`,
+只選一筆最符合職業的模板。看圖後，用這筆的三種材質（alternatives）。請用繁中，依序回覆：
+
+1. 先貼首選正反面圖片，用 ForkCard.render 或 #proof?。不能繪圖就用 ![正反面範例]({home}templates/檔名)，取 sample 的實際檔名。
+2. 列出六欄文案（{fields}），職稱照抄，不加個資或資格。讓我直接回覆修改，再重出圖。
+3. 用 [首選](網址) 等格式給三款預覽及簡短理由。每個網址＝下方開頭＋同一筆 styles 的其中一組（調低 strength 至指定上限）＋&title=職稱&headline=標題&tagline=介紹&area1=專長一&area2=專長二&area3=專長三。填入實際文字，保留中文。
+4. 最後一行用 [查看動態名片](首選完整網址)，只把 #match? 換成 #live?。這是唯讀預覽，直接給連結，不用等我確認。請勿代我儲存。
+
+{prefix}`,
  en:`Design an English business card for my work, audience and style. Ask for missing details. Never invent credentials or contact information.
 
 Read the ForkCard design guide first
 {guide}
 
-Read the catalog, then fetch each preview image. Choose the theme, material, effect, strength and finish. Write both sides. Lead with three distinct designs, favorite first. Give each a clickable #match link and one reason. Verify each URL includes its design and all public copy ({fields}). Keep personal data out of URLs. Wait for approval.`,
+Read the catalog and view the images. Keep all three designs specific to my profession. Reuse the same looks ID with three materials and finishes from alternatives. Preserve my job title and write both sides. Give three clickable #match links, favorite first, each with a reason. Check each URL includes the design, strength and public copy ({fields}). Exclude private data. Show links now. Ask before saving.
+
+Show both sides of the favorite in chat (#proof? or a labeled sample). List the six fields, invite edits and redraw. End with View live card, changing only #match? to #live? in the favorite.
+
+Start every absolute link with
+{prefix}`,
  ja:`私の仕事、渡す相手、好みに合わせて日本語の名刺をデザインしてください。不足する情報は質問し、経歴や連絡先は創作しないでください。
 
 最初に ForkCard のデザインガイドを読んでください。
 {guide}
 
-素材一覧と画像を確認し、テーマ、素材、効果と強さ、印刷を選び、両面の文章を書いてください。第一候補と雰囲気の異なる二案を先に示し、各案にクリックできる #match リンクと理由を一言添えてください。各 URL にデザインと公開用の全文（{fields}）が入っているか確認してください。個人情報は含めず、適用前に私の確認を待ってください。`,
+目録と候補画像を確認し、三案とも私の職業が伝わる絵柄にしてください。同じ looks 番号を使い、alternatives から三種類の素材と仕上げを選べます。肩書きを変えずに両面の文章を作り、第一候補から順に各案の #match リンクと理由を示してください。各 URL のデザイン、効果の強さ、公開文（{fields}）を確認し、個人情報は入れず、適用前に私の確認を待ってください。
+
+最初に第一候補の両面画像を表示（#proof?、不可なら見本と明記）。6項目を示し、会話で修正して再描画。最後に第一候補の #match? を #live? に変えた動く名刺のリンクを添えてください。
+
+各リンクは次の絶対 URL で始めてください
+{prefix}`,
  ko:`직업과 명함을 건넬 상대, 취향에 맞춰 한국어 명함을 디자인해 주세요. 부족한 정보는 질문하고 경력이나 연락처를 지어내지 마세요.
 
 먼저 ForkCard 디자인 가이드를 읽어 주세요.
 {guide}
 
-목록을 확인한 뒤 각 후보 이미지를 열어 보고 테마, 소재, 효과와 강도, 인쇄 방식을 정한 뒤 양면 문구를 작성하세요. 추천안 하나와 서로 다른 대안 두 가지를 먼저 제시하고 각각 클릭 가능한 #match 링크와 짧은 이유를 붙이세요. 각 URL에 디자인과 공개 문구 전체({fields})가 들어 있는지 확인하세요. 개인정보는 제외하고 적용 전 승인을 기다리세요.`,
+목록과 이미지를 확인하고 세 안 모두 제 직업을 알아볼 수 있게 해 주세요. 같은 looks 번호를 써도 되니 alternatives에서 서로 다른 세 소재와 마감을 고르세요. 직함을 유지하고 양면 문구를 작성해 추천 순으로 각 안의 #match 링크와 이유를 주세요. 각 URL에 디자인, 효과 강도, 공개 문구({fields})를 확인하고 개인정보는 빼 주세요. 적용 전 승인을 기다리세요.
+
+추천안 양면 이미지를 먼저 보여 주세요(#proof? 또는 예시로 표시). 여섯 항목을 나열하고 대화로 수정해 다시 그려 주세요. 마지막 줄에는 추천안의 #match? 만 #live? 로 바꾼 링크를 주세요.
+
+모든 링크는 다음 전체 주소로 시작하세요
+{prefix}`,
  de:`Gestalte eine deutsche Visitenkarte für meinen Beruf, meine Zielgruppe und meinen Stil. Frage nach fehlenden Angaben. Erfinde keine Fakten.
 
 Lies zuerst die Anleitung von ForkCard
 {guide}
 
-Prüfe den Katalog und öffne jedes Vorschaubild. Wähle Motiv, Material, Effekt, Stärke und Veredelung. Schreibe beide Seiten. Zeige zuerst den Favoriten und zwei unterschiedliche Alternativen, jeweils mit anklickbarem #match-Link und einem Grund. Prüfe jede URL auf Gestaltung und vollständigen öffentlichen Text ({fields}). Keine persönlichen Daten in URLs. Warte auf meine Zustimmung.`,
+Prüfe Katalog und Bilder. Alle drei Entwürfe sollen meinen Beruf zeigen. Nutze dieselbe looks-ID mit drei Materialien und Veredelungen aus alternatives. Behalte meine Berufsbezeichnung und texte beide Seiten. Gib drei #match-Links mit Begründung, den Favoriten zuerst. Prüfe Gestaltung, Effektstärke und öffentlichen Text ({fields}) in jeder URL. Keine persönlichen Daten. Warte auf meine Zustimmung.
+
+Zeige zuerst beide Seiten des Favoriten im Chat (#proof? oder markiertes Beispiel). Liste die sechs Felder auf und aktualisiere die Bilder nach Korrekturen. Verlinke zuletzt die Live-Ansicht mit #live? statt #match?.
+
+Beginne jeden vollständigen Link mit
+{prefix}`,
  fr:`Crée une carte de visite en français adaptée à mon métier, à mon public et à mon style. Demande les informations manquantes sans rien inventer.
 
 Lis d’abord le guide ForkCard
 {guide}
 
-Consulte le catalogue puis ouvre chaque image présélectionnée. Choisis le thème, la matière, l’effet, son intensité et la finition. Rédige les deux faces. Présente d’abord ton choix et deux variantes distinctes, avec un lien #match cliquable et une raison par proposition. Vérifie que chaque URL contient le design et tout le texte public ({fields}). Exclus les données personnelles et attends mon accord.`,
+Consulte le catalogue et les images. Les trois visuels doivent évoquer mon métier. Réutilise le même numéro looks avec trois matières et finitions issues de alternatives. Garde mon intitulé et rédige les deux faces. Donne trois liens #match motivés, ton préféré en premier. Vérifie le style, l’intensité et le texte public ({fields}) de chaque URL. Exclus les données personnelles et attends mon accord.
+
+Affiche d’abord les deux faces du favori dans le chat (#proof? ou exemple signalé). Liste les six champs et refais les images après correction. Termine par le lien animé du favori en remplaçant #match? par #live?.
+
+Commence chaque lien absolu par
+{prefix}`,
  es:`Diseña una tarjeta en español para mi profesión, mi público y mi estilo. Pregunta por los datos que falten sin inventarlos.
 
 Lee primero la guía de ForkCard
 {guide}
 
-Revisa el catálogo y abre cada imagen candidata. Elige tema, material, efecto, intensidad y acabado. Redacta ambas caras. Presenta primero tu favorita y dos alternativas distintas, cada una con un enlace #match clicable y un motivo. Verifica que cada URL incluya el diseño y todo el texto público ({fields}). Excluye los datos personales y espera mi aprobación.`,
+Revisa el catálogo y las imágenes. Las tres propuestas deben mostrar mi profesión. Puedes repetir el número de looks con tres materiales y acabados de alternatives. Conserva mi cargo y redacta ambas caras. Da tres enlaces #match con un motivo por opción, tu favorita primero. Verifica el diseño, la intensidad y el texto público ({fields}) de cada URL. Excluye los datos personales y espera mi aprobación.
+
+Muestra primero las dos caras de la favorita en el chat (#proof? o ejemplo identificado). Enumera los seis campos y actualiza las imágenes al corregirlos. Termina con el enlace animado cambiando #match? por #live?.
+
+Inicia cada enlace completo con
+{prefix}`,
  pt:`Cria um cartão em português para a minha profissão, o meu público e o meu estilo. Pergunta pelos dados em falta sem inventar informações.
 
 Lê primeiro o guia ForkCard
 {guide}
 
-Consulta o catálogo e abre cada imagem candidata. Escolhe tema, material, efeito, intensidade e acabamento. Redige ambas as faces. Apresenta primeiro a tua escolha e duas alternativas distintas, cada uma com uma ligação #match clicável e um motivo. Confirma que cada URL inclui o design e todo o texto público ({fields}). Exclui dados pessoais e aguarda a minha aprovação.`
+Consulta o catálogo e as imagens. As três propostas devem mostrar a minha profissão. Podes repetir o número de looks com três materiais e acabamentos de alternatives. Mantém o meu cargo e redige ambas as faces. Dá três ligações #match com um motivo por opção, a tua favorita primeiro. Confirma o design, a intensidade e o texto público ({fields}) de cada URL. Exclui os dados pessoais e aguarda a minha aprovação.
+
+Mostra primeiro os dois lados da favorita no chat (#proof? ou exemplo identificado). Lista os seis campos e atualiza as imagens após correções. Termina com o cartão animado, trocando #match? por #live?.
+
+Começa cada ligação completa por
+{prefix}`
 }
 
 // Anchor to the deployed directory, including the path of a fork. No draft or query is copied.
 export function promptFor(locale:Locale,href:string){
  const guide=new URL('agent.md',href)
  guide.username='';guide.password=''
- return prompts[locale].replace('{guide}',guide.href).replace('{fields}','title, headline, tagline, area1, area2, area3')
+ return prompts[locale].replace('{guide}',()=>guide.href)
+  .replace('{home}',()=>new URL('./',guide).href)
+  .replace('{prefix}',()=>new URL(`./#match?lang=${locale}&looks=`,guide).href)
+  .replace('{fields}','title, headline, tagline, area1, area2, area3')
 }

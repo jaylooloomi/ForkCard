@@ -1,7 +1,9 @@
 import {catalog,canonicalAssetId} from '../assets/catalog.ts'
 import {isLocale,locales,type Locale} from '../config.ts'
 import {isTextFinish,TEXT_FINISHES,type TextFinish} from '../text-finish.ts'
+import {alternativesFor} from './directions.ts'
 import {catalogue,fields,type Proposal,type Mode,type Draft} from './match.ts'
+import type {Look} from '../download.ts'
 import type {Selections} from '../settings-state.ts'
 
 export type MatchSpec=Draft & Partial<Selections> & {
@@ -76,6 +78,31 @@ export function matchLink(href:string,spec:MatchSpec){
  return url.href
 }
 
+// Only explicit public edits belong in a link. Do not forward an incoming
+// query, other candidates, the local card, or its stored identity.
+export function previewLink(href:string,look:Look,lang:Locale,draft:Draft){
+ const {theme,material,effect}=look.selection
+ const spec:MatchSpec={lang,theme,material,effect,finish:look.finish,strength:look.strength}
+ for(const key of fields)if(draft[key]?.trim())spec[key]=draft[key]!.trim()
+ return matchLink(href,spec)
+}
+
+// Chat images and the full-page viewer share a single public design. Neither
+// route is allowed to rely on the recipient's preferences or private identity.
+export function presentation(hash:string){
+ if(!/^#(proof|live)\?/.test(hash))return null
+ const preview=parseMatch(hash.replace(/^#\w+\?/,'#match?'))
+ if(!preview)return null
+ const {spec,proposal:{draft}}=preview
+ if(!spec.lang||spec.looks?.length!==1)return null
+ const base=catalogue[spec.looks[0]-1].look
+ const look:Look={
+  selection:{theme:spec.theme??base.selection.theme,material:spec.material??base.selection.material,effect:spec.effect??base.selection.effect},
+  finish:spec.finish??base.finish,strength:spec.strength??base.strength
+ }
+ return {look,locale:spec.lang,draft}
+}
+
 // Full design examples should populate both faces. Style-only links remain valid.
 export const designExample:MatchSpec={
  looks:[2],lang:'en',strength:0,title:'Coffee Roaster',
@@ -87,10 +114,12 @@ export const exampleFragment=()=>new URL(matchLink('https://example.org/',design
 export function catalogueData(){
  return {
   guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
-  route:'#match?',example:exampleFragment(),
+  route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
   instructions:[
    'Use the card page URL followed by #match? and URL-encoded key=value pairs joined by &. No POST, account or API key.',
+   'With one look and lang, replace #match? with #proof? for two canvases or #live? for the animated home. Attach both proof images in the chat, show editable text, invite corrections, and end with the primary #live? link. See agent.md.',
    'For full designs give one link per option. Check each link contains its look, lang, strength and all public copy from both faces. Existing identity fields remain unchanged.',
+   'Keep the profession visible in all three choices. For each alternativesByLook entry reuse the same look ID with the listed overrides in a separate link.',
    'looks accepts 1 to 3 distinct comma-separated IDs. Overrides theme, material, effect, finish and strength apply to all choices. Without looks, edit the current design.',
    'Optional why1, why2 and why3 are short reasons for the corresponding choices. Text fields can also be used alone. Each value must fit 120 UTF-16 code units. Omit contact details, links and private data.',
    'Read agent.md and api/v1/catalog.json relative to the card directory. Open #agent to copy the brief. Open a #match link or call await window.ForkCard.preview(spec) to review.',
@@ -98,6 +127,7 @@ export function catalogueData(){
   ],
   languageKey:'lang',languages:locales,fields,strength:[0,100],finishes:TEXT_FINISHES,
   themes:catalog.themes.map(x=>x.id),materials:catalog.materials.map(x=>x.id),effects:catalog.effects.map(x=>x.id),
+  alternativesByLook:Object.fromEntries(catalogue.map(({id,look})=>[id,alternativesFor(look.selection)])),
   looks:catalogue.map(({id,look})=>({id,...look.selection,finish:look.finish,strength:look.strength}))
  }
 }

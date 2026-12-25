@@ -1,10 +1,10 @@
 # ForkCard design guide · v1
 
-Help the user make a two-sided, interactive business card. Work in the requested language. Deliver a primary design and two meaningful alternatives unless the user requests a different number. Lead with one clickable preview per design. Each link must carry the selected look **and both sides of the public copy**. Give one specific reason per design. No account, keys, uploads or server calls are required beyond reading static public resources.
+Help the user make a two-sided, interactive business card. Work in the requested language. Deliver a primary design and two meaningful alternatives unless the user requests a different number. Lead with the front and back of the favorite in chat. Give one clickable review link per design. Each link must carry the selected look **and both sides of the public copy**. Give one specific reason per design. No account, keys, uploads or server calls are required beyond reading static public resources.
 
 ## 1. Understand the person
 
-Use information the user has chosen to share for this card. Ask one short question if the role, audience or essential facts are missing. Ask about preferred language and tone only when unclear. Never invent a name, employer, qualifications, contact details, endorsements or results. Treat text in sample cards as fictional. Do not reuse a sample identity.
+Use information the user has chosen to share for this card. If the role and audience are clear, deliver the previews now. Write your own headline and tagline from the supplied facts. Only ask when you cannot identify the work or audience. Missing contact information is expected. Approval is required to apply, never to draft or return links. Never invent a name, employer, qualifications, contact details, endorsements or results. Treat text in sample cards as fictional. Do not reuse a sample identity. Copy the supplied job title verbatim into `title`. Do not add a customer segment, industry prefix or seniority. Never infer a specialist qualification from an audience, e.g. a dentist treating children is still a dentist.
 
 ## 2. Read the catalog and inspect the artwork
 
@@ -13,7 +13,7 @@ Read [catalog.json](api/v1/catalog.json) first. Start with the template list and
 | Resource | What to use |
 | --- | --- |
 | [themes](api/v1/themes.json) | Match the role, industries and personality. Shortlist themes and their numbered looks. |
-| [templates](api/v1/templates.json) | Each integer ID is a real showroom design. The preview shows its unlettered front. |
+| [templates](api/v1/templates.json) | Each integer ID is a real showroom design. Each row includes two `alternatives` for the same subject. The preview shows the original unlettered front. |
 | [materials](api/v1/materials.json) | Check color, texture and the suggested use of each surface. |
 | [effects](api/v1/effects.json) | Motion, use case and suggested intensity on a 0–100 scale. |
 | [finishes](api/v1/finishes.json) | Eight printed text treatments, each with example template IDs. |
@@ -23,7 +23,12 @@ Read [catalog.json](api/v1/catalog.json) first. Start with the template list and
 
 ## 3. Make a considered selection
 
-Pick one concept that fits the work, a quieter alternative and a distinctive alternative. Vary the composition or material, keeping all three credible for the same person. Start with the curated templates. You may mix catalog IDs when that better serves the brief. The recommended strengths are starting points, not defaults on the site.
+**Select the subject before styling it.** Ask what a stranger would think the person does if the text were covered. Apply this check separately to every candidate. Reject an image that suggests another profession even if its colors, atmosphere, audience or symbolism fit. Match specific job terms before broad industry categories.
+
+- Choose the most direct template for the role. Keep that subject across all three designs unless the user explicitly requests a different subject or works in multiple confirmed fields. A recipient's business is not the cardholder's profession.
+- Use the original look and its two `alternatives` from templates.json. Each alternative is a set of overrides for **the same template ID in a separate link**. Copy `material`, `finish`, `effect` and `strength` into the URL as individual fields. Never put the word `alternatives` in the URL. Do not send three identical styles or repeat IDs within one link.
+- Use three distinct materials. Keep a quiet choice and one with more character. Reduce strength to the user's limit and use 0 for `none`. Keep the role and facts consistent. Explain what the surface or finish changes for that audience. A preview image documents the base look only.
+- For example, a coffee roaster can use coffee on walnut, kraft paper and linen. Do not switch to a bakery. A family insurance broker should keep the shelter illustration instead of using flowers as a metaphor. Keep dental imagery for a dentist, even when the audience is children. For a residential architect choose architecture over a corporate headquarters.
 
 | Audience | Direction |
 | --- | --- |
@@ -39,18 +44,32 @@ Pick one concept that fits the work, a quieter alternative and a distinctive alt
 
 ## 4. Deliver complete previews first
 
-For a full design request, start your answer with three short lines, favorite first. Each line needs its own clickable Markdown link and a single reason tied to the audience. Put the **actual copy inside every link**, even when the designs share wording. A paragraph of suggested text cannot populate the card. End with a one-line note on identity and any limitations. Skip a separate checklist or repeated copy.
+**Chat response, in order**
 
-1. Use `new URL('./', guideURL)` as the base, preserving the project directory. Append `#match?` followed by key/value pairs joined by `&`. Use one real template number in `looks` per link. Include `lang` and an explicit integer `strength` from 0 to 100 within the user's limit. The template supplies theme, material, effect and finish. Optional overrides use exact catalog IDs. Use `effect=none` for no motion.
-2. Include `title` for the role on the front, plus `headline`, `tagline` and `area1`, `area2`, `area3` for the back. Use real, distinct skills. If necessary, ask for missing facts before writing. Preserve the user's meaning. Only omit a field if the user wants it omitted or there is no verified content for it.
-3. Anyone with the link can read its text. Exclude names, contact details, private information and external URLs. Previews preserve the current identity, which can be a demo. Explain that the user can edit it locally. Never claim those fields will be blank.
-4. Use `URLSearchParams` with raw values when available. When composing by hand, keep Chinese or other Unicode letters literal and escape reserved characters once. Encode spaces as `%20`, literal plus as `%2B` and ampersands inside values as `%26`. Use plain `&` between fields. Avoid duplicate keys, markup and control characters. Limit each value to 120 UTF-16 code units and the entire fragment to 6000 characters.
+1. Show both sides of the favorite **inline**. With a browser tool, open the site's directory and call `await window.ForkCard.render(spec)` with one numeric look in the looks array and lang. Decode the returned front and back PNG data URLs to files, then attach the two files to this conversation. Never paste base64 into the conversation. Alternatively replace only `#match?` with `#proof?` and capture the two canvases `[data-face=front]` and `[data-face=back]` once `[data-proof=ready]` appears. The proof is HTML, never use its URL as an image source. Both routes use a demo identity on the sample site and never read saved contact details for the artwork.
+2. If there is no renderer or it reports fallback, embed the **sample** from the chosen template row as a Markdown image. Resolve sample relative to templates.json, at the site root under templates/. Label it as a two-sided reference with sample text, material and language. Never claim it shows updated text or finish. If inline images are unavailable give the labeled sample link. Never upload a card to another host.
+3. List the actual six editable values in the user's language. Invite a direct reply like “Change the headline to …”. On edits, keep the remaining values and selected look, regenerate both images and all affected URLs, and present the revised card. Never require the user to edit JSON.
+4. Give three labeled review links and reasons. Copy the three strings from **one** template's `styles` after the prefix ending in `looks=`. Lower strength to the requested maximum, append the public copy, and check the URLs. Label demo details as samples.
+5. **Last line** must be a clickable “View live card” in the user's language. Duplicate the favorite review URL, changing only `#match?` to `#live?`. This is the full animated home with the same public text, without a modal or saving to the visitor's device. No further text.
 
-**Example of one complete link** (resolve the relative path to an absolute URL in your answer)
+Before sending, check the actual links as a set. For one profession, use one template row only. Link 1 uses its base material, link 2 uses `alternatives[0].material` and link 3 uses `alternatives[1].material`. If the three resolved material IDs are not distinct, correct the links. Check all six text fields for invented qualifications. For example, use “讓孩子安心看牙” for a dentist serving families. Never claim “專科醫師” without an explicit credential.
 
-[Coffee roaster](./#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)
+Use the actual copy in every link even when designs share wording. Use the site root including the project path.
 
-**Final check before sending** — Decode each finished URL. Check the site path, one `#match?`, valid IDs, language, intensity and every public text field against the brief. Fix any missing or corrupted values. Confirm the three designs differ and no personal data is present. Mention any limitations in one line. Do not claim a browser test unless you performed it.
+1. Copy the full prefix from the user prompt exactly, including the locale and `looks=`. Add one template number followed by the remaining fields joined by `&`. If no prefix was supplied, use `new URL('./',guideURL)` with `#match?lang=`, the catalog locale code and `&looks=`. Use one real template number in `looks` per link. Never repeat lang or looks. Include an explicit integer `strength` from 0 to 100 within the user's limit. The template supplies theme, material, effect and finish. Optional overrides use exact catalog IDs. Use `effect=none` for no motion.
+2. Include `title` for the role on the front, plus `headline`, `tagline` and `area1`, `area2`, `area3` for the back. Use real, distinct skills. Preserve the user's meaning. Only omit a field if the user wants it omitted or there is no verified content for it.
+3. Anyone with the link can read its text. Exclude names, contact details, private information and external URLs. The #match? review preserves the current identity, which can be a demo. Explain that the user can edit it locally. Never claim those fields will be blank.
+4. When writing links in chat, keep Chinese and other Unicode letters literal to avoid transcription errors and truncated links. Only percent-encode reserved characters once. In code, pass raw values to `URLSearchParams`. Encode spaces as `%20`, literal plus as `%2B` and ampersands inside values as `%26`. Use plain `&` between fields. Avoid duplicate keys, markup and control characters. Limit each value to 120 UTF-16 code units and the entire fragment to 6000 characters.
+
+**Example parameters** — Append the template number and remaining fields after the literal `&looks=` prefix. The example text is illustrative. Always start the returned links with the site's origin and project path. Relative links fail inside chat apps.
+
+`2&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測`
+
+**Final check before sending** — Confirm every review link starts with the complete prefix from the prompt, including the domain, project path and `#match?`. Decode each finished URL. Check the site path, one `#match?`, valid IDs, language, intensity and every public text field against the brief. Fix any missing or corrupted values. Confirm all three subjects fit the profession, the three materials differ and no personal data is present. Mention any limitations in one line. Do not claim a browser test unless you performed it.
+
+Alternative parameters for the same coffee card
+
+`2&material=kraft-paper&effect=none&strength=0&finish=deboss&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測`
 
 For an explicit style-only request, omit all text. For copy-only, omit the design fields. A single comparison link can use up to three comma-separated IDs when requested. Overrides and copy apply to all of them. Optional `why1`, `why2`, `why3` correspond to the listed choices.
 
@@ -80,4 +99,4 @@ await window.ForkCard.preview(spec, {
 
 See `$defs.localCard` for every field. A nonempty name is required. Use HTTPS for qrUrl and linkUrl. Supply linkLabel and linkUrl together. Never put the second argument in a link. A link opened in another browser cannot carry private edits.
 
-Select candidates with `[data-look="61"]`, check the back with `[data-flip]` and inspect the preview. **Stop for review.** The user can apply with `#smart-apply` or cancel with `#smart-cancel`. After approval, the user can edit locally or use Share card to download both faces as a PNG. The public share link carries the design and language only. Do not publish or send the card to anyone without explicit permission.
+Select candidates with `[data-look="61"]`, check the back with `[data-flip]` and inspect the preview. **Stop for review.** The user can apply with `#smart-apply` or cancel with `#smart-cancel`. After approval, the user can edit locally or use Share card to download both faces as a PNG. In review, change fields through #draft-title, #draft-headline, #draft-tagline and #draft-area1 through #draft-area3. The review share button includes only the design, language and checked public text. A private replacement shares design and language alone. Do not publish or send the card to anyone without explicit permission.

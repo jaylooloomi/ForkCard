@@ -25,7 +25,7 @@
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="短片：客機低飛過一片鋪滿名片的地板，機尾氣流掀翻幾張名片，最後在 ForkCard 標題旁飛進夕陽"></a><br><sub>▶ 點圖看影片（13 秒，無聲）・飛機飛過一片鋪滿<a href="#72-組現成搭配">現成搭配</a>的地板</sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="量子研究科學家何以霖的名片，矽晶圓上印有燙銅姓名與量子電腦"><br><sub>首次開啟示範站會看到 #68 量子電腦。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="森林生態學家柏安凝的胡桃木名片，鹿與螢火蟲映在林間"><br><sub>首次開啟示範站會看到 #8 森林。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
 
 ## 特色
 
@@ -43,9 +43,11 @@
 
 [開啟智能搭配](https://jaylooloomi.github.io/fork-card/#agent)，按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會使用你選擇的語言，並指向自己網站上的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。網站不會自動將資料送給 AI 服務。
 
-1. 若助手還不熟悉你的需求，告訴它你的職業和使用場合。它能查閱[素材目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)、查看候選圖片、撰寫正反面文案，再交回一款首選和兩款備選。
-2. 每款設計都有獨立連結，帶入外觀、特效強度和正反面公開文案。[試看完整名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)，翻面檢查並勾選文案。預覽會保留原有或範例的姓名和聯絡方式，可在本機編輯。按「套用搭配」才儲存，套用後有 15 秒可以復原。
+1. 告訴助手你的職業和使用場合。助手會查閱[素材目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)與候選圖片，為同一職業提供一款首選和兩款備選。例如咖啡烘焙師可以保留手沖壺，分別搭配胡桃木、牛皮紙和亞麻布。每張範本的 `alternatives` 都附有兩組材質、印刷和特效設定。
+2. 每款設計都有獨立連結，帶入外觀、特效強度和正反面公開文案。[試看完整名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。在預覽裡修改職稱、標題、介紹或專長，名片會即時翻到對應那一面。「分享預覽」會分享外觀與勾選的公開文案。「採用此版」才會儲存，15 秒內可以復原。
 3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。經你授權操作網頁的助手可用 `preview` 第二個參數傳入完整的本機名片，網址不含這些資料。除公開文案外，未填欄位會留白。若只想調整單一欄位，請用「編輯內容」。
+
+可以直接在對話中要求修改六個欄位。能操作網頁和附圖的助手可用 ForkCard.render(spec) 取得正反面 PNG，或擷取[雙面預覽](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)。其他助手可從 72 張雙面範例中選圖並標明是示意。最後的[查看動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)直接開啟互動首頁，保留本機設定。這兩種連結都使用公開文案與範本身分。
 
 靜態 API 包含七份 JSON 文件、252 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
 

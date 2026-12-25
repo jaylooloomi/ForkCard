@@ -1,6 +1,18 @@
+import {readFileSync} from 'node:fs'
+import templates from './templates/templates.json'
 import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
+  plugins:[{
+    name:'agent-sample-faces',
+    generateBundle(options,bundle){
+      if(!Object.values(bundle).some(file=>file.type==='chunk'&&file.isEntry&&file.facadeModuleId?.endsWith('/index.html')))return
+      for(const {file} of templates){
+        const fileName='templates/'+file
+        this.emitFile({type:'asset',fileName,source:readFileSync(fileName)})
+      }
+    }
+  }],
   define: {
     __GITHUB_OWNER__: JSON.stringify(process.env.GITHUB_REPOSITORY_OWNER || process.env.VITE_GITHUB_OWNER || ''),
     __GITHUB_REPOSITORY__: JSON.stringify(process.env.GITHUB_REPOSITORY || process.env.VITE_GITHUB_REPOSITORY || '')

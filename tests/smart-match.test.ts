@@ -13,11 +13,12 @@ import sample from './fixtures/demo-profile.json' with {type:'json'}
 
 const profile:Profile={...sample as Profile,telephone:'+88612345678',email:'private@example.test',qrUrl:'https://private.example.test/',links:[{label:'More',url:'https://secret.test/'}]}
 test('smart match ranks the job above the sample persona and keeps related alternatives',()=>{
- const cases:Record<string,string>={'保險經紀人':'insurance','咖啡師':'coffee','平面設計師':'graphic-design','軟體工程師':'software','半導體產品經理':'flagship-chip',dentist:'dentistry',lawyer:'law','醫師':'medicine'}
+ const cases:Record<string,string>={'保險經紀人':'insurance','咖啡師':'coffee','咖啡烘焙師':'coffee','牙醫師':'dentistry','建築師':'architecture','平面設計師':'graphic-design','軟體工程師':'software','半導體產品經理':'flagship-chip',dentist:'dentistry',lawyer:'law','醫師':'medicine'}
  for(const [q,id] of Object.entries(cases)){
   const ranked=rank(q,{title:'咖啡師'},'coffee')
   assert.equal(ranked[0].theme,id,q)
-  assert.equal(new Set(ranked.map(x=>x.id)).size,3)
+  assert.equal(ranked.length,3)
+  assert.ok(ranked.every(x=>x.theme===id&&catalogue[x.id-1].theme===id),q)
   assert.equal(new Set(ranked.map(x=>x.look.selection.material)).size,3)
  }
  assert.equal(rank('保險經紀人',{},'coffee')[0].look.selection.effect,'none')
@@ -66,7 +67,8 @@ test('the single prompt is localized and never includes a draft or URL credentia
   const prompt=promptFor(lang,'https://bob:pass@example.test/project/index.html?draft=foo#secret')
   assert.ok(prompt.includes('https://example.test/project/agent.md'))
   assert.doesNotMatch(prompt,/bob:pass|secret|draft=foo|\{guide\}|\{fields\}/)
-  assert.ok(prompt.includes('#match')&&prompt.includes(fields.join(', ')),lang)
+  assert.ok(prompt.includes('alternatives')&&prompt.includes('looks'),lang)
+  assert.ok(prompt.endsWith(`https://example.test/project/#match?lang=${lang}&looks=`)&&prompt.includes(fields.join(', ')),lang)
   prompts.add(prompt)
  }
  assert.equal(prompts.size,8)
