@@ -1,13 +1,24 @@
 import test from 'node:test'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {cardDownloadUrl, cardQrTarget, readExportOptions} from '../src/export-route.ts'
+import {cardDownloadUrl, cardPageUrl, cardQrTarget, readExportOptions, readExportFinish, readExportStrength} from '../src/export-route.ts'
 import {normalizeSelection} from '../src/settings-state.ts'
 import {drawCardQr,qrPigments,PAPER_QR_PALETTE} from '../src/card-qr.ts'
 import jsQR from 'jsqr'
 const profile={material:'paper-studio',theme:'ai-robots',effect:'none',locale:'en' as const,qrUrl:''}
 const base=normalizeSelection(profile)
 const page='https://fork-owner.github.io/their-card/?private=ignored#old'
+test('copy link opens the interactive card in the current language with only public design fields',()=>{
+ const source='https://fork-owner.github.io/their-card/?view=download&m=58&t=53&e=59&l=ja&f=3&s=70&draft=private#secret'
+ const query=new URL(source).searchParams
+ const {selection}=readExportOptions(profile,query)
+ const link=new URL(cardPageUrl(source,selection,'zh-TW',readExportFinish(profile,query),readExportStrength(profile,query)))
+ assert.equal(link.pathname,'/their-card/')
+ assert.equal(link.hash,'')
+ assert.deepEqual(Object.fromEntries(link.searchParams),{
+  preview:'1',material:'midnight-glass',theme:'data-center',effect:'spectrum-lines',l:'zh-TW',finish:'silver-foil',strength:'70'
+ })
+})
 test('default QR opens the deployed fork download route without private data, not the GitHub profile',()=>{
  assert.equal(cardQrTarget(page,base,profile,'en'),'https://fork-owner.github.io/their-card/?view=download')
  assert.equal(cardQrTarget(page,base,{...profile,qrUrl:'https://example.com/custom'},'en'),'https://example.com/custom')
