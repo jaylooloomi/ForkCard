@@ -91,7 +91,7 @@ export function agentFiles(){
   $schema:'https://json-schema.org/draft/2020-12/schema',title:'ForkCard public preview v1',type:'object',additionalProperties:false,properties,
   anyOf:['looks','theme','material','effect','strength','finish',...fields].map(k=>({required:[k]})),
   allOf:[1,2,3].map(i=>({if:{required:['why'+i]},then:{required:['looks'],properties:{looks:{minItems:i}}}})),
-  $defs:{localCard:{description:'Optional second argument of ForkCard.preview or ForkCard.render. A complete local replacement. Omitted fields are blank. Never include in a URL.',
+  $defs:{localCard:{description:'Optional second argument of ForkCard.preview or ForkCard.render. Preview replaces all fields. Demo renders use examples for omitted company and contacts and report sampleFields. Omit unknown keys. Empty strings only for deliberately hidden fields. Never include in a URL.',
    type:'object',required:['name'],additionalProperties:false,properties:Object.fromEntries([...WORDS,...SHARED].map(key=>[key,{
     type:'string',maxLength:LONGEST,...(key==='name'?{minLength:1}:{}),...(['qrUrl','linkUrl'].includes(key)?{pattern:'^(https://.+)?$'}:{})
    }]))}},
@@ -102,7 +102,7 @@ export function agentFiles(){
   route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
   selection:'Match the profession first. Keep the same subject in both alternatives. Reuse the look ID in separate links with the two alternatives from templates.json as URL overrides. Never pick an unrelated occupation to get a different material.',
   artwork:'Before final selection, fetch the preview images for the shortlisted looks using your web tool. Resolve preview paths against templates.json.',
-  delivery:'Show the primary front and back in chat via ForkCard.render or #proof?. If attaching both files is unavailable, give the #proof? link first. Show the name separately and ask for a missing name after showing the art. List the six public fields and invite edits. Return a distinct #match? link per design and finish with the primary #live? link. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.',
+  delivery:'Show the primary front and back in chat via ForkCard.render or #proof?. If attaching both files is unavailable, give the #proof? link first. Use current instructions then authorized memory or MEMORY.md before rendering. Show the name, label sampleFields and ask once about unresolved details after the images. List the six public fields and invite edits. Return a distinct #match? link per design and finish with the primary #live? link. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.',
   languages:locales,fields,assets:Object.fromEntries(Object.entries({themes,materials,effects,finishes,templates}).map(([k,v])=>[k,{url:k+'.json',count:v.length}])),
   schema:'schema.json',browser:['ForkCard.render(spec, localCard?)','ForkCard.catalog()','ForkCard.link(spec)','ForkCard.preview(spec, localCard?)']
  }

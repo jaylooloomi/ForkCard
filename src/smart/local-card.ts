@@ -1,7 +1,9 @@
-import {SHARED,WORDS,LONGEST,type Edits,type EditField} from '../card-edits.ts'
+import {wordsOn,SHARED,WORDS,LONGEST,type Edits,type EditField} from '../card-edits.ts'
 import {safeHttpsUrl,type Locale} from '../config.ts'
 import {isSample} from '../sample-person.ts'
 import type {Profile} from '../config.ts'
+import {exampleMailbox} from './examples.ts'
+import {labels} from './labels.ts'
 import {change,type Draft} from './match.ts'
 
 export type LocalCard={name:string}&Partial<Record<EditField,string>>
@@ -33,20 +35,18 @@ export function localEdits(card:LocalCard,draft:Draft,theme:string,locale:Locale
  }
 }
 
-// A public design supplies copy, never an identity. Only the interactive viewer
-// may pass saved edits. Stateless images get an explicitly supplied local card.
+// The demo fills gaps only in proofs and design previews. Explicit blanks win.
+// A complete private replacement via preview() still starts from localEdits.
 export function designEdits(base:Profile,theme:string,locale:Locale,draft:Draft,saved:Edits|null=null,local?:LocalCard):Edits{
- if(local!==undefined)return localEdits(localCard(local),draft,theme,locale)
+ const card=local===undefined?undefined:localCard(local)
+ if(!isSample(base))return card?localEdits(card,draft,theme,locale):change(base,saved,theme,locale,draft)
+ const {company,address,telephone,email}=wordsOn(base,locale)
+ const mailbox=exampleMailbox(email)
+ if(card)return localEdits({company,address,telephone,email:mailbox,...card},draft,theme,locale)
  const next=change(base,saved,theme,locale,draft)
- if(!isSample(base))return next
- // Do not combine personal text with a fictional second name or contact details.
- // Keep explicitly entered details, including alternate language spellings.
- for(const lang of new Set([next.main,locale])){
-  const words=next.words[lang]??={}
-  for(const key of ['name','alternateName','company','address'] as const){
-   words[key]??=next.words[next.main]?.[key]??''
-  }
- }
- for(const key of SHARED)next.shared[key]??=''
+ const words=next.words[locale]??={}
+ if(words.name===undefined&&next.words[next.main]?.name===undefined)words.name=labels(locale).exampleName
+ if(words.name!==undefined)words.alternateName??=next.words[next.main]?.alternateName??''
+ next.shared.email??=mailbox
  return next
 }

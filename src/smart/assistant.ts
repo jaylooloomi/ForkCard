@@ -1,5 +1,16 @@
 import type {Locale} from '../config.ts'
 
+const context:Record<Locale,string>={
+ 'zh-TW':'先用我在本次對話指定的資料，再查你有權使用的既有記憶或本工作區的 MEMORY.md（memory.md），只補入可確認、允許用於名片的姓名、公司與專業資訊。勿猜測、上傳記憶或擅用私人聯絡資料。呼叫 render 時第二個參數只傳已知欄位。未知的 company、telephone、email、address 必須省略鍵，讓示例補滿版面，逐項標明 sampleFields。只有我指定留白才傳空字串。出圖後只集中問一次仍缺漏、過期或有衝突的欄位，已知的不用重問。例如「電話、信箱、地址目前是示例，想改成哪些公開資料，或保留空白？」',
+ en:'Use my current instructions first, then authorized memory or this workspace’s MEMORY.md (memory.md) for confirmed card details. Never upload memory or assume permission for private contacts. Omit unknown keys in render, using empty strings only when I explicitly request a blank. Label example fields and ask once after the images only about missing, stale or conflicting details.',
+ ja:'今回の指定を優先し、許可された記憶や作業場所の MEMORY.md（memory.md）から名刺に使える確かな情報だけを補ってください。記憶の送信や私的な連絡先の無断使用は禁止です。render の不明な項目は空文字を入れずキーを省略し、例示項目を明記し、画像の後に不足・古い情報・矛盾だけを一度に確認してください。',
+ ko:'이번 대화를 우선하고 허용된 기억이나 작업 폴더의 MEMORY.md(memory.md)에서 확인된 명함 정보만 보충하세요. 기억을 전송하거나 개인 연락처를 무단 사용하지 마세요. render에서 모르는 항목은 빈 문자열 대신 키를 생략하세요. 예시 항목을 표시하고 이미지 뒤에 누락되거나 오래되거나 상충하는 내용만 한 번에 물어보세요.',
+ de:'Nutze zuerst meine aktuellen Angaben, dann erlaubte Erinnerungen oder die MEMORY.md (memory.md) im Projekt für bestätigte Kartendaten. Übertrage keine Erinnerungen und verwende private Kontakte nur mit Erlaubnis. Lass unbekannte Schlüssel in render weg. Kennzeichne Beispiele und frage nach den Bildern einmal nach fehlenden, veralteten oder widersprüchlichen Angaben.',
+ fr:'Privilégie mes instructions actuelles, puis les informations confirmées et autorisées de ta mémoire ou du fichier MEMORY.md (memory.md) du projet. Ne transmets pas la mémoire et ne reprends aucune coordonnée privée sans accord. Omets les clés inconnues dans render. Signale les exemples et demande en une fois après les images les seuls éléments manquants, anciens ou contradictoires.',
+ es:'Prioriza esta conversación y completa datos confirmados y autorizados con tu memoria o el archivo MEMORY.md (memory.md) del proyecto. No envíes la memoria ni uses contactos privados sin permiso. Omite las claves desconocidas en render. Marca los ejemplos y pregunta una sola vez tras las imágenes solo por datos ausentes, antiguos o contradictorios.',
+ pt:'Dá prioridade a esta conversa e completa dados confirmados e autorizados com a memória ou o ficheiro MEMORY.md (memory.md) do projeto. Não envies a memória nem uses contactos privados sem autorização. Omite as chaves desconhecidas em render. Assinala os exemplos e pergunta uma vez após as imagens apenas pelos dados em falta, antigos ou contraditórios.'
+}
+
 const prompts:Record<Locale,string>={
  'zh-TW':`請為我的工作與使用場合設計繁體中文名片。資料足夠時先靜默呼叫工具，出圖前不要輸出文字、計畫或檢查清單。勿虛構經歷或要求個資。
 
@@ -12,12 +23,12 @@ const prompts:Record<Locale,string>={
 ![正面](front)
 ![背面](back)
 若是 Codex，請把兩張 PNG 寫成檔案，再用對話平台的圖片附件功能顯示。無法附圖時，先給可開啟的雙面預覽連結（#proof?），不要只回傳文字。
-2. 先列姓名，再列六欄文案（{fields}），職稱照抄。姓名未提供時標「待填」，貼圖後問我要顯示的姓名或暱稱。姓名只用於授權的本機出圖，傳給 ForkCard.render(spec, {name})，不放網址。讓我直接回覆修改，再重出圖。
+2. 先列姓名，再列六欄文案（{fields}），表格和圖片的職稱逐字沿用 render 的 title。查過仍無姓名才標「待填」，併入同一次提問。姓名只用於授權的本機出圖，傳給 ForkCard.render(spec, {name})，已授權的公司等資料一起放在第二個參數，不放網址。讓我直接回覆修改，再重出圖。
 3. 用 [首選](網址) 等格式給各款預覽及簡短理由。每個網址＝下方開頭＋同一筆 styles 的其中一組（調低 strength 至指定上限）＋&title=職稱&headline=標題&tagline=介紹&area1=專長一&area2=專長二&area3=專長三。填入實際文字，保留中文。
 4. 最後一行用 [查看動態名片](首選完整網址)，只把 #match? 換成 #live?。這是唯讀預覽，直接給連結，不用等我確認。請勿代我儲存。
 
 {prefix}`,
- en:`Design an English business card for my work, audience and style. Ask for missing details. Never invent credentials or contact information.
+ en:`Design an English business card for my work, audience and style. Never invent credentials or contact information.
 
 Read the ForkCard design guide first
 {guide}
@@ -128,7 +139,7 @@ Começa cada ligação completa por
 export function promptFor(locale:Locale,href:string){
  const guide=new URL('agent.md',href)
  guide.username='';guide.password=''
- return prompts[locale].replace('{guide}',()=>guide.href)
+ return prompts[locale].replace('{guide}',()=>guide.href+'\n\n'+context[locale])
   .replace('{prefix}',()=>new URL(`./#match?lang=${locale}&looks=`,guide).href)
   .replace('{fields}','title, headline, tagline, area1, area2, area3')
 }

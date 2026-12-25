@@ -37,6 +37,7 @@ import { repositoryLink, githubRepoLabels } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
 import {homeDesign} from './sample-person'
+import {sampleFields} from './smart/examples'
 import { copy } from './locales/strings'
 import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
@@ -95,16 +96,17 @@ async function reviewFirst(hash:string){
  const preview=parseMatch(hash)
  if(!preview||location.hash!==hash)return
  const language=preview.spec.lang??locale
- const [{openReview},base]=await Promise.all([
+ const [{openReview,reviewTheme},base]=await Promise.all([
   import('./smart/picker'),cardFor(p,edits?.theme??selected.theme),loadWorkNames(language),edits?loadWritingFonts():null
  ])
+ const proofBase=edits||!Object.keys(preview.proposal.draft).length?base:await cardFor(p,reviewTheme(preview,selected.theme))
  if(location.hash!==hash)return
  const url=new URL(location.href);url.hash=''
  history.replaceState(history.state,'',url)
  root.lang=language
  const before:MatchState={look:{selection:{...selected},finish:textFinish,strength},locale,edits,base,href:url.href}
  let accepted:MatchState|undefined
- const dialog=openReview({...before,locale:language},true,async next=>{accepted=next},preview)
+ const dialog=openReview({...before,base:proofBase,locale:language},true,async next=>{accepted=next},preview)
  const navigate=()=>dialog.close()
  window.addEventListener('hashchange',navigate)
  await new Promise<void>(resolve=>dialog.addEventListener('close',()=>resolve(),{once:true}))
@@ -113,7 +115,7 @@ async function reviewFirst(hash:string){
  selected={...accepted.look.selection};applied={...selected}
  textFinish=accepted.look.finish;strength=accepted.look.strength
  root.dataset.textFinish=textFinish
- locale=accepted.locale;edits=accepted.edits;written=base
+ locale=accepted.locale;edits=accepted.edits;written=accepted.base
  saveMatch(accepted)
  return before
 }
@@ -133,7 +135,7 @@ async function openPresentation(){
  textFinish=design.look.finish;strength=design.look.strength
  root.dataset.textFinish=textFinish
  locale=design.locale
- written=await cardFor(p,selected.theme)
+ written=await cardFor(p,edits?.theme??selected.theme)
  edits=designEdits(written,selected.theme,locale,design.draft,edits)
  startViewer()
 }
@@ -366,6 +368,11 @@ const syncText=()=>{
 /** Everything that changes with the words of the card itself. */
 function syncCard(){
   const info=profileForLocale(shown,locale)
+  const mark=mount.querySelector('.brand .wordmark')
+  if(mark){
+   if(edits&&sampleFields(written,shown,locale).length)mark.setAttribute('data-example',matchLabels(locale).example)
+   else mark.removeAttribute('data-example')
+  }
   fillCard(shown,locale);syncLinks();syncQr();markLine()
   document.title=[info.name,info.title].map(text=>text?.trim()).filter(Boolean).join(' · ')+' | ForkCard'
 }
@@ -822,10 +829,12 @@ async function launchMatch(hash?:string,card?:LocalCard){
    openPrompt(locale,location.href,preview===null)
    return
   }
-  const [{openReview}]=await Promise.all([import('./smart/picker'),names])
+  const [{openReview,reviewTheme}]=await Promise.all([import('./smart/picker'),names])
+  const state=snapshot()
+  if(!card&&!state.edits&&Object.keys(preview.proposal.draft).length)state.base=await cardFor(p,reviewTheme(preview,state.look.selection.theme))
   if(view!=='viewer'||root.dataset.previewStatus==='loading')return
   current?.close()
-  openReview(snapshot(),scenes.length===2,applyMatch,preview,card)
+  openReview(state,scenes.length===2,applyMatch,preview,card)
  }finally{matchButton.disabled=false;queueMicrotask(followMatch)}
 }
 function followMatch(){

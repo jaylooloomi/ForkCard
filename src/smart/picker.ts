@@ -17,9 +17,14 @@ import {TEXT_FINISHES,finishLabels} from '../text-finish'
 import {isSample} from '../sample-person'
 import {catalogue,change,fields,type Draft} from './match'
 import {previewLink,type Preview} from './route'
+import {sampleFields} from './examples'
 import {designEdits,localCard,localEdits,type LocalCard} from './local-card'
 
 export type MatchState={look:Look;locale:Locale;edits:Edits|null;base:Profile;href:string}
+export function reviewTheme(preview:Preview,current:string){
+ const id=preview.proposal.ideas[0]?.id
+ return preview.spec.theme??(id?catalogue[id-1].theme:current)
+}
 export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState)=>Promise<void>,preview:Preview,local?:LocalCard){
  const {spec,proposal:choice}=preview,lang=now.locale,t=labels(lang),ui=siteCopy[lang]
  const target=()=>spec.lang??lang
@@ -30,7 +35,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   <section class="smart-preview">
    <div class="smart-stage">
    <div class="smart-figure"><div data-print></div><span data-paper>${t.approx}</span></div>
-   <div class="smart-meta"><span>${languageNames[target()]}</span><button data-flip></button></div>
+   <div class="smart-meta"><span>${languageNames[target()]}<small data-example hidden> · ${t.example}</small></span><button data-flip></button></div>
    </div>
    <div class="smart-options">
    <div class="smart-results"></div><div class="smart-description"><h3></h3><p data-spec></p></div><p data-why></p>
@@ -78,9 +83,9 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   const patch=approved()
   if(showName){
    const name=controls.get('name')!.text.value.trim()
-   const next=designEdits(now.base,theme,target(),patch,now.edits)
+   const next=designEdits(now.base,chosen().selection.theme,target(),patch,now.edits)
    const words=next.words[target()]??={}
-   words.name=name
+   if(name||initial.name!==undefined)words.name=name
    return next
   }
   return Object.keys(patch).length||chosen().selection.theme!==theme?
@@ -163,6 +168,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   link.hidden=true;link.value='';status.textContent=hint
   const look=chosen(),key=JSON.stringify(look),token=++revision
   const card=withEdits(now.base,edited())
+  get('[data-example]').hidden=!showName||!sampleFields(now.base,card,target()).length
   for(const [i,b] of [...results.children].entries())b.setAttribute('aria-pressed',String(i===index))
   const title=(axis:'themes'|'materials'|'effects',id:string)=>workName(axis,id,lang).plain
   const light=roomLight(look.selection.theme)

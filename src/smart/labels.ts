@@ -2,6 +2,8 @@ import {locales,type Locale} from '../config.ts'
 
 export const names:Record<Locale,string>={'zh-TW':'智能搭配',en:'Smart match',ja:'スマート提案',ko:'맞춤 추천',de:'Stilberatung',fr:'Suggestions',es:'Sugerencias',pt:'Sugestões'}
 const lines={
+ exampleName:'您的姓名|Your name|お名前|이름|Ihr Name|Votre nom|Tu nombre|O seu nome',
+ example:'示例資料|Sample data|記入例|예시 정보|Beispieldaten|Exemple|Ejemplo|Exemplo',
  heading:'讓 AI 為你設計名片|Let AI design your card|AI とつくる名刺|AI와 함께 만드는 명함|Deine Karte mit KI|Votre carte avec l’IA|Tu tarjeta con IA|O teu cartão com IA',
  hint:'複製下方提示詞，貼給能讀取網頁的 AI 助手。|Paste this prompt into an AI assistant with web access.|下の指示をコピーして、ウェブを読める AI に渡してください。|아래 요청을 복사해 웹을 읽을 수 있는 AI에게 보내세요.|Füge diese Anweisung in einen KI-Chat mit Webzugriff ein.|Collez cette consigne dans un assistant IA avec accès au Web.|Pega estas instrucciones en un asistente con acceso a la web.|Cola este pedido num assistente de IA com acesso à web.',
  manual:'提示詞已選取，請手動複製。|Prompt selected. Copy it manually.|指示を選択しました。手動でコピーしてください。|선택한 내용을 직접 복사해 주세요.|Text markiert. Bitte manuell kopieren.|Texte sélectionné. Copiez-le manuellement.|Texto seleccionado. Cópialo manualmente.|Texto selecionado. Copia-o manualmente.',

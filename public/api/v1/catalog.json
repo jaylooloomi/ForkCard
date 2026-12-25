@@ -9,7 +9,7 @@
   "example": "#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping",
   "selection": "Match the profession first. Keep the same subject in both alternatives. Reuse the look ID in separate links with the two alternatives from templates.json as URL overrides. Never pick an unrelated occupation to get a different material.",
   "artwork": "Before final selection, fetch the preview images for the shortlisted looks using your web tool. Resolve preview paths against templates.json.",
-  "delivery": "Show the primary front and back in chat via ForkCard.render or #proof?. If attaching both files is unavailable, give the #proof? link first. Show the name separately and ask for a missing name after showing the art. List the six public fields and invite edits. Return a distinct #match? link per design and finish with the primary #live? link. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.",
+  "delivery": "Show the primary front and back in chat via ForkCard.render or #proof?. If attaching both files is unavailable, give the #proof? link first. Use current instructions then authorized memory or MEMORY.md before rendering. Show the name, label sampleFields and ask once about unresolved details after the images. List the six public fields and invite edits. Return a distinct #match? link per design and finish with the primary #live? link. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.",
   "languages": [
     "zh-TW",
     "en",
