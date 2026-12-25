@@ -52,35 +52,50 @@
 
 ## Smart match
 
-[Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), start with **Ask AI first**, choose **Copy prompt**, and paste it into an assistant with web access. The prompt follows your selected language. ForkCard itself never sends your details to an AI service.
+**What would you tell a café owner at a coffee fair?** Give Claude or Codex that context and a concrete example of your work. Here’s a brief you can try.
 
-1. **Ask AI first** asks for your details in chat. Fill in the interactive fields or reply to the table if your assistant only supports text. The assistant waits for your answers before designing. You can also switch to the [Advanced form](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#brief) to fill in your name, title, audience and work example. AI can draft that last item. The other ten fields are optional. Entries are copied with the prompt, so you can leave contacts for the editor.
-2. **Compare three designs.** The assistant picks one theme for your work and proposes three material, finish and effect combinations. For example, the coffee illustration can appear on walnut, kraft paper or linen. An assistant with rendering and attachment tools can show the front and back in chat. Ask for changes in plain language.
-3. **Review and apply.** [Try the coffee roaster preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Editing a field shows the corresponding face. Enter a name locally and check the public text to keep. **Use this design** saves it in this browser. You have 15 seconds to undo.
+> I’m Alex Lin, a coffee roaster at Morning Roast. I help independent cafés test new beans and fine-tune roast profiles through cupping. I like warm wood grain and prefer no motion.
 
-**What travels with a link?** A complete link includes the name, approved contact details, QR destination and copy in the fragment. Anyone with the link can read these details. A new browser sees the same card, with omitted fields blank. The card stays temporary until applied. Older design links still work.
+<p align="center"><img src="docs/site-agent-result-en.webp" width="900" alt="Front and back of Alex Lin’s walnut business card with ink lettering, a pour-over kettle and a coffee bar"></p>
+
+Compare the same fictional card on three materials, or open the live card and flip it over.
+
+[Walnut](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&finish=ink&effect=none&title=Coffee+Roaster&headline=A+roast+for+your+caf%C3%A9&tagline=I+fine-tune+each+roast+through+cupping.&area1=Sample+roasting&area2=Cupping&area3=Roast+profiling&card.name=Alex+Lin&card.company=Morning+Roast&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145) · [Kraft paper](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&finish=ink&effect=none&title=Coffee+Roaster&headline=A+roast+for+your+caf%C3%A9&tagline=I+fine-tune+each+roast+through+cupping.&area1=Sample+roasting&area2=Cupping&area3=Roast+profiling&material=kraft-paper&card.name=Alex+Lin&card.company=Morning+Roast&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145) · [Linen](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&finish=ink&effect=none&title=Coffee+Roaster&headline=A+roast+for+your+caf%C3%A9&tagline=I+fine-tune+each+roast+through+cupping.&area1=Sample+roasting&area2=Cupping&area3=Roast+profiling&material=linen&card.name=Alex+Lin&card.company=Morning+Roast&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145) · [Flip the live card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&strength=0&finish=ink&effect=none&title=Coffee+Roaster&headline=A+roast+for+your+caf%C3%A9&tagline=I+fine-tune+each+roast+through+cupping.&area1=Sample+roasting&area2=Cupping&area3=Roast+profiling&card.name=Alex+Lin&card.company=Morning+Roast&card.email=alex%40example.org&card.telephone=%2B1+202-555-0145)
+
+### Make your own
+
+1. [Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent). Under **Ask AI first**, choose **Copy prompt** and paste it into your assistant.
+2. **Answer in chat.** Fill in the interactive fields or reply to the table. Give your name, title, audience and one task. The other ten fields are optional. Prefer typing on the site? Use the [Advanced form](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#brief) and copy the completed brief.
+3. **Refine the card.** Ask for a change like “Keep the walnut, but make the headline about testing new beans.” Assistants with browser rendering and attachment support can show both faces in chat. Smart match favors ink lettering unless you request another finish.
+4. **Open a preview** to edit either face. Choose **Use this design** to save it in this browser. Opening a link alone leaves your saved card untouched.
+
+<p align="center"><img src="docs/site-agent-en.webp" width="900" alt="Smart match in English with Ask AI first selected and the Copy prompt button"></p>
+
+**Share with care.** Anyone with a complete link can read the included name, contact details and QR destination. Leave out anything you want to keep private. ForkCard only copies the prompt and any answers you entered. You decide when to paste them into chat.
 
 ### For agents and developers
 
 [Try the Claude and Codex example](https://jaylooloomi.github.io/fork-card/guide/#ai) for a software engineer visiting manufacturers. Follow it from a short brief to a two-sided proof.
 
-The [static catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json) provides seven JSON files **including** the [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json) and 256 previews across 182 assets and 74 templates. Each template has two alternatives. No API key or JSON import is needed. Run the following in the card page after it loads.
+The [static catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json) links to the [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json) and 256 previews across 182 assets and 74 templates. Each template has two alternatives. No API key or JSON import is needed. Run the following in the card page after it loads.
 
 ```js
 const spec = {
-  looks: [2], lang: 'en', strength: 0, title: 'Coffee Roaster',
-  headline: 'From green beans to your daily cup', tagline: 'Roast profiles tailored to your brew',
-  area1: 'Sourcing', area2: 'Roasting', area3: 'Cupping'
+  looks: [2], lang: "en", strength: 0, finish: "ink", effect: "none",
+  title: "Coffee Roaster", headline: "A roast for your café",
+  tagline: "I fine-tune each roast through cupping.",
+  area1: "Sample roasting", area2: "Cupping", area3: "Roast profiling"
 }
-const url = await window.ForkCard.link(spec)   // Public review link
-await window.ForkCard.preview(spec)           // Review before saving
+const card = {
+  name: "Alex Lin", company: "Morning Roast",
+  email: "alex@example.org", telephone: "+1 202-555-0145"
+}
+const { front, back, review, alternatives, live } = await window.ForkCard.render(spec, card)
 ```
 
 Use `await ForkCard.render(spec, card)` with approved fields. The result includes `review`, two `alternatives` with review links and `live`. Text defaults to ink. Use `ForkCard.link(spec, card)` for a complete preview URL or omit the second argument for a design link. Check `needsName` and `sampleFields` before attaching the `front` and `back` PNG data URLs as files. Named renders leave omitted company and contact details blank. An unnamed demo may show sample data. A [two-sided sample](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster) contains no private draft.
 
 `ForkCard.preview(spec, localCard)` instead opens a complete local draft. Omitted private fields are blank. See the [agent index](https://jaylooloomi.github.io/fork-card/llms.txt) for the guide, API and example routes. The older `#claude` entry and `claude.json` still work.
-
-<p align="center"><img src="docs/site-agent-en.webp" width="900" alt="Ask AI first and Advanced form in Smart match"></p>
 
 ## Write your own card
 
