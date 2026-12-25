@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForkCard 方寸｜讓名片說出你的工作</title>
+<meta name="description" content="挑一個會動的場景，寫好名片正反面，用 PNG 或 QR Code 分享。方寸直接在瀏覽器裡使用，免註冊，註明出處即可免費使用。">
+<meta property="og:site_name" content="ForkCard">
+<meta property="og:title" content="ForkCard 方寸｜讓名片說出你的工作">
+<meta property="og:description" content="挑一個會動的場景，寫好名片正反面，用 PNG 或 QR Code 分享。方寸直接在瀏覽器裡使用，免註冊，註明出處即可免費使用。">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../src/assets/site/seal.svg">
+<link rel="stylesheet" href="../welcome.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../../src/assets/site/seal.svg" alt="" width="32" height="32">ForkCard</a>
+    <nav class="site-nav" aria-label="主選單">
+      <a href="#use-cases">使用情境</a>
+      <a href="#examples">範例</a>
+      <a href="#privacy">隱私</a>
+      <a href="#faq">常見問題</a>
+      <a href="../" lang="en">English</a>
+    </nav>
+    <a class="github" href="https://github.com/jaylooloomi/fork-card" aria-label="ForkCard · GitHub" title="GitHub"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.74-3.66 3.94.29.25.54.74.54 1.5v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow">打開瀏覽器就能用 · 免註冊</p>
+      <h1 id="hero-title">你的工作，<br><em>讓名片演給人看。</em></h1>
+      <p class="lead">挑一個貼近你工作的場景，寫好正反面，最多可以準備八種語言，再用 PNG 或 QR Code 分享。不知道怎麼選，就讓 AI 助手幫你搭配。</p>
+      <div class="actions"><a class="button" href="../../?l=zh-TW">開始做名片</a><a href="#tutorial"><span aria-hidden="true">▶</span>看看怎麼做</a></div>
+    </div>
+    <div class="start" id="start">
+      <div class="start-top"><img src="../../src/assets/site/seal.svg" width="44" height="44" alt=""><h2>一句話開始設計</h2></div>
+      <p class="send">貼給 Claude、Codex 或其他能上網的 AI 助手</p>
+      <p id="prompt"><span>繁中雙面名片油墨優先。首輪用對話內原生互動表單，否則用表格。必填姓名、職稱、對象、工作。選填公司、別名、標語、專長、風格、禁忌、電話、信箱、地址、QR。等我回覆才讀規則交付原圖和連結。</span> <a href="../../api/v1/agent.json">api/v1/agent.json</a></p>
+      <button hidden data-copy type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg><span>複製提示詞</span></button>
+      <span role="status"></span>
+      <noscript>請連同網址一起複製。</noscript>
+    </div>
+  </section>
+
+  <section class="block" id="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">現成搭配，鋪成一整片地板</h2>
+    <video poster="../flight-poster.webp" width="960" height="540" controls preload="none" playsinline muted aria-describedby="demo-caption">
+      <source src="../../docs/media/fork-card-flight.mp4" type="video/mp4">
+      你的瀏覽器無法播放這部影片。 <a href="https://github.com/jaylooloomi/fork-card/blob/main/docs/media/fork-card-flight.mp4">下載 MP4</a>
+    </video>
+    <p class="caption" id="demo-caption">13 秒無聲短片。地板上的名片都來自現成搭配。</p>
+  </section>
+
+  <section class="block" id="tutorial" aria-labelledby="tutorial-title">
+    <h2 id="tutorial-title">從第一眼，到做好一張名片</h2>
+    <video id="tour" poster="../../docs/site-edit.webp" width="1440" height="900" controls preload="none" playsinline muted aria-describedby="tour-caption">
+      <source src="../../docs/media/fork-card-tour.mp4" type="video/mp4">
+      你的瀏覽器無法播放這部影片。 <a href="https://github.com/jaylooloomi/fork-card/blob/main/docs/media/fork-card-tour.mp4">下載 MP4</a>
+    </video>
+    <div class="chapters" role="group" aria-label="導覽章節" hidden>
+      <button type="button" data-start="0"><time>0:00</time>認識名片</button>
+      <button type="button" data-start="2.8"><time>0:02</time>編輯內容</button>
+      <button type="button" data-start="5.2"><time>0:05</time>自訂外觀</button>
+      <button type="button" data-start="8"><time>0:08</time>展示大廳</button>
+      <button type="button" data-start="10.3"><time>0:10</time>分享名片</button>
+    </div>
+    <p class="caption" id="tour-caption">13 秒無聲導覽，畫面為實際介面。人物與聯絡資料均為虛構。</p>
+  </section>
+
+  <section class="block" id="use-cases" aria-labelledby="use-title">
+    <h2 id="use-title">遞出去，讓人想翻到背面</h2>
+    <figure class="shot">
+      <img src="../../docs/site-card.webp" alt="森林生態學家的胡桃木名片正面，鹿與螢火蟲映在林間" width="1440" height="900" loading="lazy">
+      <figcaption>編輯器裡的森林名片，人物為虛構。</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">情境</th><th scope="col">怎麼做</th><th scope="col">你會得到</th></tr></thead>
+        <tbody>
+          <tr><td>今天就要用名片</td><td>按「<b>編輯內容</b>」寫好，再到「<b>分享名片</b>」下載圖片</td><td>一張 1500 × 1800 PNG，正反面都在裡面。</td></tr>
+          <tr><td>不知道哪種設計適合自己</td><td>把上方提示詞貼給 AI 助手</td><td>依你的職業和見面對象提出的搭配建議。</td></tr>
+          <tr><td>要見不同國家的客戶</td><td>在編輯器切換語言，寫下各自的版本</td><td>八種語言，各有自己的文案。</td></tr>
+          <tr><td>想要名片的情境照</td><td>打開「<b>展示大廳</b>」，按「<b>下載圖集</b>」</td><td>懸浮、疊放、手持、大理石四張 1800 × 1200 PNG。</td></tr>
+          <tr><td>想讓人掃碼看名片</td><td>fork 專案，發布自己的名片</td><td>掃描 QR Code，就會打開你自己網址上的名片。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">哪一幕最像你的工作？</h2>
+    <p class="intro">打開名片，點一下就能翻到背面。60 種材質、62 種主題、60 個特效選項，都能自由混搭。</p>
+    <div class="cards">
+      <a class="card look" href="../../#live?looks=2&amp;lang=zh-TW"><span class="face"><img vite-ignore src="../../templates/02-coffee-walnut.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>咖啡烘焙師</h3><p>胡桃木上的手沖壺，背面留給風味筆記。</p></a>
+      <a class="card look" href="../../#live?looks=28&amp;lang=zh-TW"><span class="face"><img vite-ignore src="../../templates/28-software-soft-touch-black.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>軟體工程師</h3><p>深夜還亮著的工作桌，寫下你能解決的三件事。</p></a>
+      <a class="card look" href="../../#live?looks=34&amp;lang=zh-TW"><span class="face"><img vite-ignore src="../../templates/34-medicine-frosted-glass.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>醫師</h3><p>霧面玻璃，讓第一印象安定下來。</p></a>
+      <a class="card look" href="../../#live?looks=41&amp;lang=zh-TW"><span class="face"><img vite-ignore src="../../templates/41-real-estate-sandstone.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>房仲</h3><p>溫暖的砂岩，介紹你最熟悉的房子。</p></a>
+      <a class="card look" href="../../#live?looks=52&amp;lang=zh-TW"><span class="face"><img vite-ignore src="../../templates/52-florist-rose-gold.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>花藝師</h3><p>玫瑰金襯著花，很適合你的花店。</p></a>
+      <a class="card look" href="../../#live?looks=64&amp;lang=zh-TW"><span class="face"><img vite-ignore src="../../templates/64-cloud-platform-white-zirconia.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>雲端架構師</h3><p>白色氧化鋯陶瓷，職稱再長也清楚。</p></a>
+    </div>
+  </section>
+
+  <section class="block" id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">隱私：你的資料會去哪裡</h2>
+    <p class="intro">方寸是沒有後端的靜態網站。資料什麼時候離開瀏覽器，由你決定。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">資料</th><th scope="col">處理方式</th></tr></thead>
+        <tbody>
+          <tr><td>你在名片上編輯的內容</td><td>存在目前的瀏覽器，不會同步到其他裝置。</td></tr>
+          <tr><td>給 AI 助手的回答</td><td>方寸只負責複製提示詞。你在對話裡填的內容，由你使用的 AI 服務處理。</td></tr>
+          <tr><td>智能搭配產生的完整連結</td><td>可能包含姓名、聯絡資料和 QR 目的地，拿到連結的人都能讀取。</td></tr>
+          <tr><td>從 fork 發布的名片</td><td><code>profile.json</code> 裡的內容會公開在網路上。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta-line">本網站沒有流量分析或追蹤程式。</p>
+  </section>
+
+  <section class="block" aria-labelledby="know-title">
+    <h2 id="know-title">遞出名片之前</h2>
+    <div class="cards two">
+      <article class="card"><h3>可以放心的事</h3><ul><li>編輯和下載都不需要帳號或 API 金鑰。</li><li>設計工具和圖片下載，都在你的瀏覽器裡完成。</li><li>直拿手機時，名片會轉向配合螢幕，按鈕仍然朝上。</li></ul></article>
+      <article class="card"><h3>需要留意的事</h3><ul><li>還沒發布自己的 fork 之前，預設 QR Code 會打開示範站。</li><li>掃描後會開啟網頁，不會自動把你加進通訊錄。</li><li>AI 助手要能操作瀏覽器和附加圖片，才能在對話裡顯示名片。否則可能只會給你連結。</li></ul></article>
+    </div>
+  </section>
+
+  <section class="block" id="guides" aria-labelledby="guides-title">
+    <h2 id="guides-title">跟著圖解做</h2>
+    <div class="cards two">
+      <a class="card look" href="../../guide/zh-tw/3d-business-card/"><h3>製作 3D 雙面名片</h3><p>翻開動態雕塑名片，比較特效濃淡。</p></a>
+      <a class="card look" href="../../guide/zh-tw/ai-business-card/"><h3>用 Claude 或 Codex 設計</h3><p>從一段需求，寫出正反面的文案。</p></a>
+      <a class="card look" href="../../guide/zh-tw/qr-code-business-card/"><h3>用 QR Code 分享</h3><p>決定掃描後的去處，送印前先測試。</p></a>
+      <a class="card look" href="../../guide/zh-tw/github-pages-business-card/"><h3>發布到 GitHub Pages</h3><p>換掉範例資料，讓自己的名片上線。</p></a>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">常見問題</h2>
+    <details><summary>方寸可以免費使用嗎？</summary><p>可以，註明出處即可。你能製作並展示自己的名片，印上任職公司或自己的店名也沒問題。如果要販售方寸、放進付費產品，或提供給整個組織使用，請先<a href="https://github.com/jaylooloomi/fork-card/issues">聯絡開發者</a>。完整條款請看<a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">授權條款</a>。</p></details>
+    <details><summary>一定要先 fork 專案嗎？</summary><p>不用。在這個網站就能編輯名片、下載 PNG 和試用智能搭配。想要自己的網址時，再 fork 專案。</p></details>
+    <details><summary>為什麼朋友打開我的連結，看到的是範例名片？</summary><p>外觀連結只帶設計和語言，你編輯的內容留在自己的瀏覽器。可以改傳 PNG，或從自己的 fork 發布名片。</p></details>
+    <details><summary>不用 AI 也能做嗎？</summary><p>可以。打開編輯器，按「編輯內容」或「自訂外觀」就能自己動手。</p></details>
+    <details><summary>名片支援哪些語言？</summary><p>繁體中文、英文、日文、韓文、德文、法文、西班牙文和葡萄牙文。</p></details>
+    <div class="actions"><a class="button" href="../../?l=zh-TW">開始做名片</a></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>ForkCard 方寸，作者 jaylooloomi。註明出處即可免費使用，商用請先聯絡開發者。</span>
+    <nav aria-label="頁尾"><a href="https://github.com/jaylooloomi/fork-card/blob/main/README.zh-TW.md">GitHub</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">授權條款</a><a href="../../guide/zh-tw/">製作指南</a><a href="../../?l=zh-TW">打開編輯器</a></nav>
+  </div>
+</footer>
+<script vite-ignore defer src="../welcome.js"></script>
+</body>
+</html>
