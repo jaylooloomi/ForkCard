@@ -4,7 +4,7 @@ import {withEdits} from '../card-edits'
 import {loadWritingFonts,prepareCardFonts} from '../card-fonts'
 import {cardQrTarget} from '../export-route'
 import {captureArt,compose} from '../download'
-import {change} from './match'
+import {designEdits,type LocalCard} from './local-card'
 import {matchLink,presentation,type MatchSpec} from './route'
 import {roomLight} from '../site/world'
 import {labels} from './labels'
@@ -12,10 +12,10 @@ import {labels} from './labels'
 type Design=NonNullable<ReturnType<typeof presentation>>
 
 // Public, stateless image export. Never use the download studio's saved edits.
-async function draw(profile:Profile,design:Design,href:string){
+async function draw(profile:Profile,design:Design,href:string,local?:LocalCard){
  const {look,locale,draft}=design
  const base=await cardFor(profile,look.selection.theme)
- const card=withEdits(base,change(base,null,look.selection.theme,locale,draft))
+ const card=withEdits(base,designEdits(base,look.selection.theme,locale,draft,null,local))
  const [art]=await Promise.all([
   captureArt(look,()=>{}),loadWritingFonts().then(()=>prepareCardFonts(card,locale))
  ])
@@ -28,11 +28,11 @@ async function draw(profile:Profile,design:Design,href:string){
  return {front,back,fallback:art.fallback}
 }
 
-export async function renderProof(profile:Profile,spec:MatchSpec){
+export async function renderProof(profile:Profile,spec:MatchSpec,local?:LocalCard){
  const review=matchLink(location.href,spec),live=review.replace('#match?','#live?')
  const design=presentation(new URL(live).hash)
  if(!design)throw Error('Use one look and a language')
- const {front,back,fallback}=await draw(profile,design,live)
+ const {front,back,fallback}=await draw(profile,design,live,local)
  return {front:front.toDataURL(),back:back.toDataURL(),fallback,live,review}
 }
 

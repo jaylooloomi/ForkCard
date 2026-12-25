@@ -408,7 +408,7 @@
   ],
   "$defs": {
     "localCard": {
-      "description": "Optional second argument of ForkCard.preview only. A complete local replacement. Omitted fields are blank. Never include in a URL.",
+      "description": "Optional second argument of ForkCard.preview or ForkCard.render. A complete local replacement. Omitted fields are blank. Never include in a URL.",
       "type": "object",
       "required": [
         "name"

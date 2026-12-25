@@ -7,6 +7,7 @@ const lines={
  manual:'提示詞已選取，請手動複製。|Prompt selected. Copy it manually.|指示を選択しました。手動でコピーしてください。|선택한 내용을 직접 복사해 주세요.|Text markiert. Bitte manuell kopieren.|Texte sélectionné. Copiez-le manuellement.|Texto seleccionado. Cópialo manualmente.|Texto selecionado. Copia-o manualmente.',
  replace:'套用會取代本機名片，未提供的欄位將留白。|Applying replaces this local card. Omitted fields will be blank.|適用すると端末の名刺を置き換え、未指定の欄は空白になります。|적용하면 기기의 명함이 교체되고 누락된 항목은 비워집니다.|Ersetzt die lokale Karte. Fehlende Felder bleiben leer.|Remplace la carte locale. Les champs omis resteront vides.|Sustituye la tarjeta local. Los campos omitidos quedarán vacíos.|Substitui o cartão local. Os campos omitidos ficam em branco.',
  live:'查看動態名片|View live card|動く名刺を見る|움직이는 명함 보기|Live-Ansicht|Voir la carte animée|Ver tarjeta animada|Ver cartão animado',
+ privateName:'僅存於本機，不加入連結|Local only, excluded from links|この端末のみ・リンクには含まれません|이 기기에만 저장, 링크에서 제외|Nur lokal, nicht im Link|Sur cet appareil uniquement|Solo en este dispositivo|Apenas neste dispositivo',
  preview:'名片預覽|Card preview|名刺のプレビュー|명함 미리보기|Kartenvorschau|Aperçu de la carte|Vista previa|Pré-visualização',
  approve:'分享連結會公開外觀與勾選的文案。|Links include the design and checked text.|デザインと選択した文章が共有されます。|디자인과 선택한 문구가 공유됩니다.|Der Link enthält Design und markierte Texte.|Le lien inclut le design et les textes cochés.|Se comparte el diseño y el texto marcado.|Partilha o design e o texto selecionado.',
  share:'分享預覽|Share preview|プレビューを共有|미리보기 공유|Vorschau teilen|Partager|Compartir|Partilhar',

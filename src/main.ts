@@ -127,14 +127,14 @@ async function openPresentation(){
   await (await import('./smart/proof')).mountProof(mount,p,design)
   return
  }
- const {change}=await import('./smart/match')
+ const {designEdits}=await import('./smart/local-card')
  liveHash=location.hash
  selected={...design.look.selection};applied={...selected}
  textFinish=design.look.finish;strength=design.look.strength
  root.dataset.textFinish=textFinish
  locale=design.locale
  written=await cardFor(p,selected.theme)
- edits=change(written,null,selected.theme,locale,design.draft)
+ edits=designEdits(written,selected.theme,locale,design.draft,edits)
  startViewer()
 }
 window.addEventListener('hashchange',event=>{
@@ -843,7 +843,7 @@ async function link(spec:MatchSpec){
  return matchLink(location.href,spec)
 }
 Object.assign(window,{ForkCard:Object.freeze({
- async render(spec:MatchSpec){return (await import('./smart/proof')).renderProof(p,spec)},
+ async render(spec:MatchSpec,local?:LocalCard){return (await import('./smart/proof')).renderProof(p,spec,local)},
  async catalog(){return (await import('./smart/route')).catalogueData()},
  link,
  async preview(spec:MatchSpec,local?:LocalCard){

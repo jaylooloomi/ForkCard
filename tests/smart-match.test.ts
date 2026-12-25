@@ -67,6 +67,8 @@ test('the single prompt is localized and never includes a draft or URL credentia
   const prompt=promptFor(lang,'https://bob:pass@example.test/project/index.html?draft=foo#secret')
   assert.ok(prompt.includes('https://example.test/project/agent.md'))
   assert.doesNotMatch(prompt,/bob:pass|secret|draft=foo|\{guide\}|\{fields\}/)
+  assert.ok(prompt.includes('ForkCard.render(spec, {name})'),lang)
+  assert.match(prompt,/ForkCard\.render[\s\S]*?\n!\[[^\]]+\]\(front\)\n!\[[^\]]+\]\(back\)\n/,lang)
   assert.ok(prompt.includes('alternatives')&&prompt.includes('looks'),lang)
   assert.ok(prompt.endsWith(`https://example.test/project/#match?lang=${lang}&looks=`)&&prompt.includes(fields.join(', ')),lang)
   prompts.add(prompt)

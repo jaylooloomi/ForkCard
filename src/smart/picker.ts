@@ -14,9 +14,10 @@ import {cardPageUrl,cardQrTarget} from '../export-route'
 import {prepareCardFonts} from '../card-fonts'
 import {captureArt,compose,type Look} from '../download'
 import {TEXT_FINISHES,finishLabels} from '../text-finish'
+import {isSample} from '../sample-person'
 import {catalogue,change,fields,type Draft} from './match'
 import {previewLink,type Preview} from './route'
-import {localCard,localEdits,type LocalCard} from './local-card'
+import {designEdits,localCard,localEdits,type LocalCard} from './local-card'
 
 export type MatchState={look:Look;locale:Locale;edits:Edits|null;base:Profile;href:string}
 export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState)=>Promise<void>,preview:Preview,local?:LocalCard){
@@ -56,6 +57,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
  }
  const share=get<HTMLButtonElement>('#smart-share'),link=get<HTMLInputElement>('[data-link]')
  const hint=local?t.replace:t.approve
+ const showName=!local&&isSample(now.base)&&!!Object.keys(choice.draft).length
  const controls=new Map<EditField,{text:HTMLInputElement;tick?:HTMLInputElement}>()
  function approved(){
   const patch:Draft={}
@@ -74,6 +76,13 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   const theme=now.look.selection.theme
   if(local)return localEdits(validate?localCard(privateDraft()):privateDraft(),choice.draft,theme,target())
   const patch=approved()
+  if(showName){
+   const name=controls.get('name')!.text.value.trim()
+   const next=designEdits(now.base,theme,target(),patch,now.edits)
+   const words=next.words[target()]??={}
+   words.name=name
+   return next
+  }
   return Object.keys(patch).length||chosen().selection.theme!==theme?
    change(now.base,now.edits,theme,target(),patch):now.edits
  }
@@ -85,10 +94,12 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   cancelAnimationFrame(frame)
   frame=requestAnimationFrame(update)
  }
- const initial:Partial<Record<EditField,string>>=local?{...choice.draft,...local}:choice.draft
- for(const key of (local?Object.keys(initial):fields) as readonly EditField[]){
+ const initial:Partial<Record<EditField,string>>=local?{...choice.draft,...local}:{...choice.draft}
+ if(showName&&now.edits)initial.name=now.edits.words[target()]?.name??now.edits.words[now.edits.main]?.name
+ const keys:readonly EditField[]=local?Object.keys(initial) as EditField[]:showName?['name',...fields]:fields
+ for(const key of keys){
   const row=document.createElement('div'),label=document.createElement('label'),text=document.createElement('input')
-  const tick=local?undefined:document.createElement('input')
+  const tick=local||key==='name'?undefined:document.createElement('input')
   const value=initial[key]??''
   if(tick){
    tick.type='checkbox';tick.id='accept-'+key;tick.checked=!!value
@@ -96,6 +107,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
    label.append(tick)
   }
   text.type='text';text.id='draft-'+key;text.value=value;text.maxLength=LONGEST
+  if(key==='name'&&!local)text.placeholder=t.privateName
   text.autocomplete='off';text.setAttribute('aria-label',caption(key))
   text.onfocus=()=>edit(key)
   text.oninput=()=>{if(tick)tick.checked=true;edit(key)}
