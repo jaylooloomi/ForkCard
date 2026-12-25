@@ -18,11 +18,7 @@
 .smart [data-close]{font:300 28px/1 var(--t-ui);width:42px;margin-right:-12px;border-radius:6px}
 .smart [data-close]:hover,.smart-meta button:hover{background:var(--wash)}
 .smart section{padding:26px var(--edge) 32px}
-.agent-prompt h2{font:400 clamp(24px,4vw,34px)/1.35 var(--t-title);letter-spacing:.025em;text-wrap:balance}
-.agent-prompt h2+p{margin-top:9px;color:color-mix(in srgb,var(--ink) 78%,transparent);text-wrap:pretty}
-.agent-prompt[open],.agent-prompt section{display:flex;flex-direction:column;min-height:0}
 .agent-prompt header,.agent-prompt h2,.agent-prompt section>p,#copy-prompt{flex:none}
-.prompt-paper{margin:24px 0 22px;border:1px solid var(--line);border-radius:9px;background:var(--wash);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 #agent-text{padding:18px 21px;user-select:text;-webkit-user-select:text;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
 #agent-text::selection{background:var(--gold);color:var(--shade)}
 #copy-prompt{width:100%;min-height:50px;gap:10px;font-size:16px}
@@ -138,14 +134,11 @@
  .smart-undo span{display:none}
 }
 @media(max-height:440px){
- .agent-prompt h2,.agent-prompt h2+p{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
- .agent-prompt .prompt-paper{margin:0 0 12px}
 }
 @media(max-width:560px),(max-height:560px){
  .smart{width:min(584px,calc(100vw - 20px));max-height:calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom));border-radius:12px}
  .smart header,.smart footer{padding-block:7px}
  .smart section{padding-block:18px}
- .prompt-paper{margin:16px 0}
  #agent-text{padding:14px;line-height:1.6;font-size:14px}
  .smart-results{gap:10px}.smart-results button{font-size:12px}
  .smart footer .solid{min-width:100px;--pad:12px}

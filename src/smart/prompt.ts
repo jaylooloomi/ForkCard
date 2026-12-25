@@ -1,44 +1,132 @@
 import './picker.css'
-import type {Locale} from '../config'
+import './brief.css'
+import {safeHttpsUrl,type Locale} from '../config'
 import {editorCopy} from '../editor-copy'
 import {icons} from '../site/shell'
 import {labels,names} from './labels'
-import {promptFor} from './assistant'
+import {briefCopy} from './brief-copy'
+import {briefFields,essentials,promptFor} from './assistant'
 
 export function openPrompt(lang:Locale,href:string,invalid=false){
- const t=labels(lang),box=document.createElement('dialog')
- box.className='smart agent-prompt'
+ const t=labels(lang),b=briefCopy(lang),box=document.createElement('dialog')
+ box.className='smart agent-prompt brief'
+ box.lang=lang
  box.setAttribute('aria-labelledby','agent-heading')
- box.innerHTML=`<header><span>${icons.match}${names[lang]}</span>
+ box.innerHTML=`<header><h2 id="agent-heading">${icons.match}${names[lang]}</h2>
   <button data-close id="smart-cancel" aria-label="${t.cancel}">×</button></header>
-  <section><h2 id="agent-heading">${t.heading}</h2><p>${t.hint}</p>
-  <div class="prompt-paper"><p id="agent-text" tabindex="0" dir="auto"></p></div>
-  <button class="btn solid" id="copy-prompt">
-   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1"/></svg>
-   <span aria-live="polite">${t.prompt}</span>
-  </button><p role="status" hidden></p></section>`
- const body=box.querySelector<HTMLElement>('#agent-text')!,button=box.querySelector<HTMLButtonElement>('#copy-prompt')!
- const caption=button.querySelector('span')!,status=box.querySelector<HTMLElement>('[role=status]')!
- body.textContent=promptFor(lang,href)
+  <div class="brief-modes">
+   <button type="button" aria-pressed="true" aria-controls="brief-fields">${b.direct}</button>
+   <button type="button" aria-pressed="false" aria-controls="agent-text">${b.guided}</button>
+  </div>
+  <form id="brief-form" novalidate autocomplete="off">
+   <div class="brief-scroll">
+    <div id="brief-fields"></div>
+    <p id="agent-text" tabindex="0" dir="auto" hidden></p>
+   </div>
+   <footer>
+    <div><p data-note>${b.privacy}</p><p role="status" hidden></p></div>
+    <button class="btn solid" id="copy-prompt" type="submit">
+     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1"/></svg>
+     <span>${t.prompt}</span>
+    </button>
+   </footer>
+  </form>`
+ const get=<T extends HTMLElement=HTMLElement>(selector:string)=>box.querySelector<T>(selector)!
+ const paper=get('#agent-text'),fields=get('#brief-fields'),scroll=get('.brief-scroll')
+ const status=get('[role=status]'),note=get('[data-note]')
+ const modes=Array.from(box.querySelectorAll<HTMLButtonElement>('.brief-modes button'))
+ const prompt=promptFor(lang,href)
+ paper.textContent=prompt
  if(invalid){status.hidden=false;status.textContent=t.bad}
- let timer=0
- button.onclick=async()=>{
-  clearTimeout(timer)
+ function message(text=''){
+  status.hidden=!text
+  status.textContent=text
+  note.hidden=!!text
+ }
+ function showMode(guided:boolean){
+  fields.hidden=guided;paper.hidden=!guided
+  modes.forEach((mode,i)=>mode.setAttribute('aria-pressed',String(i===Number(guided))))
+  note.textContent=guided?b.guideHint:b.privacy
+  paper.textContent=prompt
+  message()
+  scroll.scrollTop=0
+ }
+ modes[0].onclick=()=>showMode(false)
+ modes[1].onclick=()=>showMode(true)
+
+ const groups=[b.basics,b.details,b.contact].map((title,i)=>{
+  const group=document.createElement('fieldset')
+  group.innerHTML=`<legend><span>0${i+1}</span>${title}</legend>`
+  fields.append(group)
+  return group
+ })
+ const inputs=briefFields(lang).map((question,i)=>{
+  const group=groups[i<essentials?0:i<10?1:2]
+  const row=document.createElement('div')
+  row.className='brief-field'+(i===2||i===3?' wide':'')
+  const input=document.createElement('input')
+  input.id='brief-'+i
+  input.type=i===10?'tel':i===11?'email':i===13?'url':'text'
+  input.required=i<essentials
+  input.maxLength=120
+  const label=document.createElement('label')
+  label.htmlFor=input.id
+  label.innerHTML=`<span>${question}</span><small>${input.required?b.required:b.optional}</small>`
+  input.oninput=()=>{input.removeAttribute('aria-invalid');message()}
+  row.append(label,input)
+  if(i===3){
+   const delegate=document.createElement('label')
+   delegate.className='brief-draft'
+   delegate.innerHTML=`<input type="checkbox">${b.delegate}`
+   const tick=delegate.querySelector('input')!
+   tick.onchange=()=>{
+    input.disabled=tick.checked;input.required=!tick.checked
+    label.querySelector('small')!.textContent=tick.checked?b.delegate:b.required
+    input.removeAttribute('aria-invalid');message()
+    if(!tick.checked)input.focus()
+   }
+   row.append(delegate)
+  }
+  group.append(row)
+  return input
+ })
+ let copying=false
+ get<HTMLFormElement>('#brief-form').onsubmit=async event=>{
+  event.preventDefault()
+  if(copying)return
+  let text=paper.textContent!
+  if(!fields.hidden){
+   for(const input of inputs){
+    if(input.disabled)continue
+    const value=input.value.trim()
+    const error=input.required&&!value?b.missing:
+     value&&input.type==='url'&&!safeHttpsUrl(value)?editorCopy[lang].wrong:
+     value&&input.type==='email'&&(!input.validity.valid||!/^\S+@\S+\.\S+$/.test(value))?b.badMail:
+     /[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)?b.invalid:''
+    if(error){
+     input.setAttribute('aria-invalid','true')
+     input.focus();input.scrollIntoView({block:'center'})
+     message(error)
+     return
+    }
+   }
+   text=promptFor(lang,href,inputs.map(input=>input.disabled?b.delegate:input.value))
+  }
+  copying=true
   try{
-   await navigator.clipboard.writeText(body.textContent!)
-   if(!box.open)return
-   status.hidden=true
-   caption.textContent=editorCopy[lang].copied
-   timer=window.setTimeout(()=>caption.textContent=t.prompt,2200)
+   await navigator.clipboard.writeText(text)
+   if(box.open)message(b.ready)
   }catch{
    if(!box.open)return
-   caption.textContent=t.prompt
-   body.focus();window.getSelection()?.selectAllChildren(body)
-   status.hidden=false;status.textContent=t.manual
-  }
+   showMode(true)
+   paper.textContent=text
+   paper.focus();window.getSelection()?.selectAllChildren(paper)
+   message(t.manual)
+  }finally{copying=false}
  }
- box.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>box.close()
- box.onclose=()=>{clearTimeout(timer);box.remove()}
- document.body.append(box);box.showModal()
+ get<HTMLButtonElement>('[data-close]').onclick=()=>box.close()
+ box.onclose=()=>box.remove()
+ document.body.append(box)
+ box.showModal()
  return box
 }
