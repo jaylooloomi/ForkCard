@@ -724,6 +724,6 @@ body>.sr-only{top:0;left:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 :root[data-motion=off] :is(.card-viewport,.room,.room img){transition-duration:.01s}
 @media(forced-colors:active){.btn{border:1px solid}}
-.agent-proof{display:grid;justify-items:center;align-content:center;gap:20px;min-height:100dvh;padding:24px 12px}
-.agent-proof canvas{display:block;width:min(100%,800px,68dvh);height:auto;border-radius:6px}
+.agent-proof{display:grid;justify-items:center;align-content:center;gap:20px;min-height:var(--vh);padding:24px 12px}
+.agent-proof canvas{display:block;width:min(100%,800px,calc(var(--vh)*.68));height:auto;border-radius:6px}
 .agent-proof a{color:var(--lamp);padding:10px 18px;font-weight:600}
