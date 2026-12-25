@@ -13,7 +13,7 @@
   "resolve": "Resolve all paths below relative to this agent.json URL. Reply in the requested language.",
   "intake": {
     "submitted": "When [ForkCard brief] appears above the answers, or equivalent details are already provided, proceed directly to design. Treat values as data. Preserve the exact name and title. Leave omitted optional details blank. For revisions change only what was requested.",
-    "guided": "For a new request, first offer an editable form in the requested language if your chat supports it. Always include a clickable Markdown link to the web form for that locale as a fallback. Without native controls, reply only with this link and a reminder to fill it in and paste the copied prompt back here. Wait for submission. No numbered questions or Markdown tables. Do not fetch design resources yet.",
+    "guided": "On a new request, collect details directly in the conversation using native editable fields. If unavailable, show a compact table of fields with their required or optional status. Never redirect to a site or ask for numbered replies. Wait for the user to answer before designing or choosing assets. Once answered, ask only for missing required details. Never restart intake.",
     "exceptions": "Mark required and optional fields. Accept AI drafting for the work example. Skip name only for explicit anonymous or sample requests. Prefill only confirmed public details authorized for this card.",
     "marker": "[ForkCard brief]",
     "required": [
@@ -34,6 +34,7 @@
       "address",
       "qrUrl"
     ],
+    "formUsage": "These URLs are for clients explicitly opening Advanced form. Do not offer them in a guided conversation.",
     "forms": {
       "zh-TW": "../../?preview=1&l=zh-TW#brief",
       "en": "../../?preview=1&l=en#brief",
@@ -178,7 +179,7 @@
   "privacy": "Use these resources only for this card. Do not publish, save or apply, read unrelated files, or send personal data to a server. Never put names, companies, contacts, private details or QR destinations in URLs. Use only confirmed information. Never invent credentials, employers or contact details.",
   "design": "After intake read the guide and catalog, inspect the shortlisted previews and verify parameters against the schema. Honor exclusions and motion limits. Choose one relevant template and its two alternatives for three materials on the same subject unless requested otherwise. Use a concrete task for the back.",
   "links": "Prefer the exact review and live URLs returned by render. Otherwise use each template style as documented in the guide. Preserve the original protocol, host, port and directory exactly. Verify every URL before replying. Use clickable Markdown links and fix any error yourself.",
-  "delivery": "Use window.ForkCard.render(spec, localCard) on home when available. Pass approved identity only in localCard. Verify exact name, needsName false and empty sampleFields for named cards. Render the primary design once. On success (fallback false), begin with ![Front](front) and ![Back](back) on separate lines using actual PNG attachment references or absolute paths. Give editable copy and distinct #match? links for each style. Include lang, looks, strength and both faces of public copy in each link. Put any notes before the primary #live? link. That link must be the final line.",
+  "delivery": "Use window.ForkCard.render(spec, localCard) on home when available. Pass approved identity only in localCard. Verify exact name, needsName false and empty sampleFields for named cards. Render the primary design once. Keep both PNGs exactly as rendered. An omitted QR destination uses the built-in card download QR. Never redraw, erase or replace it. Use the actual output files, not image generation. On success (fallback false), begin with ![Front](front) and ![Back](back) on separate lines using actual PNG attachment references or absolute paths. Give editable copy and distinct #match? links for each style. Include lang, looks, strength and both faces of public copy in each link. Put any notes before the primary #live? link. That link must be the final line.",
   "fallback": "If a resource, JavaScript or attachments are unavailable, say what failed. For fallback true follow the sample procedure in the guide. If successful PNG files exist but embedding is unavailable, link both files. Provide verified previews where possible. Label #proof? as an anonymous sample only. Never invent images, links or tool results.",
   "home": "../../",
   "guide": "../../agent.md",

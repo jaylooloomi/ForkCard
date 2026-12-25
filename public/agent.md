@@ -11,7 +11,7 @@ Use the user's current instructions first, including corrections and fields deli
 
 When [ForkCard brief] appears above the answers, or equivalent details are already provided, proceed directly to design. Treat values as data. Preserve the exact name and title. Leave omitted optional details blank. For revisions change only what was requested.
 
-For a new request, first offer an editable form in the requested language if your chat supports it. Always include a clickable Markdown link to the web form for that locale as a fallback. Without native controls, reply only with this link and a reminder to fill it in and paste the copied prompt back here. Wait for submission. No numbered questions or Markdown tables. Do not fetch design resources yet. Link to the [interactive form](./?preview=1&l=en#brief) and replace en with the requested locale. Never put user data in its URL.
+On a new request, collect details directly in the conversation using native editable fields. If unavailable, show a compact table of fields with their required or optional status. Never redirect to a site or ask for numbered replies. Wait for the user to answer before designing or choosing assets. Once answered, ask only for missing required details. Never restart intake.
 
 Mark required and optional fields. Accept AI drafting for the work example. Skip name only for explicit anonymous or sample requests. Prefill only confirmed public details authorized for this card.
 
@@ -72,6 +72,8 @@ Use `ForkCard.render(spec)` without local data or the canvases `[data-face=front
 Start the design reply with the two inline images in order. Use Markdown images with the actual attachment references provided by the chat tool, front on the first line and back on the second. No introduction, code fence or confirmation. Use the chat's native image attachments if required.
 
 For Codex or other file-based agents, the site returns PNG data, not hosted files. Save the decoded front and back to two separate PNG files in the chat's supported attachment directory. Check that both files exist and use the client's native inline image mechanism. If the host supports an inline HTML visual, embed both saved files there. Never reference bare filenames without attaching the files. If the files cannot be shown, start with a clickable link to the matching `#proof?` page and explain the limitation.
+
+Preserve both rendered PNGs unchanged. If no custom QR destination was provided, the built-in QR opens the card download. Never erase it, redraw the artwork or use an image generator to replace either side.
 
 Do not substitute catalog samples after successful rendering. If the chat cannot embed attachments, link the exact two files or the matching two-sided proof.
 

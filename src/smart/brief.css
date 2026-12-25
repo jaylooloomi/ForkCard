@@ -9,9 +9,6 @@
 .brief-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;flex:auto;padding:0 var(--edge) 24px}
 .smart.brief[open]:has(#brief-fields[hidden]){height:fit-content;max-height:calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))}
 #brief-guide:not([hidden]){display:flex;flex-direction:column;padding-top:22px;gap:18px}
-.brief-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:16px;color:var(--gold);font-size:14px}
-.brief-tools :is(a,button){display:flex;align-items:center;min-height:38px;font:inherit;color:inherit;text-decoration:none}
-.brief-tools :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}
 .brief #manual-copy{width:100%;height:112px;border:1px solid var(--line);padding:10px;background:var(--wash);color:inherit;font:inherit}
 #brief-guide h2{font:400 clamp(22px,3vw,30px)/1.35 var(--t-title)}
 .brief #agent-text{padding:16px 20px;line-height:1.75;border:1px solid var(--line);border-radius:8px;background:var(--wash);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}

@@ -141,7 +141,7 @@ async function check([width,height]){
      &&box.querySelectorAll('.brief-field>input').length===14 && box.querySelectorAll('.brief-field>input:required').length===4
      &&box.querySelector('.brief-modes button:first-child[aria-pressed=true]')?.getAttribute('aria-controls')==='agent-text'
      &&box.querySelector('#agent-text').textContent.includes(guide)
-     &&box.querySelector('#agent-text').textContent.endsWith('#brief')
+     &&!box.querySelector('#agent-text').textContent.includes('#brief')
    })()`)
    if(!fits)throw Error('Smart match prompt is incomplete or copy action is clipped')
    await p.ev("window.ForkCard.preview({looks:[61,62,64],strength:22}).then(()=>true)")
