@@ -52,3 +52,17 @@ test('the READMEs show the current list',()=>{
   assert.equal(text,write(text),file+': run scripts/qa/templates.mjs tables')
  }
 })
+test('each README uses its own interface screenshots and tour at the same display width',()=>{
+ for(const [file,suffix] of [['README.md','-en'],['README.zh-TW.md','']]){
+  const text=readFileSync(new URL(file,root),'utf8')
+  const tour='docs/media/fork-card-tour'+suffix
+  const pictures=['card','agent','edit','customize','photograph','save'].map(view=>'docs/site-'+view+suffix+'.webp')
+  pictures.push(tour+'.webp','docs/media/fork-card-flight.webp')
+  for(const path of pictures){
+   const tag=text.match(/<img [^>]+>/g)?.find(tag=>tag.includes('src="'+path+'"'))
+   assert.ok(tag?.includes('width="900"')&&!tag.includes('height='),file+' '+path)
+   assert.ok(existsSync(new URL(path,root)),path)
+  }
+  assert.ok(text.includes('href="'+tour+'.mp4"')&&existsSync(new URL(tour+'.mp4',root)),file)
+ }
+})

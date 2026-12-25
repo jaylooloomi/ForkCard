@@ -21,11 +21,11 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>Open the live card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork this project</a></p>
 
-<p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="900" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
+<p align="center"><a href="docs/media/fork-card-tour-en.mp4"><img src="docs/media/fork-card-tour-en.webp" width="900" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 
-<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="900" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
+<p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="900" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#74-ready-made-looks">ready-made looks</a></sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="Forest ecologist Annika Buchwald’s walnut card with a deer and fireflies"><br><sub>First visits to the demo open on #8 Forest. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
+<p align="center"><img src="docs/site-card-en.webp" width="900" alt="Forest ecologist Annika Buchwald’s walnut card with a deer and fireflies"><br><sub>First visits to the demo open on #8 Forest. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
 
 ## Highlights
 
@@ -63,17 +63,17 @@ await window.ForkCard.preview(spec)
 
 The earlier `#claude` entry and `claude.json` catalog still work. Run `npm run agent:catalog` after changing the catalog. If the artwork changes, regenerate its sheets first, then run `npm run agent:images` with FFmpeg available.
 
-<p align="center"><img src="docs/site-agent.webp" width="900" alt="Smart match with one prompt to copy into an AI assistant"></p>
+<p align="center"><img src="docs/site-agent-en.webp" width="900" alt="Smart match with one prompt to copy into an AI assistant"></p>
 
 ## Write your own card
 
-<p align="center"><img src="docs/site-edit.webp" width="900" alt="The editor open beside the card, with the fields of the front in Traditional Chinese"><br><sub>Edit text: tap a line on the card or a field beside it. Every language has its own words.</sub></p>
+<p align="center"><img src="docs/site-edit-en.webp" width="900" alt="The English editor beside the front of the card, with the job title field active"><br><sub>Edit text: tap a line on the card or a field beside it. Every language has its own words.</sub></p>
 
 1. Open the [live card](https://jaylooloomi.github.io/fork-card/) and choose **Edit text**. Name, job title, company, telephone, e-mail, address, headline, tagline, three skills, the QR code and a link can all be changed.
 2. Pick a language at the top of the sheet to write its version. A line you have not written in a language borrows what you wrote in the first one, and the sheet marks it; lines you never touch stay as they are.
 3. Drafts stay in this browser. Someone scanning the default QR code sees the published profile. To publish it, first change or empty every line that still shows the sample (telephone, e-mail, address, headline, tagline, skills), in the language you began in; the others follow. Whatever you leave is published as yours. Then take `profile.json` from the foot of the sheet and put it into your fork.
 
-<p align="center"><img src="docs/site-customize.webp" width="900" alt="Customize open with the strength slider on the left and effects along the bottom"><br><sub>Customize: the filmstrip of effects, with the slider that fades the chosen effect.</sub></p>
+<p align="center"><img src="docs/site-customize-en.webp" width="900" alt="Customize open with the strength slider on the left and effects along the bottom"><br><sub>Customize: the filmstrip of effects, with the slider that fades the chosen effect.</sub></p>
 
 ## For technology companies
 
@@ -114,11 +114,11 @@ The scenes are generic and show no brand. Add your own company name in the edito
 
 ## Showroom
 
-<p align="center"><img src="docs/site-photograph.webp" width="900" alt="The showroom with four scenes, language controls and a gallery of ready-made looks"><br><sub>The showroom opens on All looks. Filter by Tech firms, Business, Art &amp; design, Lifestyle or Explore.</sub></p>
+<p align="center"><img src="docs/site-photograph-en.webp" width="900" alt="The showroom with four scenes, language controls and a gallery of ready-made looks"><br><sub>The showroom opens on All looks. Filter by Tech firms, Business, Art &amp; design, Lifestyle or Explore.</sub></p>
 
 Choose a look and language, then select **Download ZIP**. Your browser packages all four scenes (floating, stacked, handheld and marble) as 1800 × 1200 PNGs. Selecting a scene changes only the preview. Each theme has a sample person, and your own edits stay with the card when you switch themes.
 
-<p align="center"><img src="docs/site-save.webp" width="900" alt="The Share card page with the front above the back in one 1500 × 1800 image"><br><sub>Choose the language and share both sides in one PNG.</sub></p>
+<p align="center"><img src="docs/site-save-en.webp" width="900" alt="The Share card page with the front above the back in one 1500 × 1800 image"><br><sub>Choose the language and share both sides in one PNG.</sub></p>
 
 Choose **Copy link** on the Share card page to open the interactive card in the selected design and language. Local text edits stay in your browser. To include them, download or share the image.
 
@@ -311,7 +311,7 @@ npm run build
 - **New works** go into `src/assets/{materials,themes,effects}/<id>`; the [asset factory](docs/ASSET-FACTORY.md) has the contract and the commands for menu pictures, rooms and fonts.
 - **After changing a title or a sample person** run `scripts/prepare-site-assets.py` (`fonts`) and `scripts/prepare-card-fonts.py --cjk-only`. Otherwise a new character falls back to a system font; a test reports it.
 - **The gallery above** is listed in `templates/templates.json`. With `node scripts/qa/serve.mjs` running, `node --experimental-strip-types scripts/qa/templates.mjs render tables` draws the pictures and writes the tables.
-- **Showroom and screenshots.** With the same server running, run `node --experimental-strip-types scripts/qa/templates.mjs thumbs --jobs 1 --cpu` to rebuild the strip. Run `node scripts/qa/shots.mjs --cpu` to capture the five page views, then `node scripts/qa/tour.mjs` to encode the tour with FFmpeg.
+- **Showroom and screenshots.** With the same server running, run `node --experimental-strip-types scripts/qa/templates.mjs thumbs --jobs 1 --cpu` to rebuild the strip. Set `VITE_GITHUB_REPOSITORY` to `owner/repo` before starting the preview server to include the GitHub link. For each language (`en` and `zh-TW`), run `node scripts/qa/shots.mjs --lang en --cpu` to capture all six screens, then `node scripts/qa/tour.mjs --lang en` to encode the MP4 and animated WebP with FFmpeg. Replace `en` in both commands for Traditional Chinese.
 - **Preview a combination** without editing the profile: `?preview=1&material=graphite&theme=flagship-chip&effect=soft-sheen&strength=60`.
 - **Fonts:** Fraunces, DM Sans, Marcellus, Cactus Classical Serif, Shippori Mincho, Gowun Batang, WDXL Lubrifont and Noto CJK, all under the SIL Open Font License.
 
