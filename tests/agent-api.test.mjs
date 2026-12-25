@@ -4,7 +4,7 @@ import test from 'node:test'
 import {agentFiles} from '../scripts/agent-catalogue.mjs'
 import {promptFor} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,presentation,previewLink} from '../src/smart/route.ts'
-import {designEdits,localCard,localEdits} from '../src/smart/local-card.ts'
+import {designEdits,reviewEdits,localCard,localEdits} from '../src/smart/local-card.ts'
 import {sampleFields} from '../src/smart/examples.ts'
 import {withEdits,wordsOn,readEdits} from '../src/card-edits.ts'
 import sample from './fixtures/demo-profile.json' with {type:'json'}
@@ -178,7 +178,7 @@ test('one-click sharing rebuilds the chosen style and includes only approved pub
  assert.equal(parseLink(previewLink(href,look,'ja',{}),root).mode,'style')
  assert.throws(()=>previewLink(href,look,'en',{title:'a@example.org'}))
 })
-test('demo proofs fill omissions, flag examples and keep personal details out of links',()=>{
+test('only unnamed proofs include samples, named renders keep omissions blank and details out of links',()=>{
  const spec={looks:[1],lang:'zh-TW',title:'CTO',headline:'Design'}
  const link=matchLink(root,spec)
  const {draft,locale,look}=presentation(new URL(link).hash.replace('#match?','#live?'))
@@ -192,10 +192,19 @@ test('demo proofs fill omissions, flag examples and keep personal details out of
  assert.equal(actual.headline,'Design')
  assert.equal(blank.name,'您的姓名')
  assert.equal(actual.alternateName,'')
- for(const key of ['company','telephone','email','address'])assert.ok(actual[key]&&actual[key]===blank[key])
+ for(const key of ['company','telephone','email','address']){
+  assert.ok(blank[key])
+  assert.equal(actual[key],'')
+ }
  const samples=edits=>sampleFields(sample,withEdits(sample,edits),locale)
  assert.deepEqual(samples(draw(null)),['name','company','telephone','email','address'])
- assert.deepEqual(samples(personal),['company','telephone','email','address'])
+ assert.deepEqual(samples(personal),[])
+ const typed=reviewEdits(sample,look.selection.theme,locale,draft,null,'Local name')
+ assert.equal(words(typed).name,'Local name')
+ assert.deepEqual(samples(typed),[])
+ assert.deepEqual(samples(draw(typed)),[])
+ const previouslyAnonymous=reviewEdits(sample,look.selection.theme,locale,draft,draw(null),'Local name')
+ assert.deepEqual(samples(previouslyAnonymous),[])
  const custom=draw(null,{name:'Test Person',company:'Test Studio',telephone:'',email:'',address:''})
  assert.deepEqual(samples(custom),[])
  assert.equal(words(draw(custom)).company,'Test Studio')

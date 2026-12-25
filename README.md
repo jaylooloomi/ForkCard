@@ -54,7 +54,7 @@
 
 [Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), choose **Copy prompt**, and paste it into an assistant with web access. The prompt uses the interface language and links to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on the site you opened. ForkCard itself never sends your details to an AI service.
 
-1. **Give a brief.** Tell the assistant what name or nickname to print, your role and who will receive the card. It checks your instructions and any authorized memory or project `MEMORY.md` first. The prompt asks it to wait for missing details before rendering. You can request an anonymous sample.
+1. **Fill in the brief.** The assistant shows a table with confirmed public details from your chat or authorized memory. Reply by number with a name, exact title, audience and one task you do for them. You can delegate the wording. Style, exclusions, company, public contacts and QR destination are optional.
 2. **Compare three designs.** The assistant picks one theme for your work and proposes three material, finish and effect combinations. For example, the coffee illustration can appear on walnut, kraft paper or linen. An assistant with rendering and attachment tools can show the front and back in chat. Ask for changes in plain language.
 3. **Review and apply.** [Try the coffee roaster preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Editing a field shows the corresponding face. Enter a name locally and check the public text to keep. **Use this design** saves it in this browser. You have 15 seconds to undo.
 
@@ -76,7 +76,7 @@ const url = await window.ForkCard.link(spec)   // Public review link
 await window.ForkCard.preview(spec)           // Review before saving
 ```
 
-Use `await ForkCard.render(spec, {name})` for an approved display name. Check `needsName` and `sampleFields` before attaching the `front` and `back` PNG data URLs as files. On the demo, omitted contact fields in a proof use sample data. Pass `""` to hide a field. A [two-sided sample](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster) contains no private draft.
+Use `await ForkCard.render(spec, {name})` for an approved display name. Check `needsName` and `sampleFields` before attaching the `front` and `back` PNG data URLs as files. Named renders leave omitted company and contact details blank. An unnamed demo may show sample data. A [two-sided sample](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster) contains no private draft.
 
 `ForkCard.preview(spec, localCard)` instead opens a complete local draft. Omitted private fields are blank. See the [agent index](https://jaylooloomi.github.io/fork-card/llms.txt) for the guide, API and example routes. The older `#claude` entry and `claude.json` still work.
 
@@ -266,7 +266,7 @@ Want an assistant to publish your own site? Give a coding agent with GitHub acce
 
 > Fork https://github.com/jaylooloomi/fork-card into my verified GitHub account or reuse my existing fork. Work only in my fork. Read README.md and skills/edit-business-card/SKILL.md, run `npm ci` and `npm run assets:list`, and suggest a design that fits my work and preferences.
 >
-> Use my instructions and authorized context. Ask for missing display name, role and audience. Show me both faces, all proposed public fields, the appearance, languages and links. Use only confirmed public details. Remove all sample data, including localized addresses, expertise, contact details and `demoContact`. Leave optional unknowns blank. Check the GitHub owner and QR destination against my fork or my approved HTTPS override.
+> Use my instructions and authorized context. Show a numbered table with my name, role, audience, one real task, preferences and optional public contact fields. Wait for my reply. Show me both faces, all proposed public fields, the appearance, languages and links. Use only confirmed public details. Remove all sample data, including localized addresses, expertise, contact details and `demoContact`. Leave optional unknowns blank. Check the GitHub owner and QR destination against my fork or my approved HTTPS override.
 >
 > Wait for my approval before publishing. Run tests and build, deploy only my fork to GitHub Pages and verify the live URL. Decode the rendered QR and check its clickable link before and after deployment. For the default destination, verify a combined 1500 × 1800 PNG. Keep the license and attribution, never commit secrets, and report the URL, results and limitations.
 

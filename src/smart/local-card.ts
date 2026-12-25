@@ -36,17 +36,30 @@ export function localEdits(card:LocalCard,draft:Draft,theme:string,locale:Locale
  }
 }
 
-// The demo fills gaps only in proofs and design previews. Explicit blanks win.
-// A complete private replacement via preview() still starts from localEdits.
+// Named renders use only approved values. A public sample may still illustrate the layout.
 export function designEdits(base:Profile,theme:string,locale:Locale,draft:Draft,saved:Edits|null=null,local?:LocalCard):Edits{
- const card=local===undefined?undefined:localCard(local)
- if(!isSample(base))return card?localEdits(card,draft,theme,locale):change(base,saved,theme,locale,draft)
- const {company,address,telephone,email}=wordsOn(base,locale)
- const mailbox=exampleMailbox(email)
- if(card)return localEdits({company,address,telephone,email:mailbox,...card},draft,theme,locale)
+ if(local!==undefined)return localEdits(localCard(local),draft,theme,locale)
+ return reviewEdits(base,theme,locale,draft,saved)
+}
+
+export function reviewEdits(base:Profile,theme:string,locale:Locale,draft:Draft,saved:Edits|null,typedName?:string):Edits{
  const next=change(base,saved,theme,locale,draft)
+ if(!isSample(base))return next
  const words=next.words[locale]??={}
- if(words.name===undefined&&next.words[next.main]?.name===undefined)words.name=labels(locale).exampleName
+ const main=next.words[next.main]
+ if(typedName!==undefined)words.name=typedName
+ const name=words.name??main?.name
+ const mailbox=exampleMailbox(wordsOn(base,locale).email)
+ if(name!==undefined&&name!==labels(locale).exampleName&&name!==labels(next.main).exampleName){
+  words.alternateName??=main?.alternateName??''
+  words.company??=main?.company??''
+  words.address??=main?.address??''
+  next.shared.telephone??=''
+  // Older anonymous reviews saved the generated mailbox as an explicit value.
+  if(!next.shared.email||next.shared.email===mailbox)next.shared.email=''
+  return next
+ }
+ if(name===undefined)words.name=labels(locale).exampleName
  if(words.name!==undefined)words.alternateName??=next.words[next.main]?.alternateName??''
  next.shared.email??=mailbox
  return next

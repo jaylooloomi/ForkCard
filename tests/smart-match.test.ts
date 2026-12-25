@@ -73,9 +73,15 @@ test('the single prompt is localized and never includes a draft or URL credentia
   assert.ok(prompt.endsWith(`https://example.test/project/#match?lang=${lang}&looks=`)&&prompt.includes(fields.join(', ')),lang)
   assert.ok(prompt.includes('MEMORY.md')&&prompt.includes('memory.md'),lang)
   assert.ok(prompt.indexOf('ForkCard.render(spec, {name})')<prompt.indexOf('#proof?'),lang)
+  const form=prompt.split('\n').filter(line=>line.startsWith('|'))
+  assert.equal(form.length,16,lang)
+  assert.deepEqual(form.slice(2).map(line=>Number(line.split('|')[1])),Array.from({length:14},(_,i)=>i+1))
+  assert.ok(prompt.indexOf('| 14 |')<prompt.indexOf('agent.md'),lang)
   if(lang==='zh-TW'){
-   assert.match(prompt,/省略鍵.*sampleFields.*留白/)
-   assert.match(prompt,/出圖前.*姓名或暱稱.*職稱.*使用場合.*停下等我回答/)
+   assert.match(prompt,/完整的 Markdown.*停下等我回答/)
+   assert.match(prompt,/解決什麼問題.*實際工作/)
+   assert.match(prompt,/未答就留白/)
+   assert.doesNotMatch(prompt,/示例補滿|三項齊全|只問缺少/)
    assert.match(prompt,/needsName/)
   }
   prompts.add(prompt)

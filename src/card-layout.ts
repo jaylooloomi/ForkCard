@@ -151,7 +151,15 @@ export function cardLayout(profile:Profile):CardLayout{
    return y
   }
   // A card with more to say than it holds is set smaller as a whole, until all of it is on the card.
-  while(stack()>bottom)scale*=.98
+  let end=stack()
+  while(end>bottom){scale*=.98;end=stack()}
+  // Without contact lines the name block stands alone. Move the whole block,
+  // including the foil rule, down toward the centre without moving it past the top third.
+  if(side==='front'&&room.has('name')&&!CONTACTS.some(field=>room.has(field))){
+   const offset=Math.min(900/3-top,(bottom-end)/2)
+   for(const place of room.values())place.top+=offset
+   rules.front.top+=offset
+  }
   const full=(field:Field)=>FIELDS[field].size*scale
   const together=(fields:readonly Field[],of:readonly Locale[])=>Math.min(...fields.filter(field=>room.has(field)).map(field=>fit(textsOf(field,of),full(field),width(field),room.get(field)!.lines)))
   const contacts=side==='front'?together(CONTACTS,locales):0

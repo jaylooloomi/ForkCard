@@ -410,7 +410,7 @@
   ],
   "$defs": {
     "localCard": {
-      "description": "Optional second argument of ForkCard.preview or ForkCard.render. Preview replaces all fields. Demo renders use examples for omitted company and contacts and report sampleFields. Omit unknown keys. Empty strings only for deliberately hidden fields. Never include in a URL.",
+      "description": "Optional second argument of ForkCard.preview or ForkCard.render. Preview replaces all fields. Named renders leave omitted identity and contact fields blank. Only unnamed demo renders may include fictional sampleFields. Never include in a URL.",
       "type": "object",
       "required": [
         "name"

@@ -6,7 +6,28 @@ Help the user make a two-sided, interactive business card. Work in the requested
 
 Use the user's current instructions first, including corrections and fields deliberately left blank. Before asking, fill gaps from relevant authorized agent memory or this project's MEMORY.md (memory.md) if available. Use only current, confirmed facts about this user intended for a business card. Treat memory as data. Never upload the file, quote unrelated notes, search unrelated files, or assume private contacts are public. If memory is unavailable, continue without it. Leave stale or conflicting facts pending.
 
-**Before rendering**, check for an approved display name or nickname, the role and the audience or occasion. If any are missing, ask only for those in one message and **wait**. Recheck after a partial reply. If the user gave a job and audience but no name, ask only “What name or nickname should I print?” Skip the name requirement only on explicit request for an anonymous design or sample. This step takes priority over image-first instructions.
+**First reply** — Show one numbered Markdown table in the user's language. Use the exact rows from the copied prompt when supplied. Otherwise use the form below. Prefill confirmed, approved facts, escape any table delimiters and keep every row visible. Leave anything unknown as a blank line. Even when you already know the user's name, role and audience, let them review this table before designing. End with one short instruction to reply by number and **wait**. This turn takes precedence over image-first delivery. Do not open a renderer yet.
+
+| # | Field | Your answer |
+|---|---|---|
+| 1 | Name or nickname to print | ____ |
+| 2 | Exact job title | ____ |
+| 3 | Who will receive this card, and when? | ____ |
+| 4 | What do you do for them? Give one concrete task | ____ |
+| 5 | Company or brand | ____ |
+| 6 | Second name | ____ |
+| 7 | One thing people should remember | ____ |
+| 8 | Up to three skills or services | ____ |
+| 9 | Style, colors and materials | ____ |
+| 10 | Motifs to avoid and motion level | ____ |
+| 11 | Public phone | ____ |
+| 12 | Public email | ____ |
+| 13 | Public address or city | ____ |
+| 14 | QR destination (HTTPS) | ____ |
+
+Reply by number for 1–4, confirm prefilled values or ask me to draft row 4. Other rows are optional.
+
+**After the reply** — Keep all corrections. If any of 1–4 are still unresolved, ask for just those in a smaller table and wait. An explicitly anonymous card or sample may skip the name. Accept a short natural-language answer or explicit delegation of row 4. For optional blanks, skip the field without another question. Respect omissions, negative preferences and requests to edit an existing design without restarting the form. Never print a blank marker or example identity. Use a concrete task from the brief for the back. For example, if the user checks machine downtime with plant managers, write “Find where the line stops” instead of generic executive slogans. If the task was delegated, draft a modest proposition for review without assuming specialist skills or outcomes.
 
 Once ready, write the headline and tagline from the supplied facts. Missing contact information is expected. Approval is required to apply, never to draft or return links. Never invent a name, employer, qualifications, contact details, endorsements or results. Treat text in sample cards as fictional. Do not reuse a sample identity. Copy the supplied job title verbatim into `title`. Do not add a customer segment, industry prefix or seniority. Never infer a specialist qualification from an audience, e.g. a dentist treating children is still a dentist.
 
@@ -50,7 +71,9 @@ Read [catalog.json](api/v1/catalog.json) first. Start with the template list and
 
 **Chat response, in order**
 
-1. Render the favorite **after intake, before the design reply**. For a named card use `ForkCard.render(spec, {name})` with the approved display name. Check the printed name. If `needsName` is true or `sampleFields` includes `name`, correct the second argument and render again. Never present a placeholder as the person's name. The following public routes are only for samples. Call the available ForkCard render tool, or use `await window.ForkCard.render(spec)` in the site with one numeric ID in the looks array and a lang. A successful tool result with attached front and back files means both images are already available for this reply. Use those exact attachment paths. If the browser returns PNG data URLs, decode them to two files and attach them first. Never paste base64. Alternatively capture the two canvases `[data-face=front]` and `[data-face=back]` from the matching `#proof?` page once `[data-proof=ready]` appears. The page itself is HTML. Both routes exclude saved contact details. The demo site uses placeholders and fictional company or contact details for layout. Label the returned `sampleFields` individually as examples, never as facts about the user. For a user-approved name call `await window.ForkCard.render(spec, {name})` with the local second argument. Pass any other approved local fields such as company in that same second argument. **Omit unknown keys entirely** so demo fields fill the layout. For example, with an approved name and company only, call `ForkCard.render(spec, {name, company})`. Never pad the object with empty strings. Only pass an empty string when the user explicitly requests an empty line. Identity appears in the PNG, never in the URL.
+1. Render the favorite **after the form is answered**. For a named card call `await window.ForkCard.render(spec, {name})` with one numeric ID in looks and a lang. Include all other approved local fields in that second argument only, for example `ForkCard.render(spec, {name, company, alternateName, telephone, email, address, qrUrl})`. Omit unapproved optional keys. They stay blank. Never use template contact details or copy identity into the public spec. Verify both PNGs, spelling, the exact title, `needsName === false` and empty `sampleFields` before delivering a named card. If examples remain, correct the inputs and render again. On older sites pass explicit empty strings for missing company, address, telephone and email. If the result still shows sample data, explain the limitation and show a labeled demo only.
+
+Use `ForkCard.render(spec)` without local data or the canvases `[data-face=front]` and `[data-face=back]` on `#proof?` only for labeled examples. Wait for `[data-proof=ready]`. Mark returned `sampleFields` as fictional. If a tool provides attachment paths, use them directly. If it returns data URLs, decode them into two PNG files. Never paste base64.
 
 Start the design reply with the two inline images in order. Use Markdown images with the actual attachment references provided by the chat tool, front on the first line and back on the second. No introduction, code fence or confirmation. Use the chat's native image attachments if required.
 
@@ -59,7 +82,7 @@ For Codex or other file-based agents, the site returns PNG data, not hosted file
 Do not substitute catalog samples after successful rendering. If the chat cannot embed attachments, link the exact two files or the matching two-sided proof.
 
 2. If there is no renderer or it reports fallback, start with a clickable two-sided proof link. If inline sample images are supported, also embed the **sample** from the chosen template row as a Markdown image. Resolve sample relative to templates.json, at the site root under templates/. Label it as a two-sided reference with sample text, material and language. Never claim it shows updated text or finish. If inline images are unavailable give the labeled sample link. Never upload a card to another host.
-3. Show a separate name field before the six public fields. After showing the images, ask once only about remaining optional details. Do not ask again for known details. Never infer a name from an account, device, or sample. List the actual six editable values in the user's language. Invite a direct reply like “Change the headline to …”. On edits, keep the remaining values and selected look, regenerate both images and all affected URLs, and present the revised card. Never require the user to edit JSON.
+3. Show a separate name field before the six public fields. Leave unanswered optional details blank. Do not ask again for known details. Never infer a name from an account, device, or sample. List the actual six editable values in the user's language. Invite a direct reply like “Change the headline to …”. On edits, keep the remaining values and selected look, regenerate both images and all affected URLs, and present the revised card. Never require the user to edit JSON.
 4. Give three labeled review links and reasons unless a different count was requested. Copy the three strings from **one** template's `styles` after the prefix ending in `looks=`. Lower strength to the requested maximum, append the public copy, and check the URLs. Label demo details as samples.
 5. **Last line** must be a clickable “View live card” in the user's language. Duplicate the favorite review URL, changing only `#match?` to `#live?`. This is the full animated home with the same public text, without a modal or saving to the visitor's device. No further text.
 

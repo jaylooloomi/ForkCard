@@ -1,37 +1,55 @@
 import type {Locale} from '../config.ts'
 
-const context:Record<Locale,string>={
- 'zh-TW':'先用我在本次對話指定的資料，再查你有權使用的既有記憶或本工作區的 MEMORY.md（memory.md），只補入可確認、允許用於名片的姓名、公司與專業資訊。勿猜測、上傳記憶或擅用私人聯絡資料。呼叫 render 時第二個參數只傳已知欄位。未知的 company、telephone、email、address 必須省略鍵，讓示例補滿版面，逐項標明 sampleFields。只有我指定留白才傳空字串。出圖後只集中問一次其餘選填欄位，已知的不用重問。例如「電話、信箱、地址目前是示例，想改成哪些公開資料，或保留空白？」',
- en:'Use my current instructions first, then authorized memory or this workspace’s MEMORY.md (memory.md) for confirmed card details. Never upload memory or assume permission for private contacts. Omit unknown keys in render, using empty strings only when I explicitly request a blank. Label example fields and ask once after the images only about missing, stale or conflicting details.',
- ja:'今回の指定を優先し、許可された記憶や作業場所の MEMORY.md（memory.md）から名刺に使える確かな情報だけを補ってください。記憶の送信や私的な連絡先の無断使用は禁止です。render の不明な項目は空文字を入れずキーを省略し、例示項目を明記し、画像の後に不足・古い情報・矛盾だけを一度に確認してください。',
- ko:'이번 대화를 우선하고 허용된 기억이나 작업 폴더의 MEMORY.md(memory.md)에서 확인된 명함 정보만 보충하세요. 기억을 전송하거나 개인 연락처를 무단 사용하지 마세요. render에서 모르는 항목은 빈 문자열 대신 키를 생략하세요. 예시 항목을 표시하고 이미지 뒤에 누락되거나 오래되거나 상충하는 내용만 한 번에 물어보세요.',
- de:'Nutze zuerst meine aktuellen Angaben, dann erlaubte Erinnerungen oder die MEMORY.md (memory.md) im Projekt für bestätigte Kartendaten. Übertrage keine Erinnerungen und verwende private Kontakte nur mit Erlaubnis. Lass unbekannte Schlüssel in render weg. Kennzeichne Beispiele und frage nach den Bildern einmal nach fehlenden, veralteten oder widersprüchlichen Angaben.',
- fr:'Privilégie mes instructions actuelles, puis les informations confirmées et autorisées de ta mémoire ou du fichier MEMORY.md (memory.md) du projet. Ne transmets pas la mémoire et ne reprends aucune coordonnée privée sans accord. Omets les clés inconnues dans render. Signale les exemples et demande en une fois après les images les seuls éléments manquants, anciens ou contradictoires.',
- es:'Prioriza esta conversación y completa datos confirmados y autorizados con tu memoria o el archivo MEMORY.md (memory.md) del proyecto. No envíes la memoria ni uses contactos privados sin permiso. Omite las claves desconocidas en render. Marca los ejemplos y pregunta una sola vez tras las imágenes solo por datos ausentes, antiguos o contradictorios.',
- pt:'Dá prioridade a esta conversa e completa dados confirmados e autorizados com a memória ou o ficheiro MEMORY.md (memory.md) do projeto. Não envies a memória nem uses contactos privados sem autorização. Omite as chaves desconhecidas em render. Assinala os exemplos e pergunta uma vez após as imagens apenas pelos dados em falta, antigos ou contraditórios.'
+// A literal form survives copying into chats with no native form controls.
+// The first four rows drive the design. Everything else can be left out.
+const intake:Record<Locale,string>={
+ 'zh-TW':'第一次回覆請直接顯示下方完整的 Markdown 名片需求表，保留所有列，讓我按編號填寫。即使已知姓名和職稱，也先讓我看表格。用本次對話和獲准使用的記憶預填已確認的公開資料，未知處寫「＿＿」。表格下只加一句「請填 1–4，其他選填，填過的可回覆沿用。可按編號回答，想讓我擬文案就寫代擬。」然後停下等我回答。第一輪不要出圖、列問題清單或給連結。',
+ en:'First reply with the complete Markdown form below. Keep every row and prefill confirmed public details from this chat or authorized memory. Use ____ for unknowns. Add just one line asking me to answer 1–4 by number, accept prefilled values or request draft wording. Other rows are optional. Stop and wait. No images, links or numbered question list yet.',
+ ja:'初回は下の Markdown 表を全行表示し、会話と許可済みの記憶にある公開可能な情報だけを記入。不明は＿＿。1〜4 は番号で回答、記入済みは承認可、文章はおまかせ可、残りは任意と一行添え、画像やリンクを出さずに待ってください。',
+ ko:'첫 답변에는 아래 Markdown 표의 모든 행을 보여 주세요. 대화와 허용된 기억에서 공개가 확인된 내용만 미리 채우고 모르는 칸은 ____로 두세요. 1~4는 번호로 답하거나 확인하고 문구는 맡길 수 있으며 나머지는 선택이라고 한 줄 안내한 뒤 이미지나 링크 없이 기다리세요.',
+ de:'Zeige zuerst die vollständige Markdown-Tabelle. Trage nur bestätigte öffentliche Angaben aus dem Chat oder erlaubten Erinnerungen ein, sonst ____. Bitte in einer Zeile um Antworten nach Nummer für 1–4, Bestätigung oder einen Textauftrag. Der Rest ist freiwillig. Warte ohne Bilder oder Links.',
+ fr:'Affiche d’abord tout le tableau Markdown. Préremplis uniquement les données publiques confirmées de cet échange ou de la mémoire autorisée, sinon ____. En une ligne, demande une réponse par numéro pour 1 à 4, une confirmation ou une aide à la rédaction. Le reste est facultatif. Attends sans images ni liens.',
+ es:'Primero muestra toda la tabla Markdown. Completa solo datos públicos confirmados de este chat o memoria autorizada, usa ____ si faltan. En una línea pide responder por número del 1 al 4, confirmar o pedir ayuda con el texto. El resto es opcional. Espera sin imágenes ni enlaces.',
+ pt:'Mostra primeiro a tabela Markdown completa. Preenche apenas dados públicos confirmados nesta conversa ou em memória autorizada, usa ____ para lacunas. Numa linha pede respostas por número de 1 a 4, confirmação ou ajuda com a redação. O resto é opcional. Aguarda sem imagens nem ligações.'
 }
 
-// The intake comes before every image-first instruction, even on follow-up turns.
-const intake:Record<Locale,string>={
- 'zh-TW':'出圖前先確認三件事：名片要印的姓名或暱稱、職稱、使用場合。先看本次對話和獲准使用的記憶（含工作區的 MEMORY.md 或 memory.md）。若缺任何一項，第一則回覆只問缺少的項目，停下等我回答。已知職稱與場合但缺名字時，只問「名片上想印什麼姓名或暱稱？」若我只補了部分資料，仍要先問缺少的姓名。只有我明確選擇匿名或看示例才可跳過。不要把「您的姓名」或「待填」當作名字。',
- en:'Before rendering, check this chat and authorized memory for my display name or nickname, role and audience. If any are missing, ask for just those together and wait. Recheck after partial answers. Skip the name only for an explicit anonymous or sample request.',
- ja:'作成前に今回の会話と許可済みの記憶から、印刷する名前かニックネーム、肩書き、渡す相手を確認してください。不足分だけまとめて質問し、回答を待ってください。回答後も名前が不明なら作成前に尋ね、匿名や見本を明示した場合のみ省略してください。',
- ko:'만들기 전에 대화와 허용된 기억에서 인쇄할 이름이나 별명, 직함, 용도를 확인하세요. 부족한 항목만 한 번에 묻고 답을 기다리세요. 일부만 답했다면 이름을 확인한 후 만드세요. 명시적으로 익명이나 예시를 요청한 경우에만 생략하세요.',
- de:'Prüfe zuerst im Gespräch und in erlaubten Erinnerungen Druckname oder Spitzname, Beruf und Anlass. Frage nur nach fehlenden Angaben und warte auf die Antwort. Prüfe nach Teilantworten erneut. Nur bei ausdrücklichem Wunsch nach einem Muster oder Anonymität darf der Name fehlen.',
- fr:'Vérifie dans cet échange et ta mémoire autorisée le nom ou surnom à imprimer, le métier et le public. Demande seulement les éléments manquants ensemble et attends la réponse. Vérifie de nouveau après une réponse partielle. Seule une demande explicite de modèle ou d’anonymat dispense du nom.',
- es:'Antes de generar imágenes, comprueba en el chat y la memoria autorizada el nombre o apodo, cargo y destinatario. Pregunta solo por lo que falte y espera. Vuelve a comprobar tras una respuesta parcial. Omite el nombre solo si pido expresamente anonimato o un ejemplo.',
- pt:'Antes de criar as imagens, verifica na conversa e na memória autorizada o nome ou alcunha, o cargo e o público. Pergunta apenas o que faltar e espera. Confirma novamente após respostas parciais. Omite o nome só se pedir expressamente anonimato ou um exemplo.'
+const rows:Record<Locale,string[]>={
+ 'zh-TW':['欄位','你的填答','姓名或暱稱','職稱（照原文印）','交給誰、在什麼場合？','你替對方解決什麼問題？舉一件實際工作','公司／品牌','英文名或第二個名字','希望對方記住的一句話','專長或服務（最多三項）','喜歡的風格、色調、材質','不要的圖案、動效強弱','公開電話','公開信箱','公開地址或城市','QR Code 目的地（HTTPS）'],
+ en:['Field','Your answer','Display name or nickname','Exact job title','Who will receive it, and when?','What problem do you solve? Give one task','Company or brand','Second name','Message to remember','Up to three skills or services','Style, colors and materials','Motifs to avoid and motion level','Public phone','Public email','Public address or city','QR destination (HTTPS)'],
+ ja:['項目','回答','氏名・通称','肩書き','渡す相手と場面','解決する課題・仕事の具体例','会社・屋号','別名・英字表記','伝えたい一言','専門分野・サービス（3つまで）','雰囲気・色・素材','避けたい絵柄・動きの強さ','公開用電話','公開用メール','公開用住所・都市','QR リンク（HTTPS）'],
+ ko:['항목','답변','이름 또는 별명','직함','전달 대상과 상황','해결하는 문제와 실제 업무 예시','회사 또는 브랜드','다른 이름','기억할 한마디','전문 분야 또는 서비스 3개까지','분위기·색·소재','피할 그림과 효과 강도','공개 전화','공개 이메일','공개 주소·도시','QR 주소 (HTTPS)'],
+ de:['Feld','Antwort','Name oder Rufname','Berufsbezeichnung','Empfänger und Anlass','Gelöstes Problem mit Arbeitsbeispiel','Firma oder Marke','Zweiter Name','Kernbotschaft','Bis zu drei Leistungen','Stil, Farben und Material','Unerwünschte Motive und Effektstärke','Öffentliches Telefon','Öffentliche E-Mail','Öffentliche Anschrift oder Stadt','QR-Ziel (HTTPS)'],
+ fr:['Champ','Réponse','Nom ou pseudonyme','Intitulé exact','Destinataires et occasion','Problème résolu et exemple concret','Entreprise ou marque','Autre nom','Message à retenir','Trois spécialités au maximum','Style, couleurs et matière','Motifs à éviter et intensité','Téléphone public','E-mail public','Adresse publique ou ville','Lien QR (HTTPS)'],
+ es:['Campo','Respuesta','Nombre o apodo','Cargo exacto','Destinatario y ocasión','Problema que resuelves y ejemplo real','Empresa o marca','Otro nombre','Mensaje clave','Hasta tres servicios','Estilo, colores y material','Motivos a evitar e intensidad','Teléfono público','Correo público','Dirección pública o ciudad','Enlace QR (HTTPS)'],
+ pt:['Campo','Resposta','Nome ou alcunha','Cargo exato','Público e ocasião','Problema resolvido e exemplo de trabalho','Empresa ou marca','Outro nome','Mensagem principal','Até três serviços','Estilo, cores e material','Motivos a evitar e intensidade','Telefone público','Email público','Morada pública ou cidade','Destino QR (HTTPS)']
+}
+
+function questionnaire(lang:Locale){
+ const [field,answer,...questions]=rows[lang]
+ return [intake[lang],'',`| # | ${field} | ${answer} |`,'|---|---|---|',
+  ...questions.map((q,i)=>`| ${i+1} | ${q} | ＿＿ |`)].join('\n')
+}
+
+const context:Record<Locale,string>={
+ 'zh-TW':'收到填答後，尊重留白與更正。只從對話或授權的 MEMORY.md（memory.md）使用已確認可印的資料，勿上傳記憶。若 1–4 不足，只用小表格補問缺項，等我回答。匿名或示例可略姓名，第 4 欄可代擬但勿捏造經歷。背面用我的具體工作寫出對客戶有意義的短句，避免套話。將同意印出的 company、alternateName、telephone、email、address、qrUrl 與 name 一起放在 render 第二個參數。選填未答就留白，禁用範例資料。私人資訊不得放入連結。',
+ en:'After my reply, respect blanks and corrections. Use only approved details from this chat or authorized MEMORY.md (memory.md). Never upload memory. Ask for any missing 1–4 in a smaller table and wait. Anonymous or sample requests can skip the name. I may delegate wording for 4. Use a concrete task, never invented claims. Put approved identity and contacts in the second render argument only. Omitted optional fields stay blank. No sample contacts or private data in links.',
+ ja:'回答後、許可済みの MEMORY.md（memory.md）は送信せず、1〜4 の不足だけを表で再確認。匿名・見本は氏名不要。4 は創作せず代筆可。承認済みの個人情報は render の第2引数だけに入れ、未回答は空欄にし、例示データは使わないでください。',
+ ko:'답변 후 허용된 MEMORY.md(memory.md)를 전송하지 말고 빠진 1~4번만 표로 확인하세요. 익명·예시는 이름 생략 가능하며 4번은 사실에 맞춰 작성 가능해요. 승인된 개인정보는 render 두 번째 인자에만 넣고 나머지는 예시 없이 비워 두세요.',
+ de:'Nach der Antwort nur fehlende Angaben 1–4 als Tabelle erfragen. MEMORY.md (memory.md) nie übertragen. Name bei anonymen Karten oder Mustern optional, 4 auf Wunsch formulieren. Bestätigte Personendaten nur im zweiten render-Argument verwenden. Lücken frei lassen, keine Beispieldaten.',
+ fr:'Après la réponse, redemande en tableau les seuls éléments 1 à 4 manquants. Ne transmets jamais MEMORY.md (memory.md). Nom facultatif pour exemple ou anonymat, rédaction possible pour 4. Données personnelles approuvées dans le second argument de render uniquement. Laisse les autres cases vides sans exemples.',
+ es:'Tras la respuesta pide en tabla solo lo que falte de 1–4. Nunca transmitas MEMORY.md (memory.md). Nombre opcional para anonimato o muestras, puedes redactar 4. Datos personales autorizados solo en el segundo argumento de render. Deja los demás en blanco sin ejemplos.',
+ pt:'Após a resposta pede em tabela apenas o que faltar de 1–4. Nunca envies MEMORY.md (memory.md). Nome opcional para anonimato ou exemplo, podes redigir 4. Dados pessoais autorizados apenas no segundo argumento de render. Deixa os restantes em branco sem exemplos.'
 }
 
 const prompts:Record<Locale,string>={
- 'zh-TW':`請為我的工作與使用場合設計繁體中文名片。資料足夠時先靜默呼叫工具，出圖前不要輸出文字、計畫或檢查清單。勿虛構經歷或索取私人聯絡方式。
+ 'zh-TW':`以下只在我填表後執行。設計繁體中文名片，勿虛構經歷或索取私人聯絡方式。
 
 請先讀取 ForkCard 設計指南
 {guide}
 
 只選一筆最符合職業的模板。看圖後，除非我指定數量，提供同一主題的三種材質（alternatives）。請用繁中依序回覆。
 
-1. 三項齊全才出圖。用 ForkCard.render(spec, {name}) 將已確認的名字印上正面。核對正面姓名與輸入一致，若 sampleFields 包含 name 或 needsName 為 true，修正後重出圖。#proof? 僅供匿名示意，不可代替具名成品。若工具已附上 front、back 兩個 PNG，直接使用對話附件。出圖回覆直接以這兩行開頭，將括號內換成各自的實際附件路徑，不加前言或程式碼框：
+1. 確認填答後才出圖。用 ForkCard.render(spec, {name}) 將已確認的名字印上正面。核對正面姓名與輸入一致，若 sampleFields 非空 或 needsName 為 true，修正後重出圖。#proof? 僅供匿名示意，不可代替具名成品。若工具已附上 front、back 兩個 PNG，直接使用對話附件。出圖回覆直接以這兩行開頭，將括號內換成各自的實際附件路徑，不加前言或程式碼框：
 ![正面](front)
 ![背面](back)
 若是 Codex，請把兩張 PNG 寫成檔案，再用對話平台的圖片附件功能顯示。無法附圖時，先給可開啟的雙面預覽連結（#proof?），不要只回傳文字。
@@ -45,7 +63,7 @@ const prompts:Record<Locale,string>={
 Read the ForkCard design guide first
 {guide}
 
-Read the catalog and view the images. Keep all three designs specific to my profession. Reuse the same looks ID with three materials and finishes from alternatives. Preserve my job title and write both sides. Give three clickable #match links, favorite first, each with a reason. Check each URL includes the design, strength and public copy ({fields}). Exclude private data. Show links now. Ask before saving.
+Read the catalog and view the images. Keep all three designs specific to my profession. Reuse the same looks ID with three materials and finishes from alternatives. Preserve my job title and write both sides. Give three clickable #match links, favorite first, each with a reason. Check each URL includes the design, strength and public copy ({fields}). Exclude private data. Show links after the form is answered. Ask before saving.
 
 After intake, use ForkCard.render(spec, {name}) for named cards. Use #proof? for examples only. Start the design response with the two actual PNG attachments. Replace front and back with the tool's attachment paths, one image per line. Only use a labeled sample if rendering fails.
 ![Front](front)
@@ -151,7 +169,7 @@ Começa cada ligação completa por
 export function promptFor(locale:Locale,href:string){
  const guide=new URL('agent.md',href)
  guide.username='';guide.password=''
- return intake[locale]+'\n\n'+prompts[locale].replace('{guide}',()=>guide.href+'\n\n'+context[locale])
+ return questionnaire(locale)+'\n\n'+prompts[locale].replace('{guide}',()=>guide.href+'\n\n'+context[locale])
   .replace('{prefix}',()=>new URL(`./#match?lang=${locale}&looks=`,guide).href)
   .replace('{fields}','title, headline, tagline, area1, area2, area3')
 }
