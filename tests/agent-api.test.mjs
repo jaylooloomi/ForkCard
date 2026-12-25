@@ -5,6 +5,7 @@ import {agentFiles} from '../scripts/agent-catalogue.mjs'
 import {promptFor} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,presentation,previewLink} from '../src/smart/route.ts'
 import {designEdits,localCard,localEdits} from '../src/smart/local-card.ts'
+import {sampleFields} from '../src/smart/examples.ts'
 import {withEdits,wordsOn,readEdits} from '../src/card-edits.ts'
 import sample from './fixtures/demo-profile.json' with {type:'json'}
 import {homeDesign} from '../src/sample-person.ts'
@@ -177,7 +178,7 @@ test('one-click sharing rebuilds the chosen style and includes only approved pub
  assert.equal(parseLink(previewLink(href,look,'ja',{}),root).mode,'style')
  assert.throws(()=>previewLink(href,look,'en',{title:'a@example.org'}))
 })
-test('personal proofs never mix local names with template contacts or put them in a link',()=>{
+test('demo proofs fill omissions, flag examples and keep personal details out of links',()=>{
  const spec={looks:[1],lang:'zh-TW',title:'CTO',headline:'Design'}
  const link=matchLink(root,spec)
  const {draft,locale,look}=presentation(new URL(link).hash.replace('#match?','#live?'))
@@ -189,12 +190,23 @@ test('personal proofs never mix local names with template contacts or put them i
  assert.equal(actual.name,'Test Person')
  assert.equal(actual.title,'CTO')
  assert.equal(actual.headline,'Design')
- assert.equal(blank.name,'')
- for(const key of ['alternateName','company','telephone','email','address'])assert.equal(actual[key],'')
+ assert.equal(blank.name,'您的姓名')
+ assert.equal(actual.alternateName,'')
+ for(const key of ['company','telephone','email','address'])assert.ok(actual[key]&&actual[key]===blank[key])
+ const samples=edits=>sampleFields(sample,withEdits(sample,edits),locale)
+ assert.deepEqual(samples(draw(null)),['name','company','telephone','email','address'])
+ assert.deepEqual(samples(personal),['company','telephone','email','address'])
+ const custom=draw(null,{name:'Test Person',company:'Test Studio',telephone:'',email:'',address:''})
+ assert.deepEqual(samples(custom),[])
+ assert.equal(words(draw(custom)).company,'Test Studio')
+ for(const key of ['telephone','email','address'])assert.equal(words(draw(custom))[key],'')
+ assert.equal(words(draw(null,{name:'Test Person',email:'office@test.example'})).email,'office@test.example')
  assert.equal(words(draw(personal)).name,'Test Person')
- assert.equal(words(draw(null)).name,'')
+ assert.equal(words(draw(null)).name,blank.name)
+ assert.equal(words(draw(null)).alternateName,'')
  assert.throws(()=>draw(null,{name:'<img>'}))
  assert.doesNotMatch(link,/Test|name|Person/)
  const owner={...sample,demoContact:false}
+ assert.equal(wordsOn(withEdits(owner,designEdits(owner,'forest',locale,draft,null,{name:'Local'})),locale).company,'')
  assert.equal(wordsOn(withEdits(owner,designEdits(owner,'forest',locale,draft)),locale).name,wordsOn(owner,locale).name)
 })
