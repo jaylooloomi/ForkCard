@@ -5,7 +5,7 @@ import {editorCopy} from '../editor-copy'
 import {icons} from '../site/shell'
 import {labels,names} from './labels'
 import {briefCopy} from './brief-copy'
-import {briefFields,essentials,fullPromptFor,guideFor,promptFor} from './assistant'
+import {briefFields,essentials,promptFor} from './assistant'
 import {fieldOrder} from './workflow'
 
 export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false){
@@ -26,10 +26,6 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
      <h2>${t.heading}</h2>
      <p id="agent-text" tabindex="0" dir="auto"></p>
     </div>
-    <div class="brief-tools">
-     <a target="_blank" rel="noopener noreferrer">${b.rules} ↗</a>
-     <button type="button" id="copy-full">${b.backup}</button>
-    </div>
    </div>
    <footer>
     <div><p data-note>${b.privacy}</p><p role="status" hidden></p></div>
@@ -44,7 +40,6 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
  const status=get('[role=status]'),note=get('[data-note]')
  const modes=Array.from(box.querySelectorAll<HTMLButtonElement>('.brief-modes button'))
  const prompt=promptFor(lang,href)
- get<HTMLAnchorElement>('.brief-tools a').href=guideFor(href).href
  function message(text=''){
   status.hidden=!text
   status.textContent=text
@@ -102,7 +97,8 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
   return input
  })
  let copying=false
- async function copy(full:boolean){
+ get<HTMLFormElement>('#brief-form').onsubmit=async event=>{
+  event.preventDefault()
   if(copying)return
   let answers:string[]|undefined
   if(!fields.hidden){
@@ -122,14 +118,13 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
    }
    answers=inputs.map(input=>input.disabled?b.delegate:input.value)
   }
-  const text=(full?fullPromptFor:promptFor)(lang,href,answers)
+  const text=answers?promptFor(lang,href,answers):prompt
   copying=true
   try{
    await navigator.clipboard.writeText(text)
    if(box.open)message(b.ready)
   }catch{
    if(!box.open)return
-   const manual=get<HTMLTextAreaElement>('#manual-copy')
    manual.hidden=false;manual.value=text
    manual.focus();manual.select()
    message(t.manual)
@@ -142,8 +137,6 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
  box.addEventListener('input',resetManual)
  box.querySelector('.brief-modes')!.addEventListener('click',resetManual)
  function resetManual(){manual.hidden=true;manual.value=''}
- get<HTMLFormElement>('#brief-form').onsubmit=event=>{event.preventDefault();void copy(false)}
- get('#copy-full').onclick=()=>void copy(true)
  get<HTMLButtonElement>('[data-close]').onclick=()=>box.close()
  box.onclose=()=>box.remove()
  document.body.append(box)

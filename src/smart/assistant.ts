@@ -1,7 +1,7 @@
 import type {Locale} from '../config.ts'
 
 import {briefCopy} from './brief-copy.ts'
-import {fieldOrder,formPath,marker,required,workflowPath} from './workflow.ts'
+import {fieldOrder,marker,required,workflowPath} from './workflow.ts'
 
 const rows:Record<Locale,string[]>={
  'zh-TW':['姓名或暱稱','職稱（照原文印）','交給誰、在什麼場合？','你替對方解決什麼問題？','公司／品牌','英文名或第二個名字','希望對方記住的一句話','專長或服務（最多三項）','喜歡的風格、色調、材質','不要的圖案、動效強弱','公開電話','公開信箱','公開地址或城市','QR Code 目的地（HTTPS）'],
@@ -23,11 +23,10 @@ function submitted(lang:Locale,answers:readonly string[]){
  return briefFields(lang).flatMap((q,i)=>values[i]?[`- ${q} — ${values[i]}`]:[])
 }
 
-function questionnaire(lang:Locale,guide:URL,answers?:readonly string[]){
+function questionnaire(lang:Locale,answers?:readonly string[]){
  const t=briefCopy(lang),fields=briefFields(lang)
  if(answers)return [marker,t.filled,...submitted(lang,answers)].join('\n')
- const url=new URL('./'+formPath(lang),guide).href
- return [t.intake,`[${t.link}](${url})`,'',
+ return [t.start,'',
   ...fields.map((q,i)=>`- ${q} (${i<essentials?t.required:t.optional})`)].join('\n')
 }
 
@@ -167,7 +166,7 @@ Começa cada ligação completa por
 }
 
 // Anchor to the deployed directory, including the path of a fork. No draft or query is copied.
-export function guideFor(href:string){
+function guideFor(href:string){
  const guide=new URL('agent.md',href)
  guide.username='';guide.password=''
  return guide
@@ -177,13 +176,12 @@ export function promptFor(locale:Locale,href:string,answers?:readonly string[]){
  const t=briefCopy(locale)
  const url=new URL(workflowPath,guideFor(href))
  const prompt=(answers?t.direct:t.start)+'\n'+url.href
- return answers?[prompt,'',marker,...submitted(locale,answers)].join('\n'):
-  prompt+'\n'+new URL('./'+formPath(locale),guideFor(href)).href
+ return answers?[prompt,'',marker,...submitted(locale,answers)].join('\n'):prompt
 }
 
 export function fullPromptFor(locale:Locale,href:string,answers?:readonly string[]){
  const guide=guideFor(href)
- return briefCopy(locale).offline+'\n\n'+questionnaire(locale,guide,answers)+'\n\n'+prompts[locale].replace('{guide}',()=>guide.href+'\n\n'+context[locale])
+ return briefCopy(locale).offline+'\n\n'+questionnaire(locale,answers)+'\n\n'+prompts[locale].replace('{guide}',()=>guide.href+'\n\n'+context[locale])
   .replace('{prefix}',()=>new URL(`./#match?lang=${locale}&looks=`,guide).href)
   .replace('{fields}','title, headline, tagline, area1, area2, area3')
 }

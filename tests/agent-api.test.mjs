@@ -42,8 +42,7 @@ test('all eight static documents match the generated API and the guide has worki
  assert.ok(text.replaceAll('\r\n','\n').includes(guideIntake()))
  for(const [,path] of text.matchAll(/\]\(([^)]+)\)/g)){
   const url=new URL(path,guide)
-  if(url.hash==='#brief')assert.equal(path,'./?preview=1&l=en#brief')
-  else if(url.hash)assert.ok(parseLink(url.hash,root))
+  if(url.hash)assert.ok(parseLink(url.hash,root))
   else assert.ok(readFileSync(url).length>0)
  }
  for(const [name,asset] of Object.entries(data.catalog.assets)){
@@ -61,7 +60,13 @@ test('workflow, guide, catalog and form resolve inside the deployed fork',()=>{
  for(const key of ['guide','catalog','templates','schema']){
   assert.ok(readFileSync(new URL(agent[key],dir)).length>0)
  }
- const {forms,fieldLabels,required,optional}=agent.intake
+ const {forms,fieldLabels,required,optional,guided}=agent.intake
+ assert.match(guided,/native editable fields/)
+ assert.match(guided,/table/)
+ assert.match(guided,/Wait for the user/)
+ assert.ok(catalogueData().instructions.includes(guided))
+ assert.ok(data.catalog.delivery.includes(guided))
+ assert.doesNotMatch(data.catalog.delivery,/#brief/)
  assert.deepEqual(required,['name','title','audience','work'])
  assert.equal(optional.length,10)
  for(const lang of agent.languages){

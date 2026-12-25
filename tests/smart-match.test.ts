@@ -68,7 +68,7 @@ test('guided prompts fit 150 characters and advanced answers never enter resourc
  for(const lang of locales){
   const short=promptFor(lang,root)
   assert.ok([...short].length<=150,lang)
-  assert.deepEqual(short.split('\n').slice(1),[root+'api/v1/agent.json',root+'?preview=1&l='+lang+'#brief'])
+  assert.deepEqual(short.split('\n').slice(1),[root+'api/v1/agent.json'])
   starts.add(short)
   const href='https://bob:pass@example.test/sub/fork/index.html?draft=foo#secret'
   const answers=['Taylor','CTO','Shop owners','Plan inventory','Example Co',...Array(6).fill(''),'t@example.org','','']
@@ -88,6 +88,14 @@ test('guided prompts fit 150 characters and advanced answers never enter resourc
  }
  assert.equal(starts.size,8)
 })
+test('Traditional Chinese intake collects the brief inside chat before the design step',()=>{
+ const prompt=promptFor('zh-TW',home)
+ assert.match(prompt,/對話內.*互動表單.*表格/)
+ assert.match(prompt,/必填姓名、職稱、對象、工作/)
+ assert.match(prompt,/選填公司、別名、標語、專長、風格、禁忌、電話、信箱、地址、QR/)
+ assert.match(prompt,/首輪只用.*等我回覆.*交付原圖和連結/)
+ assert.doesNotMatch(prompt,/#brief|只回表單連結/)
+})
 test('the full fallback is localized and never includes a draft or URL credentials',()=>{
  const prompts=new Set()
  for(const lang of locales){
@@ -104,14 +112,14 @@ test('the full fallback is localized and never includes a draft or URL credentia
   for(const text of Object.values(b))assert.ok(text?.length,lang)
   const form=briefFields(lang)
   assert.equal(form.length,14)
-  assert.ok(prompt.includes('?preview=1&l='+lang+'#brief'))
+  assert.ok(prompt.includes(b.start)&&!prompt.includes('#brief'))
   form.forEach((q,i)=>assert.ok(prompt.includes(q+' ('+(i<4?b.required:b.optional)+')'),lang))
   const answers=['Taylor','CTO','Customers',b.delegate,...Array(10).fill('')]
   assert.throws(()=>promptFor(lang,home,answers.slice(0,3)))
   const filled=promptFor(lang,home,answers)
   assert.ok(filled.includes('\n[ForkCard brief]\n')&&filled.startsWith(b.direct))
   assert.ok(filled.includes('Taylor')&&filled.includes(b.delegate))
-  assert.ok(!filled.includes(b.intake)&&!filled.includes('#brief'))
+  assert.ok(!filled.includes(b.start)&&!filled.includes('#brief'))
   assert.ok(!filled.includes(form[10]+' —'))
   assert.ok(!filled.split('\n').at(-1)?.includes('Taylor'))
   prompts.add(prompt)

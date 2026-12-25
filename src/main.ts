@@ -37,7 +37,6 @@ import { repositoryLink, githubRepoLabels } from './github-repository'
 import { drawCardQr,PAPER_QR_PALETTE } from './card-qr'
 import profileData from '../profile.json'
 import {homeDesign} from './sample-person'
-import {sampleFields} from './smart/examples'
 import { copy } from './locales/strings'
 import { locales, isLocale, faceAfterSwipe, safeHttpsUrl, type Locale, type Profile, profileForLocale } from './config'
 import { fallbackArt } from './fallback'
@@ -373,11 +372,6 @@ const syncText=()=>{
 /** Everything that changes with the words of the card itself. */
 function syncCard(){
   const info=profileForLocale(shown,locale)
-  const mark=mount.querySelector('.brand .wordmark')
-  if(mark){
-   if(edits&&sampleFields(written,shown,locale).length)mark.setAttribute('data-example',matchLabels(locale).example)
-   else mark.removeAttribute('data-example')
-  }
   fillCard(shown,locale);syncLinks();syncQr();markLine()
   document.title=[info.name,info.title].map(text=>text?.trim()).filter(Boolean).join(' · ')+' | ForkCard'
 }
