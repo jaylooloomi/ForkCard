@@ -66,7 +66,6 @@
 .smart [data-review]{display:none}
 .smart.using-ai :is(.smart-locks,.smart-edits){display:none}
 .smart.using-ai .smart-brief textarea{height:72px}
-.smart.using-ai :is([data-apply],[data-review]){display:none}
 .smart :disabled{opacity:.55;cursor:wait}
 .smart-assistant p,.smart-assistant textarea[readonly]{font-size:13px;opacity:.8}
 .smart-assistant button,.smart-meta button,.smart [data-undo]{padding:0 10px;border-radius:5px;color:var(--gold)}
@@ -90,6 +89,8 @@
 .smart footer .solid{min-width:145px;min-height:46px;color:var(--shade);background:var(--gold)}
 .smart footer .solid:hover{color:var(--shade);filter:brightness(1.08)}
 @media(min-width:761px){
+ /* Reserve the Apply slot on both tabs so the preview always gets the same height. */
+ .smart.using-ai [data-apply]{visibility:hidden}
  .smart.imported .smart-input{gap:7px}
  .smart.imported .smart-edits{padding-top:6px}
  .smart.imported .smart-edits [data-fields]>div{margin:6px 0;gap:2px 10px}
@@ -117,6 +118,7 @@
  .smart input[type=text],.smart select{font-size:16px}
 }
 @media(max-width:760px){
+ .smart.using-ai :is([data-apply],[data-review]){display:none}
  .smart{padding-inline:0}
  .smart-body{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
  .smart:not(.reviewing) .smart-preview,.smart.reviewing .smart-input,.smart:not(.reviewing) [data-apply]{display:none}

@@ -19,7 +19,7 @@
   <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/lang-繁體中文-green" alt="繁體中文"></a>
 </p>
 
-<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>Open the live card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">Save a card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork this project</a></p>
+<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>Open the live card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork this project</a></p>
 
 <p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="720" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 
@@ -111,7 +111,7 @@ The scenes are generic and show no brand. Add your own company name in the edito
 
 Choose a look and language, then select **Download ZIP**. Your browser packages all four scenes (floating, stacked, handheld and marble) as 1800 × 1200 PNGs. Selecting a scene changes only the preview. Each theme has a sample person, and your own edits stay with the card when you switch themes.
 
-<p align="center"><img src="docs/site-save.webp" width="900" alt="Save card page: the front above the back as one 1500 × 1800 image"><br><sub>Save card: both sides in one PNG, in the language you choose.</sub></p>
+<p align="center"><img src="docs/site-save.webp" width="900" alt="The Share card page with the front above the back in one 1500 × 1800 image"><br><sub>Choose the language and share both sides in one PNG.</sub></p>
 
 ## 72 ready-made looks
 

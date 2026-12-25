@@ -121,7 +121,7 @@ mount.innerHTML=`
       <button class="btn" id="motion" type="button">${icons.pause}${icons.play}<span></span></button>
       <button class="btn end" id="match-toggle" type="button" aria-haspopup="dialog">${icons.match}<span></span></button>
       <button class="btn end" id="write-toggle" type="button">${icons.write}<span></span></button>
-      <a class="btn end carry" id="save-link" hidden>${icons.save}<span></span></a>
+      <a class="btn end carry" id="save-link" hidden>${icons.share}<span></span></a>
       <a class="btn end" id="showcase-link" hidden>${icons.photo}<span></span></a>
     </div>
     <p id="fallback-label" class="preview-stage-status" role="status" aria-live="polite" data-state="loading" hidden><span id="preview-stage-message"></span><button class="btn solid" id="boot-retry" type="button" hidden><span></span></button></p>

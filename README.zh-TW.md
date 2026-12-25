@@ -19,7 +19,7 @@
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="English"></a>
 </p>
 
-<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>打開名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">儲存名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 這個專案</a></p>
+<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>打開名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 這個專案</a></p>
 
 <p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="720" alt="從名片正面到內容編輯、特效濃淡、展示大廳與雙面下載"></a><br><sub>▶ 觀看無聲導覽</sub></p>
 
@@ -111,7 +111,7 @@ await window.ForkCard.preview(spec)
 
 選好搭配與語言後，按「**下載圖集**」即可一次取得懸浮、疊放、手持、大理石四張 PNG（每張 1800 × 1200）。ZIP 在瀏覽器內產生。點選場景只會切換預覽，下載時仍包含四張。每個主題都有對應的示範人物，編輯後再切換主題會保留你寫的內容。
 
-<p align="center"><img src="docs/site-save.webp" width="900" alt="儲存頁：正面在上、背面在下的一張圖"><br><sub>儲存名片：正反面在同一張 PNG，語言可以自己選。</sub></p>
+<p align="center"><img src="docs/site-save.webp" width="900" alt="分享名片頁將正面與背面排成一張圖"><br><sub>選擇語言，即可用一張 PNG 分享名片正反面。</sub></p>
 
 ## 72 組現成搭配
 
@@ -259,7 +259,7 @@ npm run dev
 | `material`、`theme`、`effect` | 代號見[設定表](templates/README.md)或 `npm run assets:list` |
 | `effectStrength` | 特效濃淡，0 到 100（預設 100） |
 | `textFinish` | `ink`（預設）、`gold-foil`、`silver-foil`、`copper-foil`、`rose-gold`、`emboss`、`deboss`、`spot-uv` |
-| `qrUrl` | 選填，QR 要連去的 HTTPS 網址；留空就連到你自己 fork 的儲存頁 |
+| `qrUrl` | 選填，QR 要連去的 HTTPS 網址；留空就連到你自己 fork 的分享名片頁 |
 | `githubOwner` | 選填，預設從 fork 判斷 |
 | `demoContact` | 標示聯絡資料是虛構的，自己的名片請移除 |
 
