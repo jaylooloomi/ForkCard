@@ -49,7 +49,19 @@ blockquote{margin:1.5rem 0;padding:1.2rem 1.45rem;background:#eee7da;border-inli
 code{font-size:.9em;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--rule);font-size:.94rem;padding-block:28px 40px}
 footer nav{flex-wrap:wrap}
+.walkthrough{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:7%}
+.walkthrough h2{margin-bottom:1.35rem}
+.walkthrough p+p{margin-top:1rem}
+.screen{display:block;width:100%;height:auto;border-radius:7px;box-shadow:0 12px 32px #39230626}
+.feature h1{font-size:clamp(2.3rem,4.1vw,4rem)}
+.feature h1,.feature h2,.walkthrough,.split{overflow-wrap:anywhere}
+.feature .kicker a{text-decoration:none}
+.feature .kicker a:hover{text-decoration:underline}
+.related nav{flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem}
+.related nav a{font:1.4rem/1.4 var(--display)}
 @media(max-width:840px){
+ .walkthrough{grid-template-columns:minmax(0,1fr);gap:32px}
+ .related nav{align-items:start;flex-direction:column}
  .hero,.split,.grid{grid-template-columns:1fr;gap:30px}
  .hero{padding:44px 0 52px;gap:46px}
  .pair{width:min(96%,500px);justify-self:center}
@@ -60,4 +72,9 @@ footer nav{flex-wrap:wrap}
  .logo{font-size:22px}
  .logo img{width:25px;height:25px}
  .example strong{margin-top:1rem}
+}
+@media(max-width:390px){
+ header,header nav{gap:.65rem}
+ header nav{font-size:.9rem}
+ .feature h1{font-size:2.1rem}
 }

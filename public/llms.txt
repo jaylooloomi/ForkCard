@@ -4,6 +4,12 @@
 
 ## Design a card
 
+- [ForkCard live demo](./) — Interactive Three.js business card editor by jaylooloomi. [Source and license](https://github.com/jaylooloomi/fork-card).
+- [3D business cards](./guide/3d-business-card/) · [3D 雙面名片](./guide/zh-tw/3d-business-card/) — Edit both faces and compare motion settings.
+- [AI design](./guide/ai-business-card/) · [AI 智能搭配](./guide/zh-tw/ai-business-card/) — Brief Claude or Codex, then edit a proposal.
+- [QR code sharing](./guide/qr-code-business-card/) · [QR Code 分享](./guide/zh-tw/qr-code-business-card/) — Pick a scan destination and verify the exported PNG.
+- [GitHub Pages](./guide/github-pages-business-card/) · [GitHub Pages 發布](./guide/zh-tw/github-pages-business-card/) — Publish profile.json from a fork and check the live card.
+
 - [3D digital business card guide](./guide/) — Compare two-sided Three.js examples, try a Claude or Codex brief and publish a QR-linked card on GitHub Pages.
 - [電子名片製作指南](./guide/zh-tw/) — 依職業挑選名片、使用 AI 智能搭配、分享正反面與發布個人網站。
 

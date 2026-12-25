@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 電子名片設計教學｜Claude 與 Codex 智能搭配｜方寸</title>
+<meta name="description" content="告訴 AI 你的職稱、名片要遞給誰，還有一個設計偏好。方寸的智能搭配讓助手讀取現有的材質和主題，給你可以直接在編輯器打開的提案。">
+<meta property="og:title" content="AI 電子名片設計教學｜Claude 與 Codex 智能搭配｜方寸">
+<meta property="og:description" content="告訴 AI 你的職稱、名片要遞給誰，還有一個設計偏好。方寸的智能搭配讓助手讀取現有的材質和主題，給你可以直接在編輯器打開的提案。">
+<meta property="og:type" content="article">
+<link rel="icon" href="../../../src/assets/site/seal.svg">
+<link rel="stylesheet" href="../../../guide/guide.css">
+</head>
+<body class="feature">
+<header>
+  <a class="logo" href="../../../"><img width="29" height="29" src="../../../src/assets/site/seal.svg" alt="">ForkCard</a>
+  <nav><a href="../">製作指南</a><a href="../../ai-business-card/" lang="en">English</a><a href="https://github.com/jaylooloomi/fork-card">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="kicker"><a href="../">方寸 · 製作指南</a> / 02</p>
+    <h1>用 Claude 或 Codex 設計電子名片</h1>
+    <p class="intro">告訴 AI 你的職稱、名片要遞給誰，還有一個設計偏好。方寸的智能搭配讓助手讀取現有的材質和主題，給你可以直接在編輯器打開的提案。</p>
+    <div class="actions"><a class="button" href="../../../?preview=1&amp;l=zh-TW#agent">開啟智能搭配 ↗</a><a href="#steps">看操作步驟 ↓</a></div>
+  </div>
+  <a class="pair" href="../../../#live?looks=28&amp;lang=zh-TW" aria-label="開啟動態名片">
+    <span class="face"><img vite-ignore src="../../../templates/28-software-soft-touch-black.webp" width="1000" height="1224" alt="軟體工程師的深夜工作桌"></span>
+    <span class="face"><img vite-ignore src="../../../templates/28-software-soft-touch-black.webp" width="1000" height="1224" alt=""></span>
+  </a>
+</section>
+<section class="walkthrough" id="steps">
+  <div><h2>把需求寫得像一場會面</h2>
+    <p>在智能搭配中按「複製提示詞」，貼到能讀取網頁的助手，再加上你的需求。可以先試試這個虛構案例。</p><blockquote>名片上請印小安。我的職稱是軟體工程師，常去機械廠拜訪客戶。請用同一個主題比較三種材質，不用機器人。給我正反面，聯絡資料先留空。</blockquote><p>正式製作時，提供願意公開的名字或暱稱就好。電話和電子郵件可以回到編輯器再填。</p>
+  </div>
+  <img class="screen" src="../../../docs/site-agent.webp" width="1440" height="900" loading="lazy" alt="智能搭配視窗裡可以複製的提示詞">
+</section>
+<section class="split">
+  <h2>比較三種搭配</h2>
+  <div><p>請助手解釋每種材質的取捨。例如深色表面可以襯托螢幕微光，正式拜訪時則可以調淡數位雨。打開<a href="../../../#match?looks=28&amp;lang=zh-TW&amp;strength=10&amp;title=軟體工程師&amp;headline=把現場流程變成軟體&amp;tagline=從每天的操作找出能省下的步驟&amp;area1=需求訪談&amp;area2=原型設計&amp;area3=測試">可編輯的提案</a>，改掉一項專長，看看背面如何跟著更新。</p><p>支援網頁渲染與附圖的助手能在對話裡給你兩張 PNG，也可以開預覽連結檢查。拿到連結的人都能讀取其中的文案。</p></div>
+</section>
+<section class="split">
+  <h2>助手怎麼取得設計素材？</h2>
+  <div><p><a href="../../../agent.md">設計指南</a>說明如何選款和產生正反面。<a href="../../../api/v1/catalog.json">JSON 素材目錄</a>列出材質、特效與<a href="../../../api/v1/templates.json">搭配預覽</a>的入口。這些都是靜態檔案，方寸不用設定 AI 金鑰，使用的助手可能需要另外登入。</p></div>
+</section>
+<section class="related">
+  <p class="kicker">延伸閱讀</p>
+  <nav><a href="../3d-business-card/">3D 雙面名片 →</a><a href="../qr-code-business-card/">QR Code 分享 →</a><a href="../github-pages-business-card/">GitHub Pages 發布 →</a></nav>
+</section>
+</main>
+<footer>
+  <a href="https://github.com/jaylooloomi/fork-card">ForkCard by jaylooloomi ↗</a>
+  <nav><a href="../../../llms.txt">助手索引</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">授權條款</a><a href="../../../">打開名片 ↗</a></nav>
+</footer>
+</body>
+</html>

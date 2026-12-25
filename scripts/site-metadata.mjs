@@ -1,10 +1,9 @@
 // GitHub Pages provides the deployed base (including the project path or custom domain).
 // A local build stays portable and never points crawlers to the upstream demo.
-import {readFileSync, writeFileSync, copyFileSync} from 'node:fs'
+import {readFileSync, writeFileSync, copyFileSync, readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 
-const pages=['','guide/','guide/zh-tw/']
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
 
 export function generateMetadata(site,dist='dist'){
@@ -13,13 +12,17 @@ export function generateMetadata(site,dist='dist'){
  if(!/^https?:$/.test(base.protocol)||base.username||base.password||base.search||base.hash)throw Error('Invalid SITE_URL')
  if(!base.pathname.endsWith('/'))base.pathname+='/'
  const url=path=>escape(new URL(path,base).href)
- const alternates=[['en','guide/'],['zh-TW','guide/zh-tw/'],['x-default','guide/']]
+ const pages=['',...readdirSync(resolve(dist,'guide'),{recursive:true})
+  .filter(file=>file.endsWith('index.html')).map(file=>'guide/'+file.replaceAll('\\','/').slice(0,-'index.html'.length)).sort()]
  for(const image of ['site-card.webp','site-card-en.webp'])copyFileSync(resolve('docs',image),resolve(dist,image))
  for(const path of pages){
   const file=resolve(dist,path,'index.html')
   const html=readFileSync(file,'utf8')
-  const lang=path==='guide/zh-tw/'?'zh-TW':'en'
-  const image='site-card'+(lang==='en'?'-en':'')+'.webp'
+  const lang=html.match(/<html lang="([^"]+)"/)[1]
+  const en=path.replace('guide/zh-tw/','guide/')
+  const alternates=[['en',en],['zh-TW',en.replace('guide/','guide/zh-tw/')],['x-default',en]]
+  const screenshot=html.match(/<img class="screen" src="([^"]+)"/)?.[1]
+  const image=screenshot?new URL(screenshot,new URL(path,base)).href:'site-card'+(lang==='en'?'-en':'')+'.webp'
   const tags=[
    `<link rel="canonical" href="${url(path)}">`,
    `<meta property="og:url" content="${url(path)}">`,

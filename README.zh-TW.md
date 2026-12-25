@@ -21,7 +21,14 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=zh-TW"><b>試玩森林名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=zh-TW">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=zh-TW">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 專案</a></p>
 
-**從這裡開始** · [圖解製作指南](https://jaylooloomi.github.io/fork-card/guide/zh-tw/) · [編輯名片](#編輯自己的名片) · [智能搭配](#智能搭配) · [瀏覽 74 組搭配](#74-組現成搭配) · [發布到自己的網站](#2-自己動手) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
+**[ForkCard 方寸線上示範](https://jaylooloomi.github.io/fork-card/)** · [圖解製作指南](https://jaylooloomi.github.io/fork-card/guide/zh-tw/) · [瀏覽 74 組搭配](#74-組現成搭配) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
+
+| 想做什麼？ | 跟著範例試一次 |
+| --- | --- |
+| [用 Three.js 做 3D 雙面名片](https://jaylooloomi.github.io/fork-card/guide/zh-tw/3d-business-card/) | 翻開動態雕塑名片，比較特效濃淡。 |
+| [讓 Claude 或 Codex 設計名片](https://jaylooloomi.github.io/fork-card/guide/zh-tw/ai-business-card/) | 從軟體工程師的需求，寫出可以直接修改的雙面文案。 |
+| [用 QR Code 分享電子名片](https://jaylooloomi.github.io/fork-card/guide/zh-tw/qr-code-business-card/) | 讓客人掃描咖啡烘焙師的名片，打開本月豆單。 |
+| [用 GitHub Pages 架設名片網站](https://jaylooloomi.github.io/fork-card/guide/zh-tw/github-pages-business-card/) | 換掉範例資料，確認自己的網站已經上線。 |
 
 <p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="900" alt="從名片正面到內容編輯、特效濃淡、展示大廳與雙面下載"></a><br><sub>▶ 觀看無聲導覽</sub></p>
 

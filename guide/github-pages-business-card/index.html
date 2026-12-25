@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publish a digital business card on GitHub Pages | ForkCard</title>
+<meta name="description" content="A portfolio link should still work after you change jobs. Keep one address for your card and update the profile behind it. GitHub Actions builds ForkCard into a static site.">
+<meta property="og:title" content="Publish a digital business card on GitHub Pages | ForkCard">
+<meta property="og:description" content="A portfolio link should still work after you change jobs. Keep one address for your card and update the profile behind it. GitHub Actions builds ForkCard into a static site.">
+<meta property="og:type" content="article">
+<link rel="icon" href="../../src/assets/site/seal.svg">
+<link rel="stylesheet" href="../../guide/guide.css">
+</head>
+<body class="feature">
+<header>
+  <a class="logo" href="../../"><img width="29" height="29" src="../../src/assets/site/seal.svg" alt="">ForkCard</a>
+  <nav><a href="../">Field guide</a><a href="../zh-tw/github-pages-business-card/" lang="zh-TW">繁體中文</a><a href="https://github.com/jaylooloomi/fork-card">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="kicker"><a href="../">ForkCard · Field guide</a> / 04</p>
+    <h1>Host your business card on GitHub Pages</h1>
+    <p class="intro">A portfolio link should still work after you change jobs. Keep one address for your card and update the profile behind it. GitHub Actions builds ForkCard into a static site.</p>
+    <div class="actions"><a class="button" href="https://github.com/jaylooloomi/fork-card/fork">Fork on GitHub ↗</a><a href="#steps">See the steps ↓</a></div>
+  </div>
+  <a class="pair" href="../../#live?looks=63&amp;lang=en" aria-label="Open the interactive card">
+    <span class="face"><img vite-ignore src="../../templates/63-data-center-midnight-glass.webp" width="1000" height="1224" alt="A data center aisle printed on midnight glass"></span>
+    <span class="face"><img vite-ignore src="../../templates/63-data-center-midnight-glass.webp" width="1000" height="1224" alt=""></span>
+  </a>
+</section>
+<section class="walkthrough" id="steps">
+  <div><h2>Export your public profile</h2>
+    <ol><li>Try <a href="../../#live?looks=63&amp;lang=en">the data center card</a>. Choose <b>Edit text</b> and replace the example identity on both sides.</li><li>Choose <b>Get profile.json</b>. Review the file before committing it anywhere. Remove sample contacts, <code>demoContact</code> and unwanted translations in <code>localized</code>.</li><li>Keep <code>qrUrl</code> empty to use the Share card page on your own site. Include only details you want publicly accessible.</li></ol>
+  </div>
+  <img class="screen" src="../../docs/site-edit-en.webp" width="1440" height="900" loading="lazy" alt="The text editor with the profile export option">
+</section>
+<section class="split">
+  <h2>Deploy from your fork</h2>
+  <div><ol><li>Sign in to GitHub and fork <a href="https://github.com/jaylooloomi/fork-card">jaylooloomi/fork-card</a>. In your fork, select <b>Settings → Pages → Source → GitHub Actions</b>.</li><li>Replace the root <code>profile.json</code> with your reviewed file and commit to <code>main</code>. Check <b>Actions → Deploy business card</b>. If workflows are disabled, review and enable them on your fork, then run the workflow.</li><li>Open the URL in the successful deployment. For a project site it normally looks like <code>https://YOUR-USER.github.io/fork-card/</code>.</li></ol></div>
+</section>
+<section class="split">
+  <h2>Still seeing a sample?</h2>
+  <div><p>Open the deployed URL in a private window without a preview fragment. Confirm the last successful deployment uses your commit. If one language still shows the example, check that entry in <code>localized</code>. Scan the QR code with another phone and verify the address before sharing.</p></div>
+</section>
+<section class="related">
+  <p class="kicker">More guides</p>
+  <nav><a href="../3d-business-card/">3D business cards →</a><a href="../ai-business-card/">AI design →</a><a href="../qr-code-business-card/">QR code sharing →</a></nav>
+</section>
+</main>
+<footer>
+  <a href="https://github.com/jaylooloomi/fork-card">ForkCard by jaylooloomi ↗</a>
+  <nav><a href="../../llms.txt">Agent index</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">License</a><a href="../../">Open the editor ↗</a></nav>
+</footer>
+</body>
+</html>
