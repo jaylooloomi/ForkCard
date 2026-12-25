@@ -1,6 +1,10 @@
-import {readFileSync} from 'node:fs'
+import {readFileSync, readdirSync} from 'node:fs'
 import templates from './templates/templates.json'
 import { defineConfig } from 'vite'
+const guideEntries=Object.fromEntries(readdirSync('guide',{recursive:true,encoding:'utf8'})
+  .filter(file=>file.endsWith('index.html'))
+  .map(file=>'guide/'+file.replaceAll('\\','/'))
+  .map(file=>[file,file]))
 export default defineConfig({
   base: './',
   plugins:[{
@@ -18,7 +22,7 @@ export default defineConfig({
     __GITHUB_REPOSITORY__: JSON.stringify(process.env.GITHUB_REPOSITORY || process.env.VITE_GITHUB_REPOSITORY || '')
   },
   build: {
-    rollupOptions: {input:{app:'index.html',guide:'guide/index.html',guideZh:'guide/zh-tw/index.html'}},
+    rollupOptions: {input:{app:'index.html',...guideEntries}},
     target: 'es2022', chunkSizeWarningLimit: 900,
     // A visitor sees one room of fifty. Small pictures would otherwise all travel inside the first script.
     assetsInlineLimit: file => /[\\/]src[\\/]assets[\\/](site|swatches|fonts)[\\/]/.test(file) ? false : undefined

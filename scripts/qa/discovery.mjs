@@ -6,8 +6,10 @@ import {resolve} from 'node:path'
 assert.ok(process.env.SITE_URL,'Build and check with SITE_URL set to the Pages base URL')
 const base=new URL(process.env.SITE_URL.replace(/\/?$/,'/'))
 const read=path=>readFileSync(resolve('dist',path),'utf8')
-const guides=['guide/','guide/zh-tw/']
+const topics=['','3d-business-card/','ai-business-card/','qr-code-business-card/','github-pages-business-card/']
+const guides=topics.flatMap(topic=>['guide/'+topic,'guide/zh-tw/'+topic])
 const sitemap=read('sitemap.xml')
+assert.equal(sitemap.match(/<loc>/g)?.length,guides.length+1)
 const titles=new Set()
 for(const path of ['',...guides]){
  const html=read(path+'index.html')
@@ -23,11 +25,25 @@ for(const path of ['',...guides]){
  titles.add(title)
  assert.equal(html.match(/<h1\b/g)?.length,1)
  if(path){
-  for(const [lang,target] of [['en',guides[0]],['zh-TW',guides[1]],['x-default',guides[0]]]){
+  const en=path.replace('guide/zh-tw/','guide/')
+  const zh=en.replace('guide/','guide/zh-tw/')
+  for(const [lang,target] of [['en',en],['zh-TW',zh],['x-default',en]]){
    assert.ok(html.includes('hreflang="'+lang+'" href="'+new URL(target,base).href+'"'),lang)
   }
-  assert.match(html,/<section id="ai"/)
-  assert.match(html,/<section id="publish"/)
+  const translated=path.startsWith('guide/zh-tw/')
+  assert.equal(data.inLanguage,translated?'zh-TW':'en')
+  if(en==='guide/'){
+   assert.match(html,/<section id="ai"/)
+   assert.match(html,/<section id="publish"/)
+   for(const topic of topics.slice(1))assert.ok(html.includes('href="'+topic+'"'),topic)
+  }else{
+   assert.match(html,/id="steps"/)
+   assert.ok(html.includes('<img class="screen"'))
+   assert.ok(data.image.includes('/site-')&&!data.image.includes('site-card'))
+   assert.equal(data.image.includes('-en-'),!translated,'Wrong screenshot locale for '+path)
+   assert.ok(read('llms.txt').includes('](./'+path+')'),path+' missing from agent index')
+   assert.ok(html.includes('href="'+(translated?'../../':'../zh-tw/')+en.slice('guide/'.length)+'"'),'Missing language switch for '+path)
+  }
  }
  for(const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
   const asset=new URL(href.replaceAll('&amp;','&'),page)
@@ -37,4 +53,4 @@ for(const path of ['',...guides]){
   assert.ok(existsSync(resolve('dist',tail,asset.pathname.endsWith('/')?'index.html':'')),href)
  }
 }
-console.log('Verified three public pages and their local links at',base.href)
+console.log('Verified',titles.size,'public pages and their local links at',base.href)

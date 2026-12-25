@@ -21,7 +21,14 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=en"><b>Try the forest card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=en">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=en">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork on GitHub</a></p>
 
-**Choose a starting point** · [Illustrated guide](https://jaylooloomi.github.io/fork-card/guide/) · [Edit a card](#write-your-own-card) · [Design with AI](#smart-match) · [Browse 74 templates](#74-ready-made-looks) · [Publish your own](#2-manual-setup) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
+**[ForkCard live demo](https://jaylooloomi.github.io/fork-card/)** · [Illustrated guide](https://jaylooloomi.github.io/fork-card/guide/) · [Browse 74 templates](#74-ready-made-looks) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
+
+| What would you like to do? | Try it with a real card |
+| --- | --- |
+| [Make a 3D business card with Three.js](https://jaylooloomi.github.io/fork-card/guide/3d-business-card/) | Flip a kinetic sculpture and compare motion settings. |
+| [Design a card with Claude or Codex](https://jaylooloomi.github.io/fork-card/guide/ai-business-card/) | Turn a software engineer’s brief into editable copy on both sides. |
+| [Share a business card by QR code](https://jaylooloomi.github.io/fork-card/guide/qr-code-business-card/) | Link a coffee roaster’s card to the current tasting menu. |
+| [Host a card on GitHub Pages](https://jaylooloomi.github.io/fork-card/guide/github-pages-business-card/) | Replace a sample profile and verify your published site. |
 
 <p align="center"><a href="docs/media/fork-card-tour-en.mp4"><img src="docs/media/fork-card-tour-en.webp" width="900" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 GitHub Pages 免費架設電子名片｜ForkCard 方寸</title>
+<meta name="description" content="換了工作，舊名片上的網址還能繼續用。把名片放在自己的 GitHub 專案裡，更新資料後由 GitHub Actions 建置成靜態網站。">
+<meta property="og:title" content="用 GitHub Pages 免費架設電子名片｜ForkCard 方寸">
+<meta property="og:description" content="換了工作，舊名片上的網址還能繼續用。把名片放在自己的 GitHub 專案裡，更新資料後由 GitHub Actions 建置成靜態網站。">
+<meta property="og:type" content="article">
+<link rel="icon" href="../../../src/assets/site/seal.svg">
+<link rel="stylesheet" href="../../../guide/guide.css">
+</head>
+<body class="feature">
+<header>
+  <a class="logo" href="../../../"><img width="29" height="29" src="../../../src/assets/site/seal.svg" alt="">ForkCard</a>
+  <nav><a href="../">製作指南</a><a href="../../github-pages-business-card/" lang="en">English</a><a href="https://github.com/jaylooloomi/fork-card">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="kicker"><a href="../">方寸 · 製作指南</a> / 04</p>
+    <h1>用 GitHub Pages 發布你的電子名片</h1>
+    <p class="intro">換了工作，舊名片上的網址還能繼續用。把名片放在自己的 GitHub 專案裡，更新資料後由 GitHub Actions 建置成靜態網站。</p>
+    <div class="actions"><a class="button" href="https://github.com/jaylooloomi/fork-card/fork">在 GitHub 建立副本 ↗</a><a href="#steps">看操作步驟 ↓</a></div>
+  </div>
+  <a class="pair" href="../../../#live?looks=63&amp;lang=zh-TW" aria-label="開啟動態名片">
+    <span class="face"><img vite-ignore src="../../../templates/63-data-center-midnight-glass.webp" width="1000" height="1224" alt="午夜玻璃上的資料中心機房"></span>
+    <span class="face"><img vite-ignore src="../../../templates/63-data-center-midnight-glass.webp" width="1000" height="1224" alt=""></span>
+  </a>
+</section>
+<section class="walkthrough" id="steps">
+  <div><h2>匯出可以公開的資料</h2>
+    <ol><li>試試<a href="../../../#live?looks=63&amp;lang=zh-TW">資料中心名片</a>，按「編輯內容」，把正反面的範例都換成自己的資料。</li><li>按「下載 profile.json」，提交前打開檔案，清掉範例聯絡方式、<code>demoContact</code> 和 <code>localized</code> 裡不需要的翻譯。</li><li>讓 <code>qrUrl</code> 留空，掃描時就會開啟自己網站的「分享名片」頁。檔案裡只保留願意公開的內容。</li></ol>
+  </div>
+  <img class="screen" src="../../../docs/site-edit.webp" width="1440" height="900" loading="lazy" alt="編輯器中的名片資料與下載選項">
+</section>
+<section class="split">
+  <h2>從自己的專案部署</h2>
+  <div><ol><li>登入 GitHub，fork <a href="https://github.com/jaylooloomi/fork-card">jaylooloomi/fork-card</a>。在自己的副本中找到 <b>Settings → Pages → Source</b>，選擇 <b>GitHub Actions</b>。</li><li>用檢查過的檔案取代根目錄的 <code>profile.json</code>，提交到 <code>main</code>。到 <b>Actions → Deploy business card</b> 看進度。如果工作流程尚未開啟，請先檢查並在自己的副本啟用，再手動執行。</li><li>打開部署成功後顯示的網址。一般專案網站的格式是 <code>https://你的帳號.github.io/fork-card/</code>。</li></ol></div>
+</section>
+<section class="split">
+  <h2>怎麼還看得到範例？</h2>
+  <div><p>用無痕視窗打開正式網址，去掉預覽參數。確認最近一次成功部署的是你修改後的版本。若只有某一種語言不對，檢查 <code>localized</code> 裡的對應欄位。最後，用另一支手機掃描 QR Code，核對網址再分享。</p></div>
+</section>
+<section class="related">
+  <p class="kicker">延伸閱讀</p>
+  <nav><a href="../3d-business-card/">3D 雙面名片 →</a><a href="../ai-business-card/">AI 智能搭配 →</a><a href="../qr-code-business-card/">QR Code 分享 →</a></nav>
+</section>
+</main>
+<footer>
+  <a href="https://github.com/jaylooloomi/fork-card">ForkCard by jaylooloomi ↗</a>
+  <nav><a href="../../../llms.txt">助手索引</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">授權條款</a><a href="../../../">打開名片 ↗</a></nav>
+</footer>
+</body>
+</html>
