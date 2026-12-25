@@ -89,9 +89,9 @@ export function createStudio(profile:Profile,href:string){
    const {presentation}=await import('./smart/route')
    const design=presentation(hash)
    if(design){
-    const {change}=await import('./smart/match')
+    const {designEdits}=await import('./smart/local-card')
     const base=await cardFor(profile,design.look.selection.theme)
-    return withEdits(base,change(base,null,design.look.selection.theme,design.locale,design.draft))
+    return withEdits(base,designEdits(base,design.look.selection.theme,design.locale,design.draft,edits))
    }
   }
   return edits?withEdits(await cardFor(profile,edits.theme),edits):cardFor(profile,theme)

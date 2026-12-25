@@ -4,7 +4,7 @@ import test from 'node:test'
 import {agentFiles} from '../scripts/agent-catalogue.mjs'
 import {promptFor} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,presentation,previewLink} from '../src/smart/route.ts'
-import {localCard,localEdits} from '../src/smart/local-card.ts'
+import {designEdits,localCard,localEdits} from '../src/smart/local-card.ts'
 import {withEdits,wordsOn,readEdits} from '../src/card-edits.ts'
 import sample from './fixtures/demo-profile.json' with {type:'json'}
 import {homeDesign} from '../src/sample-person.ts'
@@ -176,4 +176,25 @@ test('one-click sharing rebuilds the chosen style and includes only approved pub
  assert.equal(spec.strength,look.strength)
  assert.equal(parseLink(previewLink(href,look,'ja',{}),root).mode,'style')
  assert.throws(()=>previewLink(href,look,'en',{title:'a@example.org'}))
+})
+test('personal proofs never mix local names with template contacts or put them in a link',()=>{
+ const spec={looks:[1],lang:'zh-TW',title:'CTO',headline:'Design'}
+ const link=matchLink(root,spec)
+ const {draft,locale,look}=presentation(new URL(link).hash.replace('#match?','#live?'))
+ const words=edits=>wordsOn(withEdits(sample,edits),locale)
+ const draw=(saved,local)=>designEdits(sample,look.selection.theme,locale,draft,saved,local)
+ const blank=words(draw(null))
+ const personal=draw(null,{name:'Test Person'})
+ const actual=words(personal)
+ assert.equal(actual.name,'Test Person')
+ assert.equal(actual.title,'CTO')
+ assert.equal(actual.headline,'Design')
+ assert.equal(blank.name,'')
+ for(const key of ['alternateName','company','telephone','email','address'])assert.equal(actual[key],'')
+ assert.equal(words(draw(personal)).name,'Test Person')
+ assert.equal(words(draw(null)).name,'')
+ assert.throws(()=>draw(null,{name:'<img>'}))
+ assert.doesNotMatch(link,/Test|name|Person/)
+ const owner={...sample,demoContact:false}
+ assert.equal(wordsOn(withEdits(owner,designEdits(owner,'forest',locale,draft)),locale).name,wordsOn(owner,locale).name)
 })
