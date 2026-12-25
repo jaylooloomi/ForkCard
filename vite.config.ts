@@ -1,9 +1,9 @@
 import {readFileSync, readdirSync} from 'node:fs'
 import templates from './templates/templates.json'
 import { defineConfig } from 'vite'
-const guideEntries=Object.fromEntries(readdirSync('guide',{recursive:true,encoding:'utf8'})
+const guideEntries=Object.fromEntries(['guide','welcome'].flatMap(dir=>readdirSync(dir,{recursive:true,encoding:'utf8'})
   .filter(file=>file.endsWith('index.html'))
-  .map(file=>'guide/'+file.replaceAll('\\','/'))
+  .map(file=>dir+'/'+file.replaceAll('\\','/')))
   .map(file=>[file,file]))
 export default defineConfig({
   base: './',

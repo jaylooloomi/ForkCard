@@ -12,15 +12,15 @@ export function generateMetadata(site,dist='dist'){
  if(!/^https?:$/.test(base.protocol)||base.username||base.password||base.search||base.hash)throw Error('Invalid SITE_URL')
  if(!base.pathname.endsWith('/'))base.pathname+='/'
  const url=path=>escape(new URL(path,base).href)
- const pages=['',...readdirSync(resolve(dist,'guide'),{recursive:true})
-  .filter(file=>file.endsWith('index.html')).map(file=>'guide/'+file.replaceAll('\\','/').slice(0,-'index.html'.length)).sort()]
+ const pages=['',...['guide','welcome'].flatMap(dir=>readdirSync(resolve(dist,dir),{recursive:true})
+  .filter(file=>file.endsWith('index.html')).map(file=>dir+'/'+file.replaceAll('\\','/').slice(0,-'index.html'.length)).sort())]
  for(const image of ['site-card.webp','site-card-en.webp'])copyFileSync(resolve('docs',image),resolve(dist,image))
  for(const path of pages){
   const file=resolve(dist,path,'index.html')
   const html=readFileSync(file,'utf8')
   const lang=html.match(/<html lang="([^"]+)"/)[1]
-  const en=path.replace('guide/zh-tw/','guide/')
-  const alternates=[['en',en],['zh-TW',en.replace('guide/','guide/zh-tw/')],['x-default',en]]
+  const en=path.replace('/zh-tw/','/')
+  const alternates=[['en',en],['zh-TW',en.replace('/','/zh-tw/')],['x-default',en]]
   const screenshot=html.match(/<img class="screen" src="([^"]+)"/)?.[1]
   const image=screenshot?new URL(screenshot,new URL(path,base)).href:'site-card'+(lang==='en'?'-en':'')+'.webp'
   const tags=[
@@ -33,7 +33,7 @@ export function generateMetadata(site,dist='dist'){
   ]
   if(path)for(const [code,target] of alternates)tags.push(`<link rel="alternate" hreflang="${code}" href="${url(target)}">`)
   const data={
-   '@context':'https://schema.org','@type':path?'TechArticle':'WebApplication',
+   '@context':'https://schema.org','@type':path.startsWith('welcome/')?'WebPage':path?'TechArticle':'WebApplication',
    url:new URL(path,base).href,inLanguage:lang,image:new URL(image,base).href,
    ...(path?{headline:html.match(/<title>([^<]+)<\/title>/)[1],about:{'@type':'WebApplication',name:'ForkCard',url:base.href}}:
     {name:'ForkCard',alternateName:'方寸',applicationCategory:'DesignApplication',operatingSystem:'Web browser'})

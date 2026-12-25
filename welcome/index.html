@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForkCard: a 3D business card that shows what you do</title>
+<meta name="description" content="Pick a moving scene, write both sides of your business card and share it as a PNG or QR code. ForkCard runs in your browser, free with credit, with no sign-up.">
+<meta property="og:site_name" content="ForkCard">
+<meta property="og:title" content="ForkCard: a 3D business card that shows what you do">
+<meta property="og:description" content="Pick a moving scene, write both sides of your business card and share it as a PNG or QR code. ForkCard runs in your browser, free with credit, with no sign-up.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../src/assets/site/seal.svg">
+<link rel="stylesheet" href="./welcome.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../src/assets/site/seal.svg" alt="" width="32" height="32">ForkCard</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#use-cases">Use cases</a>
+      <a href="#examples">Examples</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a href="zh-tw/" lang="zh-TW">繁體中文</a>
+    </nav>
+    <a class="github" href="https://github.com/jaylooloomi/fork-card" aria-label="ForkCard · GitHub" title="GitHub"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.74-3.66 3.94.29.25.54.74.54 1.5v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow">Runs in your browser · No sign-up</p>
+      <h1 id="hero-title">Your work.<br><em>On a card that moves.</em></h1>
+      <p class="lead">Pick a scene that fits your job, write both sides in up to eight languages, then share a PNG or a QR code. Prefer to talk it through? Let your AI assistant suggest a design.</p>
+      <div class="actions"><a class="button" href="../?l=en">Make my card</a><a href="#tutorial"><span aria-hidden="true">▶</span>See how it works</a></div>
+    </div>
+    <div class="start" id="start">
+      <div class="start-top"><img src="../src/assets/site/seal.svg" width="44" height="44" alt=""><h2>Start with one prompt</h2></div>
+      <p class="send">Paste into Claude, Codex or another assistant with web access.</p>
+      <p id="prompt"><span>In-chat form/table. Name, role, clients, task. Wait, then use rules. Prefer ink. Full links.</span> <a href="../api/v1/agent.json">api/v1/agent.json</a></p>
+      <button hidden data-copy type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg><span>Copy prompt</span></button>
+      <span role="status"></span>
+      <noscript>Copy the text and the address together.</noscript>
+    </div>
+  </section>
+
+  <section class="block" id="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">A whole floor of finished cards</h2>
+    <video poster="./flight-poster.webp" width="960" height="540" controls preload="none" playsinline muted aria-describedby="demo-caption">
+      <source src="../docs/media/fork-card-flight.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="https://github.com/jaylooloomi/fork-card/blob/main/docs/media/fork-card-flight.mp4">Download the MP4</a>
+    </video>
+    <p class="caption" id="demo-caption">A 13-second silent film. Every card on the floor comes from the template collection.</p>
+  </section>
+
+  <section class="block" id="tutorial" aria-labelledby="tutorial-title">
+    <h2 id="tutorial-title">From first look to finished card</h2>
+    <video id="tour" poster="../docs/site-edit-en.webp" width="1440" height="900" controls preload="none" playsinline muted aria-describedby="tour-caption">
+      <source src="../docs/media/fork-card-tour-en.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="https://github.com/jaylooloomi/fork-card/blob/main/docs/media/fork-card-tour-en.mp4">Download the MP4</a>
+    </video>
+    <div class="chapters" role="group" aria-label="Tour chapters" hidden>
+      <button type="button" data-start="0"><time>0:00</time>Meet the card</button>
+      <button type="button" data-start="2.8"><time>0:02</time>Edit text</button>
+      <button type="button" data-start="5.2"><time>0:05</time>Customize</button>
+      <button type="button" data-start="8"><time>0:08</time>Showroom</button>
+      <button type="button" data-start="10.3"><time>0:10</time>Share</button>
+    </div>
+    <p class="caption" id="tour-caption">A 13-second silent tour of the real interface. The people and contact details are fictional.</p>
+  </section>
+
+  <section class="block" id="use-cases" aria-labelledby="use-title">
+    <h2 id="use-title">Hand over something worth turning over</h2>
+    <figure class="shot">
+      <img src="../docs/site-card-en.webp" alt="The front of a forest ecologist’s walnut card, with a stag and fireflies among the trees" width="1440" height="900" loading="lazy">
+      <figcaption>The forest card in the editor. The person on it is fictional.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Situation</th><th scope="col">What to do</th><th scope="col">What you get</th></tr></thead>
+        <tbody>
+          <tr><td>You need a card today</td><td>Choose <b>Edit text</b>, then <b>Share card → Download</b></td><td>One 1500 × 1800 PNG with both sides.</td></tr>
+          <tr><td>You are not sure which design fits</td><td>Copy the prompt above into your AI assistant</td><td>Design suggestions based on your role and the people you meet.</td></tr>
+          <tr><td>You meet clients in other languages</td><td>Switch language in the editor and write each version</td><td>Eight languages, each with its own wording.</td></tr>
+          <tr><td>You want photos of the card</td><td>Open the <b>Showroom</b> and download the ZIP</td><td>Four 1800 × 1200 PNG scenes: floating, stacked, in hand and on marble.</td></tr>
+          <tr><td>You want people to scan it</td><td>Publish your card from your own fork</td><td>A QR code that opens your card at your own address.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">Which scene sounds like you?</h2>
+    <p class="intro">Open a card and click it to see the back. There are 60 materials, 62 themes and 60 effect options to mix.</p>
+    <div class="cards">
+      <a class="card look" href="../#live?looks=2&amp;lang=en"><span class="face"><img vite-ignore src="../templates/02-coffee-walnut.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>Coffee roaster</h3><p>A pour-over kettle on walnut. Put a tasting note on the back.</p></a>
+      <a class="card look" href="../#live?looks=28&amp;lang=en"><span class="face"><img vite-ignore src="../templates/28-software-soft-touch-black.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>Software engineer</h3><p>A desk still lit at midnight, with three problems you solve.</p></a>
+      <a class="card look" href="../#live?looks=34&amp;lang=en"><span class="face"><img vite-ignore src="../templates/34-medicine-frosted-glass.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>Doctor</h3><p>Frosted glass, for a calm first impression.</p></a>
+      <a class="card look" href="../#live?looks=41&amp;lang=en"><span class="face"><img vite-ignore src="../templates/41-real-estate-sandstone.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>Real estate agent</h3><p>Warm sandstone, for the homes you know best.</p></a>
+      <a class="card look" href="../#live?looks=52&amp;lang=en"><span class="face"><img vite-ignore src="../templates/52-florist-rose-gold.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>Florist</h3><p>Rose gold, with flowers that suit your shop.</p></a>
+      <a class="card look" href="../#live?looks=64&amp;lang=en"><span class="face"><img vite-ignore src="../templates/64-cloud-platform-white-zirconia.webp" width="1000" height="1224" alt="" loading="lazy"></span><h3>Cloud architect</h3><p>White zirconia, with room for a long job title.</p></a>
+    </div>
+  </section>
+
+  <section class="block" id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Privacy: where your details go</h2>
+    <p class="intro">ForkCard is a static website with no backend. You decide when your details leave the browser.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Data</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><td>Text you edit on the card</td><td>Saved in this browser. It does not sync to your other devices.</td></tr>
+          <tr><td>Answers for your AI assistant</td><td>ForkCard only copies the prompt. Whatever you type in the chat is handled by your assistant’s provider.</td></tr>
+          <tr><td>Full card links from Smart match</td><td>Can contain the name, contact details and QR destination. Anyone with the link can read them.</td></tr>
+          <tr><td>A card published from your fork</td><td>Everything in <code>profile.json</code> becomes public on the web.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta-line">This website has no analytics or tracking scripts.</p>
+  </section>
+
+  <section class="block" aria-labelledby="know-title">
+    <h2 id="know-title">Before you hand it out</h2>
+    <div class="cards two">
+      <article class="card"><h3>What you can count on</h3><ul><li>Edit and download without an account or an API key.</li><li>The design tools and picture downloads all run in your browser.</li><li>On a portrait phone the card turns to fit, and the buttons stay upright.</li></ul></article>
+      <article class="card"><h3>What to watch for</h3><ul><li>Until you publish your own fork, the default QR code opens the demo site.</li><li>Scanning opens a web page. It does not add you to the phone’s contacts.</li><li>Your assistant needs browser and attachment tools to show card images in chat. Without them, it may only return links.</li></ul></article>
+    </div>
+  </section>
+
+  <section class="block" id="guides" aria-labelledby="guides-title">
+    <h2 id="guides-title">Step-by-step guides</h2>
+    <div class="cards two">
+      <a class="card look" href="../guide/3d-business-card/"><h3>Make a 3D business card</h3><p>Flip a moving sculpture and compare effect strengths.</p></a>
+      <a class="card look" href="../guide/ai-business-card/"><h3>Design with Claude or Codex</h3><p>Turn one brief into words for both sides.</p></a>
+      <a class="card look" href="../guide/qr-code-business-card/"><h3>Share by QR code</h3><p>Choose where the scan leads and test it before printing.</p></a>
+      <a class="card look" href="../guide/github-pages-business-card/"><h3>Publish on GitHub Pages</h3><p>Replace the sample details and put your card online.</p></a>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions people ask</h2>
+    <details><summary>Is ForkCard free?</summary><p>Yes, with credit. You can make and show your own card, including one for your employer or business. Please <a href="https://github.com/jaylooloomi/fork-card/issues">contact the developer</a> before selling ForkCard, building it into a paid product or rolling it out across an organisation. The <a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">license</a> has the full terms.</p></details>
+    <details><summary>Do I need to fork the project first?</summary><p>No. You can edit a card, download a PNG and try Smart match on this site. Fork it when you want your own address for people to visit.</p></details>
+    <details><summary>Why does my friend see the sample card when I send a link?</summary><p>A design link carries the look and language, and your edits stay in your browser. Send the PNG, or publish the card from your own fork.</p></details>
+    <details><summary>Can I use it without AI?</summary><p>Yes. Open the editor and choose Edit text or Customize. AI suggestions are optional.</p></details>
+    <details><summary>Which languages can the card use?</summary><p>English, Traditional Chinese, Japanese, Korean, German, French, Spanish and Portuguese.</p></details>
+    <div class="actions"><a class="button" href="../?l=en">Make my card</a></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>ForkCard 方寸 by jaylooloomi. Free with credit. Contact the developer before commercial use.</span>
+    <nav aria-label="Footer"><a href="https://github.com/jaylooloomi/fork-card">GitHub</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">License</a><a href="../guide/">Guide</a><a href="../?l=en">Open the editor</a></nav>
+  </div>
+</footer>
+<script vite-ignore defer src="./welcome.js"></script>
+</body>
+</html>
