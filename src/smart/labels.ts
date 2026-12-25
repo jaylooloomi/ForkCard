@@ -2,6 +2,7 @@ import {locales,type Locale} from '../config.ts'
 
 export const names:Record<Locale,string>={'zh-TW':'智能搭配',en:'Smart match',ja:'スマート提案',ko:'맞춤 추천',de:'Stilberatung',fr:'Suggestions',es:'Sugerencias',pt:'Sugestões'}
 const lines={
+ fullLink:'持有連結的人可查看完整名片與聯絡資料。|Anyone with this link can read all card and contact details.|リンクを知る人は名刺の連絡先も閲覧できます。|링크를 가진 누구나 연락처를 볼 수 있습니다.|Alle mit dem Link sehen auch die Kontaktdaten.|Ce lien donne accès aux coordonnées de la carte.|El enlace incluye los datos de contacto.|A ligação inclui os dados de contacto.',
  exampleName:'您的姓名|Your name|お名前|이름|Ihr Name|Votre nom|Tu nombre|O seu nome',
  example:'示例資料|Sample data|記入例|예시 정보|Beispieldaten|Exemple|Ejemplo|Exemplo',
  heading:'讓 AI 為你設計名片|Let AI design your card|AI とつくる名刺|AI와 함께 만드는 명함|Deine Karte mit KI|Votre carte avec l’IA|Tu tarjeta con IA|O teu cartão com IA',

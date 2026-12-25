@@ -410,7 +410,7 @@
   ],
   "$defs": {
     "localCard": {
-      "description": "Optional second argument of ForkCard.preview or ForkCard.render. Preview replaces all fields. Named renders leave omitted identity and contact fields blank. Only unnamed demo renders may include fictional sampleFields. Never include in a URL.",
+      "description": "Approved card fields. render and link include them as readable card.* fragment parameters. preview alone keeps the data local.",
       "type": "object",
       "required": [
         "name"

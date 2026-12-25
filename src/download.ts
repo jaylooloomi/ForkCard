@@ -90,8 +90,10 @@ export function createStudio(profile:Profile,href:string){
    const design=presentation(hash)
    if(design){
     const {designEdits}=await import('./smart/local-card')
-    const base=await cardFor(profile,edits?.theme??design.look.selection.theme)
-    return withEdits(base,designEdits(base,design.look.selection.theme,design.locale,design.draft,edits))
+    const theme=design.look.selection.theme
+    const base=await cardFor(profile,design.card?theme:edits?.theme??theme)
+    if(design.card)await loadWritingFonts().catch(()=>{})
+    return withEdits(base,designEdits(base,theme,design.locale,design.draft,edits,design.card))
    }
   }
   return edits?withEdits(await cardFor(profile,edits.theme),edits):cardFor(profile,theme)

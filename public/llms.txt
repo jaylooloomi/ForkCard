@@ -25,7 +25,7 @@
 - [Two-sided sample](./#proof?looks=2&lang=en&title=Coffee+Roaster) — Browser-rendered HTML with two canvases.
 - [Interactive forest card](./#live?looks=8&lang=zh-TW) — Flip the card without saving a preference.
 
-For a personal card, confirm the display name, role and audience before rendering. Pass approved identity fields only as the local second argument to `window.ForkCard.render(spec, localCard)`. Public URLs can expose the text they contain. Never put private details in a URL.
+Prefer ink for text on every material. Set finish to ink for the primary and both alternatives, even if a template recommends foil, unless the user explicitly selects another finish. Use only the identity and contacts approved by the user for these links. Pass name, alternateName, company, telephone, email, address, qrUrl and any linkLabel/linkUrl in the second argument of ForkCard.render(spec, card). Keep omitted details blank. Return the exact result.review and both result.alternatives[i].review URLs, then result.live as the final link. Each named URL must retain every card.* parameter. Copy the complete URLs unchanged. Tell the user that anyone with a link can read the included data. If links must omit personal details, generate them separately with ForkCard.link(spec) and label them as anonymous.
 
 ## Publish your own copy
 

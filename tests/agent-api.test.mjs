@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import {agentFiles,guideIntake} from '../scripts/agent-catalogue.mjs'
 import {fullPromptFor} from '../src/smart/assistant.ts'
-import {catalogueData,matchLink,parseLink,presentation,previewLink} from '../src/smart/route.ts'
+import {catalogueData,matchLink,parseLink,presentation,previewLink,renderLinks} from '../src/smart/route.ts'
 import {designEdits,reviewEdits,localCard,localEdits} from '../src/smart/local-card.ts'
 import {sampleFields} from '../src/smart/examples.ts'
 import {withEdits,wordsOn,readEdits} from '../src/card-edits.ts'
@@ -168,6 +168,40 @@ test('a separate local card fills both faces, clears omitted sample details and 
 test('URL and local card APIs reject malformed or misplaced data before preview',()=>{
  for(const value of [null,{},[],{name:' '},{name:'X',email:'bad'},{name:'X',qrUrl:'javascript:alert(1)'},{name:'X',linkUrl:'https://user:pass@example.org',linkLabel:'Y'},{name:'X',linkLabel:'missing'},{name:'<img>'},{name:'x'.repeat(121)},{name:'Y',hidden:true}])assert.throws(()=>localCard(value))
  for(const spec of [{name:'Y'},{looks:[1],company:'A'},{looks:[1],email:'test@example.org'},{strength:'55'},{theme:'unknown'}])assert.throws(()=>matchLink(root,spec))
+})
+test('all four rendered links restore approved data, even over another saved card',()=>{
+ const card={name:'林小雨',alternateName:'Alex Lin',company:'A & B + Co.',telephone:'+886 2 1234 5678',
+  email:'test+ink@example.org',address:'新竹市 #12',qrUrl:'https://example.org/a?b=1&c=2#test',
+  linkLabel:'Portfolio',linkUrl:'https://example.org/work?a=%2F'}
+ const spec={looks:[28],lang:'zh-TW',title:'CTO',headline:'系統整合',tagline:'加速派工',area1:'流程',area2:'設計',area3:'開發'}
+ const {review,live,alternatives}=renderLinks(root+'?private=skip#stale',spec,card)
+ assert.equal(alternatives.length,2)
+ const materials=new Set()
+ for(const url of [review,...alternatives.map(a=>a.review),live]){
+  const {hash,search}=new URL(url)
+  assert.equal(search,'')
+  assert.doesNotMatch(url,/private=skip|stale/)
+  const view=presentation(hash.replace('#match?','#live?'))
+  assert.deepEqual(view.card,card)
+  assert.equal(view.look.finish,'ink')
+  materials.add(view.look.selection.material)
+  if(url!==live)assert.deepEqual(parseLink(url,root).card,card)
+  const old=localEdits({name:'Old',company:'Saved'}, {},'coffee','en')
+  const edits=designEdits(sample,view.look.selection.theme,view.locale,view.draft,old,view.card)
+  const words=wordsOn(withEdits(sample,edits),view.locale)
+  for(const [key,value] of Object.entries(card))assert.equal(words[key],value,key)
+  for(const key of fields)assert.equal(words[key],spec[key])
+ }
+ assert.equal(materials.size,3)
+ assert.equal(renderLinks(root,{...spec,finish:'silver-foil'},card).design.look.finish,'silver-foil')
+ assert.equal(presentation(new URL(matchLink(root,spec)).hash.replace('#match?','#live?')).card,undefined)
+ assert.throws(()=>matchLink(root,{...spec,'card.name':'Injected'}))
+ for(const suffix of ['&card.name=Other','&card.unknown=x','&card.%5F%5Fproto%5F%5F=x','&card.name=%FF']){
+  assert.equal(parseLink(review+suffix,root),null)
+ }
+ for(const suffix of ['&card.email=no','&card.name=Test&card.qrUrl=javascript:alert(1)','&card.company=Corp']){
+  assert.equal(parseLink(matchLink(root,spec)+suffix,root),null)
+ }
 })
 test('all chat samples and 216 style strings work for review, two-sided proof and live display',()=>{
  const prefix=fullPromptFor('zh-TW',root).split('\n').at(-1)

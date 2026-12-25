@@ -68,6 +68,7 @@ test('guided prompts fit 150 characters and advanced answers never enter resourc
  for(const lang of locales){
   const short=promptFor(lang,root)
   assert.ok([...short].length<=150,lang)
+  for(const msg of [short,briefCopy(lang).direct])assert.match(msg,/油墨|ink|インク|잉크|Druckfarbe|encre|tinta/i)
   assert.deepEqual(short.split('\n').slice(1),[root+'api/v1/agent.json'])
   starts.add(short)
   const href='https://bob:pass@example.test/sub/fork/index.html?draft=foo#secret'
@@ -93,7 +94,7 @@ test('Traditional Chinese intake collects the brief inside chat before the desig
  assert.match(prompt,/對話內.*互動表單.*表格/)
  assert.match(prompt,/必填姓名、職稱、對象、工作/)
  assert.match(prompt,/選填公司、別名、標語、專長、風格、禁忌、電話、信箱、地址、QR/)
- assert.match(prompt,/首輪只用.*等我回覆.*交付原圖和連結/)
+ assert.match(prompt,/油墨優先.*首輪用.*等我回覆.*交付原圖和連結/)
  assert.doesNotMatch(prompt,/#brief|只回表單連結/)
 })
 test('the full fallback is localized and never includes a draft or URL credentials',()=>{
