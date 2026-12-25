@@ -21,7 +21,7 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=en"><b>Try the forest card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=en">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=en">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork on GitHub</a></p>
 
-**Choose a starting point** · [Edit a card](#write-your-own-card) · [Design with AI](#smart-match) · [Browse 74 templates](#74-ready-made-looks) · [Publish your own](#2-manual-setup) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
+**Choose a starting point** · [Illustrated guide](https://jaylooloomi.github.io/fork-card/guide/) · [Edit a card](#write-your-own-card) · [Design with AI](#smart-match) · [Browse 74 templates](#74-ready-made-looks) · [Publish your own](#2-manual-setup) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
 
 <p align="center"><a href="docs/media/fork-card-tour-en.mp4"><img src="docs/media/fork-card-tour-en.webp" width="900" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 
@@ -54,6 +54,8 @@
 **What travels with a link?** Anyone with a **Share preview** link can read the selected public text. Keep personal details out of the job title, headline, tagline and three skills. The dedicated name and contact fields stay out of the URL. An [animated card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) can use a saved local name on your device. Another browser may show a placeholder.
 
 ### For agents and developers
+
+[Try the Claude and Codex example](https://jaylooloomi.github.io/fork-card/guide/#ai) for a software engineer visiting manufacturers. Follow it from a short brief to a two-sided proof.
 
 The [static catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json) provides seven JSON files **including** the [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json) and 256 previews across 182 assets and 74 templates. Each template has two alternatives. No API key or JSON import is needed. Run the following in the card page after it loads.
 

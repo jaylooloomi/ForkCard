@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 電子名片製作教學｜AI 智能搭配、QR Code 分享與 GitHub Pages｜方寸</title>
+<meta name="description" content="用 ForkCard 方寸製作可翻面的 3D 電子名片。試看咖啡烘焙師、軟體工程師與雲端架構師的設計，再用 Claude 或 Codex 推薦搭配，透過 GitHub Pages 發布與 QR Code 分享。">
+<meta property="og:title" content="3D 電子名片製作教學｜AI 智能搭配、QR Code 分享與 GitHub Pages｜方寸">
+<meta property="og:description" content="用 ForkCard 方寸製作可翻面的 3D 電子名片。試看咖啡烘焙師、軟體工程師與雲端架構師的設計，再用 Claude 或 Codex 推薦搭配，透過 GitHub Pages 發布與 QR Code 分享。">
+<meta property="og:type" content="article">
+<link rel="icon" href="../../src/assets/site/seal.svg">
+<link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="../../"><img width="29" height="29" src="../../src/assets/site/seal.svg" alt="">ForkCard</a>
+  <nav><a href="#publish">發布教學</a><a href="../" lang="en">English</a><a href="https://github.com/jaylooloomi/fork-card">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="kicker">方寸 · 製作指南</p>
+    <h1>做一張會翻面的<br>3D 電子名片</h1>
+    <p class="intro">森林生態學家的名片上，鹿角旁有螢火蟲，翻到背面又是一片林間風景。方寸用 Three.js 讓兩面都會動。從 74 組搭配中選一張，直接在瀏覽器寫上你的故事。</p>
+    <div class="actions"><a class="button" href="../../#live?looks=8&amp;lang=zh-TW">翻開森林名片 ↗</a><a href="#examples">依職業挑選 ↓</a></div>
+  </div>
+  <a class="pair" href="../../#live?looks=8&amp;lang=zh-TW" aria-label="試玩可翻面的森林名片">
+    <span class="face"><img vite-ignore src="../../templates/08-forest-walnut.webp" width="1000" height="1224" alt="胡桃木上的鹿與螢火蟲"></span>
+    <span class="face"><img vite-ignore src="../../templates/08-forest-walnut.webp" width="1000" height="1224" alt=""></span>
+  </a>
+</section>
+<section id="examples">
+  <p class="kicker">01 · 挑選主題</p>
+  <h2>你想讓對方記住哪一幕？</h2>
+  <div class="grid">
+    <a class="example" href="../../#live?looks=2&amp;lang=zh-TW">
+      <span class="face"><img vite-ignore src="../../templates/02-coffee-walnut.webp" width="1000" height="1224" alt="胡桃木上的手沖壺" loading="lazy"></span>
+      <strong>咖啡烘焙師 ↗</strong>讓燙銅字呼應胡桃木吧檯的暖色。翻到背面，寫一段客人能記住的風味筆記。
+    </a>
+    <a class="example" href="../../#live?looks=28&amp;lang=zh-TW">
+      <span class="face"><img vite-ignore src="../../templates/28-software-soft-touch-black.webp" width="1000" height="1224" alt="深夜還亮著螢幕的工作桌" loading="lazy"></span>
+      <strong>軟體工程師 ↗</strong>拜訪客戶前，調淡螢幕旁的數位雨，背面列出三件你能替他解決的事。
+    </a>
+    <a class="example" href="../../#live?looks=64&amp;lang=zh-TW">
+      <span class="face"><img vite-ignore src="../../templates/64-cloud-platform-white-zirconia.webp" width="1000" height="1224" alt="雲層上的白色建築" loading="lazy"></span>
+      <strong>雲端架構師 ↗</strong>白色氧化鋯陶瓷讓較長的技術職稱也清楚易讀。背面用一句話說明你怎麼協助客戶遷移系統。
+    </a>
+  </div>
+</section>
+<section id="edit" class="split">
+  <div><p class="kicker">02 · 寫下你的專業</p><h2>怎麼編輯名片正反面？</h2></div>
+  <div>
+    <ol>
+      <li>打開上方任一範例，按「<b>編輯內容</b>」。正面填姓名、職稱和聯絡資料。翻到背面，寫下標題、一句介紹和最多三項專長。</li>
+      <li>切換語言，為不同客戶寫下各自的版本。編輯器支援繁中、英文、日文、韓文、德文、法文、西班牙文與葡萄牙文。</li>
+      <li>按「<b>自訂外觀</b>」混搭 60 種材質、62 種主題和 60 個特效選項。把濃淡調到 0% 可隱藏特效，或只在字後留下一點微光。</li>
+    </ol>
+  </div>
+</section>
+<section id="ai" class="split">
+  <div><p class="kicker">03 · 智能搭配</p><h2>用 Claude 或 Codex 設計電子名片</h2></div>
+  <div>
+    <p>開啟<a href="../../?preview=1&amp;l=zh-TW#agent">智能搭配</a>，複製提示詞，貼給能上網的 AI 助手，再加上你的需求。試試這個例子。</p>
+    <blockquote>「名片上請印小安。我是軟體工程師，常拜訪機械製造商。想要低調一點，不用機器人，請給我三種材質。背面說明我怎麼把現場流程變成軟體。」</blockquote>
+    <p>助手可以讀取<a href="../../agent.md">設計指南</a>與<a href="../../api/v1/catalog.json">素材目錄 JSON</a>，依職業挑選主題。支援操作網頁和附圖的助手可以在對話中呈現正反面 PNG，也能開啟<a href="../../#proof?looks=28&amp;lang=zh-TW&amp;title=軟體工程師">雙面示意圖</a>。</p>
+    <p>方寸本身不用架後端或設定 AI 金鑰。助手可能需要另外登入。請勿把私人資料放入提示詞或公開預覽連結。</p>
+  </div>
+</section>
+<section id="publish" class="split">
+  <div><p class="kicker">04 · 分享與發布</p><h2>用 GitHub Pages 發布，掃 QR Code 分享</h2></div>
+  <div>
+    <p>今天就要遞名片？按「<b>分享名片 → 下載圖片</b>」，取得一張正反面合併的 1500 × 1800 PNG。編輯過的內容留在這個瀏覽器，光是複製外觀連結不會發布草稿。</p>
+    <ol>
+      <li>想要固定網址，先 <a href="https://github.com/jaylooloomi/fork-card/fork">fork 專案</a>，從「編輯內容」下載 <code>profile.json</code>。清除範例並檢查每種語言，再放進自己的 fork。</li>
+      <li>在 Settings → Pages 將來源設為 GitHub Actions。從 Actions 執行 <b>Deploy business card</b>，或推送到 <code>main</code>。</li>
+      <li>打開正式名片，用另一台裝置掃描 QR Code。預設會開啟你的「分享名片」頁。填入 <code>qrUrl</code> 也可改連其他 HTTPS 網址。</li>
+    </ol>
+  </div>
+</section>
+</main>
+<footer>
+  <a href="https://github.com/jaylooloomi/fork-card/blob/main/README.zh-TW.md">ForkCard by jaylooloomi ↗</a>
+  <nav><a href="../../llms.txt">助手索引</a><a href="https://github.com/jaylooloomi/fork-card/blob/main/LICENSE">授權條款</a><a href="../../">打開名片 ↗</a></nav>
+</footer>
+</body>
+</html>

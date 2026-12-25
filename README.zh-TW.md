@@ -21,7 +21,7 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=zh-TW"><b>試玩森林名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=zh-TW">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=zh-TW">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 專案</a></p>
 
-**從這裡開始** · [編輯名片](#編輯自己的名片) · [智能搭配](#智能搭配) · [瀏覽 74 組搭配](#74-組現成搭配) · [發布到自己的網站](#2-自己動手) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
+**從這裡開始** · [圖解製作指南](https://jaylooloomi.github.io/fork-card/guide/zh-tw/) · [編輯名片](#編輯自己的名片) · [智能搭配](#智能搭配) · [瀏覽 74 組搭配](#74-組現成搭配) · [發布到自己的網站](#2-自己動手) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
 
 <p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="900" alt="從名片正面到內容編輯、特效濃淡、展示大廳與雙面下載"></a><br><sub>▶ 觀看無聲導覽</sub></p>
 
@@ -54,6 +54,8 @@
 **分享預覽會帶哪些資料？** 取得連結的人都能讀取勾選的文案，請勿在職稱、標題、介紹或三項專長中填入個資。姓名和聯絡欄位不會寫入網址。[動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)在同一瀏覽器可以沿用本機姓名，換到別人的裝置可能會顯示示例姓名。
 
 ### 給 AI 助手與開發者
+
+[試用 Claude 與 Codex 搭配範例](https://jaylooloomi.github.io/fork-card/guide/zh-tw/#ai)，看看經常拜訪製造商的軟體工程師，怎麼從一句需求開始設計雙面名片。
 
 [靜態目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)提供七份 JSON 文件（含[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)）與 256 張預覽圖，涵蓋 182 件素材和 74 組搭配。每組搭配另有兩款備選。無須設定 API 金鑰或匯入 JSON。名片頁載入後即可執行下列程式。
 
