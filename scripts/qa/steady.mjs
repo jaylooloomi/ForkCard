@@ -27,10 +27,12 @@ function look(){
    packed.add(el)
    const r=rects[i]
    if(r.width<44||r.height<44||r.right>innerWidth+1) tight.push(el.id+' target does not fit')
+   if(el.matches('.bar-back')&&el.querySelector('.icon-back')?.getBoundingClientRect().width!==20)
+    tight.push('Back to card needs a visible 20px arrow')
    const ink=[...el.querySelectorAll(':scope > svg,:scope > .words > .on')].filter(shown).map(child=>child.getBoundingClientRect())
    if(ink.length){
     const left=Math.min(...ink.map(b=>b.left)),right=Math.max(...ink.map(b=>b.right))
-    const style=getComputedStyle(el),end=el.matches('.end:not(.bar-back)')&&el.querySelector('.words')?.offsetWidth
+    const style=getComputedStyle(el),end=el.matches('.end')&&el.querySelector('.words')?.offsetWidth
     const delta=end?r.right-right-parseFloat(style.paddingRight):(left+right-r.left-r.right)/2
     if(left<r.left-1||Math.abs(delta)>1.5||style.getPropertyValue('--box').trim()!=='1')
      tight.push((el.id||el.className)+' is not aligned in its highlight')
@@ -130,6 +132,24 @@ function judge(where,seen){
 async function check([width,height]){
  const name=`${width}×${height}`,p=await open(width,height)
  try{
+  if(width>=761&&!dress&&(!only||only.includes('match'))){
+   await p.go('#claude',"!!document.querySelector('.smart[open] canvas')")
+   const seen=[]
+   for(const tab of ['ai','form','ai']){
+    await p.ev(press('.smart [data-'+tab+']')+';0')
+    seen.push(await p.ev(`(async()=>{
+     await document.fonts.ready
+     const boxes={}
+     for(const key of ['.smart-preview','.smart-figure','.smart-meta','.smart-results','h3','[data-spec]','[data-why]']){
+      const r=document.querySelector('.smart '+key).getBoundingClientRect()
+      boxes[key]=[r.left,r.top,r.width,r.height]
+     }
+     return {boxes,lang:'${tab}',starts:{},tight:[],scroll:[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight]}
+    })()`))
+   }
+   judge(name+' match',seen)
+   await p.ev(press('#smart-cancel')+';0')
+  }
   for(const [view,steps] of Object.entries(views)){
    if(only&&!only.includes(view))continue
    await p.go(dress&&'?preview=1&'+dress,'document.documentElement.dataset.boot==="ready"')
@@ -160,4 +180,4 @@ async function check([width,height]){
  }catch(error){moved++;console.log(`FAIL  ${name}  ${error.message}`)}finally{await p.close()}
 }
 const queue=[...windows];await Promise.all(Array.from({length:Math.min(jobs,queue.length)},async()=>{while(queue.length)await check(queue.shift())}))
-console.log(moved?`${moved} things move, change their size or do not fit`:`all still: ${checked} boxes in eight languages`);process.exit(moved?1:0)
+console.log(moved?`${moved} things move, change their size or do not fit`:`all still: ${checked} boxes checked`);process.exit(moved?1:0)

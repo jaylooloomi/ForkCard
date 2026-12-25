@@ -19,7 +19,7 @@ type Options={locale:Locale;look:Look;lead:(look:Look,locale:Locale)=>{back:stri
 /** The showroom: any of the ready-made looks, in any language, photographed in one of four places. */
 export async function mountShowcase(mount:HTMLElement,{locale,look,lead,keep,faces}:Options){
  const links=lead(look,locale)
- const page=openPage(mount,{kind:'showcase',locale,selection:look.selection,title:lang=>siteCopy[lang].showTitle,text:lang=>siteCopy[lang].showText,back:links.back,links:[{href:links.save,label:lang=>siteCopy[lang].save,icon:icons.save}],speak:next=>{
+ const page=openPage(mount,{kind:'showcase',locale,selection:look.selection,title:lang=>siteCopy[lang].showTitle,text:lang=>siteCopy[lang].showText,back:links.back,links:[{href:links.save,label:lang=>siteCopy[lang].save,icon:icons.share}],speak:next=>{
   if(next===locale)return
   locale=next;keep(next);page.setLocale(next);looks.setLocale(next);follow();void shoot(false)
  }})
