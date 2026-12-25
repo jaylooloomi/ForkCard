@@ -1,55 +1,61 @@
 <h1 align="center"><img src="src/assets/site/seal.svg" width="84" alt="方寸, the seal of ForkCard"><br>ForkCard 方寸</h1>
 
 <p align="center">
-  <b>Fork a card. Make it yours. Share it anywhere.</b><br>
-  A business card that is a small world: real materials, living miniature scenes and a card that turns over in your hand.<br>Free on your own GitHub Pages, with no server and no API key.
+  <b>What if your business card could show what you do?</b><br>
+  ForkCard is a 3D digital business card maker built with Three.js. Choose a scene, write both sides in up to eight languages, and share a PNG or publish a QR-linked card on GitHub Pages. No backend or API key required.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%20with%20credit%20%C2%B7%20commercial%3A%20contact%20first-blue" alt="license: free with credit, contact the developer before commercial use"></a>
   <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
   <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-316%20passing-brightgreen" alt="316 tests passing"></a>
+  <a href="tests"><img src="https://img.shields.io/badge/tests-340%20passing-brightgreen" alt="340 tests passing"></a>
   <a href="#design-library"><img src="https://img.shields.io/badge/works-60%20%C3%97%2062%20%C3%97%2060-b3301e" alt="60 materials × 62 themes × 60 effects"></a>
   <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
   <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6" alt="TypeScript 5.9">
   <img src="https://img.shields.io/badge/Vite-7.3-646CFF" alt="Vite 7.3">
-  <img src="https://img.shields.io/badge/Node.js-22%2B-5FA04E" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/Node.js-22.12%2B-5FA04E" alt="Node.js 22.12 or newer">
   <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/lang-繁體中文-green" alt="繁體中文"></a>
 </p>
 
-<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>Open the live card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork this project</a></p>
+<p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=en"><b>Try the forest card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=en">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=en">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork on GitHub</a></p>
+
+**Choose a starting point** · [Edit a card](#write-your-own-card) · [Design with AI](#smart-match) · [Browse 74 templates](#74-ready-made-looks) · [Publish your own](#2-manual-setup) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
 
 <p align="center"><a href="docs/media/fork-card-tour-en.mp4"><img src="docs/media/fork-card-tour-en.webp" width="900" alt="From the front of the card through editing, effect strength, the showroom and the two-sided download"></a><br><sub>▶ Watch the silent tour</sub></p>
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="900" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#74-ready-made-looks">ready-made looks</a></sub></p>
 
-<p align="center"><img src="docs/site-card-en.webp" width="900" alt="Forest ecologist Annika Buchwald’s walnut card with a deer and fireflies"><br><sub>First visits to the demo open on #8 Forest. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
+<p align="center"><img src="docs/site-card-en.webp" width="900" alt="A deer surrounded by fireflies on forest ecologist Annika Buchwald’s walnut card"><br><sub>Watch the fireflies around the deer. This is #8 Forest, the first-visit demo. Saved designs and direct links take priority. All sample identities are fictional.</sub></p>
+
+**Do I need to fork it first?** You can edit a card, download a PNG and try Smart match on the demo. Fork the project when you want your own address and a QR code that opens your published card.
 
 ## Highlights
 
-- **A real card, not a portfolio.** Landscape 90:54, both faces, a rigid three-dimensional turn by click, drag, swipe, key or button. On an upright phone the whole card turns 90° and the controls stay upright.
-- **A miniature world printed on every card.** Each of the 62 themes is a lit, animated 3D set, printed straight on the stock without a frame. The paper grain, wood or metal shows through the ink, and the back is a different panorama.
-- **60 materials × 62 themes × 60 effects.** 223,200 possible combinations, all chosen on one filmstrip and shown on your card. Eight print finishes come on top, from ink to foil to spot UV.
-- **A quiet series for technology companies.** Ten materials, ten themes and ten effects made to be calm: [twelve finished looks](#for-technology-companies) show them together.
+- **Turn it over.** Click or swipe the landscape card to move from an introduction to three things you can help with. On a portrait phone, the card rotates and the controls stay upright.
+- **Pick a scene that tells your story.** A coffee roaster can start with [a pour-over on walnut](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en). A software engineer might choose [a desk glowing after dark](https://jaylooloomi.github.io/fork-card/#live?looks=28&lang=en). Every theme has a different scene on the back.
+- **Mix 60 materials, 62 themes and 60 effect options.** That makes 223,200 combinations before the eight print finishes. Choose **None** for a still effect layer or use a hint of motion.
+- **Keep it understated.** Explore [12 technology templates](#for-technology-companies) with precise objects, quiet surfaces and subtle lighting.
 - **An effect as strong as you like.** Choose an effect in Customize, then drag Strength or use the arrow keys in 1% steps. Set it to 0% to hide the effect.
 - **Write on the card itself.** Choose *Edit text*, tap a line, type. Each of the eight languages has its own words, and the card changes as you write.
 - **Eight languages, one layout.** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. The card stays in place while the toolbar buttons fit the translated labels.
-- **Words that suit the picture.** The sea turtle is the card of an ocean engineer, the wafer that of a semiconductor engineer. 62 invented people, each written in eight languages, lend the sample its words until you write your own.
-- **Share and keep.** Scanning the QR code opens a page with both sides in one 1500 × 1800 PNG. The showroom photographs your card in four scenes.
+- **Start with a sample profile.** Each of the 62 themes comes with a fictional professional profile in all eight languages. Edit the one that feels closest to your work.
+- **Take it with you.** Download a two-sided PNG or a [ZIP with four staged views](#showroom). The default QR code opens the Share card page on the published site.
 
 ## Smart match
 
-[Open Smart match](https://jaylooloomi.github.io/fork-card/#agent) and choose **Copy prompt**. Paste it into an assistant with web access. The prompt is written in your selected language and points to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on your own deployment. Your browser never sends the request to an AI provider.
+[Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), choose **Copy prompt**, and paste it into an assistant with web access. The prompt uses the interface language and links to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on the site you opened. ForkCard itself never sends your details to an AI service.
 
-1. Tell the assistant about your work and audience. It can inspect the [catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json) and compare three designs for the same profession. A coffee roaster can keep the brewing illustration on walnut, kraft paper or linen. Each template includes two `alternatives` with material, finish and effect settings.
-2. Each design gets its own link with the look, effect intensity and public copy for both faces. [Try a complete preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Edit a field to see the corresponding face update. **Share preview** shares the look and checked public text. **Use this design** saves the card with a 15-second undo window.
-3. Anyone with a preview link can read its text. Keep personal details out of links. With your permission, an agent operating the page can pass a complete private draft as the second argument of `preview`. Omitted fields are blank except for the public wording. Use the editor to change individual details.
+1. **Give a brief.** Tell the assistant what name or nickname to print, your role and who will receive the card. It checks your instructions and any authorized memory or project `MEMORY.md` first. The prompt asks it to wait for missing details before rendering. You can request an anonymous sample.
+2. **Compare three designs.** The assistant picks one theme for your work and proposes three material, finish and effect combinations. For example, the coffee illustration can appear on walnut, kraft paper or linen. An assistant with rendering and attachment tools can show the front and back in chat. Ask for changes in plain language.
+3. **Review and apply.** [Try the coffee roaster preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Editing a field shows the corresponding face. Enter a name locally and check the public text to keep. **Use this design** saves it in this browser. You have 15 seconds to undo.
 
-Ask for changes in chat. An assistant with browser and attachment tools can render both faces as PNGs through ForkCard.render(spec) or capture [the two-sided proof](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster). Other assistants can show one of 74 labeled sample cards. The final [live card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) opens the interactive homepage without saving. The prompt asks agents to use your current instructions first, then authorized memory or a project MEMORY.md if available. Agents ask for any missing display name or nickname, role and audience together before rendering. After showing both sides they can ask about optional fields. Demo proofs flag example fields in sampleFields. Pass an empty string for a company or contact field to hide it. A chat with attachment tools can show the two PNG files returned by `ForkCard.render(spec, {name})` with your permission. Enter a name in review to keep it on this device. Live views can use saved details, but a shared URL never includes your name.
+**What travels with a link?** Anyone with a **Share preview** link can read the selected public text. Keep personal details out of the job title, headline, tagline and three skills. The dedicated name and contact fields stay out of the URL. An [animated card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) can use a saved local name on your device. Another browser may show a placeholder.
 
-The static API has seven JSON documents, 256 image previews and a [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json). It requires no backend, file import or API key. Once the card is ready, browser agents can use the page API.
+### For agents and developers
+
+The [static catalog](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json) provides seven JSON files **including** the [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json) and 256 previews across 182 assets and 74 templates. Each template has two alternatives. No API key or JSON import is needed. Run the following in the card page after it loads.
 
 ```js
 const spec = {
@@ -57,11 +63,13 @@ const spec = {
   headline: 'From green beans to your daily cup', tagline: 'Roast profiles tailored to your brew',
   area1: 'Sourcing', area2: 'Roasting', area3: 'Cupping'
 }
-const url = await window.ForkCard.link(spec)
-await window.ForkCard.preview(spec)
+const url = await window.ForkCard.link(spec)   // Public review link
+await window.ForkCard.preview(spec)           // Review before saving
 ```
 
-The earlier `#claude` entry and `claude.json` catalog still work. Run `npm run agent:catalog` after changing the catalog. If the artwork changes, regenerate its sheets first, then run `npm run agent:images` with FFmpeg available.
+Use `await ForkCard.render(spec, {name})` for an approved display name. Check `needsName` and `sampleFields` before attaching the `front` and `back` PNG data URLs as files. On the demo, omitted contact fields in a proof use sample data. Pass `""` to hide a field. A [two-sided sample](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster) contains no private draft.
+
+`ForkCard.preview(spec, localCard)` instead opens a complete local draft. Omitted private fields are blank. See the [agent index](https://jaylooloomi.github.io/fork-card/llms.txt) for the guide, API and example routes. The older `#claude` entry and `claude.json` still work.
 
 <p align="center"><img src="docs/site-agent-en.webp" width="900" alt="Smart match with one prompt to copy into an AI assistant"></p>
 
@@ -69,15 +77,15 @@ The earlier `#claude` entry and `claude.json` catalog still work. Run `npm run a
 
 <p align="center"><img src="docs/site-edit-en.webp" width="900" alt="The English editor beside the front of the card, with the job title field active"><br><sub>Edit text: tap a line on the card or a field beside it. Every language has its own words.</sub></p>
 
-1. Open the [live card](https://jaylooloomi.github.io/fork-card/) and choose **Edit text**. Name, job title, company, telephone, e-mail, address, headline, tagline, three skills, the QR code and a link can all be changed.
-2. Pick a language at the top of the sheet to write its version. A line you have not written in a language borrows what you wrote in the first one, and the sheet marks it; lines you never touch stay as they are.
-3. Drafts stay in this browser. Someone scanning the default QR code sees the published profile. To publish it, first change or empty every line that still shows the sample (telephone, e-mail, address, headline, tagline, skills), in the language you began in; the others follow. Whatever you leave is published as yours. Then take `profile.json` from the foot of the sheet and put it into your fork.
+1. Open the [demo](https://jaylooloomi.github.io/fork-card/?preview=1&material=walnut&theme=forest&effect=fireflies&finish=gold-foil&l=en) and choose **Edit text**. Start with your name, alternate name, role and company. Flip the card and add a headline, a short introduction and up to three skills.
+2. Choose a language to edit its wording. Translations you have yet to write can borrow your first version. Phone, email, QR destination and the editor’s link are shared across languages.
+3. Choose **Get profile.json** to export your design and wording. Check every language for sample names, contact details and skills before replacing the file in [your own fork](#2-manual-setup). Editing in the browser alone keeps the draft on that device.
 
 <p align="center"><img src="docs/site-customize-en.webp" width="900" alt="Customize open with the strength slider on the left and effects along the bottom"><br><sub>Customize: the filmstrip of effects, with the slider that fades the chosen effect.</sub></p>
 
 ## For technology companies
 
-A card for a chip maker, a manufacturer or a software company should be calm first: an even stock, one precise object, and an effect that only just moves. Numbers 51 to 60 on every shelf are made for that and can be mixed with everything else.
+Meeting a client at a chip fab? Start with a wafer, cool grey stock and a faint grid. Materials, themes and effects 51–60 were designed for technology companies and can be mixed with the rest of the library.
 
 | | |
 | --- | --- |
@@ -116,17 +124,23 @@ The scenes are generic and show no brand. Add your own company name in the edito
 
 <p align="center"><img src="docs/site-photograph-en.webp" width="900" alt="The showroom with four scenes, language controls and a gallery of ready-made looks"><br><sub>The showroom opens on All looks. Filter by Tech firms, Business, Art &amp; design, Lifestyle or Explore.</sub></p>
 
-Choose a look and language, then select **Download ZIP**. Your browser packages all four scenes (floating, stacked, handheld and marble) as 1800 × 1200 PNGs. Selecting a scene changes only the preview. Each theme has a sample person, and your own edits stay with the card when you switch themes.
+Choose a look and language, then select **Download ZIP**. Your browser packages **Floating**, **Stacked**, **In hand** and **On marble** as four 1800 × 1200 PNGs. Selecting a scene changes only the preview. Each theme has a sample person, and your own edits stay with the card when you switch themes.
 
 <p align="center"><img src="docs/site-save-en.webp" width="900" alt="The Share card page with the front above the back in one 1500 × 1800 image"><br><sub>Choose the language and share both sides in one PNG.</sub></p>
 
-Choose **Copy link** on the Share card page to open the interactive card in the selected design and language. Local text edits stay in your browser. To include them, download or share the image.
+### Which sharing option should I use?
+
+| What you want to send | What to choose |
+| --- | --- |
+| The exact card with your latest edits | **Download** saves both sides in one 1500 × 1800 PNG. **Share** sends the file on supported devices. |
+| A card the recipient can flip | **Copy link** keeps the design and language. Local edits stay in your browser. A Smart match live link can also carry its public text. |
+| A QR code that leads to your details | Publish your profile on your own fork. The default QR opens its Share card page. Set `qrUrl` to direct scans to another HTTPS page. |
 
 ## 74 ready-made looks
 
-Combinations chosen by hand. Together they use every material, theme, effect and print finish at least once. Each picture is what a visitor would download, in one of the eight languages. Click a picture to see it in full, or its title to open that card in the live demo.
+Browse all 74 templates below. Click a picture for a larger two-sided WebP preview, or a title to try the interactive card. The gallery covers every material, theme, effect and print finish. The showroom uses a quieter version of #13 Insurance with midnight glass and no effect.
 
-To use one, copy its row from the [settings table](templates/README.md) into `profile.json`, or tell your coding agent “use template 12”. Numbers 61 to 72 are the [technology series](#for-technology-companies) above. Looks 73 and 74 add two original robots alongside the garden robot in look 1.
+Copy a row from the [settings table](templates/README.md) into `profile.json`, or ask your coding agent to use a template by number. Try #1 for the garden robot, #61–72 for the [technology series](#for-technology-companies), #73 for Red Core or #74 for Dust Rover.
 
 <!-- templates:start -->
 <table>
@@ -239,19 +253,24 @@ To use one, copy its row from the [settings table](templates/README.md) into `pr
 
 ## 1. Let your coding agent do the setup
 
-Copy this prompt into your coding agent (Claude Code, Codex, Gemini and so on). If it has access to your GitHub account, you do not need to fork by hand. 中文版提示詞在 [README.zh-TW.md](README.zh-TW.md#1-交給你的-ai-助手)。
+Want an assistant to publish your own site? Give a coding agent with GitHub access the instructions below. To explore designs without publishing, use [Smart match](#smart-match). [繁體中文提示詞](README.zh-TW.md#1-交給你的-ai-助手)
 
-> Please fork Aster Forge's https://github.com/jaylooloomi/fork-card into MY own GitHub account (reuse my existing verified fork if present; don't touch upstream). Verify my account and the fork relationship; ask only if ambiguous. Clone MY fork, install dependencies with npm ci, read README.md and skills/edit-business-card/SKILL.md, and configure a digital business card for me. Prefill my name, alternate name, title, company, locale, headline/tagline, confirmed public expertise (up to three short focus areas), and optional links using only available non-sensitive memory/context and my public profile; do not invent missing details or use private contact data. Leave unknown fields blank. Replace or remove every demo localized field and demo expertise; clear all demo telephone, email, address (including localized addresses) and demoContact, and populate contacts only if confirmed explicitly for public display; translate only confirmed details and use phonetic names only with confirmation. Run npm run assets:list, then choose a random actually supported material/theme by default (if only one, use it), with animated effect set to none unless I request another supported effect; honor my already-stated preferences. QR defaults to my deployed ForkCard download page (same fork path with ?view=download and compact selection/locale parameters), with a valid HTTPS custom override. The download page shows one combined 1500 × 1800 PNG containing both landscape faces and a separate verified GitHub profile link. Before local preview, set VITE_GITHUB_OWNER to my verified fork account handle (ensure no stale GITHUB_REPOSITORY_OWNER overrides it) or set githubOwner in profile.json to that verified handle; remove any stale demo githubOwner/qrUrl values. Never let the localhost demo owner substitute for my profile. A confirmed custom HTTPS qrUrl overrides the default. Run the app, preview both faces, decode the actual rendered QR and verify the clickable QR link against the expected destination, then present all proposed public fields, material/theme/effect, language, links and the verified QR destination. Ask only YES / NO / OTHER: YES approves this exact profile for publication; NO revises only incorrect fields; OTHER lets me customize. After confirmation, run tests/build and deploy only MY fork to GitHub Pages. Enable the GitHub Actions publishing source with authorization if necessary. Verify the resulting public URL opens, decode its actual QR and check its clickable link again against the approved destination; verify the default QR download page opens one 1500 × 1800 combined PNG, and correct any mismatch before reporting success. Reply with the link, what passed, and any limitations. Keep the LICENSE file and the credit to the source. Never commit secrets, make unrelated repos public, write upstream, or claim deployment without verification.
+> Fork https://github.com/jaylooloomi/fork-card into my verified GitHub account or reuse my existing fork. Work only in my fork. Read README.md and skills/edit-business-card/SKILL.md, run `npm ci` and `npm run assets:list`, and suggest a design that fits my work and preferences.
+>
+> Use my instructions and authorized context. Ask for missing display name, role and audience. Show me both faces, all proposed public fields, the appearance, languages and links. Use only confirmed public details. Remove all sample data, including localized addresses, expertise, contact details and `demoContact`. Leave optional unknowns blank. Check the GitHub owner and QR destination against my fork or my approved HTTPS override.
+>
+> Wait for my approval before publishing. Run tests and build, deploy only my fork to GitHub Pages and verify the live URL. Decode the rendered QR and check its clickable link before and after deployment. For the default destination, verify a combined 1500 × 1800 PNG. Keep the license and attribution, never commit secrets, and report the URL, results and limitations.
 
 ## 2. Manual setup
 
-1. Fork this repository, then clone **your fork**. Node.js 22 or newer is required.
+1. Fork this repository, then clone **your fork**. Node.js 22.12 or newer is required.
 2. Write your card in the [editor](#write-your-own-card) and put the `profile.json` you get there into the fork, or edit [profile.json](profile.json) by hand with the fields below.
-3. Try it:
+3. From the project directory, run the following commands and open the local URL printed by Vite.
 
 ```sh
 npm ci
 npm test
+npm run build
 npm run dev
 ```
 
@@ -265,22 +284,22 @@ npm run dev
 | --- | --- |
 | `name`, `alternateName`, `title`, `company` | The front of the card |
 | `telephone`, `email`, `address` | Optional, printed as plain text |
-| `headline`, `tagline`, `expertise` | The back; up to three skills |
-| `links` | Optional list of label and HTTPS address |
+| `headline`, `tagline`, `expertise` | The back of the card, with up to three skills |
+| `links` | Optional array of objects with `label` and HTTPS `url` |
 | `locale` | Language shown first: `zh-TW`, `en`, `ja`, `ko`, `de`, `fr`, `es`, `pt` |
-| `localized` | The same fields again for each language |
+| `localized` | Language-specific overrides for names, job, company, contact details and back text |
 | `material`, `theme`, `effect` | IDs from the [settings table](templates/README.md) or `npm run assets:list` |
 | `effectStrength` | 0 to 100, how strong the effect is (default 100) |
 | `textFinish` | `ink` (default), `gold-foil`, `silver-foil`, `copper-foil`, `rose-gold`, `emboss`, `deboss`, `spot-uv` |
-| `qrUrl` | Optional HTTPS address for the QR code; empty means the save page of your own fork |
-| `githubOwner` | Optional; otherwise taken from the fork |
+| `qrUrl` | Optional HTTPS destination. Leave empty for the Share card page of your own fork. |
+| `githubOwner` | Optional GitHub handle for the profile link. Defaults to the build owner or GitHub Pages host. |
 | `demoContact` | Marks invented contact details; remove it from your card |
 
-**Remove every sample detail when you fork:** telephone, e-mail, address and `demoContact`, also the localized addresses. Small Wonder Studio / 見微工作室, 林婷璇 / Ting-Hsuan Lin and the 61 people of the other themes are invented; they use telephone numbers and `.example` addresses reserved for fiction, and appear only while the profile is still the sample. For a local preview set `VITE_GITHUB_OWNER` to your own account, or fill in `githubOwner`, so that the links lead to you.
+**Before publishing**, clear all demo fields, including localized addresses and `demoContact`. The sample profile in `profile.json` uses the original garden robot. A fresh visit to the unchanged demo opens #8 Forest instead. Set `VITE_GITHUB_OWNER` or `githubOwner` to preview your own GitHub profile locally.
 
 ## Design library
 
-These are the shipping scenes, drawn by the same code as the card, in catalogue order from left to right and top to bottom. The last ten of each board are the technology series.
+Read each sheet left to right and top to bottom. Items **51–60** on each sheet form the technology series. The theme sheet continues with **61 Red Core** and **62 Dust Rover**. These are asset numbers. The [template numbers](#74-ready-made-looks) identify complete designs.
 
 **60 materials.** Each is a physical stock with its own relief, reflections and edge.
 
@@ -290,7 +309,7 @@ These are the shipping scenes, drawn by the same code as the card, in catalogue 
 
 ![62 themes](src/assets/swatches/themes.webp)
 
-**60 effects.** They move over the whole card and step back behind text and the QR code.
+**60 effect options.** Choose one of 59 animated effects, or select **None** to keep the effect layer still.
 
 ![60 effects](src/assets/swatches/effects.webp)
 
@@ -306,13 +325,13 @@ npm test
 npm run build
 ```
 
-- **Made with** TypeScript, Vite and Three.js. QR codes are made in the browser, fonts are bundled, and the page sends no request to another server.
+- **Built with TypeScript, Vite and Three.js.** The site bundles its fonts and generates QR codes in the browser.
 - **The page** is in `src/site/`, `src/site.css` and `src/card-face.css`, its words in `src/site-copy.ts` and `src/editor-copy.ts`.
 - **New works** go into `src/assets/{materials,themes,effects}/<id>`; the [asset factory](docs/ASSET-FACTORY.md) has the contract and the commands for menu pictures, rooms and fonts.
-- **After changing a title or a sample person** run `scripts/prepare-site-assets.py` (`fonts`) and `scripts/prepare-card-fonts.py --cjk-only`. Otherwise a new character falls back to a system font; a test reports it.
+- **Fonts and copy.** After changing sample people, run `python scripts/prepare-card-fonts.py --people-only`. For interface titles, use `python scripts/prepare-site-assets.py fonts <fontsource-dir>`. See the [font sources](src/assets/fonts/README.md).
 - **The gallery above** is listed in `templates/templates.json`. With `node scripts/qa/serve.mjs` running, `node --experimental-strip-types scripts/qa/templates.mjs render tables` draws the pictures and writes the tables.
 - **Showroom and screenshots.** With the same server running, run `node --experimental-strip-types scripts/qa/templates.mjs thumbs --jobs 1 --cpu` to rebuild the strip. Set `VITE_GITHUB_REPOSITORY` to `owner/repo` before starting the preview server to include the GitHub link. For each language (`en` and `zh-TW`), run `node scripts/qa/shots.mjs --lang en --cpu` to capture all six screens, then `node scripts/qa/tour.mjs --lang en` to encode the MP4 and animated WebP with FFmpeg. Replace `en` in both commands for Traditional Chinese.
-- **Preview a combination** without editing the profile: `?preview=1&material=graphite&theme=flagship-chip&effect=soft-sheen&strength=60`.
+- **Agent resources.** Run `npm run agent:catalog` after catalog changes. After changing artwork, refresh the sheets and templates, then run `npm run agent:images` with FFmpeg installed. [Preview a combination](https://jaylooloomi.github.io/fork-card/?preview=1&material=graphite&theme=flagship-chip&effect=soft-sheen&strength=60&l=en) without editing the profile.
 - **Fonts:** Fraunces, DM Sans, Marcellus, Cactus Classical Serif, Shippori Mincho, Gowun Batang, WDXL Lubrifont and Noto CJK, all under the SIL Open Font License.
 
 ## Limits
@@ -323,11 +342,11 @@ npm run build
 
 ## License and credit
 
-[MIT with attribution and a commercial-use term](LICENSE), in short:
+[ForkCard License](LICENSE) adds attribution and commercial-use terms to the MIT text.
 
-- **Free to use, quote, change and share.** Please name the source: `ForkCard by jaylooloomi, https://github.com/jaylooloomi/fork-card`. A public fork on GitHub already does.
+- **Free to use, quote, modify and share with credit.** Keep the copyright and permission notices. Credit [ForkCard by jaylooloomi](https://github.com/jaylooloomi/fork-card) visibly. A public GitHub fork that shows the source satisfies the attribution condition.
 - **Your own business card is always free,** also with your employer's name on it.
-- **For commercial use, contact the developer first:** open an [issue](https://github.com/jaylooloomi/fork-card/issues). That means selling it, building it into a paid product or service, or introducing it for a whole organisation.
+- **Contact the developer before commercial use** through [GitHub Issues](https://github.com/jaylooloomi/fork-card/issues). This includes sales, paid products or services, and rollouts for an organisation’s staff or customers.
 
 Because of these two terms it is not the unmodified MIT License. Bundled fonts and packages keep their own licences.
 
