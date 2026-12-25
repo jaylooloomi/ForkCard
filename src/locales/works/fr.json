@@ -121,7 +121,9 @@
   "electric-mobility": ["Départ|sans bruit", "Voiture électrique"],
   "quantum-computer": ["Presque|zéro absolu", "Ordinateur quantique"],
   "headquarters": ["Des arbres|dans l’anneau", "Siège social"],
-  "kinetic-sculpture": ["Une vague|suspendue", "Sculpture cinétique"]
+  "kinetic-sculpture": ["Une vague|suspendue", "Sculpture cinétique"],
+  "red-core": ["Cœur|en fusion", "Noyau rouge"],
+  "dust-rover": ["Pousse|du désert", "Robot collecteur"]
  },
  "effects": {
   "none": ["La part|du vide", "Aucun effet"],

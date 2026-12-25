@@ -121,7 +121,9 @@
   "electric-mobility": ["Leise|losgefahren", "Elektroauto"],
   "quantum-computer": ["Fast|am Nullpunkt", "Quantencomputer"],
   "headquarters": ["Bäume|im Ring", "Firmensitz"],
-  "kinetic-sculpture": ["Eine Welle,|aufgehängt", "Kinetische Skulptur"]
+  "kinetic-sculpture": ["Eine Welle,|aufgehängt", "Kinetische Skulptur"],
+  "red-core": ["Kernbruch", "Roter Kern"],
+  "dust-rover": ["Grün im Staub", "Sammelroboter"]
  },
  "effects": {
   "none": ["Ausgespart", "Kein Effekt"],

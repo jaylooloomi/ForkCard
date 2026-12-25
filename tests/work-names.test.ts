@@ -6,7 +6,7 @@ import {locales} from '../src/config.ts'
 import {nameFrom,matchesWork,type WorkBook} from '../src/work-names.ts'
 const axes=['materials','themes','effects'] as const satisfies readonly Axis[]
 const book=(locale:string)=>JSON.parse(readFileSync(new URL('../src/locales/works/'+locale+'.json',import.meta.url),'utf8')) as WorkBook
-test('all 180 works carry a title and a plain name in all eight languages, in catalogue order',()=>{
+test('all 182 works carry a title and a plain name in all eight languages, in catalogue order',()=>{
  for(const locale of locales){
   const names=book(locale)
   for(const axis of axes){
@@ -17,7 +17,7 @@ test('all 180 works carry a title and a plain name in all eight languages, in ca
     for(const text of [title,plain]){assert.equal(text,text.trim());assert.ok(text.length>0&&text.length<=26,locale+' '+id+' '+text);assert.doesNotMatch(text,/\||  /,'marks for the typesetter are not shown')}
    }
    // Two works with one title could not be told apart in the picker.
-   for(const column of [0,1])assert.equal(new Set(Object.values(names[axis]).map(pair=>pair[column])).size,60,locale+' '+axis)
+   for(const column of [0,1])assert.equal(new Set(Object.values(names[axis]).map(pair=>pair[column])).size,catalog[axis].length,locale+' '+axis)
   }
  }
 })

@@ -7,7 +7,7 @@ export function showroomLook<T extends {material:string;effect:string;showroom?:
 }
 
 const themes={
- tech:['ai-robots','cyberpunk','software','ic-design','industrial-pc','mechanical-cad','factory-automation','game-development'],
+ tech:['ai-robots','red-core','dust-rover','cyberpunk','software','ic-design','industrial-pc','mechanical-cad','factory-automation','game-development'],
  business:['insurance','education','law','accounting','science-lab','medicine','dentistry','pharmacy','finance','investment','consulting','real-estate'],
  arts:['art-deco','music','fashion','architecture','photography','filmmaking','illustration','graphic-design','interior-design','ceramics','craft','origami'],
  life:['coffee','japanese-zen','pets','bakery','chef','florist','gardening','retro-arcade'],

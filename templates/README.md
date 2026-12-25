@@ -1,8 +1,8 @@
 # Templates ・ 現成搭配
 
-72 finished cards. The pictures are in the [main README](../README.md#72-ready-made-looks); this table has the values to copy. Numbers 61 to 72 are the series [for technology companies](../README.md#for-technology-companies).
+74 finished cards. The pictures are in the [main README](../README.md#74-ready-made-looks); this table has the values to copy. Numbers 61 to 72 are the series [for technology companies](../README.md#for-technology-companies).
 
-72 組完成的名片。圖片在[中文 README](../README.zh-TW.md#72-組現成搭配)，這裡是可以直接照抄的設定值。第 61 到 72 組是[科技企業系列](../README.zh-TW.md#科技企業系列)。
+74 組完成的名片。圖片在[中文 README](../README.zh-TW.md#74-組現成搭配)，這裡是可以直接照抄的設定值。第 61 到 72 組是[科技企業系列](../README.zh-TW.md#科技企業系列)。
 
 Put the values into `profile.json`, for example template 61. `effectStrength` (0 to 100) may be left out, the effect then runs at full strength:
 
@@ -95,4 +95,6 @@ The name, company and contact details on the pictures are fictional. The picture
 | 70 | [懸著的一道浪 / A Wave, Suspended](https://jaylooloomi.github.io/fork-card/?preview=1&material=light-guide&theme=kinetic-sculpture&effect=breathing-glow&finish=emboss&strength=70&l=fr) | `kinetic-sculpture` | `light-guide` | `breathing-glow` | `70` | `emboss` |
 | 71 | [長在矽上的城 / City Grown on Silicon](https://jaylooloomi.github.io/fork-card/?preview=1&material=circuit-board&theme=ic-design&effect=node-network&finish=gold-foil&strength=70&l=ko) | `ic-design` | `circuit-board` | `node-network` | `70` | `gold-foil` |
 | 72 | [圓環裡的樹 / Trees Inside the Ring](https://jaylooloomi.github.io/fork-card/?preview=1&material=midnight-glass&theme=headquarters&effect=soft-sheen&finish=rose-gold&strength=60&l=es) | `headquarters` | `midnight-glass` | `soft-sheen` | `60` | `rose-gold` |
+| 73 | [赤核覺醒 / Core Breach](https://jaylooloomi.github.io/fork-card/?preview=1&material=obsidian&theme=red-core&effect=embers&finish=silver-foil&strength=30&l=zh-TW) | `red-core` | `obsidian` | `embers` | `30` | `silver-foil` |
+| 74 | [荒原新芽 / First Sprout](https://jaylooloomi.github.io/fork-card/?preview=1&material=paper-studio&theme=dust-rover&effect=golden-dust&finish=copper-foil&strength=25&l=zh-TW) | `dust-rover` | `paper-studio` | `golden-dust` | `25` | `copper-foil` |
 <!-- settings:end -->

@@ -55,7 +55,7 @@
 .smart-results{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px}
 .smart-results button{font-size:14px;text-align:start;min-width:0}
 .smart-results span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.smart-results span:first-child{aspect-ratio:5/3;background-size:1200% 600%;border-radius:4px;margin:4px 0 8px;box-shadow:0 3px 10px #0003}
+.smart-results span:first-child{aspect-ratio:5/3;border-radius:4px;margin:4px 0 8px;box-shadow:0 3px 10px #0003}
 .smart-results button[aria-pressed=true],.smart-results button:hover{color:var(--gold)}
 .smart-results button[aria-pressed=true] span:first-child{outline:2px solid var(--gold);outline-offset:3px}
 .smart h3{font:400 24px/1.25 var(--t-title);margin:14px 0 4px;color:var(--gold)}

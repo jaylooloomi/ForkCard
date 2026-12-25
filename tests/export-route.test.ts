@@ -26,11 +26,16 @@ test('default QR opens the deployed fork download route without private data, no
  assert.equal(cardDownloadUrl('https://example.com@evil.com/',base,profile,'en'),null)
 })
 test('current selection rounds trip through compact, validated public parameters',()=>{
+ for(const theme of ['red-core','dust-rover']){
+  const card={...base,theme}
+  const params=new URL(cardDownloadUrl(page,card,profile,'zh-TW')!).searchParams
+  assert.deepEqual(readExportOptions(profile,params).selection,card)
+ }
  const selected={material:'ice-crystal',theme:'origami',effect:'light-rays'}
  const link=cardDownloadUrl(page,selected,profile,'zh-TW')!
  assert.equal(link,'https://fork-owner.github.io/their-card/?view=download&m=50&t=50&e=50&l=zh-TW')
  assert.deepEqual(readExportOptions(profile,new URL(link).searchParams),{selection:selected,locale:'zh-TW'})
- assert.deepEqual(readExportOptions(profile,new URLSearchParams('m=-1&t=61&e=script&l=bad')),{selection:base,locale:'en'})
+ assert.deepEqual(readExportOptions(profile,new URLSearchParams('m=-1&t=63&e=script&l=bad')),{selection:base,locale:'en'})
 })
 test('stock-integrated QR on light and dark materials decodes from real composed PNG, including phone scale',async()=>{
  const {PNG}=await import('pngjs')

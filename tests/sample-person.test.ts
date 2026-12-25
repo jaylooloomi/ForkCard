@@ -12,7 +12,7 @@ const people=themes.map(id=>[id,json(`${folder}${id}/person.json`) as SamplePers
 const fields=['name','alternateName','title','company','headline','tagline','expertise','address'] as const
 
 test('every picture has its own person, complete in every language',()=>{
- assert.equal(people.length,59);assert.ok(!existsSync(new URL(`../${folder}ai-robots/person.json`,import.meta.url)),'ai-robots is the card of profile.json')
+ assert.equal(people.length,61);assert.ok(!existsSync(new URL(`../${folder}ai-robots/person.json`,import.meta.url)),'ai-robots is the card of profile.json')
  for(const [id,person] of people){
   assert.deepEqual(Object.keys(person).sort(),['email','localized','telephone'],id);assert.deepEqual(Object.keys(person.localized!),[...locales],id)
   for(const locale of locales){

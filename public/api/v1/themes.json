@@ -1908,5 +1908,69 @@
     "looks": [
       70
     ]
+  },
+  {
+    "id": "red-core",
+    "name": "Red Core",
+    "zh": "赤核戰甲",
+    "preview": "images/themes/61.webp",
+    "exampleRole": "Mech Concept Artist",
+    "industries": [
+      "mech concept art",
+      "sci-fi games",
+      "combat robotics"
+    ],
+    "personality": [
+      "intense",
+      "imposing"
+    ],
+    "recommendedMaterials": [
+      "obsidian",
+      "graphite",
+      "blackened-steel"
+    ],
+    "recommendedEffects": [
+      "embers",
+      "edge-light"
+    ],
+    "recommendedStrength": [
+      10,
+      32
+    ],
+    "looks": [
+      73
+    ]
+  },
+  {
+    "id": "dust-rover",
+    "name": "Dust Rover",
+    "zh": "拾荒機器人",
+    "preview": "images/themes/62.webp",
+    "exampleRole": "Field Robotics Engineer",
+    "industries": [
+      "field robotics",
+      "environmental engineering",
+      "restoration"
+    ],
+    "personality": [
+      "resourceful",
+      "hopeful"
+    ],
+    "recommendedMaterials": [
+      "paper-studio",
+      "recycled-paper",
+      "sandstone"
+    ],
+    "recommendedEffects": [
+      "golden-dust",
+      "light-rays"
+    ],
+    "recommendedStrength": [
+      8,
+      25
+    ],
+    "looks": [
+      74
+    ]
   }
 ]

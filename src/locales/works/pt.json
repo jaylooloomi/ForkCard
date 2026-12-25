@@ -121,7 +121,9 @@
   "electric-mobility": ["Partida|em silêncio", "Carro elétrico"],
   "quantum-computer": ["Quase zero|absoluto", "Computador quântico"],
   "headquarters": ["Árvores dentro|do anel", "Sede da empresa"],
-  "kinetic-sculpture": ["Uma onda|suspensa", "Escultura cinética"]
+  "kinetic-sculpture": ["Uma onda|suspensa", "Escultura cinética"],
+  "red-core": ["Núcleo|em brasa", "Núcleo rubro"],
+  "dust-rover": ["Broto|na areia", "Robô coletor"]
  },
  "effects": {
   "none": ["Por pintar", "Sem efeito"],

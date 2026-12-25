@@ -31,7 +31,7 @@
   "assets": {
     "themes": {
       "url": "themes.json",
-      "count": 60
+      "count": 62
     },
     "materials": {
       "url": "materials.json",
@@ -47,7 +47,7 @@
     },
     "templates": {
       "url": "templates.json",
-      "count": 72
+      "count": 74
     }
   },
   "schema": "schema.json",

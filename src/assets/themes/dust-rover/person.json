@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 520-555-0189",
+ "email": "mira@sproutyard.example",
+ "localized": {
+  "zh-TW": {
+   "name": "余美蘭",
+   "alternateName": "Mira Yu",
+   "title": "環境機器人工程師",
+   "company": "新芽工坊",
+   "headline": "在荒地種下明天",
+   "tagline": "打造能在沙地育苗的機器人",
+   "expertise": [
+    "越野底盤",
+    "視覺感測",
+    "自動灌溉"
+   ],
+   "address": "台南市 砂丘路 26 號"
+  },
+  "en": {
+   "name": "Mira Yu",
+   "alternateName": "余美蘭",
+   "title": "Field Robotics Engineer",
+   "company": "Sproutyard Lab",
+   "headline": "Life in the dust",
+   "tagline": "Robots that tend desert seedlings",
+   "expertise": [
+    "Rover chassis",
+    "Machine vision",
+    "Smart irrigation"
+   ],
+   "address": "26 Dune Rd., Tainan"
+  },
+  "ja": {
+   "name": "余美蘭",
+   "alternateName": "Mira Yu",
+   "title": "環境ロボット技術者",
+   "company": "新芽工房",
+   "headline": "砂地に緑を",
+   "tagline": "荒れ地で苗を育てるロボット",
+   "expertise": [
+    "走行機構",
+    "画像認識",
+    "自動散水"
+   ],
+   "address": "台南市 砂丘路26号"
+  },
+  "ko": {
+   "name": "위메이란",
+   "alternateName": "Mira Yu",
+   "title": "환경 로봇 엔지니어",
+   "company": "새싹 연구소",
+   "headline": "모래 위의 생명",
+   "tagline": "사막에서 묘목을 기르는 로봇",
+   "expertise": [
+    "주행 장치",
+    "영상 인식",
+    "자동 급수"
+   ],
+   "address": "타이난 사구로 26"
+  },
+  "de": {
+   "name": "Mira Yu",
+   "alternateName": "余美蘭",
+   "title": "Feldrobotikerin",
+   "company": "Sproutyard Labor",
+   "headline": "Leben im Sand",
+   "tagline": "Roboter pflegen Wüstenpflanzen",
+   "expertise": [
+    "Fahrwerke",
+    "Bildanalyse",
+    "Bewässerung"
+   ],
+   "address": "26 Dune Rd., Tainan"
+  },
+  "fr": {
+   "name": "Mira Yu",
+   "alternateName": "余美蘭",
+   "title": "Roboticienne de terrain",
+   "company": "Labo Sproutyard",
+   "headline": "La vie dans le sable",
+   "tagline": "Des robots pour les semis du désert",
+   "expertise": [
+    "Châssis",
+    "Vision robotique",
+    "Irrigation"
+   ],
+   "address": "26 rue des Dunes, Tainan"
+  },
+  "es": {
+   "name": "Mira Yu",
+   "alternateName": "余美蘭",
+   "title": "Ingeniera en robótica",
+   "company": "Lab. Sproutyard",
+   "headline": "Vida en la arena",
+   "tagline": "Robots que cuidan brotes en el desierto",
+   "expertise": [
+    "Chasis",
+    "Visión artificial",
+    "Riego automático"
+   ],
+   "address": "26 calle Duna, Tainan"
+  },
+  "pt": {
+   "name": "Mira Yu",
+   "alternateName": "余美蘭",
+   "title": "Engenheira de robótica",
+   "company": "Lab. Sproutyard",
+   "headline": "Vida na areia",
+   "tagline": "Robôs que cuidam de mudas no deserto",
+   "expertise": [
+    "Chassis",
+    "Visão artificial",
+    "Rega automática"
+   ],
+   "address": "26 Rua da Duna, Tainan"
+  }
+ }
+}

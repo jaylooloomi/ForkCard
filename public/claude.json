@@ -109,7 +109,9 @@
     "electric-mobility",
     "quantum-computer",
     "headquarters",
-    "kinetic-sculpture"
+    "kinetic-sculpture",
+    "red-core",
+    "dust-rover"
   ],
   "materials": [
     "brushed-titanium",
@@ -1243,6 +1245,34 @@
         "effect": "soft-sheen",
         "strength": 12
       }
+    ],
+    "73": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "blackened-steel",
+        "finish": "ink",
+        "effect": "edge-light",
+        "strength": 12
+      }
+    ],
+    "74": [
+      {
+        "material": "recycled-paper",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "sandstone",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
     ]
   },
   "looks": [
@@ -1821,6 +1851,22 @@
       "effect": "soft-sheen",
       "finish": "rose-gold",
       "strength": 60
+    },
+    {
+      "id": 73,
+      "material": "obsidian",
+      "theme": "red-core",
+      "effect": "embers",
+      "finish": "silver-foil",
+      "strength": 30
+    },
+    {
+      "id": 74,
+      "material": "paper-studio",
+      "theme": "dust-rover",
+      "effect": "golden-dust",
+      "finish": "copper-foil",
+      "strength": 25
     }
   ]
 }

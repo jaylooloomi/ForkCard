@@ -70,5 +70,7 @@
   {"file": "69-headquarters-smooth-white.webp", "theme": "headquarters", "material": "smooth-white", "effect": "none", "textFinish": "ink", "locale": "en", "series": "tech"},
   {"file": "70-kinetic-sculpture-light-guide.webp", "theme": "kinetic-sculpture", "material": "light-guide", "effect": "breathing-glow", "effectStrength": 70, "textFinish": "emboss", "locale": "fr", "series": "tech"},
   {"file": "71-ic-design-circuit-board.webp", "theme": "ic-design", "material": "circuit-board", "effect": "node-network", "effectStrength": 70, "textFinish": "gold-foil", "locale": "ko", "series": "tech"},
-  {"file": "72-headquarters-midnight-glass.webp", "theme": "headquarters", "material": "midnight-glass", "effect": "soft-sheen", "effectStrength": 60, "textFinish": "rose-gold", "locale": "es", "series": "tech"}
+  {"file": "72-headquarters-midnight-glass.webp", "theme": "headquarters", "material": "midnight-glass", "effect": "soft-sheen", "effectStrength": 60, "textFinish": "rose-gold", "locale": "es", "series": "tech"},
+  {"file": "73-red-core-obsidian.webp", "theme": "red-core", "material": "obsidian", "effect": "embers", "effectStrength": 30, "textFinish": "silver-foil", "locale": "zh-TW"},
+  {"file": "74-dust-rover-paper-studio.webp", "theme": "dust-rover", "material": "paper-studio", "effect": "golden-dust", "effectStrength": 25, "textFinish": "copper-foil", "locale": "zh-TW"}
 ]

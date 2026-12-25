@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
   <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
   <a href="tests"><img src="https://img.shields.io/badge/tests-316%20passing-brightgreen" alt="316 tests passing"></a>
-  <a href="#design-library"><img src="https://img.shields.io/badge/works-60%20%C3%97%2060%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
+  <a href="#design-library"><img src="https://img.shields.io/badge/works-60%20%C3%97%2062%20%C3%97%2060-b3301e" alt="60 materials × 62 themes × 60 effects"></a>
   <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
   <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6" alt="TypeScript 5.9">
@@ -30,13 +30,13 @@
 ## Highlights
 
 - **A real card, not a portfolio.** Landscape 90:54, both faces, a rigid three-dimensional turn by click, drag, swipe, key or button. On an upright phone the whole card turns 90° and the controls stay upright.
-- **A miniature world printed on every card.** Each of the 60 themes is a lit, animated 3D set, printed straight on the stock without a frame. The paper grain, wood or metal shows through the ink, and the back is a different panorama.
-- **60 materials × 60 themes × 60 effects.** 216,000 possible combinations, all chosen on one filmstrip and shown on your card. Eight print finishes come on top, from ink to foil to spot UV.
+- **A miniature world printed on every card.** Each of the 62 themes is a lit, animated 3D set, printed straight on the stock without a frame. The paper grain, wood or metal shows through the ink, and the back is a different panorama.
+- **60 materials × 62 themes × 60 effects.** 223,200 possible combinations, all chosen on one filmstrip and shown on your card. Eight print finishes come on top, from ink to foil to spot UV.
 - **A quiet series for technology companies.** Ten materials, ten themes and ten effects made to be calm: [twelve finished looks](#for-technology-companies) show them together.
 - **An effect as strong as you like.** Choose an effect in Customize, then drag Strength or use the arrow keys in 1% steps. Set it to 0% to hide the effect.
 - **Write on the card itself.** Choose *Edit text*, tap a line, type. Each of the eight languages has its own words, and the card changes as you write.
 - **Eight languages, one layout.** Traditional Chinese, English, Japanese, Korean, German, French, Spanish and Portuguese. The card stays in place while the toolbar buttons fit the translated labels.
-- **Words that suit the picture.** The sea turtle is the card of an ocean engineer, the wafer that of a semiconductor engineer. 60 invented people, each written in eight languages, lend the sample its words until you write your own.
+- **Words that suit the picture.** The sea turtle is the card of an ocean engineer, the wafer that of a semiconductor engineer. 62 invented people, each written in eight languages, lend the sample its words until you write your own.
 - **Share and keep.** Scanning the QR code opens a page with both sides in one 1500 × 1800 PNG. The showroom photographs your card in four scenes.
 
 ## Smart match
@@ -47,9 +47,9 @@
 2. Each design gets its own link with the look, effect intensity and public copy for both faces. [Try a complete preview](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=en&strength=0&title=Coffee+Roaster&headline=From+green+beans+to+your+daily+cup&tagline=Roast+profiles+tailored+to+your+brew&area1=Sourcing&area2=Roasting&area3=Cupping). Edit a field to see the corresponding face update. **Share preview** shares the look and checked public text. **Use this design** saves the card with a 15-second undo window.
 3. Anyone with a preview link can read its text. Keep personal details out of links. With your permission, an agent operating the page can pass a complete private draft as the second argument of `preview`. Omitted fields are blank except for the public wording. Use the editor to change individual details.
 
-Ask for changes in chat. An assistant with browser and attachment tools can render both faces as PNGs through ForkCard.render(spec) or capture [the two-sided proof](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster). Other assistants can show one of 72 labeled sample cards. The final [live card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) opens the interactive homepage without saving. The prompt asks agents to use your current instructions first, then authorized memory or a project MEMORY.md if available. After showing both sides, agents ask once about unresolved fields. Demo proofs flag example fields in sampleFields. Pass an empty string for a company or contact field to hide it. A chat with attachment tools can show the two PNG files returned by `ForkCard.render(spec, {name})` with your permission. Enter a name in review to keep it on this device. Live views can use saved details, but a shared URL never includes your name.
+Ask for changes in chat. An assistant with browser and attachment tools can render both faces as PNGs through ForkCard.render(spec) or capture [the two-sided proof](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=en&title=Coffee+Roaster). Other assistants can show one of 74 labeled sample cards. The final [live card](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=en&title=Coffee+Roaster) opens the interactive homepage without saving. The prompt asks agents to use your current instructions first, then authorized memory or a project MEMORY.md if available. After showing both sides, agents ask once about unresolved fields. Demo proofs flag example fields in sampleFields. Pass an empty string for a company or contact field to hide it. A chat with attachment tools can show the two PNG files returned by `ForkCard.render(spec, {name})` with your permission. Enter a name in review to keep it on this device. Live views can use saved details, but a shared URL never includes your name.
 
-The static API has seven JSON documents, 252 image previews and a [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json). It requires no backend, file import or API key. Once the card is ready, browser agents can use the page API.
+The static API has seven JSON documents, 256 image previews and a [schema](https://jaylooloomi.github.io/fork-card/api/v1/schema.json). It requires no backend, file import or API key. Once the card is ready, browser agents can use the page API.
 
 ```js
 const spec = {
@@ -122,11 +122,11 @@ Choose a look and language, then select **Download ZIP**. Your browser packages 
 
 Choose **Copy link** on the Share card page to open the interactive card in the selected design and language. Local text edits stay in your browser. To include them, download or share the image.
 
-## 72 ready-made looks
+## 74 ready-made looks
 
 Combinations chosen by hand. Together they use every material, theme, effect and print finish at least once. Each picture is what a visitor would download, in one of the eight languages. Click a picture to see it in full, or its title to open that card in the live demo.
 
-To use one, copy its row from the [settings table](templates/README.md) into `profile.json`, or tell your coding agent “use template 12”. Numbers 61 to 72 are the [technology series](#for-technology-companies) above.
+To use one, copy its row from the [settings table](templates/README.md) into `profile.json`, or tell your coding agent “use template 12”. Numbers 61 to 72 are the [technology series](#for-technology-companies) above. Looks 73 and 74 add two original robots alongside the garden robot in look 1.
 
 <!-- templates:start -->
 <table>
@@ -230,6 +230,10 @@ To use one, copy its row from the [settings table](templates/README.md) into `pr
 <td width="33%" valign="top"><a href="templates/59-origami-washi-paper.webp"><img src="templates/59-origami-washi-paper.webp" width="100%" alt="Origami, Washi paper, Lotus petals, Rose gold"></a><br><b>59. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=washi-paper&amp;theme=origami&amp;effect=lotus-petals&amp;finish=rose-gold&amp;l=zh-TW">摺痕裡的飛行<br>Flight in the Folds</a></b><br>摺紙・和紙・蓮花花瓣・燙玫瑰金<br><sub>Origami · Washi paper · Lotus petals · Rose gold</sub></td>
 <td width="33%" valign="top"><a href="templates/60-forest-blackened-steel.webp"><img src="templates/60-forest-blackened-steel.webp" width="100%" alt="Forest, Blackened steel, Falling stars, Silver foil"></a><br><b>60. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=blackened-steel&amp;theme=forest&amp;effect=falling-stars&amp;finish=silver-foil&amp;l=ko">有鹿在聽<br>The Stag Listens</a></b><br>森林・染黑鋼・流星・燙銀<br><sub>Forest · Blackened steel · Falling stars · Silver foil</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="templates/73-red-core-obsidian.webp"><img src="templates/73-red-core-obsidian.webp" width="100%" alt="Red Core, Obsidian, Embers, Silver foil"></a><br><b>73. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=obsidian&amp;theme=red-core&amp;effect=embers&amp;finish=silver-foil&amp;strength=30&amp;l=zh-TW">赤核覺醒<br>Core Breach</a></b><br>赤核戰甲・黑曜石・餘燼・燙銀<br><sub>Red Core · Obsidian · Embers · Silver foil</sub></td>
+<td width="33%" valign="top"><a href="templates/74-dust-rover-paper-studio.webp"><img src="templates/74-dust-rover-paper-studio.webp" width="100%" alt="Dust Rover, Cotton letterpress paper, Golden dust, Copper foil"></a><br><b>74. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=paper-studio&amp;theme=dust-rover&amp;effect=golden-dust&amp;finish=copper-foil&amp;strength=25&amp;l=zh-TW">荒原新芽<br>First Sprout</a></b><br>拾荒機器人・活版純棉紙・金粉・燙銅<br><sub>Dust Rover · Cotton letterpress paper · Golden dust · Copper foil</sub></td>
+</tr>
 </table>
 <!-- templates:end -->
 
@@ -272,7 +276,7 @@ npm run dev
 | `githubOwner` | Optional; otherwise taken from the fork |
 | `demoContact` | Marks invented contact details; remove it from your card |
 
-**Remove every sample detail when you fork:** telephone, e-mail, address and `demoContact`, also the localized addresses. Small Wonder Studio / 見微工作室, 林婷璇 / Ting-Hsuan Lin and the 59 people of the other themes are invented; they use telephone numbers and `.example` addresses reserved for fiction, and appear only while the profile is still the sample. For a local preview set `VITE_GITHUB_OWNER` to your own account, or fill in `githubOwner`, so that the links lead to you.
+**Remove every sample detail when you fork:** telephone, e-mail, address and `demoContact`, also the localized addresses. Small Wonder Studio / 見微工作室, 林婷璇 / Ting-Hsuan Lin and the 61 people of the other themes are invented; they use telephone numbers and `.example` addresses reserved for fiction, and appear only while the profile is still the sample. For a local preview set `VITE_GITHUB_OWNER` to your own account, or fill in `githubOwner`, so that the links lead to you.
 
 ## Design library
 
@@ -282,9 +286,9 @@ These are the shipping scenes, drawn by the same code as the card, in catalogue 
 
 ![60 materials](src/assets/swatches/materials.webp)
 
-**60 themes.** Details from the front scenes, before they dissolve into the stock. Every theme has a second scene on the back.
+**62 themes.** Details from the front scenes, before they dissolve into the stock. Every theme has a second scene on the back.
 
-![60 themes](src/assets/swatches/themes.webp)
+![62 themes](src/assets/swatches/themes.webp)
 
 **60 effects.** They move over the whole card and step back behind text and the QR code.
 
@@ -315,7 +319,7 @@ npm run build
 
 - The scenes need WebGL2. Without it the page shows a two-dimensional preview and says so.
 - If a graphics card cannot keep up, the scene slows down and then loses resolution. Text and the QR code stay sharp.
-- Not all 216,000 combinations were looked at. What was checked, and what was not (physical phones, Safari, Firefox, screen readers), is in the [verification record](docs/VERIFICATION.md).
+- Not all 223,200 combinations were looked at. What was checked, and what was not (physical phones, Safari, Firefox, screen readers), is in the [verification record](docs/VERIFICATION.md).
 
 ## License and credit
 

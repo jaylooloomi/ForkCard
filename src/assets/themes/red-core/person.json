@@ -1,0 +1,118 @@
+{
+ "telephone": "+1 206-555-0178",
+ "email": "kai@emberline.example",
+ "localized": {
+  "zh-TW": {
+   "name": "沈凱",
+   "alternateName": "Kai Shen",
+   "title": "機甲概念設計師",
+   "company": "熾界設計",
+   "headline": "從骨架到裝甲",
+   "tagline": "為科幻遊戲設計重型機甲",
+   "expertise": [
+    "機械設定",
+    "動力結構",
+    "材質設計"
+   ],
+   "address": "台北市 鑄光街 17 號"
+  },
+  "en": {
+   "name": "Kai Shen",
+   "alternateName": "沈凱",
+   "title": "Mech Concept Artist",
+   "company": "Emberline Studio",
+   "headline": "Steel in motion",
+   "tagline": "Heavy machines for sci-fi games",
+   "expertise": [
+    "Mech silhouettes",
+    "Joint design",
+    "Surface finishes"
+   ],
+   "address": "17 Forge St., Taipei"
+  },
+  "ja": {
+   "name": "沈凱",
+   "alternateName": "Kai Shen",
+   "title": "メカデザイナー",
+   "company": "熾界スタジオ",
+   "headline": "骨格から装甲まで",
+   "tagline": "SFゲームの重装機体を描く",
+   "expertise": [
+    "機体設計",
+    "可動構造",
+    "金属表現"
+   ],
+   "address": "台北市 鋳光街17号"
+  },
+  "ko": {
+   "name": "선카이",
+   "alternateName": "Kai Shen",
+   "title": "메카 디자이너",
+   "company": "엠버라인",
+   "headline": "골격에서 장갑까지",
+   "tagline": "SF 게임의 중장 기체 설계",
+   "expertise": [
+    "기체 설계",
+    "관절 구조",
+    "금속 질감"
+   ],
+   "address": "타이베이 주광가 17"
+  },
+  "de": {
+   "name": "Kai Shen",
+   "alternateName": "沈凱",
+   "title": "Mech-Designer",
+   "company": "Emberline Studio",
+   "headline": "Stahl in Bewegung",
+   "tagline": "Schwere Mechs für Sci-Fi-Spiele",
+   "expertise": [
+    "Silhouetten",
+    "Gelenke",
+    "Oberflächen"
+   ],
+   "address": "17 Forge St., Taipeh"
+  },
+  "fr": {
+   "name": "Kai Shen",
+   "alternateName": "沈凱",
+   "title": "Designer de méchas",
+   "company": "Studio Emberline",
+   "headline": "Acier en mouvement",
+   "tagline": "Méchas lourds pour jeux de SF",
+   "expertise": [
+    "Silhouettes",
+    "Articulations",
+    "Matières"
+   ],
+   "address": "17 rue Forge, Taipei"
+  },
+  "es": {
+   "name": "Kai Shen",
+   "alternateName": "沈凱",
+   "title": "Diseñador de mecas",
+   "company": "Estudio Emberline",
+   "headline": "Acero en movimiento",
+   "tagline": "Mecas para juegos de ciencia ficción",
+   "expertise": [
+    "Siluetas",
+    "Articulaciones",
+    "Acabados"
+   ],
+   "address": "17 calle Forja, Taipéi"
+  },
+  "pt": {
+   "name": "Kai Shen",
+   "alternateName": "沈凱",
+   "title": "Designer de mechas",
+   "company": "Estúdio Emberline",
+   "headline": "Aço em movimento",
+   "tagline": "Mechas para jogos de ficção",
+   "expertise": [
+    "Silhuetas",
+    "Articulações",
+    "Acabamentos"
+   ],
+   "address": "17 Rua da Forja, Taipé"
+  }
+ }
+}

@@ -121,7 +121,9 @@
   "electric-mobility": ["소리 없이|출발", "전기차"],
   "quantum-computer": ["절대영도|바로 앞", "양자 컴퓨터"],
   "headquarters": ["고리 안의|나무들", "본사"],
-  "kinetic-sculpture": ["공중에|걸린 물결", "움직이는 조각"]
+  "kinetic-sculpture": ["공중에|걸린 물결", "움직이는 조각"],
+  "red-core": ["붉은 각성", "적색 코어"],
+  "dust-rover": ["황무지의 새싹", "수거 로봇"]
  },
  "effects": {
   "none": ["여백", "효과 없음"],

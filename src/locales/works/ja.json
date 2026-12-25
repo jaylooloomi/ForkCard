@@ -121,7 +121,9 @@
   "electric-mobility": ["音もなく|出発", "電気自動車"],
   "quantum-computer": ["絶対零度の|手前", "量子コンピュータ"],
   "headquarters": ["環の中の|木立", "本社ビル"],
-  "kinetic-sculpture": ["宙に|かかる波", "動く彫刻"]
+  "kinetic-sculpture": ["宙に|かかる波", "動く彫刻"],
+  "red-core": ["赤い覚醒", "赤核機甲"],
+  "dust-rover": ["荒野の芽", "回収ロボット"]
  },
  "effects": {
   "none": ["余白", "エフェクトなし"],

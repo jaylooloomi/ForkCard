@@ -588,5 +588,25 @@
   "Direction du design produit",
   "Dirección de Diseño de Producto",
   "Direção de Design de Produto"
+ ],
+ "red-core": [
+  "機甲概念設計師",
+  "Mech Concept Artist",
+  "メカデザイナー",
+  "메카 디자이너",
+  "Mech-Designer",
+  "Designer de méchas",
+  "Diseñador de mecas",
+  "Designer de mechas"
+ ],
+ "dust-rover": [
+  "環境機器人工程師",
+  "Field Robotics Engineer",
+  "環境ロボット技術者",
+  "환경 로봇 엔지니어",
+  "Feldrobotikerin",
+  "Roboticienne de terrain",
+  "Ingeniera en robótica",
+  "Engenheira de robótica"
  ]
 }
