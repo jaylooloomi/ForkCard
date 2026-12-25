@@ -3,7 +3,7 @@ import test from 'node:test'
 import {catalogue,change,draftFor,fields,rank,sourceFor,strengthFor} from '../src/smart/match.ts'
 import {labels,names} from '../src/smart/labels.ts'
 import {briefCopy} from '../src/smart/brief-copy.ts'
-import {promptFor,briefFields} from '../src/smart/assistant.ts'
+import {promptFor,fullPromptFor,briefFields} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,parseMatch} from '../src/smart/route.ts'
 import {readFileSync} from 'node:fs'
 import {locales,type Profile} from '../src/config.ts'
@@ -53,7 +53,7 @@ test('the prompt contains the public guide only, links carry only a valid look',
  const source=sourceFor(profile,'en')
  assert.ok(Object.keys(source).every(k=>fields.includes(k as typeof fields[number])))
  const prompt=promptFor('en','https://example.test/fork/?private=value#secret')
- assert.ok(prompt.includes('https://example.test/fork/agent.md'))
+ assert.ok(prompt.includes('https://example.test/fork/api/v1/agent.json'))
  assert.ok(!prompt.includes('private=value')&&!prompt.includes('#secret'))
  for(const value of [profile.name,profile.email,profile.telephone,profile.qrUrl,'secret.test'])if(value)assert.ok(!prompt.includes(value))
  for(const {look} of catalogue){
@@ -62,10 +62,36 @@ test('the prompt contains the public guide only, links carry only a valid look',
   assert.ok(!url.hash&&!url.search.includes('private')&&!url.search.includes('secret'))
  }
 })
-test('the single prompt is localized and never includes a draft or URL credentials',()=>{
+test('guided prompts fit 150 characters and advanced answers never enter resource URLs',()=>{
+ const root='https://jaylooloomi.github.io/fork-card/'
+ const starts=new Set()
+ for(const lang of locales){
+  const short=promptFor(lang,root)
+  assert.ok([...short].length<=150,lang)
+  assert.ok(short.endsWith('\n'+root+'api/v1/agent.json'))
+  starts.add(short)
+  const href='https://bob:pass@example.test/sub/fork/index.html?draft=foo#secret'
+  const answers=['Taylor','CTO','Shop owners','Plan inventory','Example Co',...Array(6).fill(''),'t@example.org','','']
+  for(const make of [promptFor,fullPromptFor]){
+   const filled=make(lang,href,answers)
+   assert.doesNotMatch(filled,/bob:pass|secret|draft=foo|#brief/)
+   assert.ok(filled.includes('Taylor')&&filled.includes('t@example.org'))
+   assert.ok(filled.includes('[ForkCard brief]'))
+   for(const url of filled.matchAll(/https:\/\/example\.test\S+/g))assert.doesNotMatch(url[0],/Taylor|Example|t@example/)
+  }
+  const offline=fullPromptFor(lang,href)
+  assert.ok(offline.startsWith(briefCopy(lang).offline))
+  const only=promptFor(lang,href,answers).split('\n')
+  assert.equal(only[1],'https://example.test/sub/fork/api/v1/agent.json')
+  assert.equal(only[3],'[ForkCard brief]')
+  assert.equal(only.slice(4).length,6)
+ }
+ assert.equal(starts.size,8)
+})
+test('the full fallback is localized and never includes a draft or URL credentials',()=>{
  const prompts=new Set()
  for(const lang of locales){
-  const prompt=promptFor(lang,'https://bob:pass@example.test/project/index.html?draft=foo#secret')
+  const prompt=fullPromptFor(lang,'https://bob:pass@example.test/project/index.html?draft=foo#secret')
   assert.ok(prompt.includes('https://example.test/project/agent.md'))
   assert.doesNotMatch(prompt,/bob:pass|secret|draft=foo|\{guide\}|\{fields\}/)
   assert.ok(prompt.includes('ForkCard.render(spec, {name})'),lang)
@@ -83,7 +109,7 @@ test('the single prompt is localized and never includes a draft or URL credentia
   const answers=['Taylor','CTO','Customers',b.delegate,...Array(10).fill('')]
   assert.throws(()=>promptFor(lang,home,answers.slice(0,3)))
   const filled=promptFor(lang,home,answers)
-  assert.ok(filled.startsWith('[ForkCard brief]')&&filled.includes(b.filled))
+  assert.ok(filled.includes('\n[ForkCard brief]\n')&&filled.startsWith(b.direct))
   assert.ok(filled.includes('Taylor')&&filled.includes(b.delegate))
   assert.ok(!filled.includes(b.intake)&&!filled.includes('#brief'))
   assert.ok(!filled.includes(form[10]+' —'))

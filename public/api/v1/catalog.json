@@ -1,4 +1,5 @@
 {
+  "workflow": "agent.json",
   "version": 1,
   "guide": "../../agent.md",
   "home": "../../",
