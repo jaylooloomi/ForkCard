@@ -52,7 +52,7 @@
 
 ## Smart match
 
-[Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), start with **Ask AI first**, choose **Copy prompt**, and paste it into an assistant with web access. The prompt uses the interface language and links to the [design guide](https://jaylooloomi.github.io/fork-card/agent.md) on the site you opened. ForkCard itself never sends your details to an AI service.
+[Open Smart match](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#agent), start with **Ask AI first**, choose **Copy prompt**, and paste it into an assistant with web access. The short prompt links to [agent.json](https://jaylooloomi.github.io/fork-card/api/v1/agent.json) on your deployment. It works in all eight interface languages. If the assistant cannot open the link, choose **Copy offline instructions** to continue drafting. Artwork and PNG previews still require access to the site and suitable tools. ForkCard itself never sends your details to an AI service.
 
 1. **Ask AI first** requests an interactive form or a link to one. You can also switch to the [Advanced form](https://jaylooloomi.github.io/fork-card/?preview=1&l=en#brief) to fill in your name, title, audience and work example. AI can draft that last item. The other ten fields are optional. Entries are copied with the prompt, so you can leave contacts for the editor.
 2. **Compare three designs.** The assistant picks one theme for your work and proposes three material, finish and effect combinations. For example, the coffee illustration can appear on walnut, kraft paper or linen. An assistant with rendering and attachment tools can show the front and back in chat. Ask for changes in plain language.

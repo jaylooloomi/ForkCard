@@ -136,7 +136,7 @@ async function check([width,height]){
    await p.go('#agent',"!!document.querySelector('.agent-prompt[open]')")
    const fits=await p.ev(`(()=>{
     const box=document.querySelector('.agent-prompt'),button=box.querySelector('#copy-prompt')
-    const r=button.getBoundingClientRect(),guide=new URL('agent.md',location.href).href
+    const r=button.getBoundingClientRect(),guide=new URL('api/v1/agent.json',location.href).href
     return r.top>=0&&r.bottom<=innerHeight&&box.scrollWidth===box.clientWidth
      &&box.querySelectorAll('.brief-field>input').length===14 && box.querySelectorAll('.brief-field>input:required').length===4
      &&box.querySelector('.brief-modes button:first-child[aria-pressed=true]')?.getAttribute('aria-controls')==='agent-text'

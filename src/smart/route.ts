@@ -113,7 +113,7 @@ export const exampleFragment=()=>new URL(matchLink('https://example.org/',design
 
 export function catalogueData(){
  return {
-  guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
+  workflow:'api/v1/agent.json',guide:'agent.md',catalog:'api/v1/catalog.json',schema:'api/v1/schema.json',
   route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
   instructions:[
    'For [ForkCard brief] use submitted answers immediately. Otherwise offer an editable form or link to ./?preview=1&l=en#brief with the requested locale. Mark name, title, audience and work example (AI drafting allowed) required. All ten other fields are optional. Avoid numbered replies. Respect explicit samples and anonymity. Keep missing optional details blank.',

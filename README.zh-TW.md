@@ -52,7 +52,7 @@
 
 ## 智能搭配
 
-[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，預設先進入「由 AI 引導」。按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會沿用介面語言，並指向目前網站的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。ForkCard 不會自行把你的資料送給 AI 服務。
+[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，預設先進入「由 AI 引導」。按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。短提示詞支援八種介面語言，會引導助手讀取目前網站的[設計規則](https://jaylooloomi.github.io/fork-card/api/v1/agent.json)。若助手無法開啟連結，改按「**複製完整離線說明**」就能繼續整理需求、撰寫文案。查看素材和產生名片圖片仍需連線及相應工具。ForkCard 不會自行把你的資料送給 AI 服務。
 
 1. **由 AI 引導**會請助手提供互動表單或填寫連結。也可切換到[進階填寫](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#brief)，填寫姓名、職稱、場合和實際工作。工作內容可由 AI 代擬，另外十欄皆為選填。填寫的內容會一起複製，聯絡資料可稍後在編輯器補上。
 2. **比較三款設計。** 助手會選一個適合你工作的主題，搭配三組材質、印刷與特效。例如咖啡烘焙師可以用同一把手沖壺，比較胡桃木、牛皮紙和亞麻布的效果。支援出圖與附件的助手能在對話中展示名片正反面，你可以直接回覆要修改的內容。

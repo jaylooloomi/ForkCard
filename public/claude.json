@@ -1,4 +1,5 @@
 {
+  "workflow": "api/v1/agent.json",
   "guide": "agent.md",
   "catalog": "api/v1/catalog.json",
   "schema": "api/v1/schema.json",

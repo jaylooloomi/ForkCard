@@ -13,7 +13,8 @@
 - [3D digital business card guide](./guide/) — Compare two-sided Three.js examples, try a Claude or Codex brief and publish a QR-linked card on GitHub Pages.
 - [電子名片製作指南](./guide/zh-tw/) — 依職業挑選名片、使用 AI 智能搭配、分享正反面與發布個人網站。
 
-- [Design guide](./agent.md) — Start here for Smart match, template selection, role-specific alternatives, copy limits and user approval.
+- [Smart match workflow](./api/v1/agent.json) — Start here for intake, form links in eight languages and submitted briefs.
+- [Design guide](./agent.md) — After intake, read about template selection, role-specific alternatives, copy limits and user approval.
 - [Catalog](./api/v1/catalog.json) — Current counts, language codes and links to materials, themes, effects, finishes and templates. Resolve each relative URL against its containing document.
 - [Templates](./api/v1/templates.json) — Ready-made combinations with preview images and alternative treatments.
 - [Schema](./api/v1/schema.json) — Public design fields and separate local card fields.

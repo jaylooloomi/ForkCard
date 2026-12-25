@@ -5,7 +5,8 @@ import {editorCopy} from '../editor-copy'
 import {icons} from '../site/shell'
 import {labels,names} from './labels'
 import {briefCopy} from './brief-copy'
-import {briefFields,essentials,promptFor} from './assistant'
+import {briefFields,essentials,fullPromptFor,guideFor,promptFor} from './assistant'
+import {fieldOrder} from './workflow'
 
 export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false){
  const t=labels(lang),b=briefCopy(lang),box=document.createElement('dialog')
@@ -25,6 +26,10 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
      <h2>${t.heading}</h2>
      <p id="agent-text" tabindex="0" dir="auto"></p>
     </div>
+    <div class="brief-tools">
+     <a target="_blank" rel="noopener noreferrer">${b.rules} ↗</a>
+     <button type="button" id="copy-full">${b.backup}</button>
+    </div>
    </div>
    <footer>
     <div><p data-note>${b.privacy}</p><p role="status" hidden></p></div>
@@ -39,6 +44,7 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
  const status=get('[role=status]'),note=get('[data-note]')
  const modes=Array.from(box.querySelectorAll<HTMLButtonElement>('.brief-modes button'))
  const prompt=promptFor(lang,href)
+ get<HTMLAnchorElement>('.brief-tools a').href=guideFor(href).href
  function message(text=''){
   status.hidden=!text
   status.textContent=text
@@ -65,12 +71,13 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
   return group
  })
  const inputs=briefFields(lang).map((question,i)=>{
-  const group=groups[i<essentials?0:i<10?1:2]
+  const key=fieldOrder[i]
+  const group=groups[i<essentials?0:i<fieldOrder.indexOf('telephone')?1:2]
   const row=document.createElement('div')
   row.className='brief-field'+(i===2||i===3?' wide':'')
   const input=document.createElement('input')
   input.id='brief-'+i
-  input.type=i===10?'tel':i===11?'email':i===13?'url':'text'
+  input.type=key==='telephone'?'tel':key==='email'?'email':key==='qrUrl'?'url':'text'
   input.required=i<essentials
   input.maxLength=120
   const label=document.createElement('label')
@@ -78,7 +85,7 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
   label.innerHTML=`<span>${question}</span><small>${input.required?b.required:b.optional}</small>`
   input.oninput=()=>{input.removeAttribute('aria-invalid');message()}
   row.append(label,input)
-  if(i===3){
+  if(key==='work'){
    const delegate=document.createElement('label')
    delegate.className='brief-draft'
    delegate.innerHTML=`<input type="checkbox">${b.delegate}`
@@ -95,10 +102,9 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
   return input
  })
  let copying=false
- get<HTMLFormElement>('#brief-form').onsubmit=async event=>{
-  event.preventDefault()
+ async function copy(full:boolean){
   if(copying)return
-  let text=paper.textContent!
+  let answers:string[]|undefined
   if(!fields.hidden){
    for(const input of inputs){
     if(input.disabled)continue
@@ -114,20 +120,30 @@ export function openPrompt(lang:Locale,href:string,invalid=false,advanced=false)
      return
     }
    }
-   text=promptFor(lang,href,inputs.map(input=>input.disabled?b.delegate:input.value))
+   answers=inputs.map(input=>input.disabled?b.delegate:input.value)
   }
+  const text=(full?fullPromptFor:promptFor)(lang,href,answers)
   copying=true
   try{
    await navigator.clipboard.writeText(text)
    if(box.open)message(b.ready)
   }catch{
    if(!box.open)return
-   showMode(true)
-   paper.textContent=text
-   paper.focus();window.getSelection()?.selectAllChildren(paper)
+   const manual=get<HTMLTextAreaElement>('#manual-copy')
+   manual.hidden=false;manual.value=text
+   manual.focus();manual.select()
    message(t.manual)
   }finally{copying=false}
  }
+ const manual=document.createElement('textarea')
+ manual.id='manual-copy';manual.readOnly=true;manual.hidden=true
+ manual.setAttribute('aria-label',t.manual)
+ scroll.append(manual)
+ box.addEventListener('input',resetManual)
+ box.querySelector('.brief-modes')!.addEventListener('click',resetManual)
+ function resetManual(){manual.hidden=true;manual.value=''}
+ get<HTMLFormElement>('#brief-form').onsubmit=event=>{event.preventDefault();void copy(false)}
+ get('#copy-full').onclick=()=>void copy(true)
  get<HTMLButtonElement>('[data-close]').onclick=()=>box.close()
  box.onclose=()=>box.remove()
  document.body.append(box)

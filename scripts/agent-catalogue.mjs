@@ -1,5 +1,7 @@
 // Editorial guidance is keyed by IDs. Numerical order and live designs come from the site.
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {formPath,intake,marker,optional,required,workflowPath} from '../src/smart/workflow.ts'
+import {briefFields} from '../src/smart/assistant.ts'
 import {pathToFileURL} from 'node:url'
 import {catalog} from '../src/assets/catalog.ts'
 import {locales} from '../src/config.ts'
@@ -97,7 +99,20 @@ export function agentFiles(){
    }]))}},
   examples:[designExample]
  }
+ const agent={
+  version:1,languages:locales,resolve:'Resolve all paths below relative to this agent.json URL. Reply in the requested language.',
+  intake:{...intake,marker,required,optional,
+   forms:Object.fromEntries(locales.map(lang=>[lang,'../../'+formPath(lang)])),
+   fieldLabels:Object.fromEntries(locales.map(lang=>[lang,briefFields(lang)]))},
+  privacy:'Use these resources only for this card. Do not publish, save or apply, read unrelated files, or send personal data to a server. Never put names, companies, contacts, private details or QR destinations in URLs. Use only confirmed information. Never invent credentials, employers or contact details.',
+  design:'After intake read the guide and catalog, inspect the shortlisted previews and verify parameters against the schema. Honor exclusions and motion limits. Choose one relevant template and its two alternatives for three materials on the same subject unless requested otherwise. Use a concrete task for the back.',
+  links:'Prefer the exact review and live URLs returned by render. Otherwise use each template style as documented in the guide. Preserve the original protocol, host, port and directory exactly. Verify every URL before replying. Use clickable Markdown links and fix any error yourself.',
+  delivery:'Use window.ForkCard.render(spec, localCard) on home when available. Pass approved identity only in localCard. Verify exact name, needsName false and empty sampleFields for named cards. Render the primary design once. On success (fallback false), begin with ![Front](front) and ![Back](back) on separate lines using actual PNG attachment references or absolute paths. Give editable copy and distinct #match? links for each style. Include lang, looks, strength and both faces of public copy in each link. Put any notes before the primary #live? link. That link must be the final line.',
+  fallback:'If a resource, JavaScript or attachments are unavailable, say what failed. For fallback true follow the sample procedure in the guide. If successful PNG files exist but embedding is unavailable, link both files. Provide verified previews where possible. Label #proof? as an anonymous sample only. Never invent images, links or tool results.',
+  home:'../../',guide:'../../agent.md',catalog:'catalog.json',templates:'templates.json',schema:'schema.json'
+ }
  const catalogIndex={
+  workflow:'agent.json',
   version:1,guide:'../../agent.md',home:'../../',resolve:'Resolve each relative path against the JSON document containing it.',
   route:'#match?',proof:'#proof?',live:'#live?',example:exampleFragment(),
   selection:'Match the profession first. Keep the same subject in both alternatives. Reuse the look ID in separate links with the two alternatives from templates.json as URL overrides. Never pick an unrelated occupation to get a different material.',
@@ -106,10 +121,26 @@ export function agentFiles(){
   languages:locales,fields,assets:Object.fromEntries(Object.entries({themes,materials,effects,finishes,templates}).map(([k,v])=>[k,{url:k+'.json',count:v.length}])),
   schema:'schema.json',browser:['ForkCard.render(spec, localCard?)','ForkCard.catalog()','ForkCard.link(spec)','ForkCard.preview(spec, localCard?)']
  }
- return {catalog:catalogIndex,themes,materials,effects,finishes,templates,schema}
+ return {agent,catalog:catalogIndex,themes,materials,effects,finishes,templates,schema}
+}
+
+export function guideIntake(){
+ const labels=briefFields('en')
+ return [
+  `[Workflow API](${workflowPath})`,
+  intake.submitted,
+  intake.guided+` Link to the [interactive form](./${formPath('en')}) and replace en with the requested locale. Never put user data in its URL.`,
+  intake.exceptions,
+  '| Status | Fields |\n|---|---|\n| Required | '+labels.slice(0,required.length).join(' · ')+' |\n| Optional | '+labels.slice(required.length).join(' · ')+' |'
+ ].join('\n\n')
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const dir=new URL('../public/api/v1/',import.meta.url)
  mkdirSync(dir,{recursive:true})
+ const guide=new URL('../../agent.md',dir)
+ const source=readFileSync(guide,'utf8').replaceAll('\r\n','\n')
+ const section=/<!-- intake:start -->[\s\S]*?<!-- intake:end -->/
+ if(!section.test(source))throw Error('Missing intake section in agent.md')
+ writeFileSync(guide,source.replace(section,'<!-- intake:start -->\n'+guideIntake()+'\n<!-- intake:end -->'))
  for(const [key,value] of Object.entries(agentFiles()))writeFileSync(new URL(key+'.json',dir),JSON.stringify(value,null,2)+'\n')
 }

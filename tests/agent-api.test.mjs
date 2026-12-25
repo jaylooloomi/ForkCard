@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
-import {agentFiles} from '../scripts/agent-catalogue.mjs'
-import {promptFor} from '../src/smart/assistant.ts'
+import {agentFiles,guideIntake} from '../scripts/agent-catalogue.mjs'
+import {fullPromptFor} from '../src/smart/assistant.ts'
 import {catalogueData,matchLink,parseLink,presentation,previewLink} from '../src/smart/route.ts'
 import {designEdits,reviewEdits,localCard,localEdits} from '../src/smart/local-card.ts'
 import {sampleFields} from '../src/smart/examples.ts'
@@ -33,12 +33,13 @@ test('the welcome card matches forest look 8 and round-trips without changing le
   assert.equal(homeDesign(profile),profile)
  }
 })
-test('all seven static documents match the generated API and the guide has working relative links',()=>{
- assert.deepEqual(Object.keys(data).sort(),['catalog','effects','finishes','materials','schema','templates','themes'])
+test('all eight static documents match the generated API and the guide has working relative links',()=>{
+ assert.deepEqual(Object.keys(data).sort(),['agent','catalog','effects','finishes','materials','schema','templates','themes'])
  for(const [key,doc] of Object.entries(data)){
   assert.deepEqual(JSON.parse(readFileSync(new URL(key+'.json',dir),'utf8')),doc)
  }
  const guide=new URL(data.catalog.guide,dir),text=readFileSync(guide,'utf8')
+ assert.ok(text.replaceAll('\r\n','\n').includes(guideIntake()))
  for(const [,path] of text.matchAll(/\]\(([^)]+)\)/g)){
   const url=new URL(path,guide)
   if(url.hash==='#brief')assert.equal(path,'./?preview=1&l=en#brief')
@@ -51,9 +52,26 @@ test('all seven static documents match the generated API and the guide has worki
  }
  for(const spec of data.schema.examples)assert.ok(parseLink(matchLink(root,spec),root))
 })
+test('workflow, guide, catalog and form resolve inside the deployed fork',()=>{
+ const base='https://example.test/team/another-fork/'
+ const url=new URL(catalogueData().workflow,base)
+ assert.equal(new URL(data.catalog.workflow,url).href,url.href)
+ const {agent}=data
+ assert.equal(new URL(agent.home,url).href,base)
+ for(const key of ['guide','catalog','templates','schema']){
+  assert.ok(readFileSync(new URL(agent[key],dir)).length>0)
+ }
+ const {forms,fieldLabels,required,optional}=agent.intake
+ assert.deepEqual(required,['name','title','audience','work'])
+ assert.equal(optional.length,10)
+ for(const lang of agent.languages){
+  assert.equal(new URL(forms[lang],url).href,base+'?preview=1&l='+lang+'#brief')
+  assert.equal(fieldLabels[lang].length,required.length+optional.length)
+ }
+})
 test('every full design example opens with both faces populated and preserves the current identity',()=>{
  const guide=readFileSync(new URL(data.catalog.guide,dir),'utf8')
- const prefix=promptFor('zh-TW',root).split('\n').at(-1)
+ const prefix=fullPromptFor('zh-TW',root).split('\n').at(-1)
  const links=Array.from(guide.matchAll(/`(\d+&[^`]+)`/g),m=>prefix+m[1])
  assert.equal(links.length,2)
  const live=catalogueData()
@@ -147,7 +165,7 @@ test('URL and local card APIs reject malformed or misplaced data before preview'
  for(const spec of [{name:'Y'},{looks:[1],company:'A'},{looks:[1],email:'test@example.org'},{strength:'55'},{theme:'unknown'}])assert.throws(()=>matchLink(root,spec))
 })
 test('all chat samples and 216 style strings work for review, two-sided proof and live display',()=>{
- const prefix=promptFor('zh-TW',root).split('\n').at(-1)
+ const prefix=fullPromptFor('zh-TW',root).split('\n').at(-1)
  for(const row of data.templates){
   const path=new URL(row.sample,new URL('../api/v1/',import.meta.url))
   assert.equal(readFileSync(path).toString('ascii',8,12),'WEBP')
