@@ -77,6 +77,8 @@ test('so has a card with very long and with missing fields, and nothing leaves t
 })
 test('a field that nobody filled in takes no room',()=>{
  const bare:Profile={name:'Sam Example',alternateName:'',title:'',company:'',material:'walnut',theme:'coffee',locale:'de'},lines=steadyCard(bare)
+ assert.equal(lines.de.name!.top,300)
+ assert.ok(cardLayout({...bare,email:'sam@example.org'}).lines.de.name!.top<lines.de.name!.top)
  for(const locale of locales)assert.deepEqual(Object.keys(lines[locale]),['name','headline'])
  const full=cardLayout({...bare,alternateName:'S.',title:'Baker',company:'Bakery'}),some=cardLayout({...bare,company:'Bakery'})
  // The company moves up to where the title stood, with the space that parts the two groups.

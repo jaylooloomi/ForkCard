@@ -18,7 +18,7 @@ import {isSample} from '../sample-person'
 import {catalogue,change,fields,type Draft} from './match'
 import {previewLink,type Preview} from './route'
 import {sampleFields} from './examples'
-import {designEdits,localCard,localEdits,type LocalCard} from './local-card'
+import {reviewEdits,localCard,localEdits,type LocalCard} from './local-card'
 
 const rowsInAtlas=Math.ceil(catalogue.length/12)
 export type MatchState={look:Look;locale:Locale;edits:Edits|null;base:Profile;href:string}
@@ -84,10 +84,8 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   const patch=approved()
   if(showName){
    const name=controls.get('name')!.text.value.trim()
-   const next=designEdits(now.base,chosen().selection.theme,target(),patch,now.edits)
-   const words=next.words[target()]??={}
-   if(name||initial.name!==undefined)words.name=name
-   return next
+   const typedName=(name||initial.name!==undefined)?name:undefined
+   return reviewEdits(now.base,chosen().selection.theme,target(),patch,now.edits,typedName)
   }
   return Object.keys(patch).length||chosen().selection.theme!==theme?
    change(now.base,now.edits,theme,target(),patch):now.edits
