@@ -25,7 +25,7 @@
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="720" alt="Short film: an airliner flies low over an endless floor paved with finished business cards, its wake turns some of them over, and it climbs into the sunset beside the ForkCard title"></a><br><sub>▶ Click for the film (13 s, no sound) · An airliner over a floor paved with <a href="#72-ready-made-looks">ready-made looks</a></sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="Kinetic sculpture card with a silver wave above a figure in red"><br><sub>First visits to the demo open on #70 Kinetic Sculpture. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="Eero Hallamaa’s quantum computer card with copper foil on a silicon wafer"><br><sub>First visits to the demo open on #68 Quantum Computer. Saved appearances and direct card links take precedence. All contact details are fictional.</sub></p>
 
 ## Highlights
 

@@ -5,7 +5,7 @@ export type SamplePerson=Pick<Profile,'telephone'|'email'|'localized'>
 /** False as soon as the card carries its owner's name or real contact details. */
 export const isSample=(profile:Profile)=>profile.demoContact===true&&profile.name==='Ting-Hsuan Lin'
 // The public welcome scene is independent of the profile used to decode older QR links.
-export const welcomeLook={theme:'kinetic-sculpture',material:'light-guide',effect:'breathing-glow',textFinish:'emboss',effectStrength:70} as const
+export const welcomeLook={theme:'quantum-computer',material:'silicon-wafer',effect:'dot-matrix',textFinish:'copper-foil',effectStrength:50} as const
 export function homeDesign(profile:Profile){
  return isSample(profile)&&profile.theme==='ai-robots'&&profile.material==='paper-studio'&&profile.effect==='none'
   &&profile.textFinish===undefined&&profile.effectStrength===undefined?welcomeLook:profile
