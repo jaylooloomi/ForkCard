@@ -361,6 +361,29 @@ body>.sr-only{top:0;left:0}
 /* Whichever button comes first in a row, its icon stands at the left edge. */
 .page-acts{display:flex;flex-wrap:wrap;gap:8px 24px;min-height:46px}.page-acts .btn:not(.solid){margin-left:-16px}
 .page-acts [aria-disabled=true]{opacity:.68;cursor:progress;pointer-events:none}
+/* The link stays beside the PNG action while the image is being prepared. */
+[data-view=save] .page-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;container:share-actions / inline-size}
+[data-view=save] .page-acts .btn{margin:0;padding-inline:6px;text-align:center;--box:1}
+[data-view=save] .page-acts .words>.on::after{display:none}
+[data-view=save] .page-acts .words{flex:1}
+[data-view=save] .page-acts .words>*{justify-self:center}
+[data-view=save] .page-acts .btn:nth-child(3):last-child{grid-column:1/-1}
+#copy-card-link{box-shadow:inset 0 0 0 1.5px var(--ink)}
+@container share-actions (max-width:325px){
+ [data-view=save] .page-acts .btn{font-size:14px}
+ [data-view=save] .page-acts .words>*{gap:5px}
+}
+@container share-actions (max-width:282px){
+ [data-view=save] .page-acts .btn{font-size:13px;padding-inline:2px}
+ [data-view=save] .page-acts .icon{width:17px;height:17px}
+}
+@container share-actions (max-width:250px){
+ [data-view=save] .page-acts .icon,[data-view=save] .page-acts .words>:not(.on)::before{display:none}
+}
+.link-dialog{width:min(430px,92vw);margin:auto;padding:24px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:12px;background:var(--shade);color:var(--ink);font:600 18px/1.5 var(--t-ui)}
+.link-dialog::backdrop{background:#0008;backdrop-filter:blur(8px)}
+.link-dialog input{display:block;width:100%;margin:16px 0;padding:10px;font:400 16px/1.5 var(--t-ui);color:inherit;background:#ffffff12;border:1px solid currentColor;border-radius:5px}
+.link-dialog button{display:block;margin-left:auto;padding:0 22px;min-height:44px;border-radius:5px;background:var(--lamp);color:var(--shade);font-size:15px;cursor:pointer}
 .picture{position:relative;margin:0;width:var(--pic-w);aspect-ratio:5/6}
 [data-view=showcase] .picture{aspect-ratio:3/2}
 .picture img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:3px;box-shadow:0 0 0 1px rgb(0 0 0/.3),0 1.4vw 3vw -.5vw rgb(0 0 0/.66),0 4vw 8vw rgb(0 0 0/.42);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;animation:arrive .5s linear}
@@ -498,7 +521,7 @@ body>.sr-only{top:0;left:0}
  .page-words,[data-view=showcase] .page-words{width:calc(100% - 52px);gap:4px}
  .look-name{font-size:12.5px;margin-top:5px}
  .look-tabs{column-gap:6px}.look-tabs button{padding-left:10px;font-size:13px}
- .page-acts{gap:4px 12px}.page-acts .btn{--pad:8px;font-size:14px;min-height:38px}.page-acts .btn:not(.solid){margin-left:-8px}
+ .page-acts{gap:4px 12px}.page-acts .btn{--pad:8px;font-size:14px;min-height:38px}[data-view=showcase] .page-acts .btn:not(.solid){margin-left:-8px}
  .locale-menu{grid-template-columns:auto auto;justify-content:start;column-gap:clamp(6px,2.4vw,22px);width:auto;right:calc(100vw - var(--card-left) + 12px);height:auto;max-height:calc(var(--card-h) + 14px)}.locale-menu button{font-size:20px;padding:0 8px;margin-left:-8px}.locale-menu [aria-selected=true]::after{left:8px;right:8px}
  .write-sheet{width:var(--side);top:var(--bar);height:calc(var(--vh) - var(--bar) - 6px)}.tongues button{height:38px;font-size:13.5px;padding:0 6px;min-width:28px}.tongues{margin:0 -6px}
  .write-sides{margin:0 0 2px}.write-sides button{min-height:38px;font-size:19px}.write-lines{grid-auto-rows:49px}

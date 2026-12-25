@@ -113,6 +113,8 @@ Choose a look and language, then select **Download ZIP**. Your browser packages 
 
 <p align="center"><img src="docs/site-save.webp" width="900" alt="The Share card page with the front above the back in one 1500 × 1800 image"><br><sub>Choose the language and share both sides in one PNG.</sub></p>
 
+Choose **Copy link** on the Share card page to open the interactive card in the selected design and language. Local text edits stay in your browser. To include them, download or share the image.
+
 ## 72 ready-made looks
 
 Combinations chosen by hand. Together they use every material, theme, effect and print finish at least once. Each picture is what a visitor would download, in one of the eight languages. Click a picture to see it in full, or its title to open that card in the live demo.

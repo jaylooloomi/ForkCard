@@ -13,6 +13,8 @@ import { loadWritingFonts, prepareCardFonts } from './card-fonts'
 import { QR } from './card-layout'
 import { drawCard,drawQrCaption } from './card-print'
 import { siteCopy } from './site-copy'
+import { editorCopy } from './editor-copy'
+import { lay } from './site/words'
 import { previewMessage } from './preview-copy'
 import { openPage } from './site/page'
 import { announce } from './site/announce'
@@ -120,16 +122,50 @@ export async function mountDownload(mount:HTMLElement,profile:Profile,href:strin
  const links=lead(look,locale)
  const page=openPage(mount,{kind:'save',locale,selection:look.selection,title:lang=>siteCopy[lang].saveTitle,text:lang=>siteCopy[lang].saveText,back:links.back,links:[{href:links.showcase,label:lang=>siteCopy[lang].showcase,icon:icons.photo}],speak:next=>{
   if(next===locale)return
-  locale=next;keep(next);page.setLocale(next)
+  locale=next;keep(next);page.setLocale(next);resetLink()
   const links=lead(look,next);page.lead(links.back,[links.showcase]);history.replaceState(history.state,'',links.save);void print()
  }})
  const img=document.createElement('img');img.width=W;img.height=2*H;img.draggable=false
  const download=page.link(lang=>siteCopy[lang].download,'',icons.save,true)
+ const linkWords=(lang:Locale)=>[siteCopy[lang].copyLink,editorCopy[lang].copied]
+ const copyLink=page.button(linkWords,icons.link)
+ copyLink.id='copy-card-link'
+ const label=copyLink.querySelector<HTMLElement>('.words')!
+ label.setAttribute('aria-live','polite')
+ let restore=0,attempt=0
+ function resetLink(){
+  ++attempt;clearTimeout(restore)
+  lay(label,linkWords,locale)
+ }
+ copyLink.addEventListener('click',async()=>{
+  const current=++attempt,link=lead(look,locale).back
+  clearTimeout(restore)
+  try{
+   await navigator.clipboard.writeText(link)
+   if(current!==attempt)return
+   lay(label,linkWords,locale,1)
+   restore=window.setTimeout(resetLink,2000)
+  }catch{
+   if(current!==attempt)return
+   resetLink()
+   const dialog=document.createElement('dialog'),field=document.createElement('input'),close=document.createElement('button')
+   dialog.className='link-dialog'
+   dialog.setAttribute('aria-label',siteCopy[locale].copyLink)
+   field.readOnly=true;field.value=link;field.setAttribute('aria-label',siteCopy[locale].copyLink)
+   field.onclick=()=>field.select()
+   close.type='button';close.textContent=siteCopy[locale].done;close.onclick=()=>dialog.close()
+   dialog.append(siteCopy[locale].copyLink,field,close);dialog.onclose=()=>dialog.remove()
+   mount.append(dialog);dialog.showModal();field.select()
+  }
+ })
  const share=page.button(lang=>siteCopy[lang].share,icons.share)
  share.addEventListener('click',()=>{if(file)navigator.share({files:[file]}).catch(()=>{/* user cancelled or OS share unavailable */})})
  const github=githubProfileDestination({githubOwner:profile.githubOwner},ownerContext)
+ page.acts.append(download,copyLink)
+ if(github){const link=page.link(()=>'GitHub',github);link.target='_blank';link.rel='noopener noreferrer';page.acts.append(link)}
  async function print(){
   const token=++version
+  download.removeAttribute('href');download.setAttribute('aria-disabled','true');share.disabled=true
   document.title=siteCopy[locale].save+' | ForkCard'
   page.wait();page.say(lang=>siteCopy[lang].rendering)
   try{
@@ -141,12 +177,9 @@ export async function mountDownload(mount:HTMLElement,profile:Profile,href:strin
    document.title=name+' · '+siteCopy[locale].save+' | ForkCard'
    url=next;file=new File([blob],'forkcard-front-back.png',{type:'image/png'})
    img.src=url;img.alt=name+': '+copy[locale].front+' / '+copy[locale].back
-   download.download=file.name;download.href=url
-   if(!download.parentNode){
-    page.acts.append(download)
-    if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]}))page.acts.append(share)
-    if(github){const link=page.link(()=>'GitHub',github);link.target='_blank';link.rel='noopener noreferrer';page.acts.append(link)}
-   }
+   download.download=file.name;download.href=url;download.removeAttribute('aria-disabled')
+   if(!share.parentNode&&navigator.canShare?.({files:[file]}))copyLink.after(share)
+   share.disabled=false
    page.progress(1);await img.decode().catch(()=>{});if(before)URL.revokeObjectURL(before)
    if(token!==version)return
    page.show(img);announce(locale,'ready');page.note(fallback?lang=>previewMessage(lang,'fallback'):undefined)
