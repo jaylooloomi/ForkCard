@@ -1,0 +1,24 @@
+# ForkCard 方寸
+
+> A browser-based 3D digital business card maker built with Three.js and TypeScript. Edit both faces in eight languages, export a PNG or share a QR code. ForkCard runs on static hosting, including GitHub Pages.
+
+## Design a card
+
+- [Design guide](./agent.md) — Start here for Smart match, template selection, role-specific alternatives, copy limits and user approval.
+- [Catalog](./api/v1/catalog.json) — Current counts, language codes and links to materials, themes, effects, finishes and templates. Resolve each relative URL against its containing document.
+- [Templates](./api/v1/templates.json) — Ready-made combinations with preview images and alternative treatments.
+- [Schema](./api/v1/schema.json) — Public design fields and separate local card fields.
+
+## Preview and share
+
+- [Review a coffee roaster card](./#match?looks=2&lang=en&title=Coffee+Roaster) — Review and edit before applying.
+- [Two-sided sample](./#proof?looks=2&lang=en&title=Coffee+Roaster) — Browser-rendered HTML with two canvases.
+- [Interactive forest card](./#live?looks=8&lang=zh-TW) — Flip the card without saving a preference.
+
+For a personal card, confirm the display name, role and audience before rendering. Pass approved identity fields only as the local second argument to `window.ForkCard.render(spec, localCard)`. Public URLs can expose the text they contain. Never put private details in a URL.
+
+## Publish your own copy
+
+- [Source and setup](https://github.com/jaylooloomi/fork-card) — Upstream repository, local development and GitHub Pages deployment.
+- [繁體中文說明](https://github.com/jaylooloomi/fork-card/blob/main/README.zh-TW.md) — 製作電子名片、智能搭配、分享與部署。
+- [License](https://github.com/jaylooloomi/fork-card/blob/main/LICENSE) — Credit the source and contact the developer before commercial use.

@@ -1,55 +1,61 @@
 <h1 align="center"><img src="src/assets/site/seal.svg" width="84" alt="方寸, the seal of ForkCard"><br>ForkCard 方寸</h1>
 
 <p align="center">
-  <b>Fork 一張名片，換成你的樣子，分享到任何地方。</b><br>
-  一張名片，就是一個小世界：真實的材質、會動的微縮場景，還能在手上翻面。<br>免費放在自己的 GitHub Pages，不需要伺服器，也不需要 API key。
+  <b>遞出名片的那一刻，讓人看見你的工作。</b><br>
+  ForkCard 方寸是一款用 Three.js 製作的 3D 電子名片工具。挑一個會動的場景，寫好正反面，切換八種語言。你可以直接分享 PNG，也可以把名片放上 GitHub Pages，讓人掃 QR Code 帶走。免架後端，免 API 金鑰。
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%20with%20credit%20%C2%B7%20commercial%3A%20contact%20first-blue" alt="授權：免費使用需註明出處，商用請先聯絡開發者"></a>
   <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
   <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
-  <a href="tests"><img src="https://img.shields.io/badge/tests-316%20passing-brightgreen" alt="316 tests passing"></a>
-  <a href="#素材圖鑑"><img src="https://img.shields.io/badge/works-60%20%C3%97%2062%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
-  <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
+  <a href="tests"><img src="https://img.shields.io/badge/tests-340%20passing-brightgreen" alt="340 項測試通過"></a>
+  <a href="#素材圖鑑"><img src="https://img.shields.io/badge/works-60%20%C3%97%2062%20%C3%97%2060-b3301e" alt="60 種材質 × 62 種主題 × 60 種特效"></a>
+  <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="支援八種名片語言">
   <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6" alt="TypeScript 5.9">
   <img src="https://img.shields.io/badge/Vite-7.3-646CFF" alt="Vite 7.3">
-  <img src="https://img.shields.io/badge/Node.js-22%2B-5FA04E" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/Node.js-22.12%2B-5FA04E" alt="Node.js 22.12 以上">
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="English"></a>
 </p>
 
-<p align="center"><a href="https://jaylooloomi.github.io/fork-card/"><b>打開名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 這個專案</a></p>
+<p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=zh-TW"><b>試玩森林名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=zh-TW">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=zh-TW">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 專案</a></p>
+
+**從這裡開始** · [編輯名片](#編輯自己的名片) · [智能搭配](#智能搭配) · [瀏覽 74 組搭配](#74-組現成搭配) · [發布到自己的網站](#2-自己動手) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
 
 <p align="center"><a href="docs/media/fork-card-tour.mp4"><img src="docs/media/fork-card-tour.webp" width="900" alt="從名片正面到內容編輯、特效濃淡、展示大廳與雙面下載"></a><br><sub>▶ 觀看無聲導覽</sub></p>
 
 <p align="center"><a href="docs/media/fork-card-flight.mp4"><img src="docs/media/fork-card-flight.webp" width="900" alt="短片：客機低飛過一片鋪滿名片的地板，機尾氣流掀翻幾張名片，最後在 ForkCard 標題旁飛進夕陽"></a><br><sub>▶ 點圖看影片（13 秒，無聲）・飛機飛過一片鋪滿<a href="#74-組現成搭配">現成搭配</a>的地板</sub></p>
 
-<p align="center"><img src="docs/site-card.webp" width="900" alt="森林生態學家柏安凝的胡桃木名片，鹿與螢火蟲映在林間"><br><sub>首次開啟示範站會看到 #8 森林。已儲存的外觀與指定名片連結優先。姓名、公司與聯絡資料均為虛構。</sub></p>
+<p align="center"><img src="docs/site-card.webp" width="900" alt="森林生態學家柏安凝的胡桃木名片，鹿與螢火蟲映在林間"><br><sub>看看鹿角旁的螢火蟲。第一次打開示範站，會看見這張 #8 森林。已有偏好或從指定連結進入時，以該設定為準。範例人物與聯絡資料均為虛構。</sub></p>
+
+**一定要先 fork 嗎？** 想試做名片、下載圖片或體驗智能搭配，直接打開示範站就可以。想要自己的網址，讓別人掃 QR Code 看見你發布的名片，再 fork 專案。
 
 ## 特色
 
-- **真的像一張名片。** 橫式 90:54，正反兩面，點一下、拖曳、滑動、按鍵盤或按鈕都能翻面。直式手機會把整張名片轉 90°，按鈕維持正向。
-- **每張名片都印著一個微縮世界。** 62 種主題都是打好光、會動的 3D 場景，直接印在材質上，沒有框。紙紋、木紋、金屬紋會從油墨底下透出來，背面是另一幅全景。
-- **60 種材質 × 62 種主題 × 60 種特效。** 共 223,200 種可能的搭配，在一條膠卷上挑選，直接看到自己名片的樣子。另有八種印刷：油墨、燙金、燙銀、燙銅、燙玫瑰金、打凸、打凹、局部上光。
+- **翻過來，聊聊你做的事。** 點一下或滑動橫式名片，從正面的自我介紹翻到背面的三項專長。直拿手機時，名片會轉 90°，按鈕仍然朝上。
+- **讓場景替你開場。** 咖啡烘焙師可以從[胡桃木上的手沖壺](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW)說起。軟體工程師則可以選[深夜還亮著的工作桌](https://jaylooloomi.github.io/fork-card/#live?looks=28&lang=zh-TW)。每個主題翻到背面都有另一幅風景。
+- **60 種材質 × 62 種主題 × 60 個特效選項。** 共有 223,200 種基本搭配，還能選油墨、燙金、燙銀、燙銅、燙玫瑰金、打凸、打凹或局部上光。
 - **科技企業系列。** 十種材質、十種主題、十種特效，專為簡約的企業名片設計，附[十二組完成的搭配](#科技企業系列)。
 - **特效濃淡自己決定。** 在「自訂外觀」選擇特效，拖動「濃淡」滑桿，或用方向鍵每次調整 1%。設成 0% 就能暫時隱藏特效。
 - **直接在名片上寫字。** 按「編輯內容」，點名片上的任何一行就能改。八種語言各有自己的內容，邊寫邊看。
 - **八種語言，同一個版面。** 繁中、英、日、韓、德、法、西、葡。切換語言時，名片位置固定，工具列按鈕依文字長度調整寬度。
-- **文字和圖相配。** 海龜是海洋工程師的名片，晶圓是半導體工程師的名片。62 位虛構人物各有八種語言的內容，換成你的資料後就不再出現。
-- **方便分享。** 掃描 QR 會打開一張 1500 × 1800 的 PNG，正反面都在上面。展示大廳可以把名片拍進四個場景。
+- **從最接近你的角色開始。** 每個主題都搭配一位虛構的專業人士，62 份範例各有八種語言，可以直接改寫成你的名片。
+- **帶走一張，或一次收齊四個場景。** 下載正反面合併的 PNG，或從[展示大廳](#展示大廳)下載四張情境照。預設 QR Code 會開啟已發布網站的「分享名片」頁。
 
 ## 智能搭配
 
-[開啟智能搭配](https://jaylooloomi.github.io/fork-card/#agent)，按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會使用你選擇的語言，並指向自己網站上的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。網站不會自動將資料送給 AI 服務。
+[開啟智能搭配](https://jaylooloomi.github.io/fork-card/?preview=1&l=zh-TW#agent)，按「**複製提示詞**」，貼給能讀取網頁的 AI 助手。提示詞會沿用介面語言，並指向目前網站的[設計指南](https://jaylooloomi.github.io/fork-card/agent.md)。ForkCard 不會自行把你的資料送給 AI 服務。
 
-1. 告訴助手你的職業和使用場合。助手會查閱[素材目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)與候選圖片，為同一職業提供一款首選和兩款備選。例如咖啡烘焙師可以保留手沖壺，分別搭配胡桃木、牛皮紙和亞麻布。每張範本的 `alternatives` 都附有兩組材質、印刷和特效設定。
-2. 每款設計都有獨立連結，帶入外觀、特效強度和正反面公開文案。[試看完整名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。在預覽裡修改職稱、標題、介紹或專長，名片會即時翻到對應那一面。「分享預覽」會分享外觀與勾選的公開文案。「採用此版」才會儲存，15 秒內可以復原。
-3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。經你授權操作網頁的助手可用 `preview` 第二個參數傳入完整的本機名片，網址不含這些資料。除公開文案外，未填欄位會留白。若只想調整單一欄位，請用「編輯內容」。
+1. **說明需求。** 告訴助手名片上要印的姓名或暱稱、職稱，以及通常會把名片交給誰。提示詞會請助手先查閱本次對話和獲准使用的記憶或專案內的 `MEMORY.md`，缺資料時先問清楚再出圖。想先看示例也可以指定匿名。
+2. **比較三款設計。** 助手會選一個適合你工作的主題，搭配三組材質、印刷與特效。例如咖啡烘焙師可以用同一把手沖壺，比較胡桃木、牛皮紙和亞麻布的效果。支援出圖與附件的助手能在對話中展示名片正反面，你可以直接回覆要修改的內容。
+3. **預覽並採用。** [試看咖啡烘焙師名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。編輯欄位時，名片會即時顯示對應的那一面。填入本機姓名，勾選要保留的公開文案，再按「**採用此版**」儲存到目前的瀏覽器。15 秒內可以復原。
 
-可以直接在對話中要求修改六個欄位。能操作網頁和附圖的助手可用 ForkCard.render(spec) 取得正反面 PNG，或擷取[雙面預覽](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)。其他助手可從 74 張雙面範例中選圖並標明是示意。最後的[查看動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)直接開啟互動首頁，保留本機設定。提示詞會請助手優先採用這次對話的資料，再從獲准使用的記憶或專案內的 MEMORY.md 補齊，出圖前會一起確認還缺的姓名或暱稱、職稱與使用場合。若指定匿名或只看示例，可略過姓名。經你同意後可用 `ForkCard.render(spec, {name})` 在本機出圖。你也可以在預覽中填寫姓名並採用，讓同一瀏覽器的動態名片顯示你的姓名。分享網址不含姓名。示範站出圖時會用範例補足缺少的公司與聯絡資料，並在 sampleFields 列出示例欄位。傳入空字串可隱藏該欄。
+**分享預覽會帶哪些資料？** 取得連結的人都能讀取勾選的文案，請勿在職稱、標題、介紹或三項專長中填入個資。姓名和聯絡欄位不會寫入網址。[動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)在同一瀏覽器可以沿用本機姓名，換到別人的裝置可能會顯示示例姓名。
 
-靜態 API 包含七份 JSON 文件、256 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
+### 給 AI 助手與開發者
+
+[靜態目錄](https://jaylooloomi.github.io/fork-card/api/v1/catalog.json)提供七份 JSON 文件（含[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)）與 256 張預覽圖，涵蓋 182 件素材和 74 組搭配。每組搭配另有兩款備選。無須設定 API 金鑰或匯入 JSON。名片頁載入後即可執行下列程式。
 
 ```js
 const spec = {
@@ -57,11 +63,13 @@ const spec = {
   headline: '從生豆到日常的一杯', tagline: '依沖煮方式調整焙度與風味',
   area1: '生豆選品', area2: '烘焙曲線', area3: '風味杯測'
 }
-const url = await window.ForkCard.link(spec)
-await window.ForkCard.preview(spec)
+const url = await window.ForkCard.link(spec)   // 公開預覽連結
+await window.ForkCard.preview(spec)           // 開啟預覽，等使用者確認
 ```
 
-舊版 `#claude` 入口與 `claude.json` 目錄仍可使用。修改搭配後請執行 `npm run agent:catalog`，更新美術素材時請先重建圖集，再用已安裝 FFmpeg 的環境執行 `npm run agent:images`。
+取得同意後，用 `await ForkCard.render(spec, {name})` 產生具名圖片。先檢查 `needsName` 和 `sampleFields`，再把 `front`、`back` 兩個資料網址轉成 PNG 附件。示範站出圖時，省略的公司與聯絡欄位會用範例補足。傳入 `""` 可讓欄位留白。[雙面示意圖](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)不含本機草稿。
+
+`ForkCard.preview(spec, localCard)` 可預覽完整的本機草稿，省略的私人欄位會留白。[AI 助手索引](https://jaylooloomi.github.io/fork-card/llms.txt)整理了指南、API 與範例連結。舊版 `#claude` 入口及 `claude.json` 仍可使用。
 
 <p align="center"><img src="docs/site-agent.webp" width="900" alt="智能搭配，一鍵複製提示詞交給 AI 助理"></p>
 
@@ -69,15 +77,15 @@ await window.ForkCard.preview(spec)
 
 <p align="center"><img src="docs/site-edit.webp" width="900" alt="編輯畫面：名片旁邊是正面的各個欄位"><br><sub>編輯內容：點名片上的一行，或旁邊的欄位。每種語言各寫各的。</sub></p>
 
-1. 打開[名片](https://jaylooloomi.github.io/fork-card/)，按「**編輯內容**」。姓名、職稱、公司、電話、電子郵件、地址、標題、介紹、三項專長、QR Code 和連結都能改。
-2. 在上方選語言，寫那個語言的版本。某個語言還沒寫的那一行，會先沿用你最先寫的語言，畫面上會標示；完全沒改過的行維持原樣。
-3. 草稿只存在目前的瀏覽器。把預設 QR Code 傳給別人時，對方看到的是已發布的內容。要公開時，先把還是示範內容的欄位（電話、電子郵件、地址、標題、介紹、專長）改掉或清空，在你最先寫的那個語言改就好，其他語言會跟著變；沒改的會照樣公開。然後從最下面拿到 `profile.json`，放進你的 fork。
+1. 在[示範站](https://jaylooloomi.github.io/fork-card/?preview=1&material=walnut&theme=forest&effect=fireflies&finish=gold-foil&l=zh-TW)按「**編輯內容**」。先改姓名、別名、職稱與公司，再翻到背面，寫下標題、一句介紹和最多三項專長。
+2. 在上方選擇語言，編輯各自的文案。還沒翻譯的欄位可以沿用最先寫的版本。電話、電子郵件、QR Code 目的地和編輯器裡的連結由所有語言共用。
+3. 按「**下載 profile.json**」匯出外觀和文字。逐一確認各語言都已清除範例姓名、聯絡資料與專長，再替換[自己的 fork](#2-自己動手) 裡的檔案。只在瀏覽器編輯，草稿會留在這台裝置。
 
 <p align="center"><img src="docs/site-customize.webp" width="900" alt="自訂外觀的畫面：左側是濃淡滑桿，底部是特效膠卷"><br><sub>自訂外觀：特效的膠卷，以及調整特效濃淡的滑桿。</sub></p>
 
 ## 科技企業系列
 
-晶片廠、製造業或軟體公司的名片，第一要安靜：平整的材質、一個精準的主角、幾乎察覺不到的動態。每一類的第 51 到 60 號就是為此設計，也可以和其他項目混搭。
+拜訪客戶時，想把重點放在姓名與職稱上，可以從低調的底色、單一主角和細微動態開始。三類素材的第 51 到 60 號都屬於科技企業系列，也能和其他素材自由混搭。
 
 | | |
 | --- | --- |
@@ -120,11 +128,17 @@ await window.ForkCard.preview(spec)
 
 <p align="center"><img src="docs/site-save.webp" width="900" alt="分享名片頁將正面與背面排成一張圖"><br><sub>選擇語言，即可用一張 PNG 分享名片正反面。</sub></p>
 
-在「分享名片」按「**複製連結**」，對方就能開啟可翻面的名片，看到你選的外觀與語言。連結只帶入設計設定，不包含這個瀏覽器的文字草稿。要分享剛編輯的內容，請下載或分享圖片。
+### 怎麼分享最適合？
+
+| 想讓對方看到什麼 | 建議做法 |
+| --- | --- |
+| 剛編輯好的完整名片 | 按「**下載圖片**」取得正反面合併的 1500 × 1800 PNG。支援的裝置也能按「**分享**」傳送圖片。 |
+| 可以翻面的動態名片 | 按「**複製連結**」保留設計與語言。本機草稿不會一起傳送。從智能搭配開啟的動態連結也可能保留公開文案。 |
+| 掃 QR Code 就能看到我的資料 | 把自己的名片發布到 fork。預設 QR Code 會開啟該網站的「分享名片」頁，也可以用 `qrUrl` 指定其他 HTTPS 網址。 |
 
 ## 74 組現成搭配
 
-親手挑選的搭配，合起來把每一種材質、主題、特效和印刷都用上至少一次。每張圖就是訪客會下載到的成品，並輪流使用八種語言。點圖片看大圖，點標題直接在網頁上打開那張名片。
+點圖片看正反面 WebP 大圖，點標題就能翻動名片。下方 74 組搭配涵蓋所有材質、主題、特效與印刷。第 13 組保險主題在這裡保留花崗岩與彩虹稜鏡，在展示大廳則以午夜藍玻璃搭配無特效呈現。
 
 想套用時，把[設定表](templates/README.md)裡那一列填進 `profile.json`，或直接跟你的 AI 助手說「用第 12 組」。第 73、74 組是新加入的赤核戰甲與拾荒機器人，原本的 AI 機器人保留在第 1 組。第 61 到 72 組就是上面的[科技企業系列](#科技企業系列)。
 
@@ -239,19 +253,24 @@ await window.ForkCard.preview(spec)
 
 ## 1. 交給你的 AI 助手
 
-把下面這段貼給你的 AI 助手（Claude Code、Codex、Gemini 等）。如果它能使用你的 GitHub 帳號，就不必自己動手 Fork。
+想請 AI 助手幫你架設自己的網站，可以把這段貼給已連接 GitHub 的程式助理，例如 Claude Code、Codex 或 Gemini。只想先試設計，請用[智能搭配](#智能搭配)。
 
-> 請幫我將 Aster Forge 的 https://github.com/jaylooloomi/fork-card Fork 到我自己的 GitHub 帳號（如果已經有確認過來源的 Fork，就重用；不要修改上游）。確認我的 GitHub 身分與 Fork 關係，不明確才詢問。Clone 我的 Fork、npm ci 安裝、閱讀 README.md 與 skills/edit-business-card/SKILL.md 並建立我的數位名片。先從你已有的非敏感記憶、對話脈絡與我的公開個人資料預填姓名、別名、公司、職稱、語言、專業標題／短句和可選連結；不知道就留空，不要猜測或填私人聯絡資料。務必替換或刪除所有示範語系欄位、電話、電子郵件、地址（包含各語系地址）和 demoContact；只有經本人明確同意公開的聯絡資訊才可填寫；翻譯已確認的資料，姓名音譯由我確認。沒有指定偏好時，先執行 npm run assets:list，再隨機選目前確實支援的材質與主題，動態效果預設無（none）（只有一組就用它），有已知偏好則優先採用。QR 預設連到我的 ForkCard 下載頁（同一個部署路徑加上 ?view=download 與必要的素材／語系參數），可指定有效的 HTTPS 自訂網址。下載頁提供正反面上下合併的一張 1500 × 1800 PNG 及獨立的 GitHub 個人首頁連結。本機預覽前，將 VITE_GITHUB_OWNER 設為已確認的我的 Fork 帳號（確認沒有舊的 GITHUB_REPOSITORY_OWNER 環境變數覆蓋它），或將 profile.json 的 githubOwner 設為已確認的帳號；移除舊的示範 githubOwner／qrUrl 值，不得使用 localhost 的示範帳號代替。已確認的自訂 HTTPS qrUrl 優先於預設網址。跑起來預覽正反面，實際解碼畫面上的 QR 並核對可點擊的 QR 連結是否都符合預期，再列出即將公開的所有資料、材質、主題、動態效果、語言、連結及已核對的 QR 目的地，只問我 YES / NO / OTHER；YES 確認公開這份資料，NO 只調整錯的欄位，OTHER 可自行指定。確認才執行測試與建置，只發布我自己的 Fork 到 GitHub Pages，必要時在授權下啟用 GitHub Actions 部署來源。確認實際網址可開啟，並再次解碼正式網站上的 QR、核對可點擊連結是否都符合已核准的目的地；若是預設 QR，也要確認下載頁正反面上下合併的一張 1500 × 1800 PNG 能開啟；若不符先修正再回覆成功。回覆連結、測試結果和限制。請保留 LICENSE 與出處標示。禁止提交密碼、改其他 repo、改上游或假稱已部署。 清除範例專業領域 expertise；如有確定可公開的專長，最多預填三項並一起讓我確認，亦請移除每種語系中的範例專長。
+> 請將 https://github.com/jaylooloomi/fork-card fork 到我確認過的 GitHub 帳號，若已有 fork 就沿用。只在我的 fork 工作。閱讀 README.md 與 skills/edit-business-card/SKILL.md，執行 `npm ci`、`npm run assets:list`，再根據我的職業與偏好推薦一款設計。
+>
+> 優先使用我提供的資料與授權的記憶。缺少姓名或暱稱、職稱、使用場合時先問我。請展示正反面、所有預計公開的欄位、外觀、語言與連結。只使用經我確認可公開的資料，清除各語系範例、聯絡資料、專長及 `demoContact`。未知的選填欄位留白。確認 GitHub 帳號與 QR Code 指向我的 fork 或我指定的 HTTPS 網址。
+>
+> 等我核准再發布。執行測試與建置，只把我的 fork 部署到 GitHub Pages。上線前後都要解碼 QR Code 並核對可點擊連結。若使用預設目的地，確認能取得正反面合併的 1500 × 1800 PNG。請保留授權和出處，不要提交密鑰。最後回報正式網址、驗證結果與限制。
 
 ## 2. 自己動手
 
-1. Fork 這個專案，再 clone **你自己的 fork**。需要 Node.js 22 以上。
+1. Fork 這個專案，再 clone **你自己的 fork**。需要 Node.js 22.12 以上。
 2. 在[編輯畫面](#編輯自己的名片)寫好名片，把拿到的 `profile.json` 放進 fork；也可以照下表直接修改 [profile.json](profile.json)。
-3. 在本機看看：
+3. 在專案目錄依序執行下列指令，然後打開 Vite 顯示的本機網址。
 
 ```sh
 npm ci
 npm test
+npm run build
 npm run dev
 ```
 
@@ -266,21 +285,21 @@ npm run dev
 | `name`、`alternateName`、`title`、`company` | 名片正面 |
 | `telephone`、`email`、`address` | 選填，印成純文字 |
 | `headline`、`tagline`、`expertise` | 名片背面，專長最多三項 |
-| `links` | 選填，文字加 HTTPS 網址 |
+| `links` | 選填，每個項目包含 `label` 和 HTTPS 網址 `url` |
 | `locale` | 預設語言：`zh-TW`、`en`、`ja`、`ko`、`de`、`fr`、`es`、`pt` |
-| `localized` | 各語言的上述欄位 |
+| `localized` | 按語言覆寫姓名、職稱、公司、聯絡資料與背面文案 |
 | `material`、`theme`、`effect` | 代號見[設定表](templates/README.md)或 `npm run assets:list` |
 | `effectStrength` | 特效濃淡，0 到 100（預設 100） |
 | `textFinish` | `ink`（預設）、`gold-foil`、`silver-foil`、`copper-foil`、`rose-gold`、`emboss`、`deboss`、`spot-uv` |
-| `qrUrl` | 選填，QR 要連去的 HTTPS 網址；留空就連到你自己 fork 的分享名片頁 |
-| `githubOwner` | 選填，預設從 fork 判斷 |
+| `qrUrl` | 選填，指定 QR Code 的 HTTPS 網址。留空會開啟自己 fork 的分享名片頁。 |
+| `githubOwner` | GitHub 個人頁連結使用的帳號。預設從建置環境或 GitHub Pages 網域取得。 |
 | `demoContact` | 標示聯絡資料是虛構的，自己的名片請移除 |
 
-**Fork 之後請刪掉所有示範資料：** 電話、電子郵件、地址（包含各語言的地址）和 `demoContact`。見微工作室、林婷璇以及其他 61 個主題的人物都是虛構的，使用保留給虛構用途的電話號碼和 `.example` 信箱，只在 `profile.json` 還是示範內容時出現。在本機預覽時，把 `VITE_GITHUB_OWNER` 設成自己的帳號，或填寫 `githubOwner`，連結才會指向你。
+**發布前請清除所有範例資料**，包括各語言的地址與 `demoContact`。專案隨附的 `profile.json` 仍使用原本的 AI 機器人。保留整份預設範例時，首次進站會顯示 #8 森林。在本機預覽時，可設定 `VITE_GITHUB_OWNER` 或填入 `githubOwner`，核對 GitHub 個人頁連結。
 
 ## 素材圖鑑
 
-以下都是由名片本身的程式畫出來的畫面，順序與目錄相同（由左至右、由上至下），每張圖的最後十格是科技企業系列。
+每張圖由左至右、由上至下閱讀。三張圖的**第 51 到 60 格**是科技企業系列。主題圖另外收錄第 61 號赤核戰甲、第 62 號拾荒機器人。這裡使用素材編號，整張名片則使用[搭配編號](#74-組現成搭配)。
 
 **60 種材質：** 各有自己的紋理、反光和邊緣。
 
@@ -290,7 +309,7 @@ npm run dev
 
 ![62 種主題](src/assets/swatches/themes.webp)
 
-**60 種特效：** 佈滿整張名片，遇到文字和 QR 會自動退開。
+**60 個特效選項。** 包括 59 種動態特效和「無特效」。
 
 ![60 種特效](src/assets/swatches/effects.webp)
 
@@ -298,7 +317,7 @@ npm run dev
 
 ## 開發
 
-指令、檔案位置和新增素材的方法，請看英文版的 [Development](README.md#development) 與[素材工廠](docs/ASSET-FACTORY.md)。
+執行 `npm ci` 安裝依賴，使用 `npm run dev` 預覽。修改目錄後執行 `npm run agent:catalog`。更新美術素材後，先重建圖集與範本，再執行 `npm run agent:images`。完整指令與截圖流程見英文版 [Development](README.md#development) 和[素材工廠](docs/ASSET-FACTORY.md)。
 
 ## 限制
 
@@ -308,11 +327,11 @@ npm run dev
 
 ## 授權與出處
 
-[MIT 授權，加上「註明出處」與「商用請先聯絡」](LICENSE)：
+[ForkCard 授權條款](LICENSE)在 MIT 條文上加入出處標示及商用聯絡條款。
 
-- **可以免費使用、引用、修改、分享。** 請附上出處：`ForkCard by jaylooloomi，https://github.com/jaylooloomi/fork-card`。在 GitHub 公開 fork 時會自動標示來源，已經符合。
+- **免費使用、引用、修改與分享。** 請保留著作權與授權聲明，在可見處註明來源 [ForkCard by jaylooloomi](https://github.com/jaylooloomi/fork-card)。GitHub 公開 fork 若已顯示上游來源，即符合出處標示要求。
 - **替自己做名片永遠免費，** 印上公司名稱也一樣。
-- **想要商用，請先聯絡開發者：** 開一個 [issue](https://github.com/jaylooloomi/fork-card/issues)。商用是指拿來販售、放進付費的產品或服務，或替整個組織導入。
+- **商用前請先聯絡開發者。** 可以開啟 [GitHub Issue](https://github.com/jaylooloomi/fork-card/issues)。商用包括販售、整合進付費產品或服務，或替組織的員工或客戶導入。
 
 因為多了這兩項條款，它不是原版的 MIT 授權。內附的字型和套件依各自的授權。
 
