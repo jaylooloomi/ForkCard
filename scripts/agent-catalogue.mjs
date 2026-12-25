@@ -6,6 +6,7 @@ import {locales} from '../src/config.ts'
 import {WORDS,SHARED,LONGEST} from '../src/card-edits.ts'
 import {TEXT_FINISHES} from '../src/text-finish.ts'
 import {catalogue,fields} from '../src/smart/match.ts'
+import {designExample,exampleFragment} from '../src/smart/route.ts'
 import roles from '../src/smart/roles.json' with {type:'json'}
 import zh from '../src/locales/works/zh-TW.json' with {type:'json'}
 
@@ -107,11 +108,13 @@ export function agentFiles(){
    type:'object',required:['name'],additionalProperties:false,properties:Object.fromEntries([...WORDS,...SHARED].map(key=>[key,{
     type:'string',maxLength:LONGEST,...(key==='name'?{minLength:1}:{}),...(['qrUrl','linkUrl'].includes(key)?{pattern:'^(https://.+)?$'}:{})
    }]))}},
-  examples:[{looks:[61,62,64],lang:'zh-TW',strength:22,title:'晶片產品經理'},{theme:'coffee',material:'walnut',effect:'none',finish:'copper-foil',lang:'en'}]
+  examples:[designExample]
  }
  const catalogIndex={
   version:1,guide:'../../agent.md',home:'../../',resolve:'Resolve each relative path against the JSON document containing it.',
-  route:'#match?',example:'#match?looks=61,62,64&lang=zh-TW&strength=22',
+  route:'#match?',example:exampleFragment(),
+  artwork:'Before final selection, fetch the preview images for the shortlisted looks using your web tool. Resolve preview paths against templates.json.',
+  delivery:'Return a distinct link per design. Verify each URL includes looks, lang, strength and every supported public copy field for both faces. Keep identity and contact details out of URLs.',
   languages:locales,fields,assets:Object.fromEntries(Object.entries({themes,materials,effects,finishes,templates}).map(([k,v])=>[k,{url:k+'.json',count:v.length}])),
   schema:'schema.json',browser:['ForkCard.catalog()','ForkCard.link(spec)','ForkCard.preview(spec, localCard?)']
  }

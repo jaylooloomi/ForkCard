@@ -7,7 +7,7 @@ import {localCard,localEdits} from '../src/smart/local-card.ts'
 import {withEdits,wordsOn,readEdits} from '../src/card-edits.ts'
 import sample from './fixtures/demo-profile.json' with {type:'json'}
 import {homeDesign} from '../src/sample-person.ts'
-import {catalogue} from '../src/smart/match.ts'
+import {catalogue,fields,change} from '../src/smart/match.ts'
 import {initialSelection} from '../src/settings-state.ts'
 import {cardDownloadUrl,readExportOptions,readExportFinish,readExportStrength} from '../src/export-route.ts'
 
@@ -45,6 +45,29 @@ test('all seven static documents match the generated API and the guide has worki
   assert.equal(asset.count,data[name].length)
  }
  for(const spec of data.schema.examples)assert.ok(parseLink(matchLink(root,spec),root))
+})
+test('every full design example opens with both faces populated and preserves the current identity',()=>{
+ const guide=readFileSync(new URL(data.catalog.guide,dir),'utf8')
+ const links=Array.from(guide.matchAll(/\]\(\.\/(#match\?[^)]+)\)/g),m=>m[1])
+ assert.ok(links.length)
+ const live=catalogueData()
+ assert.equal(live.example,data.catalog.example)
+ for(const fragment of [...links,live.example,...data.schema.examples.map(spec=>matchLink(root,spec))]){
+  const preview=parseLink(fragment,root)
+  assert.equal(preview?.mode,'both',fragment)
+  const {spec,proposal:{draft}}=preview
+  assert.equal(spec.looks.length,1)
+  assert.ok(Number.isInteger(spec.strength))
+  assert.ok(live.languages.includes(spec.lang))
+  const before=wordsOn(sample,spec.lang)
+  const next=change(sample,null,sample.theme,spec.lang,draft)
+  const after=wordsOn(withEdits(sample,next),spec.lang)
+  for(const key of fields){
+   assert.ok(draft[key]?.trim(),key)
+   assert.equal(after[key],draft[key])
+  }
+  for(const key of ['name','company','email','telephone'])assert.equal(after[key],before[key])
+ }
 })
 test('each swatch and each live template has an addressable WebP and all recommendations resolve',()=>{
  const paths=new Set(),live=catalogueData()
