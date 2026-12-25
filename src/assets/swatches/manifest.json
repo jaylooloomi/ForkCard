@@ -975,14 +975,14 @@
  },
  "themes": {
   "atlas": "themes.webp",
-  "atlasSha256": "b39498fecaadba4abd5c40e1ff9d0cd34d227bed6a984dda2d21c0b38fbf3f96",
+  "atlasSha256": "94514d08a99dfe39f9c76b2297f722c6c9a0ab4032bfbab71d6ebd5eb6717287",
   "tileSize": [
    216,
    168
   ],
   "grid": [
    10,
-   6
+   7
   ],
   "cells": [
    {
@@ -2062,6 +2062,42 @@
       0.195,
       0.955,
       0.545
+     ]
+    }
+   },
+   {
+    "number": 61,
+    "id": "red-core",
+    "title": "Red Core",
+    "render": {
+     "t": "red-core",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.634,
+      0.1852,
+      0.95,
+      0.5948
+     ]
+    }
+   },
+   {
+    "number": 62,
+    "id": "dust-rover",
+    "title": "Dust Rover",
+    "render": {
+     "t": "dust-rover",
+     "time": 2,
+     "plain": "#f3eee4",
+     "ink": true,
+     "whole": true,
+     "crop": [
+      0.6675,
+      0.1408,
+      0.9825,
+      0.5492
      ]
     }
    }

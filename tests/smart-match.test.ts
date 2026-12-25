@@ -26,7 +26,7 @@ test('smart match ranks the job above the sample persona and keeps related alter
  assert.equal(strengthFor('特效 12%'),12)
  assert.equal(strengthFor('999%'),100)
  assert.equal(strengthFor('無特效'),0)
- assert.equal(catalogue.length,72)
+ assert.equal(catalogue.length,74)
 })
 test('local copy can use an explicit role and skills, including when source fields are off',()=>{
  const suggestion=draftFor({},'zh-TW','職稱：產品經理，專長：使用者研究、訪談')
@@ -95,15 +95,20 @@ test('Claude links round trip one to three looks and optional copy without leaki
  assert.equal(parseMatch('#match?theme=coffee&material=graphite&effect=none&finish=gold-foil&strength=100')?.mode,'style')
 })
 test('invalid and cross-site links cannot partially change the design or personal data',()=>{
- for(const value of ['looks=1,1','looks=0','looks=73','looks=1,2,3,4','looks=2&looks=3','why1=test','looks=1&why2=bad','theme=bad','effect=bad','material=bad','finish=bad','strength=101','strength=3.5','strength=-1','lang=xx','lang=en','title=%ZZ','title=%00','title=%EF%BF%BD','title=<html>','title=foo%40example.test','title=https://example.org','title='+'a'.repeat(121),'looks=1&email=x','looks=1&name=A','looks=1&__proto__=x','looks=1&constructor=x','looks=1&qrUrl=x']){
+ for(const value of ['looks=1,1','looks=0','looks=75','looks=1,2,3,4','looks=2&looks=3','why1=test','looks=1&why2=bad','theme=bad','effect=bad','material=bad','finish=bad','strength=101','strength=3.5','strength=-1','lang=xx','lang=en','title=%ZZ','title=%00','title=%EF%BF%BD','title=<html>','title=foo%40example.test','title=https://example.org','title='+'a'.repeat(121),'looks=1&email=x','looks=1&name=A','looks=1&__proto__=x','looks=1&constructor=x','looks=1&qrUrl=x']){
   assert.equal(parseMatch('#match?'+value),null,value)
  }
  for(const prefix of ['https://bad.example/','https://example.test/','https://a@example.test/fork-card/',home+'?redirect=1','javascript:'])assert.equal(parseLink(prefix+'#match?looks=1',home),null)
  assert.throws(()=>matchLink(home,{looks:[99]}))
 })
-test('the published catalogue and frontend stay in sync and all 72 combinations are usable',()=>{
+test('the published catalogue and frontend stay in sync and all 74 combinations are usable',()=>{
  const data=catalogueData()
  assert.deepEqual(JSON.parse(readFileSync(new URL('../public/claude.json',import.meta.url),'utf8')),data)
- assert.equal(data.looks.length,72)
+ assert.equal(data.looks.length,74)
  for(const {id,...look} of data.looks)assert.ok(parseLink(matchLink(home,{looks:[id],...look}),home))
+})
+test('the two new robot roles lead to their own cards without displacing the original',()=>{
+ for(const [role,id] of [['AI robotics',1],['機甲概念設計師',73],['環境機器人工程師',74],['Mech Concept Artist',73],['Field Robotics Engineer',74]] as const){
+  assert.equal(rank(role,{},'forest')[0].id,id)
+ }
 })

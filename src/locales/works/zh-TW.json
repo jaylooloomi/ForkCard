@@ -121,7 +121,9 @@
   "electric-mobility": ["安靜地出發", "電動車"],
   "quantum-computer": ["只差零點零一度", "量子電腦"],
   "headquarters": ["圓環裡的樹", "企業總部"],
-  "kinetic-sculpture": ["懸著的一道浪", "動態雕塑"]
+  "kinetic-sculpture": ["懸著的一道浪", "動態雕塑"],
+  "red-core": ["赤核覺醒", "赤核戰甲"],
+  "dust-rover": ["荒原新芽", "拾荒機器人"]
  },
  "effects": {
   "none": ["留白", "無特效"],

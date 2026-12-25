@@ -21,7 +21,7 @@ CATALOG = open(os.path.join(ROOT, 'src', 'assets', 'catalog.ts'), encoding='utf-
 
 def ids(axis):
     found = re.findall(r'id:"([^"]+)"', CATALOG.split(f'export const {axis}:')[1].split(']\n')[0])
-    assert len(found) == 60, (axis, len(found))
+    assert len(found) == (62 if axis == 'themes' else 60), (axis, len(found))
     return found
 
 
@@ -83,6 +83,8 @@ def rooms(wide):
     # Hand-picked: where to stand in the scene (0 left .. 1 right), exposure in stops, colour of the
     # light and of the cast in OKLCH degrees. Everything that is not listed is measured.
     HAND = {
+        'red-core': dict(hue=18, cast=8, tint=.64, ev=-.62),
+        'dust-rover': dict(hue=72, cast=52, tint=.38),
         'coffee': dict(x=.86), 'ocean': dict(x=.32, hue=205, cast=236, tint=1.5), 'cyberpunk': dict(x=.42, hue=190), 'astronomy': dict(x=.95), 'florist': dict(x=.12, cast=150, hue=95),
         'travel': dict(x=.645, cast=352, hue=62, tint=.95), 'japanese-zen': dict(x=.62, hue=70), 'ai-robots': dict(x=.1), 'law': dict(x=.1, cast=262, hue=75), 'accounting': dict(cast=150),
         'industrial-pc': dict(cast=245), 'illustration': dict(cast=45, x=.2), 'insurance': dict(cast=240), 'climbing': dict(cast=305), 'photography': dict(ev=-.5, hue=40),

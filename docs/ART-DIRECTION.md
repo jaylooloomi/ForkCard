@@ -1,6 +1,6 @@
 # ForkCard art direction — the bar every visual must clear
 
-ForkCard has three independent axes. **Material** is the physical card. **Theme** is a miniature animated world printed straight on that card, without a frame. **Effect** is atmosphere over the whole card. Any of the 216,000 combinations must look intentional.
+ForkCard has three independent axes. **Material** is the physical card. **Theme** is a miniature animated world printed straight on that card, without a frame. **Effect** is atmosphere over the whole card. Any of the 223,200 combinations must look intentional.
 
 Read before authoring: `src/assets/kit/*.ts` (the whole toolset), then the exemplars `materials/walnut`, `themes/coffee`, `effects/embers`. The kit is shared and read-only for asset authors.
 

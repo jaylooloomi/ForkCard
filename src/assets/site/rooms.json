@@ -58,5 +58,7 @@
  "electric-mobility":{"lamp":"#f7ccd7","ink":"#fdf4f6","shade":"#121324"},
  "quantum-computer":{"lamp":"#cadaf6","ink":"#f3f7fe","shade":"#0d1524"},
  "headquarters":{"lamp":"#f2d4ae","ink":"#fbf6f0","shade":"#1f1204"},
- "kinetic-sculpture":{"lamp":"#c7ddea","ink":"#f1f8fd","shade":"#071623"}
+ "kinetic-sculpture":{"lamp":"#c7ddea","ink":"#f1f8fd","shade":"#071623"},
+ "red-core":{"lamp":"#fecaca","ink":"#fef4f4","shade":"#220e12"},
+ "dust-rover":{"lamp":"#f2d3af","ink":"#fbf6f0","shade":"#211006"}
 }

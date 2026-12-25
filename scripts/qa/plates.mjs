@@ -6,7 +6,7 @@
 import {spawnSync} from 'node:child_process';import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url'
 import pngjs from 'pngjs'
 import {catalog} from '../../src/assets/catalog.ts'
-const args=process.argv.slice(2),cpu=args.includes('--cpu'),[out,...rest]=args.filter(arg=>arg!=='--cpu'),which=rest.find(arg=>/^(wide|tall)$/.test(arg)),range=rest.find(arg=>/^\d+-\d+$/.test(arg))||'1-60',[from,to]=range.split('-').map(Number)
+const args=process.argv.slice(2),cpu=args.includes('--cpu'),[out,...rest]=args.filter(arg=>arg!=='--cpu'),which=rest.find(arg=>/^(wide|tall)$/.test(arg)),range=rest.find(arg=>/^\d+-\d+$/.test(arg))||'1-'+catalog.themes.length,[from,to]=range.split('-').map(Number)
 // A live card face shows 10.417 x 6.25 units with its centre at 0,0; the ink is PRINT in src/assets/print.ts.
 const views={wide:{face:'back',w:1434,h:332,cols:1,crop:[.05,.59,.95,.937]},tall:{face:'front',w:420,h:564,cols:10,crop:[.5528,0,1,1]}}
 const temp=mkdtempSync(join(tmpdir(),'plates-'))

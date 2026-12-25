@@ -54,7 +54,8 @@ export function installSettings(bar:HTMLElement,host:HTMLElement,initial:Selecti
   return choices[slot].map(entry=>({id:entry.id,number:entry.number,...workName(slot,entry.id,locale)}))
  }
  function swatch(target:HTMLElement,slot:Exclude<Slot,'finish'>,id:string){
-  const number=choices[slot].find(entry=>entry.id===id)?.number??1,{x,y}=thumbnailPosition(number)
+  const number=choices[slot].find(entry=>entry.id===id)?.number??1,rows=Math.ceil(choices[slot].length/10),{x,y}=thumbnailPosition(number,rows)
+  target.style.setProperty('--swatch-height',rows*100+'%')
   target.style.backgroundImage=`url("${atlases[slot]}")`;target.style.setProperty('--x',x+'%');target.style.setProperty('--y',y+'%');target.style.setProperty('--column',String((number-1)%10))
  }
  /** Print finishes are shown on the stock the card is made of. */

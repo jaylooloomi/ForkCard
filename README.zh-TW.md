@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/version-0.2.0-informational" alt="version 0.2.0">
   <a href="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml"><img src="https://github.com/jaylooloomi/fork-card/actions/workflows/pages.yml/badge.svg" alt="deployment status"></a>
   <a href="tests"><img src="https://img.shields.io/badge/tests-316%20passing-brightgreen" alt="316 tests passing"></a>
-  <a href="#素材圖鑑"><img src="https://img.shields.io/badge/works-60%20%C3%97%2060%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
+  <a href="#素材圖鑑"><img src="https://img.shields.io/badge/works-60%20%C3%97%2062%20%C3%97%2060-b3301e" alt="60 materials × 60 themes × 60 effects"></a>
   <img src="https://img.shields.io/badge/card%20languages-8-c98a2b" alt="eight card languages">
   <img src="https://img.shields.io/badge/Three.js-0.188-black" alt="Three.js 0.188">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6" alt="TypeScript 5.9">
@@ -30,13 +30,13 @@
 ## 特色
 
 - **真的像一張名片。** 橫式 90:54，正反兩面，點一下、拖曳、滑動、按鍵盤或按鈕都能翻面。直式手機會把整張名片轉 90°，按鈕維持正向。
-- **每張名片都印著一個微縮世界。** 60 種主題都是打好光、會動的 3D 場景，直接印在材質上，沒有框。紙紋、木紋、金屬紋會從油墨底下透出來，背面是另一幅全景。
-- **60 種材質 × 60 種主題 × 60 種特效。** 共 216,000 種可能的搭配，在一條膠卷上挑選，直接看到自己名片的樣子。另有八種印刷：油墨、燙金、燙銀、燙銅、燙玫瑰金、打凸、打凹、局部上光。
+- **每張名片都印著一個微縮世界。** 62 種主題都是打好光、會動的 3D 場景，直接印在材質上，沒有框。紙紋、木紋、金屬紋會從油墨底下透出來，背面是另一幅全景。
+- **60 種材質 × 62 種主題 × 60 種特效。** 共 223,200 種可能的搭配，在一條膠卷上挑選，直接看到自己名片的樣子。另有八種印刷：油墨、燙金、燙銀、燙銅、燙玫瑰金、打凸、打凹、局部上光。
 - **科技企業系列。** 十種材質、十種主題、十種特效，專為簡約的企業名片設計，附[十二組完成的搭配](#科技企業系列)。
 - **特效濃淡自己決定。** 在「自訂外觀」選擇特效，拖動「濃淡」滑桿，或用方向鍵每次調整 1%。設成 0% 就能暫時隱藏特效。
 - **直接在名片上寫字。** 按「編輯內容」，點名片上的任何一行就能改。八種語言各有自己的內容，邊寫邊看。
 - **八種語言，同一個版面。** 繁中、英、日、韓、德、法、西、葡。切換語言時，名片位置固定，工具列按鈕依文字長度調整寬度。
-- **文字和圖相配。** 海龜是海洋工程師的名片，晶圓是半導體工程師的名片。60 位虛構人物各有八種語言的內容，換成你的資料後就不再出現。
+- **文字和圖相配。** 海龜是海洋工程師的名片，晶圓是半導體工程師的名片。62 位虛構人物各有八種語言的內容，換成你的資料後就不再出現。
 - **方便分享。** 掃描 QR 會打開一張 1500 × 1800 的 PNG，正反面都在上面。展示大廳可以把名片拍進四個場景。
 
 ## 智能搭配
@@ -47,9 +47,9 @@
 2. 每款設計都有獨立連結，帶入外觀、特效強度和正反面公開文案。[試看完整名片](https://jaylooloomi.github.io/fork-card/#match?looks=2&lang=zh-TW&strength=0&title=咖啡烘焙師&headline=從生豆到日常的一杯&tagline=依沖煮方式調整焙度與風味&area1=生豆選品&area2=烘焙曲線&area3=風味杯測)。在預覽裡修改職稱、標題、介紹或專長，名片會即時翻到對應那一面。「分享預覽」會分享外觀與勾選的公開文案。「採用此版」才會儲存，15 秒內可以復原。
 3. 持有預覽連結的人都能讀取其中的文字，請勿加入個資。經你授權操作網頁的助手可用 `preview` 第二個參數傳入完整的本機名片，網址不含這些資料。除公開文案外，未填欄位會留白。若只想調整單一欄位，請用「編輯內容」。
 
-可以直接在對話中要求修改六個欄位。能操作網頁和附圖的助手可用 ForkCard.render(spec) 取得正反面 PNG，或擷取[雙面預覽](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)。其他助手可從 72 張雙面範例中選圖並標明是示意。最後的[查看動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)直接開啟互動首頁，保留本機設定。提示詞會請助手優先採用這次對話的資料，再從獲准使用的記憶或專案內的 MEMORY.md 補齊，出圖後才一次詢問還需確認的欄位。經你同意後可用 `ForkCard.render(spec, {name})` 在本機出圖。你也可以在預覽中填寫姓名並採用，讓同一瀏覽器的動態名片顯示你的姓名。分享網址不含姓名。示範站出圖時會用範例補足缺少的公司與聯絡資料，並在 sampleFields 列出示例欄位。傳入空字串可隱藏該欄。
+可以直接在對話中要求修改六個欄位。能操作網頁和附圖的助手可用 ForkCard.render(spec) 取得正反面 PNG，或擷取[雙面預覽](https://jaylooloomi.github.io/fork-card/#proof?looks=2&lang=zh-TW&title=咖啡烘焙師)。其他助手可從 74 張雙面範例中選圖並標明是示意。最後的[查看動態名片](https://jaylooloomi.github.io/fork-card/#live?looks=2&lang=zh-TW&title=咖啡烘焙師)直接開啟互動首頁，保留本機設定。提示詞會請助手優先採用這次對話的資料，再從獲准使用的記憶或專案內的 MEMORY.md 補齊，出圖後才一次詢問還需確認的欄位。經你同意後可用 `ForkCard.render(spec, {name})` 在本機出圖。你也可以在預覽中填寫姓名並採用，讓同一瀏覽器的動態名片顯示你的姓名。分享網址不含姓名。示範站出圖時會用範例補足缺少的公司與聯絡資料，並在 sampleFields 列出示例欄位。傳入空字串可隱藏該欄。
 
-靜態 API 包含七份 JSON 文件、252 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
+靜態 API 包含七份 JSON 文件、256 張獨立預覽圖和[欄位規格](https://jaylooloomi.github.io/fork-card/api/v1/schema.json)。免架後端、匯入檔案或設定 API 金鑰。名片載入後，助手也可以使用頁面內的 JavaScript API。
 
 ```js
 const spec = {
@@ -122,11 +122,11 @@ await window.ForkCard.preview(spec)
 
 在「分享名片」按「**複製連結**」，對方就能開啟可翻面的名片，看到你選的外觀與語言。連結只帶入設計設定，不包含這個瀏覽器的文字草稿。要分享剛編輯的內容，請下載或分享圖片。
 
-## 72 組現成搭配
+## 74 組現成搭配
 
 親手挑選的搭配，合起來把每一種材質、主題、特效和印刷都用上至少一次。每張圖就是訪客會下載到的成品，並輪流使用八種語言。點圖片看大圖，點標題直接在網頁上打開那張名片。
 
-想套用時，把[設定表](templates/README.md)裡那一列填進 `profile.json`，或直接跟你的 AI 助手說「用第 12 組」。第 61 到 72 組就是上面的[科技企業系列](#科技企業系列)。
+想套用時，把[設定表](templates/README.md)裡那一列填進 `profile.json`，或直接跟你的 AI 助手說「用第 12 組」。第 73、74 組是新加入的赤核戰甲與拾荒機器人，原本的 AI 機器人保留在第 1 組。第 61 到 72 組就是上面的[科技企業系列](#科技企業系列)。
 
 <!-- templates:start -->
 <table>
@@ -230,6 +230,10 @@ await window.ForkCard.preview(spec)
 <td width="33%" valign="top"><a href="templates/59-origami-washi-paper.webp"><img src="templates/59-origami-washi-paper.webp" width="100%" alt="Origami, Washi paper, Lotus petals, Rose gold"></a><br><b>59. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=washi-paper&amp;theme=origami&amp;effect=lotus-petals&amp;finish=rose-gold&amp;l=zh-TW">摺痕裡的飛行<br>Flight in the Folds</a></b><br>摺紙・和紙・蓮花花瓣・燙玫瑰金<br><sub>Origami · Washi paper · Lotus petals · Rose gold</sub></td>
 <td width="33%" valign="top"><a href="templates/60-forest-blackened-steel.webp"><img src="templates/60-forest-blackened-steel.webp" width="100%" alt="Forest, Blackened steel, Falling stars, Silver foil"></a><br><b>60. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=blackened-steel&amp;theme=forest&amp;effect=falling-stars&amp;finish=silver-foil&amp;l=ko">有鹿在聽<br>The Stag Listens</a></b><br>森林・染黑鋼・流星・燙銀<br><sub>Forest · Blackened steel · Falling stars · Silver foil</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="templates/73-red-core-obsidian.webp"><img src="templates/73-red-core-obsidian.webp" width="100%" alt="Red Core, Obsidian, Embers, Silver foil"></a><br><b>73. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=obsidian&amp;theme=red-core&amp;effect=embers&amp;finish=silver-foil&amp;strength=30&amp;l=zh-TW">赤核覺醒<br>Core Breach</a></b><br>赤核戰甲・黑曜石・餘燼・燙銀<br><sub>Red Core · Obsidian · Embers · Silver foil</sub></td>
+<td width="33%" valign="top"><a href="templates/74-dust-rover-paper-studio.webp"><img src="templates/74-dust-rover-paper-studio.webp" width="100%" alt="Dust Rover, Cotton letterpress paper, Golden dust, Copper foil"></a><br><b>74. <a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=paper-studio&amp;theme=dust-rover&amp;effect=golden-dust&amp;finish=copper-foil&amp;strength=25&amp;l=zh-TW">荒原新芽<br>First Sprout</a></b><br>拾荒機器人・活版純棉紙・金粉・燙銅<br><sub>Dust Rover · Cotton letterpress paper · Golden dust · Copper foil</sub></td>
+</tr>
 </table>
 <!-- templates:end -->
 
@@ -272,7 +276,7 @@ npm run dev
 | `githubOwner` | 選填，預設從 fork 判斷 |
 | `demoContact` | 標示聯絡資料是虛構的，自己的名片請移除 |
 
-**Fork 之後請刪掉所有示範資料：** 電話、電子郵件、地址（包含各語言的地址）和 `demoContact`。見微工作室、林婷璇以及其他 59 個主題的人物都是虛構的，使用保留給虛構用途的電話號碼和 `.example` 信箱，只在 `profile.json` 還是示範內容時出現。在本機預覽時，把 `VITE_GITHUB_OWNER` 設成自己的帳號，或填寫 `githubOwner`，連結才會指向你。
+**Fork 之後請刪掉所有示範資料：** 電話、電子郵件、地址（包含各語言的地址）和 `demoContact`。見微工作室、林婷璇以及其他 61 個主題的人物都是虛構的，使用保留給虛構用途的電話號碼和 `.example` 信箱，只在 `profile.json` 還是示範內容時出現。在本機預覽時，把 `VITE_GITHUB_OWNER` 設成自己的帳號，或填寫 `githubOwner`，連結才會指向你。
 
 ## 素材圖鑑
 
@@ -282,9 +286,9 @@ npm run dev
 
 ![60 種材質](src/assets/swatches/materials.webp)
 
-**60 種主題：** 正面場景的局部，每個主題的背面另有一幅全景。
+**62 種主題：** 正面場景的局部，每個主題的背面另有一幅全景。
 
-![60 種主題](src/assets/swatches/themes.webp)
+![62 種主題](src/assets/swatches/themes.webp)
 
 **60 種特效：** 佈滿整張名片，遇到文字和 QR 會自動退開。
 
@@ -300,7 +304,7 @@ npm run dev
 
 - 場景需要 WebGL2。裝置不支援時會改用平面預覽，並清楚標示。
 - 顯示卡跟不上時，場景會先降低更新率，再降低解析度；文字和 QR 一直保持清晰。
-- 216,000 種搭配沒有逐一看過。檢查過什麼、哪些還沒檢查（實體手機、Safari、Firefox、螢幕報讀），都寫在[驗證紀錄](docs/VERIFICATION.md)。
+- 223,200 種搭配沒有逐一看過。檢查過什麼、哪些還沒檢查（實體手機、Safari、Firefox、螢幕報讀），都寫在[驗證紀錄](docs/VERIFICATION.md)。
 
 ## 授權與出處
 

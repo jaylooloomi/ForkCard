@@ -2158,5 +2158,65 @@
     ],
     "preview": "images/templates/72.webp",
     "sample": "../../templates/72-headquarters-midnight-glass.webp"
+  },
+  {
+    "id": 73,
+    "group": "tech",
+    "material": "obsidian",
+    "theme": "red-core",
+    "effect": "embers",
+    "finish": "silver-foil",
+    "strength": 30,
+    "alternatives": [
+      {
+        "material": "graphite",
+        "finish": "silver-foil",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "blackened-steel",
+        "finish": "ink",
+        "effect": "edge-light",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "73&material=obsidian&finish=silver-foil&effect=embers&strength=10",
+      "73&material=graphite&finish=silver-foil&effect=none&strength=0",
+      "73&material=blackened-steel&finish=ink&effect=edge-light&strength=10"
+    ],
+    "preview": "images/templates/73.webp",
+    "sample": "../../templates/73-red-core-obsidian.webp"
+  },
+  {
+    "id": 74,
+    "group": "tech",
+    "material": "paper-studio",
+    "theme": "dust-rover",
+    "effect": "golden-dust",
+    "finish": "copper-foil",
+    "strength": 25,
+    "alternatives": [
+      {
+        "material": "recycled-paper",
+        "finish": "ink",
+        "effect": "none",
+        "strength": 0
+      },
+      {
+        "material": "sandstone",
+        "finish": "ink",
+        "effect": "light-rays",
+        "strength": 12
+      }
+    ],
+    "styles": [
+      "74&material=paper-studio&finish=copper-foil&effect=golden-dust&strength=10",
+      "74&material=recycled-paper&finish=ink&effect=none&strength=0",
+      "74&material=sandstone&finish=ink&effect=light-rays&strength=10"
+    ],
+    "preview": "images/templates/74.webp",
+    "sample": "../../templates/74-dust-rover-paper-studio.webp"
   }
 ]

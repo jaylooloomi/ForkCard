@@ -21,6 +21,8 @@ export const catalogue=raw.map((entry,i)=>{
 // A small multilingual nearest-neighbour index. Rare terms (e.g. dentistry)
 // count more than common ones (e.g. manager). Index only public job titles.
 const aliases:Record<string,string>={
+ 'red-core':'mecha robot armor sci-fi 機甲 戰甲 裝甲 重裝 機械概念 科幻 メカ 전투',
+ 'dust-rover':'rover salvage field robotics ecology 拾荒 環境機器人 探測車 回收 ローバー 탐사',
  'ai-robots':'AI robotics 機器人 人工智慧 人工智能 ロボット 로봇',
  'flagship-chip':'芯片 晶片 聯發科 mediatek cpu processor 半導體',
  'semiconductor-fab':'半導体 半導體 晶圓 台積電 semiconductor foundry tsmc 반도체',

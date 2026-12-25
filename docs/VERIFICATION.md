@@ -1,5 +1,11 @@
 # Verification record
 
+## Robot themes · 2026-12-25
+
+- The original garden robot remains at #1 and the welcome card remains #8. Red Core (#73) and Dust Rover (#74) bring the catalog to 62 themes and 74 presets.
+- Both faces were rendered with software WebGL. The exported preview QR codes decoded to the two new theme IDs with their intended finish, language and effect intensity. The animation tests cover mobile and desktop detail levels, deterministic motion, reduced motion, resource disposal and geometry budgets.
+- The art review covered the two preset combinations. The catalog now supports 223,200 combinations in total.
+
 ## Technology series and editable cards · 2026-12-24
 
 - The catalogue contains 60 materials, 60 themes and 60 effects. The 12 technology presets bring the showroom to 72 combinations. The gallery QR codes were decoded from all 72 WebP files and checked against their expected download URLs, including language, finish and strength.

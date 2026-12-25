@@ -86,7 +86,7 @@ test('each swatch and each live template has an addressable WebP and all recomme
    paths.add(path.href)
   }
  }
- assert.equal(paths.size,252)
+ assert.equal(paths.size,256)
  for(const key of ['themes','materials','effects','finishes'])assert.deepEqual(data[key].map(x=>x.id),live[key])
  for(const row of data.themes){
   assert.ok(row.industries.length&&row.personality.length&&row.exampleRole&&row.looks.length,row.id)

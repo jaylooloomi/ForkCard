@@ -2,6 +2,8 @@ import type {TextFinish} from '../text-finish.ts'
 
 // Keep the role-specific palette identical in the agent catalog and in-page API.
 const groups=[
+ ['red-core','mech concept art, sci-fi games, combat robotics','intense, imposing','obsidian graphite blackened-steel','embers edge-light',10,32],
+ ['dust-rover','field robotics, environmental engineering, restoration','resourceful, hopeful','paper-studio recycled-paper sandstone','golden-dust light-rays',8,25],
  ['flagship-chip semiconductor-fab ic-design','semiconductors, electronics','precise, restrained','graphite silicon-wafer smooth-white','soft-sheen fine-grid',15,35],
  ['software cloud-platform data-center wireless-network','software, IT infrastructure','clear, connected','midnight-glass smooth-white graphite','fine-grid signal-waves node-network',12,30],
  ['industrial-pc precision-assembly factory-automation mechanical-cad electric-mobility','industrial design, manufacturing','structured, durable','brushed-titanium bead-blasted-aluminum graphite','edge-light fine-grid',10,28],

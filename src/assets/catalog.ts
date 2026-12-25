@@ -127,6 +127,8 @@ export const themes:readonly AssetCatalogEntry[] = [
   {number:58,id:"quantum-computer",title:"Quantum computer"},
   {number:59,id:"headquarters",title:"Headquarters"},
   {number:60,id:"kinetic-sculpture",title:"Kinetic sculpture"},
+  {number:61,id:"red-core",title:"Red Core"},
+  {number:62,id:"dust-rover",title:"Dust Rover"},
 ]
 
 export const effects:readonly AssetCatalogEntry[] = [

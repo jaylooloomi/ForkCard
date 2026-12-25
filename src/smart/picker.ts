@@ -20,6 +20,7 @@ import {previewLink,type Preview} from './route'
 import {sampleFields} from './examples'
 import {designEdits,localCard,localEdits,type LocalCard} from './local-card'
 
+const rowsInAtlas=Math.ceil(catalogue.length/12)
 export type MatchState={look:Look;locale:Locale;edits:Edits|null;base:Profile;href:string}
 export function reviewTheme(preview:Preview,current:string){
  const id=preview.proposal.ideas[0]?.id
@@ -128,7 +129,8 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
    const item=catalogue[id-1],button=document.createElement('button')
    const art=document.createElement('span'),name=document.createElement('span')
    art.style.backgroundImage='url("'+atlas+'")'
-   art.style.backgroundPosition=((id-1)%12)*100/11+'% '+Math.floor((id-1)/12)*100/5+'%'
+   art.style.backgroundSize='1200% '+rowsInAtlas*100+'%'
+   art.style.backgroundPosition=((id-1)%12)*100/11+'% '+Math.floor((id-1)/12)*100/(rowsInAtlas-1)+'%'
    name.textContent=workName('themes',item.theme,lang).plain
    if(choice.ideas.some(other=>other.id!==id&&catalogue[other.id-1].theme===item.theme)){
     name.textContent+=' · '+workName('materials',item.look.selection.material,lang).plain
@@ -154,7 +156,7 @@ export function openReview(now:MatchState,three:boolean,confirm:(next:MatchState
   ctx.fillStyle='#efeae0';ctx.fillRect(0,0,1000,600)
   const pos=choice.ideas.length&&design().theme===look.selection.theme?design().id-1:catalogue.findIndex(x=>x.theme===look.selection.theme)
   if(pos>=0&&picture.naturalWidth){
-   const w=picture.naturalWidth/12,h=picture.naturalHeight/6
+   const w=picture.naturalWidth/12,h=picture.naturalHeight/rowsInAtlas
    ctx.drawImage(picture,pos%12*w,Math.floor(pos/12)*h,w,h,0,0,1000,600)
   }
   const [r,g,b]=ctx.getImageData(160,290,1,1).data,dark=r*.3+g*.6+b*.1<135

@@ -121,7 +121,9 @@
   "electric-mobility": ["A Quiet|Departure", "Electric car"],
   "quantum-computer": ["Nearly|Absolute Zero", "Quantum computer"],
   "headquarters": ["Trees Inside|the Ring", "Headquarters"],
-  "kinetic-sculpture": ["A Wave,|Suspended", "Kinetic sculpture"]
+  "kinetic-sculpture": ["A Wave,|Suspended", "Kinetic sculpture"],
+  "red-core": ["Core Breach", "Red Core"],
+  "dust-rover": ["First Sprout", "Dust Rover"]
  },
  "effects": {
   "none": ["The Unpainted|Part", "No effect"],
