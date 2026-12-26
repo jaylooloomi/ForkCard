@@ -21,7 +21,7 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=en"><b>Try the forest card</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=en">Showroom</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=en">Share card</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork on GitHub</a></p>
 
-**[ForkCard live demo](https://jaylooloomi.github.io/fork-card/)** · [Illustrated guide](https://jaylooloomi.github.io/fork-card/guide/) · [Browse 74 templates](#74-ready-made-looks) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
+**[ForkCard live demo](https://jaylooloomi.github.io/fork-card/)** · [Meet ForkCard](https://jaylooloomi.github.io/fork-card/welcome/) · [Illustrated guide](https://jaylooloomi.github.io/fork-card/guide/) · [Browse 74 templates](#74-ready-made-looks) · [Agent guide](https://jaylooloomi.github.io/fork-card/agent.md)
 
 | What would you like to do? | Try it with a real card |
 | --- | --- |

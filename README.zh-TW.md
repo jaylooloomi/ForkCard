@@ -21,7 +21,7 @@
 
 <p align="center"><a href="https://jaylooloomi.github.io/fork-card/?preview=1&amp;material=walnut&amp;theme=forest&amp;effect=fireflies&amp;finish=gold-foil&amp;strength=100&amp;l=zh-TW"><b>試玩森林名片</b></a> · <a href="https://jaylooloomi.github.io/fork-card/?view=showcase&amp;l=zh-TW">展示大廳</a> · <a href="https://jaylooloomi.github.io/fork-card/?view=download&amp;l=zh-TW">分享名片</a> · <a href="https://github.com/jaylooloomi/fork-card/fork">Fork 專案</a></p>
 
-**[ForkCard 方寸線上示範](https://jaylooloomi.github.io/fork-card/)** · [圖解製作指南](https://jaylooloomi.github.io/fork-card/guide/zh-tw/) · [瀏覽 74 組搭配](#74-組現成搭配) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
+**[ForkCard 方寸線上示範](https://jaylooloomi.github.io/fork-card/)** · [認識方寸](https://jaylooloomi.github.io/fork-card/welcome/zh-tw/) · [圖解製作指南](https://jaylooloomi.github.io/fork-card/guide/zh-tw/) · [瀏覽 74 組搭配](#74-組現成搭配) · [AI 助手指南](https://jaylooloomi.github.io/fork-card/agent.md)
 
 | 想做什麼？ | 跟著範例試一次 |
 | --- | --- |
